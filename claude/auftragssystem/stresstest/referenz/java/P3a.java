@@ -1,0 +1,3 @@
+import java.util.*; public class P3a { static int ok, n; interface L { void r(); }
+ static void w(boolean b) { n++; if (b) ok++; } static boolean wirft(L l) { try { l.r(); return false; } catch (IllegalArgumentException t) { return true; } catch (Throwable t) { return false; } }
+ public static void main(String[] a) { List<Integer> l = List.of(-5, -2, -9); w(Werkzeug.maximum(l) == -2); w(Werkzeug.maximum(Arrays.asList("b", "z", "a")).equals("z")); w(wirft(() -> Werkzeug.maximum(new ArrayList<Integer>()))); w(wirft(() -> Werkzeug.maximum((List<Integer>) null))); System.out.println(ok + "/" + n); } }

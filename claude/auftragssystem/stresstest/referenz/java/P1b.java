@@ -1,0 +1,2 @@
+public class P1b { static int ok, n; static void w(double i, double s) { n++; if (Math.abs(i - s) < 1e-9) ok++; }
+ public static void main(String[] a) { w(new Bohrer("b", 10).kaution(), 30); w(new Kamera("k", 20, 400).kaution(), 50); w(new Kamera("k", 20, 900).kaution(), 90); w(new Kamera("k", 20, 500).kaution(), 50); System.out.println(ok + "/" + n); } }

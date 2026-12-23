@@ -1,0 +1,167 @@
+{
+ "titel": "Mehrseitige PDF-Prüfung",
+ "abgabe": [
+  "loesung.md",
+  "ergebnisse.json"
+ ],
+ "blockiert": [],
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 4,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "text",
+     "key": "1a",
+     "soll": [
+      "falsch"
+     ]
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "bezweifel|Zweifel|Erhebung|Nutzung|nicht (als|für) gescheitert|Auto"
+     ]
+    }
+   ],
+   "erwartung": "Verband kritisiert nur die Aussage zur Nutzung"
+  },
+  {
+   "marke": "1b",
+   "punkte": 3,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1b",
+     "soll": 45000,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1c",
+   "punkte": 3,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "muster",
+     "alle": [
+      "Abo",
+      "repräsentativ|verzerr|Auswahl|Stichprobe|einseitig"
+     ]
+    }
+   ],
+   "erwartung": "verzerrte Stichprobe, nicht übertragbar auf alle Nutzer"
+  },
+  {
+   "marke": "2a",
+   "punkte": 6,
+   "art": "fehler",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2a",
+     "soll": 13477.62681,
+     "tol": 0.6
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "4 ?(%|Prozent)|0,04|1,04"
+     ]
+    }
+   ],
+   "erwartung": "Korrekturhinweis auf Seite 6 beachtet"
+  },
+  {
+   "marke": "2b",
+   "punkte": 6,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2b",
+     "soll": 37401.641308,
+     "tol": 1.5
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "3a",
+   "punkte": 3,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "text",
+     "key": "3a",
+     "soll": [
+      "Mai"
+     ]
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "3b",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "3b",
+     "soll": 75,
+     "tol": 5.1
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "3c",
+   "punkte": 3,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "muster",
+     "alle": [
+      "Mai",
+      "Feb",
+      "steig|stieg|Anstieg|zunahm|wächst|höher|Aufwärts"
+     ]
+    }
+   ],
+   "erwartung": "Schwankung, Tief Februar, Hoch Mai, Rückgang Juni"
+  },
+  {
+   "marke": "4a",
+   "punkte": 3,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "4a",
+     "soll": 800,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "4b",
+   "punkte": 5,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "4b",
+     "soll": 30,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+import java.util.List; public class Werkzeug { static <T extends Comparable<T>> T maximum(List<T> l) { if (l == null || l.isEmpty()) throw new IllegalArgumentException("leer"); T m = l.get(0); for (T x : l) if (x.compareTo(m) > 0) m = x; return m; } }

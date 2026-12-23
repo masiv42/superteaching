@@ -1,0 +1,4 @@
+import java.util.*; public class Verleih { private final Map<String, Geraet> m = new LinkedHashMap<>();
+ public void hinzufuegen(Geraet g) { if (m.putIfAbsent(g.getId(), g) != null) throw new IllegalArgumentException("ID"); } public Optional<Geraet> finde(String id) { return Optional.ofNullable(m.get(id)); }
+ public List<Geraet> verfuegbare() { List<Geraet> l = new ArrayList<>(); for (Geraet g : m.values()) if (g.istVerfuegbar()) l.add(g); l.sort(Comparator.comparingDouble(Geraet::getTagespreis)); return l; }
+ public double mietpreis(String id, int t) { if (t < 1) throw new IllegalArgumentException("Tage"); double p = finde(id).orElseThrow(() -> new NoSuchElementException(id)).getTagespreis() * t; return t >= 7 ? p * 0.9 : p; } }

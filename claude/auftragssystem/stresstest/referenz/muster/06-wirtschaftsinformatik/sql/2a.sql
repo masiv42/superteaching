@@ -1,0 +1,1 @@
+SELECT name FROM kunde k WHERE NOT EXISTS (SELECT 1 FROM bestellung b WHERE b.kunde_id = k.id) ORDER BY name;

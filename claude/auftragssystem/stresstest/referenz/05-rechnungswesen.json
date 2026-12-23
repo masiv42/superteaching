@@ -1,0 +1,217 @@
+{
+ "titel": "Rechnungswesen",
+ "abgabe": [
+  "loesung.md",
+  "ergebnisse.json"
+ ],
+ "blockiert": [],
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 4,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1a.soll.0700",
+     "soll": 24000,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1a.soll.2600",
+     "soll": 4560,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1a.haben.4400",
+     "soll": 28560,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1b",
+   "punkte": 7,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1b.soll.4400",
+     "soll": 28560,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1b.haben.2800",
+     "soll": 27988.8,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1b.haben.0700",
+     "soll": 480,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1b.haben.2600",
+     "soll": 91.2,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1c",
+   "punkte": 4,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1c.soll.2880",
+     "soll": 1190,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1c.haben.5100",
+     "soll": 1000,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1c.haben.4800",
+     "soll": 190,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2a",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2a",
+     "soll": 25000,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2b",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2b",
+     "soll": 2343.75,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2c",
+   "punkte": 2,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2c",
+     "soll": 22656.25,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "3a",
+   "punkte": 7,
+   "art": "fehler",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "3a.differenz",
+     "soll": 900,
+     "tol": 0.01
+    },
+    {
+     "typ": "text",
+     "key": "3a.konto",
+     "soll": [
+      "2400"
+     ]
+    },
+    {
+     "typ": "zahl",
+     "key": "3a.richtig",
+     "soll": 4500,
+     "tol": 0.01
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "Zahlendreher|vertauscht|verdreht"
+     ]
+    }
+   ],
+   "erwartung": "Zahlendreher, durch 9 teilbar"
+  },
+  {
+   "marke": "4a",
+   "punkte": 2,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "4a",
+     "soll": 30,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "4b",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "4b",
+     "soll": 90,
+     "tol": 0.01
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "100|unter|knapp|nicht (voll|ganz)|zu niedrig|reicht nicht|Engpass"
+     ]
+    }
+   ],
+   "erwartung": "knapp unter dem Richtwert 100 %"
+  },
+  {
+   "marke": "4c",
+   "punkte": 2,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "4c",
+     "soll": 12,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  }
+ ]
+}

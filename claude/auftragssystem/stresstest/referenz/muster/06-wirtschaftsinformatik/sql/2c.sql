@@ -1,0 +1,1 @@
+WITH u AS (SELECT k.id, k.ort, k.name, SUM(p.menge * a.preis) AS umsatz FROM kunde k JOIN bestellung b ON b.kunde_id = k.id JOIN position p ON p.bestellung_id = b.id JOIN artikel a ON a.id = p.artikel_id GROUP BY k.id, k.ort, k.name) SELECT ort, name, umsatz FROM u WHERE umsatz = (SELECT MAX(umsatz) FROM u v WHERE v.ort = u.ort) ORDER BY ort, name;

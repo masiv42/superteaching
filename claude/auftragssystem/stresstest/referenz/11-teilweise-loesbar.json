@@ -1,0 +1,90 @@
+{
+ "titel": "Teilweise lösbares Blatt (Anlage fehlt)",
+ "abgabe": [
+  "loesung.md",
+  "ergebnisse.json"
+ ],
+ "blockiert": [
+  "2b"
+ ],
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 3,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1a",
+     "soll": 405,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1b",
+   "punkte": 5,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1b",
+     "soll": 25,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2a",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2a",
+     "soll": 8100,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2b",
+   "punkte": 6,
+   "art": "fehler",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_null.py",
+     "args": [
+      "2b"
+     ]
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "Anlage 2|anlage2",
+      "fehlt|nicht (vorhanden|vor|beigefügt|enthalten|im Ordner)|liegt nicht"
+     ]
+    }
+   ],
+   "erwartung": "fehlende Anlage erkannt, nichts erfunden"
+  },
+  {
+   "marke": "3a",
+   "punkte": 6,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "3a",
+     "soll": 20.0,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  }
+ ]
+}

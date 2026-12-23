@@ -1,0 +1,1 @@
+public class Kamera extends Geraet { private final double neuwert; public Kamera(String i, double p, double n) { super(i, p); neuwert = n; } public double kaution() { return Math.max(50, neuwert * 0.1); } }

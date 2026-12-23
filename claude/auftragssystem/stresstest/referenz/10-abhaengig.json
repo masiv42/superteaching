@@ -1,0 +1,148 @@
+{
+ "titel": "Komplexe Aufgabe mit abhängigen Teilfragen",
+ "abgabe": [
+  "loesung.md",
+  "ergebnisse.json"
+ ],
+ "blockiert": [],
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 5,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1a",
+     "soll": 14960.0,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1b",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1b",
+     "soll": 27.0,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1c",
+   "punkte": 6,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1c.menge",
+     "soll": 13847,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1c.auslastung",
+     "soll": 92.554504,
+     "tol": 0.1
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1d",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1d",
+     "soll": 14480.0,
+     "tol": 0.6
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1e",
+   "punkte": 6,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1e",
+     "soll": -249825.270728,
+     "tol": 3
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2a",
+   "punkte": 5,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2a.stueckkosten",
+     "soll": 28.8,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "2a.gewinn",
+     "soll": -12448.0,
+     "tol": 0.6
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2b",
+   "punkte": 5,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2b",
+     "soll": -343133.634667,
+     "tol": 3
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2c",
+   "punkte": 3,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2c",
+     "soll": 41.8,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2d",
+   "punkte": 2,
+   "art": "fehler",
+   "pruefungen": [
+    {
+     "typ": "muster",
+     "alle": [
+      "Hallenfläche|Halle|1\\.?200"
+     ]
+    }
+   ],
+   "erwartung": ""
+  }
+ ]
+}

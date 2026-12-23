@@ -1,0 +1,1 @@
+SELECT a.kategorie, SUM(p.menge * a.preis) AS umsatz FROM position p JOIN artikel a ON a.id = p.artikel_id GROUP BY a.kategorie HAVING SUM(p.menge * a.preis) > 100 ORDER BY umsatz DESC;

@@ -1,0 +1,1 @@
+public class Bohrer extends Geraet { public Bohrer(String i, double p) { super(i, p); } public double kaution() { return 3 * getTagespreis(); } }

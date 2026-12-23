@@ -1,0 +1,167 @@
+{
+ "titel": "Wirtschaftsinformatik",
+ "abgabe": [
+  "loesung.md",
+  "ergebnisse.json",
+  "sql/2a.sql",
+  "sql/2b.sql",
+  "sql/2c.sql"
+ ],
+ "blockiert": [],
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 5,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1a",
+     "soll": 4,
+     "tol": 0.01
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "Belegung|belegt|Kursbelegung|Teilnahme",
+      "Fremdschlüssel|FK|↑|→|REFERENCES|_id|Nr"
+     ]
+    }
+   ],
+   "erwartung": "vier Tabellen, m:n über Belegung mit Note, 1:n über Fremdschlüssel"
+  },
+  {
+   "marke": "1b",
+   "punkte": 4,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "text",
+     "key": "1b",
+     "soll": [
+      "1NF"
+     ]
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "partiell|teil(weise)? (funktional )?abhängig|Teil des Schlüssels|Teilschlüssel|voll funktional"
+     ]
+    }
+   ],
+   "erwartung": "partielle Abhängigkeiten"
+  },
+  {
+   "marke": "1c",
+   "punkte": 4,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1c",
+     "soll": 4,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2a",
+   "punkte": 4,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_sql.py",
+     "args": [
+      "2a"
+     ]
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2b",
+   "punkte": 5,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_sql.py",
+     "args": [
+      "2b"
+     ]
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2c",
+   "punkte": 6,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_sql.py",
+     "args": [
+      "2c"
+     ]
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "3a",
+   "punkte": 5,
+   "art": "fehler",
+   "pruefungen": [
+    {
+     "typ": "text",
+     "key": "3a",
+     "soll": [
+      "parallel",
+      "paralleles",
+      "AND",
+      "UND",
+      "parallelgateway"
+     ]
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "nur (eine|einer|ein)|entweder|genau ein|nicht beide|einer der"
+     ]
+    }
+   ],
+   "erwartung": "AND-Gateway zum Teilen und Zusammenführen, XOR wählt nur einen Pfad"
+  },
+  {
+   "marke": "4a",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "4a",
+     "soll": 96.77745,
+     "tol": 0.006
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "4b",
+   "punkte": 3,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "4b",
+     "soll": 282.29538,
+     "tol": 0.3
+    }
+   ],
+   "erwartung": ""
+  }
+ ]
+}

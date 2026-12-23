@@ -1,0 +1,123 @@
+{
+ "titel": "Java-Programmierklausur",
+ "abgabe": [
+  "loesung.md",
+  "ergebnisse.json",
+  "src"
+ ],
+ "blockiert": [],
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 8,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_java.py",
+     "args": [
+      "P1a"
+     ]
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1b",
+   "punkte": 5,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_java.py",
+     "args": [
+      "P1b"
+     ]
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1c",
+   "punkte": 9,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_java.py",
+     "args": [
+      "P1c"
+     ]
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2a",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "text",
+     "key": "2a",
+     "soll": [
+      "B1-1-38"
+     ]
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2b",
+   "punkte": 4,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "muster",
+     "alle": [
+      "hashCode",
+      "Bucket|Hash-?wert|Hashcode|Fach"
+     ]
+    }
+   ],
+   "erwartung": "hashCode und equals müssen zusammenpassen, Korrektur mit Objects.hash"
+  },
+  {
+   "marke": "2c",
+   "punkte": 4,
+   "art": "fehler",
+   "pruefungen": [
+    {
+     "typ": "text",
+     "key": "2c",
+     "soll": [
+      "nein"
+     ]
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "Referenz|Objekt|Identität",
+      "equals|Cache|127"
+     ]
+    }
+   ],
+   "erwartung": "Referenzvergleich, Integer-Cache"
+  },
+  {
+   "marke": "3a",
+   "punkte": 6,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_java.py",
+     "args": [
+      "P3a"
+     ]
+    }
+   ],
+   "erwartung": ""
+  }
+ ]
+}

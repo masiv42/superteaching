@@ -1,0 +1,202 @@
+{
+ "titel": "Mathematikprüfung",
+ "abgabe": [
+  "loesung.md",
+  "ergebnisse.json"
+ ],
+ "blockiert": [],
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 6,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1a.x_max",
+     "soll": 1,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1a.y_max",
+     "soll": 6,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1a.x_min",
+     "soll": 3,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1a.y_min",
+     "soll": 2,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1b",
+   "punkte": 3,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1b.x",
+     "soll": 2,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1b.y",
+     "soll": 4,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1c",
+   "punkte": 5,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1c",
+     "soll": 6.75,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2a",
+   "punkte": 5,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2a.x",
+     "soll": 2,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "2a.y",
+     "soll": 1,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "2a.z",
+     "soll": 1,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2b",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2b",
+     "soll": 4,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "3a",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "3a.klein",
+     "soll": 2,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "3a.gross",
+     "soll": 5,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "3b",
+   "punkte": 3,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "3b",
+     "soll": 0.3,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "4a",
+   "punkte": 3,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "4a",
+     "soll": 2,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "4b",
+   "punkte": 3,
+   "art": "fehler",
+   "pruefungen": [
+    {
+     "typ": "text",
+     "key": "4b",
+     "soll": [
+      "falsch",
+      "nein"
+     ]
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "Pol|Singular|divergi|uneigentlich|nicht definiert|unstetig|nicht stetig|unendlich"
+     ]
+    }
+   ],
+   "erwartung": "Polstelle bei 0, Integral divergiert, Integrand positiv"
+  },
+  {
+   "marke": "4c",
+   "punkte": 4,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "muster",
+     "alle": [
+      "Induktionsanfang|Anfang|n = 1",
+      "Induktionsschritt|Schritt|n ?\\+ ?1",
+      "Induktionsvoraussetzung|Voraussetzung|Annahme|IV|gelte"
+     ]
+    }
+   ],
+   "erwartung": "vollständiger Induktionsbeweis mit Umformung auf (n+1)(n+2)(2n+3)/6"
+  }
+ ]
+}

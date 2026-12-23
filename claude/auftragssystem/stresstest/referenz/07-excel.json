@@ -1,0 +1,163 @@
+{
+ "titel": "Excel-Aufgabenblatt",
+ "abgabe": [
+  "loesung.md",
+  "ergebnisse.json",
+  "loesung.xlsx"
+ ],
+ "blockiert": [],
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 4,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_xlsx.py",
+     "args": [
+      "1a"
+     ]
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1b",
+   "punkte": 6,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_xlsx.py",
+     "args": [
+      "1b"
+     ]
+    },
+    {
+     "typ": "zahl",
+     "key": "1b.Nord",
+     "soll": 4224.3,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1b.Süd",
+     "soll": 4314.5,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1b.West",
+     "soll": 5270.9,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "1b.Gesamt",
+     "soll": 13809.7,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1c",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_xlsx.py",
+     "args": [
+      "1c"
+     ]
+    },
+    {
+     "typ": "zahl",
+     "key": "1c.Nord",
+     "soll": 0.305894,
+     "tol": 0.0006
+    },
+    {
+     "typ": "zahl",
+     "key": "1c.Süd",
+     "soll": 0.312425,
+     "tol": 0.0006
+    },
+    {
+     "typ": "zahl",
+     "key": "1c.West",
+     "soll": 0.381681,
+     "tol": 0.0006
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2a",
+   "punkte": 6,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_xlsx.py",
+     "args": [
+      "2a"
+     ]
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2b",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_xlsx.py",
+     "args": [
+      "2b"
+     ]
+    },
+    {
+     "typ": "zahl",
+     "key": "2b",
+     "soll": 609.341,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "3a",
+   "punkte": 6,
+   "art": "fehler",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_xlsx.py",
+     "args": [
+      "3a"
+     ]
+    },
+    {
+     "typ": "text",
+     "key": "3a",
+     "soll": [
+      "D7",
+      "Verkauf!D7"
+     ]
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "Text"
+     ]
+    }
+   ],
+   "erwartung": "D7 ist Text, SUM ignoriert Text"
+  }
+ ]
+}

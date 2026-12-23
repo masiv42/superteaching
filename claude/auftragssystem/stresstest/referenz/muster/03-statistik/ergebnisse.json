@@ -1,0 +1,27 @@
+{
+ "1a": {
+  "mittelwert": 25.454545,
+  "median": 25,
+  "standardabweichung": 2.876235
+ },
+ "2a": {
+  "steigung": 3.56,
+  "achsenabschnitt": 12.92
+ },
+ "2b": 0.997652,
+ "2c": 37.84,
+ "3a": 0.323073,
+ "3b": {
+  "anteil": 0.066807,
+  "grenze": 506.579415
+ },
+ "3c": {
+  "unten": 500.04,
+  "oben": 503.96
+ },
+ "4a": {
+  "z": 2.0,
+  "entscheidung": "verwerfen"
+ },
+ "4b": "falsch"
+}

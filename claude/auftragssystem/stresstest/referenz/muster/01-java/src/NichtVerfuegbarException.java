@@ -1,0 +1,1 @@
+public class NichtVerfuegbarException extends RuntimeException { public NichtVerfuegbarException(String m) { super(m); } }

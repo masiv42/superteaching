@@ -1,0 +1,6 @@
+import java.util.*; public class P1c { static int ok, n; interface L { void r() throws Throwable; }
+ static void w(boolean b) { n++; if (b) ok++; } static boolean wirft(Class<?> c, L l) { try { l.r(); return false; } catch (Throwable t) { return c.isInstance(t); } }
+ public static void main(String[] a) throws Throwable { Verleih v = new Verleih(); v.hinzufuegen(new Kamera("k1", 30, 900)); v.hinzufuegen(new Bohrer("b1", 10)); v.hinzufuegen(new Bohrer("b2", 20));
+  w(wirft(IllegalArgumentException.class, () -> v.hinzufuegen(new Bohrer("b1", 5)))); w(v.finde("b1").isPresent() && !v.finde("zz").isPresent());
+  v.finde("b2").get().ausleihen("Eva"); List<Geraet> l = v.verfuegbare(); w(l.size() == 2 && l.get(0).getId().equals("b1") && l.get(1).getId().equals("k1"));
+  w(Math.abs(v.mietpreis("b1", 6) - 60) < 1e-9); w(Math.abs(v.mietpreis("b1", 7) - 63) < 1e-9); w(wirft(IllegalArgumentException.class, () -> v.mietpreis("b1", 0))); w(wirft(NoSuchElementException.class, () -> v.mietpreis("zz", 2))); System.out.println(ok + "/" + n); } }

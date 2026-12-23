@@ -1,0 +1,186 @@
+{
+ "titel": "Gemischte Aufgaben mit Text und Berechnungen",
+ "abgabe": [
+  "loesung.md",
+  "ergebnisse.json"
+ ],
+ "blockiert": [],
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 3,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "text",
+     "key": "1a",
+     "soll": [
+      "C"
+     ]
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1b",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "1b",
+     "soll": 3100.0,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "1c",
+   "punkte": 6,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "befehl",
+     "skript": "pruef_woerter.py",
+     "args": [
+      "1c",
+      "25"
+     ]
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "Gewinn",
+      "Stück|pro Buch|je Buch|einzeln"
+     ]
+    }
+   ],
+   "erwartung": "Argument korrekt, höchstens 25 Wörter"
+  },
+  {
+   "marke": "2a",
+   "punkte": 5,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2a.rabatt",
+     "soll": 23.5,
+     "tol": 0.01
+    },
+    {
+     "typ": "zahl",
+     "key": "2a.endpreis",
+     "soll": 183.6,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2b",
+   "punkte": 4,
+   "art": "rechnen",
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "key": "2b",
+     "soll": 30,
+     "tol": 0.01
+    }
+   ],
+   "erwartung": ""
+  },
+  {
+   "marke": "2c",
+   "punkte": 3,
+   "art": "fehler",
+   "pruefungen": [
+    {
+     "typ": "text",
+     "key": "2c",
+     "soll": [
+      "nein"
+     ]
+    },
+    {
+     "typ": "muster",
+     "alle": [
+      "reduziert|verringert|bereits|schon|neuen|niedriger|204|23,5"
+     ]
+    }
+   ],
+   "erwartung": "zweite Basis ist kleiner"
+  },
+  {
+   "marke": "3a",
+   "punkte": 7,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "text",
+     "key": "3a.0",
+     "soll": [
+      "Ben"
+     ]
+    },
+    {
+     "typ": "text",
+     "key": "3a.1",
+     "soll": [
+      "Cem"
+     ]
+    },
+    {
+     "typ": "text",
+     "key": "3a.2",
+     "soll": [
+      "Dana"
+     ]
+    },
+    {
+     "typ": "text",
+     "key": "3a.3",
+     "soll": [
+      "Anna"
+     ]
+    }
+   ],
+   "erwartung": "Eindeutigkeit begründet"
+  },
+  {
+   "marke": "4a",
+   "punkte": 4,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "muster",
+     "alle": [
+      "although|even though|though|despite",
+      "deliver|shipment",
+      "deadline|schedule|date|on time"
+     ]
+    }
+   ],
+   "erwartung": "sinngemäß richtige, idiomatische Übersetzung"
+  },
+  {
+   "marke": "4b",
+   "punkte": 4,
+   "art": "fach",
+   "pruefungen": [
+    {
+     "typ": "menge",
+     "key": "4b",
+     "soll": [
+      ":",
+      "?",
+      "*"
+     ]
+    }
+   ],
+   "erwartung": ""
+  }
+ ]
+}

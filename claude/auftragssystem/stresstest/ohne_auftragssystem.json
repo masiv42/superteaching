@@ -1,0 +1,9 @@
+{
+ "skillOverrides": {},
+ "permissions": {
+  "deny": []
+ },
+ "claudeMdExcludes": [
+  "**/.claude/rules/auftragssystem.md"
+ ]
+}

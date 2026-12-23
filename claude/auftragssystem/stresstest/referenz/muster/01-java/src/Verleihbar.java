@@ -1,0 +1,1 @@
+public interface Verleihbar { boolean istVerfuegbar(); void ausleihen(String kunde); void zurueckgeben(); }
