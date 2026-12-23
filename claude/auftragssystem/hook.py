@@ -48,10 +48,10 @@ def main():
         if w == "Bash":
             c = e.get("command", ""); erlaubt = bool(re.fullmatch(r"[ \t]*python3 (?:~|%s)/\.claude/skills/universal-task-completion/scripts/akte\.py (blind (vorbereiten|abgeben)|auftrag)\b[^;&|<>`$\r\n]*(2>&1)?[ \t]*(\|[ \t]*(head|tail)( -n?[ \t]*\d+)?)?[ \t]*" % re.escape(os.path.expanduser("~")), c.rstrip("\n")))
             if not erlaubt and o:
-                pfade = re.findall(r"(?<![\w.)<])(?:~|/)[\w.~/+-]{3,}", c); programme = ("/usr/bin/", "/bin/", "/usr/local/bin/", "/opt/homebrew/bin/", "/dev/", "/Applications/Google Chrome.app/", "/System/Library/Fonts/")
+                pfade = re.findall(r"(?<![\w.)])(?:~|/)[\w.~/+-]{3,}", c); programme = ("/usr/bin/", "/bin/", "/usr/local/bin/", "/opt/homebrew/bin/", "/dev/", "/Applications/Google Chrome.app/", "/System/Library/Fonts/")
                 # Pfad ist, was mit ~ beginnt oder dessen erster Teil im Hauptverzeichnis existiert. Erlaubt ist nur die Liste, nicht umgekehrt.
                 fremd = [p for p in pfade if (p[0] == "~" or os.path.exists("/" + p.split("/")[1])) and not frei(p) and not os.path.normpath(p).startswith(programme)]
-                aus = r"(?<![\w.)<])/[A-Za-z][\w./-]*[*?\[]|\.\.(/|\s|$|[\"'])|\$\{?(HOME|OLDPWD|TMPDIR)|~(\s|$|;|&)|\bcd\s+-|\bcd\s*($|[;&|])|\bpushd\b|\bpopd\b|\b(ls|cd|find|cat|grep|rg|tree|du)\b[^\n;&|]*\s/(\s|$)|expanduser|Path\.home|/akten/|akte\.py (?!blind (vorbereiten|abgeben|--help)|auftrag)"
+                aus = r"(?<![\w.)])/[A-Za-z][\w./-]*[*?\[]|\.\.(/|\s|$|[\"'])|\$\{?(HOME|OLDPWD|TMPDIR)|~(\s|$|;|&)|\bcd\s+-|\bcd\s*($|[;&|])|\bpushd\b|\bpopd\b|\b(ls|cd|find|cat|grep|rg|tree|du)\b[^\n;&|]*\s/(\s|$)|expanduser|Path\.home|/akten/|akte\.py (?!blind (vorbereiten|abgeben|--help)|auftrag)"
                 schreibt = r">\s*[\"']?(~|/)[^\s]*\.claude|\b(cp|mv|rm|tee|ln|install|chmod|touch|mkdir|sed\s+-i|patch|rsync)\b[^\n;&|]*\.claude/"  # Werkzeuge lesen und ausführen, nie ändern
                 erlaubt = not fremd and not re.search(aus, c) and not re.search(schreibt, c)
                 if erlaubt and not re.match(r"\s*cd\s+[\"']?" + re.escape(o) + r"(?![\w-])", c): neu = {**e, "command": "cd '%s' && { %s\n}" % (o, c)}  # läuft dort, wo die Erstlösung nicht liegt

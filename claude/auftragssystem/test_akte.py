@@ -203,7 +203,7 @@ class Pruefung(Basis):
 
     def test_blind_absolute_pfade(self):
         f = self.datei("blatt.md", "## Aufgabe 1\na) x\n"); self.a("blatt", f); self.a("blind", "vorbereiten"); o = json.load(open(self.t + "/akten/testsitzung.json"))["blind"]["ordner"]; z = lambda c: (self.hook("blind", agent_type="independent-verifier", tool_name="Bash", tool_input={"command": c}) or {"hookSpecificOutput": {}})["hookSpecificOutput"].get("permissionDecision")
-        for c in ("cat /users/x/loesung.md", "cat /PRIVATE/var/x", "ls /U*/", "cat /etc/hosts", "cat /Library/x", "ls /opt/geheim/x"): self.assertEqual(z(c), "deny", c)
+        for c in ("cat </etc/hosts", "cat <~/x.md", "python3 - </PRIVATE/var/x", "cat /users/x/loesung.md", "cat /PRIVATE/var/x", "ls /U*/", "cat /etc/hosts", "cat /Library/x", "ls /opt/geheim/x"): self.assertEqual(z(c), "deny", c)
         for c in ("/usr/bin/python3 -c 'print(1)'", "/opt/homebrew/bin/pdftotext a.pdf -", "awk '/summe/' a.txt", "echo '<b>x</b>' > a.html", "python3 -c 'print(7 /100)'", "ls 2>/dev/null"): self.assertIsNone(z(c), c)
 
     def test_blind_muster_umbruch_und_schreiben(self):

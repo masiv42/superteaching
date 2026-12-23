@@ -79,6 +79,7 @@ Der Nutzen liegt eher in festen Abläufen und Vollständigkeit als in besseren E
 - Mehrere Agenten verbrauchen viel Kontingent.
 - Die Blindsperre verhindert versehentliches Nachsehen. Sie ist keine Sandbox und kein Sicherheitsschutz.
 - Referenzen für `pruefung.py` können Prüfskripte nennen. Sie laufen nur mit `PRUEFUNG_BEFEHLE=1`. Fremde Referenzen vorher lesen.
+- Abgegebener Java-Code wird beim Bewerten nur in der macOS-Sandbox ausgeführt. Ohne Sandbox startet er nicht. In einem Container lässt sich das mit `PRUEFUNG_OHNE_SANDBOX=1` erlauben.
 
 ## Tests
 

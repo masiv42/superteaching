@@ -1,9 +1,13 @@
-import glob, os, shutil, subprocess, sys, tempfile
-abgabe, test = sys.argv[1:3]; t = tempfile.mkdtemp(); q = [f for f in glob.glob(abgabe + "/src/**/*.java", recursive=True) if "test" not in os.path.basename(f).lower()]
-t = os.path.realpath(t); umg = {"PATH": os.environ.get("PATH", ""), "HOME": t, "LANG": "de_DE.UTF-8"}; heim = os.path.expanduser("~")
-# Abgegebener Code läuft ohne Netz, ohne Umgebungsvariablen und schreibt nur in seinen Ordner (macOS). Sonst nur ohne Umgebungsvariablen.
-regel = '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath "%s") (subpath "/dev"))(deny file-read-data %s)' % (t, " ".join('(subpath "%s/%s")' % (heim, x) for x in (".ssh", ".aws", ".config", ".claude", "Library/Keychains")))
-kapsel = ["sandbox-exec", "-p", regel] if shutil.which("sandbox-exec") else []
-r = subprocess.run(["javac", "-proc:none", "-encoding", "UTF-8", "-d", t] + q + [os.path.join(os.path.dirname(os.path.abspath(__file__)), "java", test + ".java")], capture_output=True, text=True, env=umg)
+import glob, os, pwd, re, shutil, subprocess, sys, tempfile
+# Führt abgegebenen Java-Code abgeschottet aus: kein Netz, keine anderen Programme, keine Apple-Events, kein Lesen im
+# Benutzerordner, Schreiben nur im eigenen Temp-Ordner, keine Umgebungsvariablen. Ohne Sandbox wird nichts ausgeführt.
+abgabe, test = sys.argv[1:3]; t = os.path.realpath(tempfile.mkdtemp()); src = os.path.realpath(abgabe) + "/src/"
+q = [f for f in glob.glob(src + "**/*.java", recursive=True) if os.path.realpath(f) == f and "test" not in os.path.basename(f).lower() and os.path.basename(f) != "Main.java"]  # keine Verknüpfungen
+umg = {"PATH": os.environ.get("PATH", ""), "HOME": t, "LANG": "de_DE.UTF-8"}
+if not shutil.which("sandbox-exec") and os.environ.get("PRUEFUNG_OHNE_SANDBOX") != "1": print("0/1 keine Sandbox vorhanden, Code nicht ausgeführt. Nur in einem Container: PRUEFUNG_OHNE_SANDBOX=1"); sys.exit()
+r = subprocess.run(["javac", "-proc:none", "-cp", t, "-sourcepath", t, "-processorpath", t, "-encoding", "UTF-8", "-d", t] + q + [os.path.join(os.path.dirname(os.path.abspath(__file__)), "java", test + ".java")], capture_output=True, text=True, env=umg, cwd=t)
 if r.returncode: print("0/1 kompiliert nicht:", r.stderr[:250]); sys.exit()
-r = subprocess.run(kapsel + ["java", "-XX:-UsePerfData", "-cp", t, test], capture_output=True, text=True, timeout=20, env=umg, cwd=t); print(r.stdout if "/" in r.stdout else "0/1 " + r.stderr[:250])
+r = subprocess.run(["java", "-XshowSettings:properties", "-version"], capture_output=True, text=True, env=umg); jdk = os.path.realpath(re.search(r"java\.home = (.+)", r.stderr)[1].strip()); java = jdk + "/bin/java"
+heim = {os.path.realpath(x) for x in (os.path.expanduser("~"), pwd.getpwuid(os.getuid()).pw_dir)}; liste = lambda l: " ".join('(subpath "%s")' % x for x in l)
+regel = '(version 1)(allow default)(deny network*)(deny appleevent-send)(deny lsopen)(deny job-creation)(deny signal)(allow signal (target self))(deny process-info*)(allow process-info* (target self))(deny mach-lookup)(deny file-map-executable (subpath "%s"))(deny process-exec*)(allow process-exec* (literal "%s"))(deny file-write*)(allow file-write* %s (literal "/dev/null"))(deny file-read* file-write* file-ioctl (regex #"^/dev/tty"))(deny file-read-data %s)(allow file-read-data %s)' % (t, java, liste([t]), liste(sorted(heim) + ["/Users", "/Volumes"]), liste([t, jdk]))
+r = subprocess.run((["sandbox-exec", "-p", regel] if shutil.which("sandbox-exec") else []) + [java, "-XX:-UsePerfData", "-Djava.awt.headless=true", "-cp", t, test], capture_output=True, text=True, timeout=25, env=umg, cwd=t); print(r.stdout if "/" in r.stdout else "0/1 " + r.stderr[:250])
