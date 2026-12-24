@@ -224,6 +224,11 @@ class Score(unittest.TestCase):
     def test_value_given_in_percent(self):
         self.assertEqual(s.check_number("0.275", {"soll": .275, "tol": .001, "betrag": False}, s.numbers_in("27,5 %"))[0], 1)
 
+    def test_fraction_copied_as_rounded_decimal(self):
+        third = {"soll": 1 / 3, "tol": .005, "betrag": False}
+        for value, answer, share in (("0.3333", "Die Käufer tragen 1/3.", 1), ("0.33", "Die Käufer tragen 1/3.", 1), ("0.3333", "Die Käufer tragen 0,4.", 0), ("0.3", "Die Käufer tragen 1/3.", 0)):
+            self.assertEqual(s.check_number(value, third, s.numbers_in(answer))[0], share, (value, answer))
+
     def test_text_values(self):
         cases = ((["0"], "0", 1), (["0"], "t = 0", 1), (["0"], "0.5", 0), (["0"], "0,5", 0), (["-2"], "−2", 1), (["-2"], "t = -2", 1), (["-2"], "-2.5", 0), (["-2"], "2", 0), (["3"], "3 Schlüsselkandidaten", 1),
                  (["Verlust"], "Verlust", 1), (["Verlust"], "ein Verlust von 300 €", 1), (["Verlust"], "kein Verlust, Gewinn", 0), (["ja"], "Ja, weil", 1), (["ja"], "nein", 0), (["B"], "Anlage B", 1), (["A"], "B statt A", 0),

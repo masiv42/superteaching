@@ -69,10 +69,10 @@ def readings(value):
     return [t] if re.fullmatch(r"[-+]?\d+(\.\d+)?", t) else [] if v is None else [repr(v)]
 
 
-def is_rounded(value, target):
+def is_rounded(value, target, digits=3):
     """Correctly rounded with at least two decimals and three significant digits."""
     m = re.fullmatch(r"-?(\d+)\.(\d{2,})", str(value).strip())
-    return bool(m) and len((m[1] + m[2]).lstrip("0")) >= 3 and abs(round(target, len(m[2])) - float(value)) < 1e-9
+    return bool(m) and len((m[1] + m[2]).lstrip("0")) >= digits and abs(round(target, len(m[2])) - float(value)) < 1e-9
 
 
 def plain(text):
@@ -170,7 +170,7 @@ def check_number(value, check, known):
     for option in options:
         option = option.lstrip("-") if check["betrag"] else option
         v = float(option)
-        if not any(abs(abs(x) * f - abs(v)) <= max(1e-6, abs(v) * 1e-4) for x in known for f in UNITS):
+        if not any(abs(abs(x) * f - abs(v)) <= max(1e-6, abs(v) * 1e-4) for x in known for f in UNITS) and not any(is_rounded(option.lstrip("-"), abs(x), 2) for x in known):
             continue
         stated = True
         if abs(v - check["soll"]) <= check["tol"] + 1e-9 or is_rounded(option, check["soll"]):
