@@ -16,6 +16,13 @@ b3047666ad206dfdacda9735f887c085  exams/k7/IMG-20250217-WA0013.jpg
 e148378ab62803ed3584c54f1c464bd4  exams/k8/IMG-20250217-WA0011.jpg
 478e3b43c519e18582831efad9431cce  exams/k8/IMG-20250217-WA0012.jpg
 3c712399fd720c4af78d622c8da5ba5e  exams/k8/modell.xlsx
+80c421c1a01ce1b5b5aeeaabb6dea129  exams/s1/IMG-20250217-WA0011.jpg
+c5adceac6db6ef662aaa3f252627b792  exams/s1/IMG-20250217-WA0012.jpg
+b6428ff85c852d04f8b421ba97441ff8  exams/s1/IMG-20250217-WA0013.jpg
+4c0db1679fc98f95ef4cb2de5c6999cc  exams/s2/scan0001.pdf
+15aee04ba6187879bff8b6290092e2b2  exams/s3/aufgaben.docx
+7b8cda372f2204e78d266232a2bbef06  exams/s3/bestellungen.xlsx
+9a3c3f769375d45a52aeef10d5037156  exams/s3/folien.pptx
 d1aacf4e1d1d7392885f7d036ebe4c2c  reference/java/P1a.java
 23def404174f7a091b766c9b47b30969  reference/java/P1b.java
 c74acc1b9fba3b1b24979fa406082162  reference/java/P1c.java
@@ -29,5 +36,9 @@ e58ce8848fe5ab36f5a980cf97cdd23d  reference/k5.json
 4f091e4c50b8ea68edfd8e07ae8e88bf  reference/k6.json
 5c1089caf8594cc823b9c751e4e0a439  reference/k7.json
 b547f231c80d18210d6354ac21606ee2  reference/k8.json
+7df6f3733966e3de36466653a45756a6  reference/pruef_csv.py
 e4f782a35f8b285ab589f059c40e3426  reference/pruef_modell.py
+76b64a20c0c437a789a74cfdc1ab3956  reference/s1.json
+ebba46df47027754c6c6f624383471f2  reference/s2.json
+15f83034dbdeb8bb2cf2d6fda4e61cc1  reference/s3.json
 587b0116be0bf7918b224cfea3804544  reference/shop.sql

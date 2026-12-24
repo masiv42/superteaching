@@ -1,0 +1,257 @@
+{
+ "titel": "Naturwissenschaft, Sprache und Daten",
+ "form": "schlecht",
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Beschleunigung in m/s²",
+     "soll": 2.367709,
+     "tol": 0.02,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Dauer in s",
+     "soll": 1.838149,
+     "tol": 0.02,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Endgeschwindigkeit in m/s",
+     "soll": 4.352203,
+     "tol": 0.03,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Gesamtwiderstand in Ohm",
+     "soll": 20.0,
+     "tol": 0.05,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Gesamtstrom in A",
+     "soll": 1.2,
+     "tol": 0.01,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Strom durch R2 in A",
+     "soll": 0.72,
+     "tol": 0.01,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1c",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "größte Beschleunigung in m/s² (Betrag, positiv)",
+     "soll": 6.0,
+     "tol": 0.05,
+     "betrag": true
+    },
+    {
+     "typ": "zahl",
+     "frage": "gesamter Weg in m",
+     "soll": 108.0,
+     "tol": 0.5,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "mittlere Geschwindigkeit in m/s",
+     "soll": 9.0,
+     "tol": 0.05,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "2a",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "kriterium",
+     "frage": "Richtige Gleichung: C3H8 + 5 O2 → 3 CO2 + 4 H2O",
+     "luecke": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Masse CO2 in g",
+     "soll": 66.0,
+     "tol": 0.3,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Volumen Sauerstoff in L",
+     "soll": 60.0,
+     "tol": 0.3,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "2b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "pH-Wert der Mischung",
+     "soll": 11.09691,
+     "tol": 0.02,
+     "betrag": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Erkennt, dass Hydroxid im Überschuss ist (0,5 mmol in 400 mL)",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "2c",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "kriterium",
+     "frage": "Sagt ausdrücklich, dass Anlage 2 oder die Bildungsenthalpien fehlen",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Gibt den Rechenweg an: Summe der Bildungsenthalpien der Produkte minus Summe der Edukte, mit den stöchiometrischen Faktoren",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "3a",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Lücke 1",
+     "soll": [
+      "had already started"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "Lücke 2",
+     "soll": [
+      "would have come"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "Lücke 3",
+     "soll": [
+      "has worked"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "Lücke 4",
+     "soll": [
+      "be finished"
+     ]
+    }
+   ]
+  },
+  {
+   "marke": "3b",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Satz im Passiv",
+     "soll": [
+      "My bike was stolen yesterday"
+     ]
+    }
+   ]
+  },
+  {
+   "marke": "4a",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Einstellungsquote Männer Technik als Zahl zwischen 0 und 1",
+     "soll": 0.6,
+     "tol": 0.002,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Einstellungsquote Frauen Technik als Zahl zwischen 0 und 1",
+     "soll": 0.65,
+     "tol": 0.002,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Einstellungsquote Männer Verwaltung als Zahl zwischen 0 und 1",
+     "soll": 0.15,
+     "tol": 0.002,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Einstellungsquote Frauen Verwaltung als Zahl zwischen 0 und 1",
+     "soll": 0.2,
+     "tol": 0.002,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Einstellungsquote Männer insgesamt als Zahl zwischen 0 und 1",
+     "soll": 0.51,
+     "tol": 0.002,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Einstellungsquote Frauen insgesamt als Zahl zwischen 0 und 1",
+     "soll": 0.29,
+     "tol": 0.002,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "4b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "kriterium",
+     "frage": "Beide Behauptungen sind falsch: Je Abteilung liegen die Frauen vorn, insgesamt die Männer",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Erklärt es damit, dass sich Frauen vor allem in der Verwaltung mit niedriger Quote bewerben (Simpson-Paradoxon oder unterschiedliche Gewichte)",
+     "luecke": false
+    }
+   ]
+  }
+ ]
+}

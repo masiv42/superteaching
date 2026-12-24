@@ -1,0 +1,180 @@
+{
+ "titel": "Finanzmathematik und Datenauswertung",
+ "form": "dateien",
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Monatsrate in €",
+     "soll": 1763.248078,
+     "tol": 0.02,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Restschuld nach fünf Jahren in €",
+     "soll": 174976.510396,
+     "tol": 3,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1b",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "effektiver Jahreszins in Prozent",
+     "soll": 3.970473,
+     "tol": 0.006,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1c",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "weitere Monate bis zur Tilgung",
+     "soll": 104.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "gesparte Zinsen in €",
+     "soll": 8791.834866,
+     "tol": 15,
+     "betrag": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Erkennt, dass der Zinssatz laut Nachtrag auf Folie 3 auf 3,9 % geändert ist, und rechnet damit",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "2a",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Anzahl der Bestellungen, die zählen",
+     "soll": 51.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "gesamter Umsatz in €",
+     "soll": 58924.788148,
+     "tol": 0.06,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "2b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Region mit dem höchsten Umsatz",
+     "soll": [
+      "Ost"
+     ]
+    },
+    {
+     "typ": "zahl",
+     "frage": "Anteil dieser Region als Zahl zwischen 0 und 1",
+     "soll": 0.297177,
+     "tol": 0.001,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "2c",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "datei",
+     "frage": "umsatz.csv im verlangten Format",
+     "skript": "pruef_csv.py"
+    }
+   ]
+  },
+  {
+   "marke": "3a",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Fixkosten in €",
+     "soll": 18000.0,
+     "tol": 200,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "variable Stückkosten in €",
+     "soll": 30.0,
+     "tol": 0.3,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Preis je Stück in €",
+     "soll": 55.0,
+     "tol": 0.3,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Gewinnschwelle in Stück",
+     "soll": 720.0,
+     "tol": 8,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "3b",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Sicherheitsabstand in Prozent",
+     "soll": 20.0,
+     "tol": 0.6,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "3c",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Veränderung des Gewinns in €",
+     "soll": 1600.0,
+     "tol": 60,
+     "betrag": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Nennt mindestens zwei Gründe gegen die Annahme, etwa Preisdruck bei bestehenden Kunden, Verdrängung besserer Aufträge oder zusätzliche Fixkosten",
+     "luecke": false
+    }
+   ]
+  }
+ ]
+}

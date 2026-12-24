@@ -187,6 +187,14 @@ class Run(unittest.TestCase):
         self.assertEqual(call["advisor_off"], "1")
         self.assertFalse(os.path.exists(call["cwd"]))
 
+    def test_office_files_are_named_not_attached(self):
+        self.go("--exams", "s3", "--model", "haiku", "--yes")
+        prompt = self.calls(grading=False)[0]["args"][1]
+        self.assertNotIn("@", prompt)
+        for name in ("aufgaben.docx", "bestellungen.xlsx", "folien.pptx"):
+            self.assertIn(name, prompt)
+        self.assertEqual(self.saved("s3", "score.json")["max"], 60)
+
     def test_system_must_be_installed(self):
         env = os.environ.get("CLAUDE_CONFIG_DIR")
         os.environ["CLAUDE_CONFIG_DIR"] = self.t

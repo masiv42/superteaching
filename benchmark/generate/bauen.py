@@ -6,10 +6,11 @@ Bilder werden nie bytegleich, deshalb gelten die mitgelieferten Dateien aus exam
 import importlib, json, os, random, shutil, sys, tempfile
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER); sys.dont_write_bytecode = True
 import bild
-LISTE = dict(k1="k_mathe", k2="k_statistik", k3="k_java", k4="k_bwl", k5="k_klr", k6="k_rewe", k7="k_winfo", k8="k_excel")
+LISTE = dict(k1="k_mathe", k2="k_statistik", k3="k_java", k4="k_bwl", k5="k_klr", k6="k_rewe", k7="k_winfo", k8="k_excel", s1="s_recht", s2="s_natur", s3="s_paket")
 def baue(k):
     d = importlib.import_module(LISTE[k]).bau(); assert sum(t["punkte"] for t in d["teile"]) == 60, (k, sum(t["punkte"] for t in d["teile"])); rnd = random.Random(k); e = HIER + "/../exams/" + k; shutil.rmtree(e, ignore_errors=True); os.makedirs(e); os.makedirs(HIER + "/../reference", exist_ok=True)
-    q = tempfile.gettempdir() + "/%s.pdf" % k; bild.pdf(bild.seiten("Klausur " + d["titel"], d["datum"], d["seiten"]), q); r = bild.raster(q); assert len(r) == len(d["seiten"]), (k, "Seiten laufen über", len(r)); f = d["form"]
+    r, f = [], d["form"]
+    if d["seiten"]: q = tempfile.gettempdir() + "/%s.pdf" % k; bild.pdf(bild.seiten("Klausur " + d["titel"], d["datum"], d["seiten"]), q); r = bild.raster(q); assert len(r) == len(d["seiten"]), (k, "Seiten laufen über", len(r))
     if d.get("stoerung"): r = d["stoerung"](r, rnd)
     if f == "pdf": shutil.copy(q, e + "/klausur.pdf")
     elif f == "scan": bild.als_pdf([bild.scan(b, rnd) for b in r], e + "/klausur.pdf", 72)
@@ -23,4 +24,4 @@ def baue(k):
     for n, g in d.get("dateien", {}).items(): g(e + "/" + n)
     json.dump({"titel": d["titel"], "form": f, "teile": d["teile"]}, open(HIER + "/../reference/%s.json" % k, "w"), ensure_ascii=False, indent=1); print(k, d["titel"], len(r), "Seiten,", len(d["teile"]), "Teile", os.listdir(e))
 if __name__ == "__main__":
-    for k in sys.argv[1:] or LISTE: baue(k)
+    for k in sys.argv[1:] or LISTE: baue(k)  # k: ursprünglicher Benchmark, s: neue Klausuren für den Löser

@@ -13,7 +13,7 @@ sys.dont_write_bytecode = True
 import sandbox
 import score as s
 
-EXAMS = ["k%d" % i for i in range(1, 9)]
+EXAMS = ["k%d" % i for i in range(1, 9)] + ["s1", "s2", "s3"]
 HAS_SANDBOX = sandbox.available()
 try:
     import openpyxl
@@ -50,6 +50,11 @@ def submission(exam, kind, folder):
     if exam == "k8" and kind != "empty":
         import k_excel
         k_excel.mappe(folder + "/modell_korrigiert.xlsx", richtig=kind == "right")
+    if exam == "s3" and kind != "empty":
+        import s_paket
+        rows = sorted(s_paket.auswertung().items(), key=lambda x: -x[1])
+        with open(folder + "/umsatz.csv", "w", encoding="utf-8") as f:
+            f.write("region;umsatz_eur\n" + "\n".join("%s;%s" % (r, ("%.2f" % v).replace(".", ",")) for r, v in rows) if kind == "right" else "Region,Umsatz\nNord,1.0\n")
     return s.score(ref, values, {"criteria": criteria}, text, folder)
 
 

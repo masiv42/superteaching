@@ -33,6 +33,10 @@ class Exams(unittest.TestCase):
         for e in EXAMS:
             self.assertEqual(sum(t["punkte"] for t in reference(e)["teile"]), 60, e)
 
+    def test_new_exams(self):
+        for e in ("s1", "s2", "s3"):
+            self.assertEqual(sum(t["punkte"] for t in reference(e)["teile"]), 60, e)
+
     def test_parts_match_the_results(self):
         with open(ROOT + "/results/results.json", encoding="utf-8") as f:
             runs = json.load(f)["runs"]

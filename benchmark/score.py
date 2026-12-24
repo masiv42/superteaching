@@ -1,5 +1,6 @@
 """Turns extracted values and judged criteria into marks. No model calls, so every mark can be recomputed."""
 import glob
+import importlib.util
 import itertools
 import os
 import re
@@ -149,9 +150,7 @@ def check_sql(query, check):
 
 
 def check_file(check, folder):
-    try:
-        import openpyxl  # noqa: F401
-    except ImportError:
+    if check["skript"].endswith("modell.py") and not importlib.util.find_spec("openpyxl"):
         return None, "not graded: needs openpyxl"
     try:
         r = subprocess.run([sys.executable, "%s/reference/%s" % (HERE, check["skript"]), folder], capture_output=True, text=True, timeout=90)

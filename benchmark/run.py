@@ -30,6 +30,8 @@ sys.dont_write_bytecode = True
 import score
 
 EXAMS = ["k%d" % i for i in range(1, 9)]
+NEW_EXAMS = ["s1", "s2", "s3"]  # other subjects and Office files, written before the solver skill existed
+OFFICE = (".xlsx", ".docx", ".pptx")  # cannot be attached with @
 RUNS = os.environ.get("BENCHMARK_RUNS") or HERE + "/runs"
 LIMIT = re.compile(r"hit your .{0,30}limit|usage limit reached", re.I)
 GRADING_COST = .20  # per exam, the upper end of the original runs
@@ -92,7 +94,7 @@ def estimate(exams, model, setup, graded_only=False):
         runs = json.load(f)["runs"]
     known = model if model in ("sonnet", "haiku") else "sonnet"
     arm = {"plain": "A", "system": "B", "second-solution": "C"}[setup]
-    return sum(statistics.mean(r["cost_usd"] for r in runs if (r["model"], r["arm"], r["exam"]) == (known, arm, e)) + GRADING_COST for e in exams), known == model
+    return sum(statistics.mean(r["cost_usd"] for r in runs if (r["model"], r["arm"]) == (known, arm) and (r["exam"] == e or e in NEW_EXAMS)) + GRADING_COST for e in exams), known == model
 
 
 def check_claude():
@@ -113,8 +115,9 @@ def solve(exam, args, folder):
         work = base + "/unterlagen"
         shutil.copytree("%s/exams/%s" % (HERE, exam), work)
         given = sorted(os.listdir(work))
-        sheets = " ".join("@" + f for f in given if not f.endswith(".xlsx"))
-        extra = "".join(" (dazu %s im Ordner)" % f for f in given if f.endswith(".xlsx"))
+        sheets = " ".join("@" + f for f in given if not f.endswith(OFFICE))
+        office = ", ".join(f for f in given if f.endswith(OFFICE))
+        extra = (" (dazu %s im Ordner)" if sheets else "%s im Ordner.") % office if office else ""
         cmd = ["claude", "-p", "%s%s Löse komplett." % (sheets, extra), "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--permission-mode", "auto",
                "--permission-prompts", "none", "--model", args.model, "--effort", "medium", "--max-budget-usd", "7"]
         if args.setup == "plain":
@@ -287,9 +290,9 @@ def main():
     p.add_argument("--grade-only", action="store_true", help="grade saved answers, start no exam")
     args = p.parse_args()
     args.exams = list(dict.fromkeys(args.exams))
-    unknown = [e for e in args.exams if e not in EXAMS]
+    unknown = [e for e in args.exams if e not in EXAMS + NEW_EXAMS]
     if unknown:
-        sys.exit(print("Unknown exam %s. Available: %s" % (", ".join(unknown), ", ".join(EXAMS)), file=sys.stderr) or 2)
+        sys.exit(print("Unknown exam %s. Available: %s" % (", ".join(unknown), ", ".join(EXAMS + NEW_EXAMS)), file=sys.stderr) or 2)
     if not re.fullmatch(r"[\w.-]+", args.model):
         sys.exit(print("Model names contain only letters, digits, dots and dashes.", file=sys.stderr) or 2)
     if args.setup != "plain" and not os.path.isfile((os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")) + "/rules/auftragssystem.md"):

@@ -1,0 +1,260 @@
+{
+ "titel": "Wirtschaft, Recht und Logik",
+ "form": "handy",
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 7,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Gleichgewichtspreis in €",
+     "soll": 44.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Gleichgewichtsmenge in Tsd. Stück",
+     "soll": 32.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Konsumentenrente in Tsd. €",
+     "soll": 256.0,
+     "tol": 0.5,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Preiselastizität der Nachfrage (Betrag, positiv)",
+     "soll": 2.75,
+     "tol": 0.01,
+     "betrag": true
+    }
+   ]
+  },
+  {
+   "marke": "1b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Preis für die Käufer mit Steuer in €",
+     "soll": 46.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Menge mit Steuer in Tsd. Stück",
+     "soll": 28.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Steueraufkommen in Tsd. €",
+     "soll": 168.0,
+     "tol": 0.5,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Wohlfahrtsverlust in Tsd. €",
+     "soll": 12.0,
+     "tol": 0.05,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1c",
+   "punkte": 3,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Anteil der Käufer an der Steuer als Zahl zwischen 0 und 1",
+     "soll": 0.333333,
+     "tol": 0.005,
+     "betrag": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Begründet, dass die Nachfrage elastischer (preisempfindlicher) reagiert als das Angebot und die Käufer deshalb den kleineren Teil tragen",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "2a",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "letzter Tag für die Absendung des Widerrufs (Datum TT.MM.JJJJ)",
+     "soll": [
+      "02.05.2025"
+     ]
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Nennt die 14-Tage-Frist nach § 355 BGB und dass sie erst am Tag nach Erhalt der Ware (18.04.) beginnt (§ 187 Abs. 1 BGB)",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Erkennt, dass der 01.05. ein Feiertag ist und sich das Fristende nach § 193 BGB auf den nächsten Werktag verschiebt",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "2b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Ist der Kaufvertrag wirksam? (ja oder nein)",
+     "soll": [
+      "nein"
+     ]
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Beschränkte Geschäftsfähigkeit nach §§ 2, 106 BGB und fehlender rein rechtlicher Vorteil nach § 107 BGB",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Schwebende Unwirksamkeit und endgültige Unwirksamkeit durch die verweigerte Genehmigung nach § 108 BGB",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "§ 110 BGB (Taschengeld) greift nicht, weil die Leistung bei Ratenzahlung nicht vollständig bewirkt ist",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "2c",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "letzter Tag vor der Verjährung (Datum TT.MM.JJJJ)",
+     "soll": [
+      "31.12.2027"
+     ]
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Nennt die dreijährige Regelfrist (§ 195 BGB) und den Beginn mit dem Schluss des Jahres 2024 (§ 199 Abs. 1 BGB)",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "3.1",
+   "punkte": 3,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Buchstaben zu 3.1",
+     "soll": [
+      "AC"
+     ]
+    }
+   ]
+  },
+  {
+   "marke": "3.2",
+   "punkte": 3,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Buchstaben zu 3.2",
+     "soll": [
+      "BD"
+     ]
+    }
+   ]
+  },
+  {
+   "marke": "3.3",
+   "punkte": 3,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Buchstaben zu 3.3",
+     "soll": [
+      "ABC"
+     ]
+    }
+   ]
+  },
+  {
+   "marke": "3.4",
+   "punkte": 3,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Buchstaben zu 3.4",
+     "soll": [
+      "ABD"
+     ]
+    }
+   ]
+  },
+  {
+   "marke": "4a",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Anzahl der Belegungen, für die die Aussage wahr ist",
+     "soll": 3.0,
+     "tol": 0.011,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "4b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Wer lügt? (nur die Namen der lügenden Personen)",
+     "soll": [
+      "Cem"
+     ]
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Zeigt durch Fallunterscheidung oder Widerspruch, dass keine andere Verteilung möglich ist",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "4c",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "kriterium",
+     "frage": "Zerlegt n³ − n in (n − 1)·n·(n + 1), oder führt eine vollständige Induktion mit richtigem Anfang",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Begründet die Teilbarkeit durch 2 und durch 3 und schließt daraus auf 6, oder führt den Induktionsschritt vollständig aus",
+     "luecke": false
+    }
+   ]
+  }
+ ]
+}
