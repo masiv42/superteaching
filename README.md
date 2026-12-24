@@ -21,11 +21,13 @@ The test: eight self-made university exams, given as phone photos, bad scans and
 
 If you run your own agent team: measure it against the plain model first, and check which models really took part.
 
-## What survived: an exam trainer
+## What it became: a solver without a team
 
-The part I recommend is small. It takes a real task from your past papers, explains only what the next step needs, and brings topics back until your exam date.
+So I turned it around: one skill, two scripts, no extra agents. Put photos, scans, PDFs, Word, PowerPoint or Excel files in a folder, open Claude Code there and write `solve this`.
 
-![Demo: a real study session on break-even analysis, shortened](assets/demo.gif)
+- **It reads everything first.** A script straightens dark, crooked phone photos, reads all file types and lists every part with its points. It says when the points don't add up, when an appendix is missing, and where someone corrected a value by hand.
+- **It checks before it says "done".** A second script compares the answer with that list and recalculates the key numbers.
+- **It just answers.** Full solution by default. `Only the results`, `explain this`, `check my solution` and `edit the file` work too.
 
 In Claude Code 2.1.275 or later:
 
@@ -40,7 +42,13 @@ Older versions need two steps:
 /plugin install superteaching@superteaching
 ```
 
-Put past papers, mock exams or exercise sheets in a folder, open Claude Code there and write `teach me break-even, I've never been to a lecture` or `what should I study today?`. It answers in your language and keeps your progress in `~/study-progress.json`. Without past papers it writes tasks in exam style and says so.
+Straightening photos and reading text in images needs macOS with the Xcode command line tools, PDF needs `poppler`. Without them Claude looks at the original pages directly.
+
+### Prefer to practise?
+
+The exam trainer is a separate skill and only starts when you ask for it: `teach me break-even, I've never been to a lecture` or `what should I study today?`. It takes a real task from your past papers, explains only what the next step needs, and brings topics back until your exam date. Progress is kept in `~/study-progress.json`.
+
+![Demo: a real study session on break-even analysis, shortened](assets/demo.gif)
 
 Whether people learn more with it is not measured. If you try it, [tell me how it went](https://github.com/masiv42/superteaching/issues).
 
@@ -60,10 +68,10 @@ With Claude Code installed and logged in, this only prints the estimated cost. A
 - One run per exam with Sonnet, three with Haiku. Differences of a few marks can be chance.
 - Opus was not tested as the main model.
 - Sonnet had almost no room to improve here. On harder tasks a team might still pay off.
-- The trainer does not help during a running exam where AI is not allowed, and it does not hide AI use. Its answers can be wrong.
+- It does not help during a running exam where AI is not allowed, and it does not hide AI use. Answers can be wrong.
 
 ## The 17-agent system
 
-It is in `claude/`, in German: 17 agents, 15 skills, a task ledger with a completion gate and blind second solutions. It adds rules to `~/.claude` that apply to every session, so read the [German page](README.de.md) before installing. For studying, the plugin is enough.
+It is in `claude/`, in German: 17 agents, 16 skills, a task ledger with a completion gate and blind second solutions. It adds rules to `~/.claude` that apply to every session, so read the [German page](README.de.md) before installing. For solving and studying, the plugin is enough.
 
 Issues and pull requests are welcome in English or German. Most of the code and text here was written with Claude Code. Private project, not affiliated with Anthropic. [MIT License](LICENSE).

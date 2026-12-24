@@ -1,4 +1,5 @@
 """Table and chart show the published numbers and nothing else."""
+import json
 import os
 import re
 import subprocess
@@ -41,6 +42,28 @@ class Report(unittest.TestCase):
         for number in ("478.6", "445.0", "440.7", "469.6", "$1.62", "$2.95", "$6.75", "$0.18", "$0.29", "$1.60"):
             self.assertTrue(any(number in t for t in texts[0]), number)
         self.assertEqual(source.count("<rect"), 9)  # one tick per Haiku run
+
+    def test_own_runs_can_be_summarised(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as t:
+            for n, (plain, solver) in enumerate(((40, 50), (44, 52)), 1):
+                for setup, marks in (("plain", plain), ("solver", solver)):
+                    for exam in ("s1", "s2"):
+                        folder = "%s/r%d/%s-haiku/%s" % (t, n, setup, exam)
+                        os.makedirs(folder)
+                        with open(folder + "/run.json", "w") as f:
+                            json.dump({"exam": exam, "model": "haiku", "setup": setup, "status": "ok", "cost_usd": .1, "seconds": 60, "tokens": 5, "models": ["claude-haiku-5-5"], "agents": 0, "skills": [], "intake_runs": 1, "check_runs": 2, "looked_at_reference": False, "error": ""}, f)
+                        with open(folder + "/score.json", "w") as f:
+                            json.dump({"marks": marks, "max": 60, "grading_cost_usd": .05, "parts": [{"id": "1a", "marks": marks, "max": 60, "issues": ["x: expected 1, got 2"], "not_graded": False}], "extracted": {"1a.0": "geheim"}}, f)
+            rows = report.collect([t + "/r1", t + "/r2"])
+            self.assertEqual(len(rows), 8)
+            self.assertNotIn("geheim", json.dumps(rows))
+            out = report.own_table(rows)
+            self.assertIn("| Claude Haiku, mean of 2 runs | 84.0 of 120 | 102.0 of 120 |", out)
+            self.assertIn("| Cost per run | $0.20 | $0.20 |", out)
+            os.remove(t + "/r2/solver-haiku/s2/score.json")
+            with self.assertRaises(SystemExit):  # never average over different exams
+                report.own_table(report.collect([t + "/r1", t + "/r2"]))
 
     def test_table(self):
         out = subprocess.run([sys.executable, ROOT + "/report.py"], capture_output=True, text=True, check=True).stdout

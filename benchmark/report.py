@@ -3,7 +3,9 @@
 
   python3 benchmark/report.py          print the table
   python3 benchmark/report.py --svg    also redraw assets/benchmark-light.svg and -dark.svg
+  python3 benchmark/report.py --runs FOLDER...   compare the setups of your own runs, one folder per round
 """
+import glob
 import json
 import os
 import statistics
@@ -42,6 +44,35 @@ def table(rows):
         group = [r for r in rows if r["model"] == model]
         out.append("| %s | %s |" % (group_name(group[0]), " | ".join("%.1f" % r["marks_mean"] for r in group)))
         out.append("| Cost per run | %s |" % " | ".join("$%.2f" % r["cost_mean"] for r in group))
+    return "\n".join(out)
+
+
+SETUPS = {"plain": "Claude alone", "solver": "+ solve skill", "system": "+ 17-agent system", "second-solution": "+ second solution"}
+
+
+def collect(folders):
+    """Numbers of finished runs, without answers."""
+    rows = []
+    for n, folder in enumerate(folders, 1):
+        for path in sorted(glob.glob(folder + "/*/*/score.json")):
+            with open(path, encoding="utf-8") as f, open(os.path.join(os.path.dirname(path), "run.json"), encoding="utf-8") as g:
+                s, r = json.load(f), json.load(g)
+            rows.append({"round": n, **{k: r.get(k) for k in ("exam", "model", "setup", "seconds", "cost_usd", "tokens", "models", "agents", "skills", "intake_runs", "check_runs", "looked_at_reference")},
+                         "marks": s["marks"], "max": s["max"], "grading_cost_usd": s.get("grading_cost_usd"), "parts": [{"id": p["id"], "marks": p["marks"], "max": p["max"]} for p in s["parts"]]})
+    return rows
+
+
+def own_table(rows):
+    setups = [s for s in SETUPS if any(r["setup"] == s for r in rows)]
+    out = ["| Marks | " + " | ".join(SETUPS[s] for s in setups) + " |", "|---|" + "---:|" * len(setups)]
+    for model in sorted({r["model"] for r in rows}, reverse=True):
+        rounds = sorted({r["round"] for r in rows if r["model"] == model})
+        chosen = {(s, n): [r for r in rows if (r["model"], r["setup"], r["round"]) == (model, s, n)] for s in setups for n in rounds}
+        if len({tuple(sorted((r["exam"], r["max"]) for r in c)) for c in chosen.values()}) != 1:
+            sys.exit("Not comparable yet: %s did not finish the same exams in every setup and round" % model)
+        mean = lambda s, key: statistics.mean(sum(r[key] for r in chosen[s, n]) for n in rounds)
+        out.append("| %s | %s |" % (group_name({"model": model, "rounds": len(rounds)}), " | ".join("%.1f of %d" % (mean(s, "marks"), mean(s, "max")) for s in setups)))
+        out.append("| Cost per run | %s |" % " | ".join("$%.2f" % mean(s, "cost_usd") for s in setups))
     return "\n".join(out)
 
 
@@ -90,6 +121,8 @@ def chart(rows, mode):
 
 
 if __name__ == "__main__":
+    if "--runs" in sys.argv:
+        sys.exit(print(own_table(collect(sys.argv[sys.argv.index("--runs") + 1:]))))
     rows = summary(load())
     print(table(rows))
     if "--svg" in sys.argv:
