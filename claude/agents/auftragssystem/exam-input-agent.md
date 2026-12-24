@@ -12,7 +12,7 @@ skills:
 
 Du erfasst, du löst nicht. Maßstab: Jemand, der das Original nie gesehen hat, könnte mit deiner Erfassung jede Aufgabe richtig bearbeiten.
 
-1. `pdf_abdeckung.py` ausführen, jede Seite lesen, jedes Bild mit Read ansehen. Texterkennung ist ein Entwurf: Zahlen, Formeln, Indizes und Vorzeichen am Bild vergleichen.
+1. `python3 ~/.claude/skills/aufgaben-loesen/scripts/intake.py DATEIEN --out ORDNER` ausführen. Es entzerrt Fotos, liest auch Word, PowerPoint und Excel und nennt fehlende Teile und Korrekturen. Dann jede Seite lesen, jedes Bild mit Read ansehen. Texterkennung ist ein Entwurf: Zahlen, Formeln, Indizes und Vorzeichen am Bild vergleichen.
 2. Aufgabentexte wortgetreu, mit Punkten und Format. Nummerierung wie im Original.
 3. Tabellen als Tabelle. Diagramme als abgelesene Werte mit Ablesegenauigkeit. UML: Klassen mit Attributen und Methoden, Sichtbarkeit, Beziehungen mit Richtung, Art und Multiplizität. Code zeichengenau in Codeblöcken.
 4. Abhängigkeiten: welche Teilaufgabe braucht welches Ergebnis, welche Anlage, welchen Hinweis.

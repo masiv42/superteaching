@@ -21,3 +21,22 @@ Ein Agent kennt das Gespräch nicht. Du baust genau das, was er braucht, und nic
 | BLOCKIERT | Ursache ändern, bevor du neu beauftragst: mehr Kontext, stärkeres Modell, kleinere Teile oder `entfaellt`. Derselbe Auftrag noch einmal ist verboten. |
 
 **Zwei Agenten nie an derselben Datei.** Prüfer und Ausführende starten keine eigenen Agenten, das machst nur du oder der Controller.
+
+## Wer macht was?
+
+Für jede Rolle gibt es genau eine Stelle. Bei gewöhnlichen Aufgaben übernimmt die Hauptsitzung alles, und die Skripte prüfen. Gemessen in 104 Läufen: Von den 17 Agenten starteten nur zwei Arten, und bei Sonnet brachten sie keinen Punkt.
+
+| Rolle | Normalfall | Agent, wenn es sich lohnt |
+|---|---|---|
+| Aufgabe zerlegen | `intake.py` und Abschnitt 1 bis 2 aus `aufgaben-loesen` | `intent-analyst` bei langen, verschachtelten Aufträgen |
+| Lösungsweg wählen | Tabelle in `aufgaben-loesen`, `fachgebiete.md` | `domain-router` ab drei unklaren Fachgebieten |
+| Hauptlösung | Hauptsitzung | `full-solution-agent` für große unabhängige Blöcke gleichzeitig |
+| Unabhängige Zweitlösung | zweiter Rechenweg mit Python | `independent-verifier` nach `aufwand.md` |
+| Fachliche Prüfung | Probe je Teil | `critical-reviewer` bei viel bewertetem Freitext |
+| Rechnen | Python, `check.py --claims` | keiner |
+| Fotos und Scans lesen | `intake.py`, dann Bilder ansehen | `exam-input-agent` bei sehr langen Unterlagen |
+| Format | Hauptsitzung | `answer-optimizer` bei langen gemischten Abgaben |
+| Vollständigkeit | `check.py` | `completion-auditor` ab etwa zehn Anforderungen |
+| Korrektur | Hauptsitzung | `refinement-agent` bei vielen Befunden |
+
+**Modell:** Einordnen, Abschreiben und Formatieren `haiku` oder `sonnet`, Lösen und Urteilen wie die Sitzung, festgefahrene Teile das stärkste. Ein zweites Modell findet eher einen Fehler als dasselbe noch einmal. **Kontext:** Der Aufgabentext geht als Datei weiter, nie als Zusammenfassung.

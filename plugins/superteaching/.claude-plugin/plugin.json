@@ -1,10 +1,20 @@
 {
   "name": "superteaching",
-  "version": "0.1.0",
-  "description": "Exam trainer: starts with a real task, explains only what the next step needs, and schedules reviews until your exam date.",
-  "author": { "name": "masiv42" },
+  "version": "0.3.0",
+  "description": "Task solver for any subject: reads photos, scans, PDF, Word, PowerPoint and Excel completely, solves every part, recalculates the numbers. Includes a separate practice-first exam trainer.",
+  "author": {
+    "name": "masiv42"
+  },
   "homepage": "https://github.com/masiv42/superteaching",
   "repository": "https://github.com/masiv42/superteaching",
   "license": "MIT",
-  "keywords": ["study", "exam", "learning", "tutor", "spaced-repetition"]
+  "keywords": [
+    "homework",
+    "solver",
+    "exam",
+    "math",
+    "study",
+    "ocr",
+    "tutor"
+  ]
 }

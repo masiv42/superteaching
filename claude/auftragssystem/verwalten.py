@@ -18,7 +18,7 @@ AGENTEN = ["master-orchestrator", "intent-analyst", "prompt-architect", "solutio
            "exam-input-agent", "full-solution-agent", "answer-optimizer"]
 SKILLS = ["universal-task-completion", "deep-document-analysis", "academic-problem-solving", "mathematical-reasoning",
           "business-analysis", "excel-execution", "coding-and-debugging", "research-and-verification",
-          "writing-and-document-creation", "refusal-analysis-and-recovery", "quality-review", "output-completion", "exam-simulation", "exam-mode", "lernmodus"]
+          "writing-and-document-creation", "refusal-analysis-and-recovery", "quality-review", "output-completion", "exam-simulation", "exam-mode", "lernmodus", "aufgaben-loesen"]
 TEILE = ["rules/auftragssystem.md", "agents/auftragssystem"] + ["skills/" + s for s in SKILLS] + ["venvs/auftragssystem", "auftragssystem"]
 SETTINGS = os.path.join(C, "settings.json")
 

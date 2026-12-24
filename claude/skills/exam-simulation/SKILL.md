@@ -1,6 +1,6 @@
 ---
 name: exam-simulation
-description: "Nutzen bei ganzen Aufgabenblättern mit mehreren Aufgaben, Probeklausuren und Prüfungssimulationen, zum Lösen, Üben oder Testen des Agententeams."
+description: "Nutzen für Prüfungssimulationen: Probeklausur erstellen, selbst schreiben lassen und bewerten, oder das Agententeam testen. Ein vorhandenes Blatt nur lösen: aufgaben-loesen."
 argument-hint: "[testen|üben|bearbeiten] [Fach oder Datei]"
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/pruefung.py *) Bash(python3 ~/.claude/skills/universal-task-completion/scripts/akte.py *)
 ---

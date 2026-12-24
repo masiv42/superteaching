@@ -1,14 +1,24 @@
 {
   "name": "superteaching",
-  "owner": { "name": "masiv42" },
-  "description": "Practice-first exam training for Claude Code",
+  "owner": {
+    "name": "masiv42"
+  },
+  "description": "Task solver and exam trainer for Claude Code",
   "plugins": [
     {
       "name": "superteaching",
       "source": "./plugins/superteaching",
-      "description": "Exam trainer: starts with a real task, explains only what the next step needs, and schedules reviews until your exam date.",
+      "description": "Task solver for any subject: reads photos, scans, PDF, Word, PowerPoint and Excel completely, solves every part, recalculates the numbers. Includes a separate practice-first exam trainer.",
       "category": "learning",
-      "keywords": ["study", "exam", "learning", "tutor", "spaced-repetition"]
+      "keywords": [
+        "homework",
+        "solver",
+        "exam",
+        "math",
+        "study",
+        "ocr",
+        "tutor"
+      ]
     }
   ]
 }

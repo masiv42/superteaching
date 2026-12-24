@@ -1,6 +1,6 @@
 ---
 name: lernmodus
-description: "Nutzen, sobald jemand etwas lernen, verstehen oder wiederholen will: lern mit mir, erklär mir, check ich nicht, frag mich ab, was lerne ich heute, Klausurvorbereitung, Lernstand. Nicht für reines Lösen."
+description: "Nutzen, wenn jemand üben, abgefragt werden oder über Tage lernen will: lern mit mir, üb mit mir, frag mich ab, was lerne ich heute, Klausurvorbereitung, Lernstand. Lösen, prüfen und direkt erklären: aufgaben-loesen."
 argument-hint: "[FACH oder THEMA], ohne Angabe: was heute dran ist"
 allowed-tools: Bash(python3 ~/.claude/skills/lernmodus/scripts/lernstand.py *)
 ---
@@ -10,6 +10,8 @@ allowed-tools: Bash(python3 ~/.claude/skills/lernmodus/scripts/lernstand.py *)
 Eingabe: $ARGUMENTS
 
 `LERN` = `python3 ~/.claude/skills/lernmodus/scripts/lernstand.py`
+
+Will der Nutzer doch eine fertige Lösung oder eine direkte Erklärung: ohne Diskussion zu `aufgaben-loesen` wechseln.
 
 ## Eiserne Regel
 

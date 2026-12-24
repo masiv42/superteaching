@@ -1,6 +1,6 @@
 ---
 name: exam-mode
-description: "Nutzen bei Prüfungsunterlagen: Altklausur, Probeklausur vom Prof, abgeschlossene Klausur, Take-Home, Portfolio, „lös die Klausur“, „kontrollier meine Klausur“, „was war falsch“. Für selbst erzeugte Übungsblätter genügt exam-simulation."
+description: "Nutzen bei Take-Home, Portfolio, Anzeichen für eine noch offene Prüfung, „kontrollier meine Klausur“, „was war falsch“ und Nachbereitung. Eine Altklausur oder ein Übungsblatt einfach lösen: aufgaben-loesen."
 argument-hint: "bearbeiten|analysieren|kontrollieren|nachbereitung DATEI oder simulation FACH"
 allowed-tools: Bash(python3 ~/.claude/skills/universal-task-completion/scripts/akte.py *) Bash(python3 ~/.claude/skills/exam-simulation/scripts/pruefung.py *) Bash(python3 ~/.claude/skills/deep-document-analysis/scripts/pdf_abdeckung.py *)
 ---
@@ -66,7 +66,7 @@ Eintragen: `AKTE neu --pruefung`, dann `AKTE regeln --art … --quelle "Wortlaut
 
 ## 3. Bearbeiten
 
-1. **Erfassen.** Kurzes Textblatt selbst lesen. PDF, Scan, Bild, UML oder mehr als vier Seiten: `exam-input-agent` schreibt `erfassung.md`. Dann `AKTE blatt …`, mit dem Original vergleichen, `AKTE format …`.
+1. **Erfassen.** Kurzes Textblatt selbst lesen. PDF, Scan, Foto, Word, PowerPoint: `python3 ~/.claude/skills/aufgaben-loesen/scripts/intake.py DATEIEN --out ORDNER`, dann jedes genannte Bild ansehen. Sehr lange oder bildlastige Unterlagen: `exam-input-agent` schreibt `erfassung.md`. Dann `AKTE blatt …`, mit dem Original vergleichen, `AKTE format …`.
 2. **Lücken suchen**, bevor du rechnest: fehlende Anlage, widersprüchliche oder überflüssige Angabe, unbestimmte Größe. Im Abschnitt der Teilaufgabe nennen, den lösbaren Teil trotzdem lösen.
    **Bestand aufnehmen, auch ohne Akte:** Vor dem Rechnen Seite für Seite alle Teilaufgaben mit Punkten auflisten. Aufgaben laufen über Seiten weiter: Fehlt eine Frage oder Angabe, zuerst Anfang und Ende der Nachbarseiten ansehen. Die Punkte müssen je Aufgabe und insgesamt die Angabe auf dem Blatt ergeben, sonst fehlt ein Teil.
    **Handschriftliche Korrektur auf dem Blatt:** Ersetzt sie eine bestimmte Angabe eindeutig, gilt sie, auch wenn sie auf einer anderen Seite steht und kein Name dabei ist. Auf Klausuren werden so Korrekturen der Aufsicht notiert. Rechne und programmiere damit und nenne in einer Zeile, was mit dem gedruckten Wert herauskäme. Vage oder fragende Notizen ersetzen nichts, nur erwähnen.

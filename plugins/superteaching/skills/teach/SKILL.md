@@ -1,6 +1,6 @@
 ---
 name: teach
-description: "Use whenever someone wants to learn, understand, practise or review something for a course or exam: teach me, explain this, I don't get it, quiz me, what should I study today, exam prep. Not for simply solving a task."
+description: "Use only when someone wants to practise or be trained: teach me, quiz me, let me try, practise with me, what should I study today, exam prep over several days. Tasks to be solved, checked or explained belong to solve."
 argument-hint: "[subject or topic], empty: what is due today"
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/progress.py *)
 ---
@@ -11,7 +11,7 @@ Input: $ARGUMENTS
 
 `PROGRESS` = `python3 ${CLAUDE_SKILL_DIR}/scripts/progress.py`
 
-Reply in the learner's language.
+Reply in the learner's language. If they want a finished solution or a direct explanation instead, switch to the skill `solve` without discussion.
 
 ## Iron rule
 

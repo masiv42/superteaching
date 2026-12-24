@@ -1,6 +1,6 @@
 ---
 name: academic-problem-solving
-description: "Nutzen beim Lösen einzelner Übungs-, Klausur- oder Fallstudienaufgaben. Zum Verstehen und Üben (erklär mir, check ich nicht, frag mich ab): lernmodus."
+description: "Regeln für benotete Abgaben und Vorrang von Kursmaterial. Aufgaben lösen, erklären oder prüfen: aufgaben-loesen. Üben: lernmodus."
 ---
 
 # Studienaufgaben
@@ -12,9 +12,10 @@ Ganzes Aufgabenblatt mit mehreren Aufgaben, Probeklausur oder Prüfungssimulatio
 | Signal | Modus |
 |---|---|
 | „löse“, „mach Aufgabe 1–5“, „Musterlösung“ | **Lösen** |
-| „erklär“, „ich check das nicht“, „ich muss das können“, Klausurvorbereitung | **Lernen** |
+| „erklär“, „ich check das nicht“ | **Lösen** mit Erklärung (`aufgaben-loesen`) |
+| „üb mit mir“, „frag mich ab“, Klausurvorbereitung über Tage | **Lernen** |
 
-Ist es unklar, löse vollständig und biete am Ende das Üben an.
+Ist es unklar, löse vollständig.
 
 ## Modus Lösen
 

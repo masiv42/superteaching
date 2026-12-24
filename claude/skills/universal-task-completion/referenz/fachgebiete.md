@@ -5,9 +5,16 @@ Diese Tabelle ist die Stelle zum Erweitern: neue Zeile, fertig. Steht ein Skill 
 | Fachgebiet | Erkennbar an | Skill | Zusätzlich nutzen | Ersatz |
 |---|---|---|---|---|
 | Mathematik, Statistik | Gleichung, Beweis, Verteilung, Test, Optimierung | `mathematical-reasoning` | | Python-Skript |
-| Echte Klausur, Take-Home, Portfolio, Nachbereitung | Prüfungsordnung, Deckblatt, „meine Klausur“ | `exam-mode` | Fach-Skills der Aufgaben | |
-| Ganzes Aufgabenblatt, Probeklausur, Prüfungssimulation | mehrere nummerierte Aufgaben, „Probeklausur“, „simulier eine Prüfung“ | `exam-simulation` | Fach-Skills der Aufgaben | |
-| Übungs- und Klausuraufgaben | Aufgabenblatt, Übung, Altklausur, „erklär mir“ | `academic-problem-solving` | Fach-Skill der Aufgabe | |
+| Offene Prüfung, Take-Home, Portfolio, Nachbereitung | Prüfungsordnung, Deckblatt, „meine Klausur“ | `exam-mode` | Fach-Skills der Aufgaben | |
+| Prüfungssimulation, Probeklausur zum Selbstschreiben | „simulier eine Prüfung“, „Probeklausur für mich“ | `exam-simulation` | Fach-Skills der Aufgaben | |
+| Übungs- und Klausuraufgaben jeder Art | Aufgabenblatt, Übung, Altklausur, Foto einer Aufgabe, „löse“, „erklär mir“ | `aufgaben-loesen` | Fach-Skill der Aufgabe | |
+| Volkswirtschaft | Angebot, Nachfrage, Steuer, Elastizität, BIP, Inflation, Wohlfahrt | `aufgaben-loesen` | `mathematical-reasoning` | |
+| Finanzmathematik | Zins, Rente, Tilgung, Kapitalwert, Effektivzins | `business-analysis` | `mathematical-reasoning` | Python-Skript |
+| Physik, Chemie, Biologie, Technik | Einheiten, Formelzeichen, Reaktionsgleichung, Schaltung | `aufgaben-loesen` | `mathematical-reasoning` | Python-Skript |
+| Logik, Beweis, Abzählen | „zeigen Sie“, Wahrheitstafel, „wie viele“ | `mathematical-reasoning` | `advanced-problem-solver` bei schweren Beweisen | alle Fälle mit Python |
+| Multiple Choice, Definitionen, offene Fragen | Ankreuzfelder, „nennen“, „definieren“ | `aufgaben-loesen` | Kursmaterial | |
+| Sprachaufgaben | Lückentext, Grammatik, Umformung, Übersetzung | `aufgaben-loesen` | `writing-and-document-creation` | |
+| Rechtsfall, Vertragsrecht | Sachverhalt, Anspruch, Frist, Paragraf | `aufgaben-loesen` | `research-and-verification`, gesetze-im-internet.de | |
 | BWL, Rechnungswesen, Controlling | Kosten, Deckungsbeitrag, Buchungssatz, Kennzahl, Investition | `business-analysis` | `excel-execution` | |
 | Excel, CSV | .xlsx, .xlsm, .csv, Tabelle, Formel | `excel-execution` | `anthropic-skills:xlsx` | openpyxl aus der eigenen venv |
 | Datenanalyse | Datensatz, Auswertung, Trend, Diagramm | `excel-execution` | `mathematical-reasoning`, `dataviz` (vor jedem Diagramm) | Python-Skript |
@@ -27,4 +34,5 @@ Diese Tabelle ist die Stelle zum Erweitern: neue Zeile, fertig. Steht ein Skill 
 | Texte, Word, Übersetzung | .docx, Bericht, Mail, Memo, übersetzen | `writing-and-document-creation` | `anthropic-skills:docx` | HTML mit `textutil` umwandeln |
 | Präsentation | .pptx, Folien | `writing-and-document-creation` | `anthropic-skills:pptx` | |
 | Projektplanung | Zeitplan, Meilenstein, Aufwand | `business-analysis` | `excel-execution` | |
+| **Nichts davon passt** | neue oder gemischte Aufgabenart | `aufgaben-loesen`, letzte Zeile der Tabelle in Abschnitt 3 | gegeben, gesucht, Regel, kleine Version, echte Version, Probe | nie allein deshalb abbrechen |
 | Websites, Oberflächen | Design, UI, Landingpage | `impeccable` | Agenten `website-designer`, `website-pruefer` | |

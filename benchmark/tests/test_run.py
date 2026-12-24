@@ -18,7 +18,7 @@ if args[:2] == ["auth", "status"]:
     print(json.dumps({"loggedIn": mode != "logged_out", "email": "someone@example.org"})); sys.exit(0 if mode != "logged_out" else 1)
 grading = "--json-schema" in args
 with open(here + "/calls", "a") as f:
-    f.write(json.dumps({"grading": grading, "args": args, "cwd": os.getcwd(), "files": sorted(os.listdir(".")), "open_to_others": os.stat("..").st_mode & 0o077, "env": sorted(os.environ), "subagents": os.environ.get("CLAUDE_CODE_SUBAGENT_MODEL"), "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL")}) + "\\n")
+    f.write(json.dumps({"grading": grading, "args": args, "cwd": os.getcwd(), "files": sorted(os.listdir(".")), "open_to_others": os.stat("..").st_mode & 0o077, "env": sorted(os.environ), "subagents": os.environ.get("CLAUDE_CODE_SUBAGENT_MODEL"), "plugin_skills": sorted(os.listdir(args[args.index("--plugin-dir") + 1] + "/skills")) if "--plugin-dir" in args else [], "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL")}) + "\\n")
 if grading:
     sys.stdin.read()
     if mode == "limit_grading": print(json.dumps({"result": "You've hit your 5-hour limit", "is_error": True})); sys.exit(1)
@@ -30,6 +30,9 @@ if mode == "limit":
 if mode == "crash": print("boom", file=sys.stderr); sys.exit(1)
 open("loesung.md", "w").write("## 1a\\n42")
 model = "claude-" + args[args.index("--model") + 1] + "-9"
+if mode == "solver":
+    os.mkdir("in"); open("in/inventory.json", "w").write("{}"); open("in/text.md", "w").write("ERKANNTER TEXT")
+    print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "superteaching:solve"}}]}}))
 if mode == "peek": print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": "cat " + open(here + "/peek").read()}}]}}))
 print(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "Fertig, 42."}, {"type": "tool_use", "name": "Write", "input": {"file_path": "/elsewhere/extra.md", "content": "Zusatz 43"}}]}}))
 print(json.dumps({"type": "result", "subtype": "success", "result": "Fertig, 42.", "total_cost_usd": 0.2, "modelUsage": {model: {"inputTokens": 5, "outputTokens": 7}, **({"claude-opus-9": {"inputTokens": 1, "outputTokens": 1}} if mode == "second_model" else {})}}))
@@ -162,6 +165,22 @@ class Run(unittest.TestCase):
         call = self.calls(grading=False)[0]
         self.assertIn("independent-verifier", call["args"][call["args"].index("--append-system-prompt") + 1])
         self.assertEqual(call["subagents"], "haiku")
+
+    def test_solver_setup_loads_only_the_plugin(self):
+        self.mode("solver")
+        code, out = self.go("--setup", "solver", "--exams", "k1", "--model", "haiku", "--yes")
+        self.assertEqual(code, 0, out)
+        call = self.calls(grading=False)[0]
+        plugin = call["args"][call["args"].index("--plugin-dir") + 1]
+        self.assertFalse(os.path.realpath(plugin).startswith(os.path.dirname(ROOT)))  # the repository stays off limits
+        self.assertIn("aufgaben-loesen", call["args"][call["args"].index("--settings") + 1])  # the installed system is off
+        self.assertEqual(call["plugin_skills"], ["solve", "teach"])
+        folder = self.out + "/solver-haiku/k1/"
+        with open(folder + "run.json") as f, open(folder + "answer.md") as g:
+            run, answer = json.load(f), g.read()
+        self.assertEqual(run["skills"], ["superteaching:solve"])
+        self.assertFalse(run["looked_at_reference"])
+        self.assertNotIn("ERKANNTER TEXT", answer)  # what the intake read is not part of the answer
 
     def test_grading_cost_is_shown(self):
         out = self.go("--exams", "k1", "--model", "haiku", "--yes")[1]

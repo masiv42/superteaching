@@ -1,0 +1,239 @@
+"""Intake of all file types and the completeness check. Standard library only, no model."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS = os.path.join(HERE, "../skills/solve/scripts")
+EXAMS = os.path.join(HERE, "../../../benchmark/exams")
+W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"'
+P = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+S = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+
+SHEET = """Klausur, 30 Punkte
+Aufgabe 1: Zinsen                                   12 Punkte
+Gegeben ist ein Darlehen.
+a) Berechnen Sie die Rate. (5 P)
+b) Erklären Sie Abbildung 7. (7 P)
+Aufgabe 2 (18 Punkte)
+a) Nennen Sie zwei Gründe. (8 P)
+b) Nutzen Sie Anlage 2. (4 P)
+Korrektur zu Aufg. 1: Zinssatz 3,9 % statt 3,6 %
+"""
+
+
+def pack(path, parts):
+    with zipfile.ZipFile(path, "w") as z:
+        for name, text in parts.items():
+            z.writestr(name, text)
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.t = os.path.realpath(tempfile.mkdtemp(prefix="solve test "))
+        self.addCleanup(shutil.rmtree, self.t, True)
+
+    def file(self, name, text):
+        with open(os.path.join(self.t, name), "w", encoding="utf-8") as f:
+            f.write(text)
+        return os.path.join(self.t, name)
+
+    def run_script(self, name, *args, path=None):
+        env = {**os.environ, **({"PATH": path} if path is not None else {})}
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, name), *args], capture_output=True, text=True, env=env, timeout=170)
+        self.assertNotIn("Traceback", r.stderr, r.stderr)
+        return r.returncode, r.stdout + r.stderr
+
+    def intake(self, *files, path=None):
+        code, out = self.run_script("intake.py", *files, "--out", self.t + "/out", path=path)
+        self.assertEqual(code, 0, out)
+        with open(self.t + "/out/text.md", encoding="utf-8") as f, open(self.t + "/out/inventory.json", encoding="utf-8") as g:
+            return out, f.read(), json.load(g)
+
+
+class Intake(Base):
+    def test_parts_points_and_gaps(self):
+        out, _, inv = self.intake(self.file("sheet.txt", SHEET))
+        self.assertEqual([(p["id"], p["points"]) for p in inv["parts"]], [("1a", 5), ("1b", 7), ("2a", 8), ("2b", 4)])
+        self.assertIn("task 2: parts add up to 12, the sheet says 18", out)
+        self.assertNotIn("task 1: parts", out)
+        for missing in ("Abbildung 7", "Anlage 2"):
+            self.assertIn(missing, out)
+        self.assertIn("3,9 % statt 3,6 %", out)
+
+    def test_other_numbering_styles(self):
+        for text, ids in (("Exercise 1 [10 marks]\n(a) Solve. [4 marks]\n(b) Prove it. [6 marks]\n", ["1a", "1b"]), ("1. Was ist ein Kernel?\n2. Was ist RAM?\n3. Was ist ROM?\n", ["1", "2", "3"]),
+                          ("Aufgabe 3\n3.1 Definieren Sie BIP.\n3.2 Nennen Sie zwei Beispiele.\n", ["3.1", "3.2"]), ("Aufgabe 1: Berechnen Sie 3 + 4.\nAufgabe 2: Beweisen Sie den Satz.\n", ["1", "2"]), ("Was ist der Median von 1, 2, 9?", [])):
+            self.assertEqual([p["id"] for p in self.intake(self.file("x.txt", text))[2]["parts"]], ids, text)
+
+    def test_misread_letters_and_false_alarms(self):
+        out, _, inv = self.intake(self.file("x.txt", "Aufgabe 1 (9 Punkte)\na) Anlage C kostet 80. (3 ₽)\nb) Finden Sie alle Fehler. Nennen Sie Ursache und Korrektur. (2 P)\ne) F dauert 9 statt 3 Tage. Was folgt?\nd) Und nun? {4 P)\n"))
+        self.assertEqual([(p["id"], p["points"]) for p in inv["parts"]], [("1a", 3), ("1b", 2), ("1c", None), ("1d", 4)])
+        self.assertNotIn("POSSIBLE CORRECTION", out)
+        self.assertNotIn("NOT FOUND", out)
+        self.assertIn("points not readable: 1c", out)
+
+    def test_part_continues_on_next_page_only_once(self):
+        a, b = self.file("p1.txt", "Aufgabe 1 (6 Punkte)\na) Rechnen Sie. (2 P)\nb) Begründen Sie, ob\n"), self.file("p2.txt", "der Wert stimmt. (4 P)\nc) Zeichnen Sie.\nAufgabe 2\na) x\n")
+        self.assertEqual([p["id"] for p in self.intake(a, b)[2]["parts"]], ["1a", "1b", "1c", "2a"])
+
+    def test_word(self):
+        doc = '<w:document %s><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Aufgabe 1</w:t></w:r></w:p><w:p><w:r><w:t xml:space="preserve">a) Wert </w:t></w:r><w:ins><w:r><w:t>neu 7</w:t></w:r></w:ins><w:del><w:r><w:delText>alt 5</w:delText></w:r></w:del></w:p><m:oMath><m:r><m:t>x+1</m:t></m:r></m:oMath><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Jahr</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Wert</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:tc><w:p><w:r><w:t>1</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>40</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>' % W
+        note = '<w:%s ' + W + '><w:%s w:id="3"><w:p><w:r><w:t>%s</w:t></w:r></w:p></w:%s></w:%s>'
+        pack(self.t + "/a.docx", {"word/document.xml": doc, "word/comments.xml": note % ("comments", "comment", "Rechnen Sie mit 9", "comment", "comments"), "word/footnotes.xml": note % ("footnotes", "footnote", "ohne Steuern", "footnote", "footnotes"), "word/media/image1.png": "x"})
+        out, text, inv = self.intake(self.t + "/a.docx")
+        for wanted in ("a) Wert neu 7", "| Jahr | Wert |", "| 1 | 40 |", "x+1", "Rechnen Sie mit 9", "ohne Steuern", "alt 5"):
+            self.assertIn(wanted, text)
+        self.assertRegex(text, r"deleted.*alt 5")
+        self.assertIn("image1.png", out)
+        self.assertEqual([p["id"] for p in inv["parts"]], ["1a"])
+
+    def test_powerpoint(self):
+        slide = '<p:sld %s %s><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>%s</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>'
+        rel = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="%s/notesSlide" Target="../notesSlides/notesSlide1.xml"/><Relationship Id="rId2" Type="%s/image" Target="../media/image1.png"/></Relationships>' % (REL, REL)
+        pack(self.t + "/a.pptx", {"ppt/slides/slide10.xml": slide % (P, "", "Zehnte"), "ppt/slides/slide2.xml": slide % (P, 'show="0"', "Zweite"), "ppt/slides/_rels/slide2.xml.rels": rel, "ppt/notesSlides/notesSlide1.xml": (slide % (P, "", "Zins ist 4 %")).replace("p:sld ", "p:notes ").replace("/p:sld>", "/p:notes>"), "ppt/media/image1.png": "x"})
+        out, text, _ = self.intake(self.t + "/a.pptx")
+        self.assertLess(text.index("Zweite"), text.index("Zehnte"))
+        self.assertIn("Zins ist 4 %", text)
+        self.assertRegex(text, "slide 2.*hidden")
+        self.assertIn("slide 2", out)  # the picture is listed with its slide
+
+    def test_excel(self):
+        rows = '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row><row r="2" hidden="1"><c r="A2" t="inlineStr"><is><t>12,50</t></is></c><c r="B2"><f>A2*2</f><v>25</v></c></row><row r="3"><c r="B3" t="e"><v>#DIV/0!</v></c></row>'
+        pack(self.t + "/a.xlsx", {"xl/workbook.xml": '<workbook %s><sheets><sheet name="Daten" sheetId="1" r:id="rId1"/><sheet name="Geheim" sheetId="2" state="hidden" r:id="rId2"/></sheets></workbook>' % S,
+                                  "xl/_rels/workbook.xml.rels": '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="%s/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="%s/worksheet" Target="/xl/worksheets/sheet2.xml"/></Relationships>' % (REL, REL),
+                                  "xl/sharedStrings.xml": "<sst %s><si><t>Preis</t></si><si><r><t>Sum</t></r><r><t>me</t></r></si></sst>" % S, "xl/worksheets/sheet1.xml": "<worksheet %s><sheetData>%s</sheetData></worksheet>" % (S, rows), "xl/worksheets/sheet2.xml": "<worksheet %s><sheetData><row r='1'><c r='A1'><v>4711</v></c></row></sheetData></worksheet>" % S})
+        out, text, _ = self.intake(self.t + "/a.xlsx")
+        for wanted in ("Preis", "Summe", "=A2*2", "4711"):
+            self.assertIn(wanted, text)
+        for warning in ("Geheim", "hidden", "A2", "#DIV/0!"):  # hidden sheet and row, number stored as text, error value
+            self.assertIn(warning, out)
+
+    def test_csv(self):
+        with open(self.t + "/a.csv", "wb") as f:
+            f.write("Ort;Betrag\nKöln;1.234,50\nUlm;7,00\n".encode("cp1252"))
+        out, text, _ = self.intake(self.t + "/a.csv")
+        self.assertIn("Köln", text)
+        self.assertIn("2 data rows", out)
+        self.assertIn("';'", out)
+
+    def test_folder_with_unknown_and_broken_files(self):
+        self.file("Seite 2.txt", "Aufgabe 2\na) x\n"), self.file("Seite 10.txt", "Aufgabe 10\na) x\n"), self.file("x.bin", "?"), self.file("kaputt.docx", "kein zip")
+        out, text, inv = self.intake(self.t)
+        self.assertEqual([p["id"] for p in inv["parts"]], ["2a", "10a"])
+        self.assertIn("x.bin", out)
+        self.assertRegex(out, "NOT READ.*kaputt.docx")
+
+    def test_missing_file_is_one_line(self):
+        code, out = self.run_script("intake.py", self.t + "/fehlt.pdf", "--out", self.t + "/out")
+        self.assertEqual((code, len(out.strip().splitlines())), (2, 1))
+
+    def test_huge_zip_entry_is_refused(self):
+        with zipfile.ZipFile(self.t + "/a.docx", "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", "<x>" + " " * 120_000_000 + "</x>")
+        self.assertRegex(self.intake(self.t + "/a.docx")[0], "NOT READ.*a.docx")
+
+    @unittest.skipUnless(shutil.which("pdftoppm"), "needs poppler")
+    def test_scanned_pdf_gets_page_images(self):
+        out, _, inv = self.intake(EXAMS + "/k5/scan0001.pdf")
+        self.assertEqual(len([i for i in inv["images"] if "page" in i]), 2)
+        self.assertTrue(all(os.path.isfile(i) for i in inv["images"]))
+
+    def test_without_any_helper_programs(self):
+        out, _, inv = self.intake(EXAMS + "/k4/IMG-20250217-WA0011.jpg", EXAMS + "/k5/scan0001.pdf", path="")
+        self.assertEqual([os.path.basename(i) for i in inv["images"]], ["IMG-20250217-WA0011.jpg"])
+        self.assertIn("Read tool", out)
+
+    @unittest.skipUnless(sys.platform == "darwin" and shutil.which("swiftc") and shutil.which("pdftoppm"), "needs macOS and poppler")
+    def test_every_part_of_all_eight_exams_is_found(self):
+        import concurrent.futures
+        def one(k):
+            with open("%s/../reference/k%d.json" % (EXAMS, k), encoding="utf-8") as f:
+                wanted = [t["marke"] for t in json.load(f)["teile"]]
+            folder = "%s/k%d" % (self.t, k)
+            subprocess.run([sys.executable, SCRIPTS + "/intake.py", "%s/k%d" % (EXAMS, k), "--out", folder], check=True, capture_output=True, timeout=170)
+            with open(folder + "/inventory.json", encoding="utf-8") as f:
+                return wanted, [p["id"] for p in json.load(f)["parts"]]
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            for wanted, found in pool.map(one, range(1, 9)):
+                self.assertEqual(found, wanted)
+
+    @unittest.skipUnless(sys.platform == "darwin" and shutil.which("swiftc"), "needs macOS with the command line tools")
+    def test_photo_is_straightened_and_read(self):
+        out, text, inv = self.intake(*(EXAMS + "/k4/IMG-20250217-WA00%d.jpg" % i for i in (11, 12, 13)))
+        found = {p["id"]: p["points"] for p in inv["parts"]}
+        self.assertEqual(sorted(found), ["1a", "1b", "1c", "2a", "2b", "2c", "3a", "3b", "3c", "4a", "4b"])
+        self.assertIn("Restwert von C", out)  # the handwritten correction is pointed out
+        self.assertEqual(len(inv["images"]), 3)
+
+
+class Copies(unittest.TestCase):
+    def test_german_system_ships_the_same_scripts(self):
+        for name in ("intake.py", "check.py", "vision.swift"):
+            with open(os.path.join(SCRIPTS, name), "rb") as f, open(os.path.join(HERE, "../../../claude/skills/aufgaben-loesen/scripts", name), "rb") as g:
+                self.assertEqual(f.read(), g.read(), name)
+
+
+class Check(Base):
+    def setUp(self):
+        super().setUp()
+        self.inv = self.file("inventory.json", json.dumps({"parts": [{"id": "1a", "points": 5}, {"id": "1b", "points": 7}, {"id": "2.1", "points": None}], "points_total": 12}))
+
+    def check(self, solution, *more):
+        return self.run_script("check.py", self.inv, self.file("solution.md", solution), *more)
+
+    def test_complete(self):
+        for text in ("## 1a\nRate 1.763,25 €\n## 1b\nweil\n## 2.1\nBIP", "# Aufgabe 1\n**a)** Rate 5\n\nb) weil\n# Aufgabe 2\n### 2.1 BIP\nText", "## Aufgabe 1 a)\n5\n## Aufgabe 1b: Titel\nweil\n2.1: ja", "| Teil | Ergebnis |\n|---|---|\n| 1a | 5 |\n| 1b | weil |\n| 2.1 | ja |"):
+            code, out = self.check(text)
+            self.assertEqual(code, 0, out)
+            self.assertIn("3 of 3", out)
+
+    def test_missing_empty_and_placeholder(self):
+        code, out = self.check("## 1a\nTODO\n## 1b\n\n## 3\nmehr")
+        self.assertEqual(code, 1)
+        self.assertRegex(out, "1a.*placeholder")
+        self.assertRegex(out, "1b.*empty")
+        self.assertRegex(out, "2.1.*missing")
+
+    def test_open_part_needs_a_reason(self):
+        self.assertEqual(self.check("## 1a\n5\n## 1b\nOPEN: Anlage 2 fehlt, Rechenweg: …\n## 2.1\nja")[0], 0)
+        self.assertIn("1b", self.check("## 1a\n5\n## 1b\nOPEN: Anlage 2 fehlt\n## 2.1\nja")[1])
+        self.assertEqual(self.check("## 1a\n5\n## 1b\nOPEN:\n## 2.1\nja")[0], 1)
+
+    def test_numbers_are_recalculated_and_must_be_in_the_text(self):
+        ok = "## 1a\nRate 1.763,25 €\n## 1b\n12 %\n## 2.1\nja"
+        claim = lambda **c: json.dumps([{"part": "1a", **c}])
+        rate = "240000*(0.039/12)/(1-(1+0.039/12)**-180)"
+        for claims, code, word in ((claim(value="1763.25", expr=rate), 0, "1 number"), (claim(value="1763,25", expr=rate), 0, "1 number"), (claim(value="1763.35", expr=rate), 1, "1763.24"), (claim(value="99", expr="100-1"), 1, "not stated"),
+                                   (claim(value="1763.25", expr="__import__('os').system('true')"), 1, "not allowed"), (claim(value="1763.25", expr="9**9**9**9"), 1, "not allowed"), (claim(value="1763.25", expr="1/0"), 1, "1a")):
+            got, out = self.check(ok, "--claims", self.file("claims.json", claims))
+            self.assertEqual(got, code, out)
+            self.assertIn(word, out)
+
+    def test_correction_must_be_used(self):
+        self.assertEqual(self.run_script("check.py", self.inv, "--correction", "1a", "3,9")[0], 0)
+        code, out = self.check("## 1a\nmit 3,6 %: 5\n## 1b\n3,9\n## 2.1\nja")
+        self.assertEqual(code, 1)
+        self.assertRegex(out, "1a.*3,9")
+        self.assertEqual(self.check("## 1a\nmit i = 0.039 (3.9 %): 5\n## 1b\nx\n## 2.1\nja")[0], 0)
+
+    def test_parts_can_be_corrected(self):
+        code, out = self.run_script("check.py", self.inv, "--parts", "1a=5", "1b=7", "2=3")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.check("## 1a\n5\n## 1b\nx\n## 2\nja")[0], 0)
+
+    def test_empty_inventory_is_not_success(self):
+        self.inv = self.file("inventory.json", json.dumps({"parts": []}))
+        code, out = self.check("## 1a\n5")
+        self.assertEqual(code, 1)
+        self.assertIn("--parts", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

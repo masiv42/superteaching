@@ -36,15 +36,18 @@ Passt ein Skill aus der Tabelle, lade ihn **vor** der ersten Antwort, Rückfrage
 
 ## Fach-Skills
 
-**Immer laden, auch wenn es leicht aussieht:** Aufgaben mit Rechenweg, Excel/CSV, PDF, Lernen und Erklären fürs Studium („erklär mir“, „check ich nicht“, Klausur) sowie Rechts- und Faktenfragen, die eine Quelle brauchen. Dort zählt der Ablauf: Probe, Quelle oder kleine Schritte.
+**Immer laden, auch wenn es leicht aussieht:** Aufgaben mit Rechenweg, Excel/CSV, PDF, Studienaufgaben und Klausuren (lösen, erklären, üben) sowie Rechts- und Faktenfragen, die eine Quelle brauchen. Dort zählt der Ablauf: Probe, Quelle oder kleine Schritte.
+
+**Standard bei Aufgaben ist die vollständige Lösung** (`aufgaben-loesen`), auch bei „erklär mir das“. Geübt und abgefragt wird nur, wenn der Nutzer es will.
 
 | Aufgabe | Skill |
 |---|---|
+| Aufgabe, Übungsblatt, Altklausur, Fall lösen, erklären oder prüfen, auch als Foto oder Datei | `aufgaben-loesen` |
 | PDF, Skript, Vertrag, Scan auswerten | `deep-document-analysis` |
-| Echte Klausur, Take-Home, Portfolio, abgeschlossene Prüfung | `exam-mode` |
-| Übungsblatt mit mehreren Aufgaben, Probeklausur, Prüfungssimulation | `exam-simulation` |
-| Lernen, erklären, abfragen, „was lerne ich heute“ | `lernmodus` |
-| Einzelne Übungs- oder Klausuraufgabe, Fallstudie lösen | `academic-problem-solving` |
+| Offene Prüfung, Take-Home, Portfolio, Nachbereitung mit eigenen Antworten | `exam-mode` |
+| Benotete Abgabe mit Vorgaben der Lehrperson | zusätzlich `academic-problem-solving` |
+| Prüfungssimulation, Probeklausur zum Selbstschreiben | `exam-simulation` |
+| Üben, abfragen lassen, „lern mit mir“, „was lerne ich heute“ | `lernmodus` |
 | Mathematik, Statistik | `mathematical-reasoning` |
 | Kosten, Kennzahlen, Investition, Planung | `business-analysis` |
 | Excel, CSV | `excel-execution` |

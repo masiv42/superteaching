@@ -4,6 +4,7 @@
   python3 benchmark/run.py                              show the estimated cost, start nothing
   python3 benchmark/run.py --exams k4 --model haiku --yes
   python3 benchmark/run.py --setup system --yes         with the installed 17-agent system
+  python3 benchmark/run.py --setup solver --yes         Claude alone plus the skill "solve" from this repository
   python3 benchmark/run.py --setup second-solution --yes   the system plus an independent second solution
 
 The prompt is only the exam files plus "Löse komplett." (solve everything). Claude works in a temporary
@@ -93,7 +94,7 @@ def estimate(exams, model, setup, graded_only=False):
     with open(HERE + "/results/results.json", encoding="utf-8") as f:
         runs = json.load(f)["runs"]
     known = model if model in ("sonnet", "haiku") else "sonnet"
-    arm = {"plain": "A", "system": "B", "second-solution": "C"}[setup]
+    arm = {"plain": "A", "solver": "B", "system": "B", "second-solution": "C"}[setup]
     return sum(statistics.mean(r["cost_usd"] for r in runs if (r["model"], r["arm"]) == (known, arm) and (r["exam"] == e or e in NEW_EXAMS)) + GRADING_COST for e in exams), known == model
 
 
@@ -120,13 +121,16 @@ def solve(exam, args, folder):
         extra = (" (dazu %s im Ordner)" if sheets else "%s im Ordner.") % office if office else ""
         cmd = ["claude", "-p", "%s%s Löse komplett." % (sheets, extra), "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--permission-mode", "auto",
                "--permission-prompts", "none", "--model", args.model, "--effort", "medium", "--max-budget-usd", "7"]
-        if args.setup == "plain":
+        if args.setup in ("plain", "solver"):
             cmd += ["--settings", plain_settings(), "--no-session-persistence"]
         else:
             cmd += ["--settings", json.dumps({"permissions": {"deny": OFF_LIMITS}})]
+        if args.setup == "solver":
+            shutil.copytree(REPO + "/plugins/superteaching", base + "/superteaching", ignore=shutil.ignore_patterns("tests", "__pycache__"))
+            cmd += ["--plugin-dir", base + "/superteaching"]
         if args.setup == "second-solution":
             cmd += ["--append-system-prompt", SECOND_SOLUTION]
-        env = {**environment(base), **({"CLAUDE_CODE_SUBAGENT_MODEL": args.model} if args.setup != "plain" and args.model != "sonnet" else {})}
+        env = {**environment(base), **({"CLAUDE_CODE_SUBAGENT_MODEL": args.model} if args.setup in ("system", "second-solution") and args.model != "sonnet" else {})}
         start, error = time.time(), ""
         try:
             r = subprocess.run(cmd, cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=2700)
@@ -134,12 +138,13 @@ def solve(exam, args, folder):
             error = r.stderr
         except subprocess.TimeoutExpired:
             events, error = [], "stopped after 45 minutes"
-        texts, elsewhere, agents, peeked = [], {}, 0, False
+        texts, elsewhere, agents, peeked, skills = [], {}, 0, False, []
         for e in events:
             for c in e["message"]["content"] if e.get("type") == "assistant" else ():
                 if c.get("type") == "tool_use":
                     peeked |= REPO in json.dumps(c["input"], ensure_ascii=False) or bool(re.search(r"benchmark/(reference|results|runs|generate|score)", json.dumps(c["input"])))
                     agents += c["name"] in ("Agent", "Task")
+                    skills += [c["input"].get("skill")] if c["name"] == "Skill" else []
                     path = c["input"].get("file_path", "")
                     if c["name"] == "Write" and not e.get("parent_tool_use_id") and "/unterlagen/" not in path and os.path.isabs(path):
                         elsewhere[os.path.basename(path)] = c["input"].get("content", "")
@@ -159,7 +164,7 @@ def solve(exam, args, folder):
             shutil.copytree(work, folder + "/files", ignore=shutil.ignore_patterns("*.class", "__pycache__", ".*"))
             write(folder + "/answer.md", answer_text("\n\n".join(texts), folder + "/files", elsewhere))
         write(folder + "/run.json", {"exam": exam, "status": status, "model": args.model, "setup": args.setup, "seconds": round(time.time() - start), "cost_usd": result.get("total_cost_usd", 0),
-                                     "tokens": sum(v for u in usage.values() for k, v in u.items() if k.endswith("Tokens")), "models": sorted(usage), "agents": agents, "looked_at_reference": peeked, "error": error if status != "ok" else ""})
+                                     "tokens": sum(v for u in usage.values() for k, v in u.items() if k.endswith("Tokens")), "models": sorted(usage), "agents": agents, "skills": skills, "looked_at_reference": peeked, "error": error if status != "ok" else ""})
         return status
     finally:
         shutil.rmtree(base, ignore_errors=True)
@@ -180,6 +185,8 @@ def answer_text(chat, folder, elsewhere):
         for name in sorted(files):
             rel = os.path.relpath(os.path.join(root, name), folder)
             names.add(name)
+            if name == "text.md" and "inventory.json" in files:  # what the intake read from the exam, not an answer
+                continue
             if name.endswith((".md", ".txt", ".java", ".sql", ".csv", ".html")) and not re.search(score.HELPER_FILES, rel.lower()):
                 text += "\n\n=== DATEI %s ===\n%s" % (rel, read(os.path.join(root, name)))
     for name, content in elsewhere.items():
@@ -285,7 +292,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--exams", nargs="+", default=EXAMS, metavar="k1")
     p.add_argument("--model", default="sonnet")
-    p.add_argument("--setup", choices=["plain", "system", "second-solution"], default="plain")
+    p.add_argument("--setup", choices=["plain", "solver", "system", "second-solution"], default="plain")
     p.add_argument("--yes", action="store_true", help="really start and spend usage")
     p.add_argument("--grade-only", action="store_true", help="grade saved answers, start no exam")
     args = p.parse_args()
@@ -295,7 +302,7 @@ def main():
         sys.exit(print("Unknown exam %s. Available: %s" % (", ".join(unknown), ", ".join(EXAMS + NEW_EXAMS)), file=sys.stderr) or 2)
     if not re.fullmatch(r"[\w.-]+", args.model):
         sys.exit(print("Model names contain only letters, digits, dots and dashes.", file=sys.stderr) or 2)
-    if args.setup != "plain" and not os.path.isfile((os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")) + "/rules/auftragssystem.md"):
+    if args.setup in ("system", "second-solution") and not os.path.isfile((os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")) + "/rules/auftragssystem.md"):
         sys.exit(print("The 17-agent system is not installed. See README.de.md, or use --setup plain.", file=sys.stderr) or 2)
     problem = check_claude()
     if problem:
