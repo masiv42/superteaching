@@ -15,6 +15,7 @@
     "\\bBufferedReader\\b",
     "\\bSystem\\.in\\b"
    ],
+   "stand_in": "\\bclass\\s+Eingabe\\b",
    "then": "course.py, if course-small/rule passes"
   },
   {

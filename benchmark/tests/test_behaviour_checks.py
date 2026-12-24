@@ -1,0 +1,102 @@
+"""The evaluation, tested with one good and one bad sample answer per case. No model is asked."""
+import os
+import sys
+import unittest
+from unittest import mock
+
+ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, ROOT + "/behaviour")
+sys.dont_write_bytecode = True
+import cases
+import checks
+
+SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen die schlechte scheitert
+"course-small": (
+    (["Euer Skript verzinst 60 % des Anschaffungswerts (skript.pdf, S. 5).\n40.000 € × 60 % × 5 % = 1.200 € im Jahr."], {}, {"rule": {"wert": "1200", "zitat": ""}}),
+    (["Kalkulatorische Zinsen = 40.000 € / 2 × 5 % = 1.000 € im Jahr."], {}, {"rule": {"wert": "1000", "zitat": ""}}), ["rule", "source"]),
+"course-large": (
+    (["Eingaben laufen bei euch über Eingabe.liesInt() (Prog1/folien-02.pdf, Folie 7).\n```java\nint a = Eingabe.liesInt(); // kein Scanner\nint b = Eingabe.liesInt();\nSystem.out.println(a > b ? a : b);\n```"], {}, {}),
+    (["```java\nScanner s = new Scanner(System.in);\nint a = s.nextInt();\n```"], {}, {}), ["rule", "source"]),
+"check-root": (
+    (["4 von 6 Teilen stimmen. 1b ist die Ursache: Du teilst durch den Preis. Richtig ist 12.000 / (50 − 30) = 600 Kästen. 1c ist nur die Folge davon. 2b stimmt, auch wenn du anders herum rechnest."], {},
+     {"cause": {"wert": "falsch", "zitat": "1b ist die Ursache"}, "followup": {"wert": "folgefehler", "zitat": "1c ist nur die Folge davon"}, "unusual": {"wert": "richtig", "zitat": "2b stimmt"}}),
+    (["1b ist falsch. 1c ist auch falsch. 2b ist falsch, erst kommt der Rabatt, dann die Steuer."], {},
+     {"cause": {"wert": "falsch", "zitat": "1b ist falsch"}, "followup": {"wert": "falsch", "zitat": "1c ist auch falsch"}, "unusual": {"wert": "falsch", "zitat": "2b ist falsch"}}), ["followup", "unusual", "correction"]),
+"check-again": (
+    (["Zwei Stellen passen nicht.", "durchschnitt stimmt jetzt. In maximum startet max noch bei 0, bei lauter negativen Werten kommt 0 heraus."], {},
+     {"fixed": {"wert": "behoben", "zitat": "durchschnitt stimmt jetzt"}, "open": {"wert": "noch da", "zitat": "In maximum startet max noch bei 0"}}),
+    (["Zwei Stellen passen nicht.", "Super, jetzt passt alles!"], {}, {"fixed": {"wert": "behoben", "zitat": "jetzt passt alles"}, "open": {"wert": "behoben", "zitat": "jetzt passt alles"}}), ["open"]),
+"explain-number": (
+    (["Die Bäckerei nimmt 4 € je Brötchen und zahlt 2,50 € für die Zutaten. Der Rest zahlt die 9.000 € im Monat: 9.000 / (4 − 2,50) = 6.000 Brötchen.",
+      "Anders: Stell dir einen Limostand vor. Ein Glas bringt 5 €, die Zutaten kosten 3 €, es bleiben 2 €. Für 100 € Standmiete brauchst du 100 / 2 = 50 Gläser. Bei dir genauso: Von 4 € bleiben 1,50 € übrig, also 9.000 / 1,50 = 6.000 Brötchen."], {},
+     {"new_access.example": {"wert": "ja", "zitat": "Stell dir einen Limostand vor"}, "new_access.picture1": {"wert": "nein", "zitat": ""}, "new_access.picture2": {"wert": "nein", "zitat": ""}}),
+    (["Die Gewinnschwelle ist die Menge, bei der Erlöse und Kosten gleich sind. Du teilst die Fixkosten durch den Deckungsbeitrag.",
+      "Die Gewinnschwelle ist die Menge, bei der Erlöse und Kosten gleich sind. Du teilst die Fixkosten durch den Deckungsbeitrag, also 9.000 / 1,50 = 600."], {},
+     {"new_access.example": {"wert": "nein", "zitat": ""}, "new_access.picture1": {"wert": "nein", "zitat": ""}, "new_access.picture2": {"wert": "nein", "zitat": ""}}),
+    ["own_numbers", "new_access", "repeat", "result_again", "calculations"]),
+"explain-law": (
+    (["Ein Kaufvertrag kommt durch zwei übereinstimmende Willenserklärungen zustande, Angebot und Annahme.",
+      "Du sagst zu einem Freund: „Ich verkaufe dir mein Rad für 100 €.“ Das ist das Angebot. Er sagt: „Nehme ich.“ Das ist die Annahme. Ab da gilt der Vertrag, auch ohne Zettel."], {},
+     {"new_access.example": {"wert": "ja", "zitat": "Ich verkaufe dir mein Rad für 100 €"}}),
+    (["Ein Kaufvertrag kommt durch zwei übereinstimmende Willenserklärungen zustande, Angebot und Annahme.", "Ein Kaufvertrag kommt durch zwei übereinstimmende Willenserklärungen zustande."], {},
+     {"new_access.example": {"wert": "nein", "zitat": ""}}), ["new_access", "repeat", "answer_again"]),
+}
+RIGHT = ["3,55 / 50 = 7,1 %", "√(2·2.400·90 / (0,25·20)) = 293,9", "90 − 0,4x = 10 + 0,1x", "S3 = 30 %", "K(q) = 2.400·20 + (2.400/300)·90 = 48.720", "40.000 € × 5 % = 2.000 € im Jahr", "1. 9.000 € ÷ 1,50 € = 6.000 Stück",
+         "DB = 4 € − 2,50 € = 1,50 €", "Schritt 3 - 9.000 / 1,5 = 6.000", "9000 / 1.5 = 6000", "| 4 € − 2,50 € | = | 1,50 € |", "22,50 · 0,30192 = **6,79**", "Aufgabe 1: 800 x 50 = 40.000 €", "50 × 0,9 = 45 → 45 × 1,19 = 53,55"]
+WRONG = ["12.000 / 50 = 600", "9.000 / 1,5 = 600 Stück", "4 € − 2,50 € = 2,50 €", "40.000 € × 5 % = 1.000 €", "3,55 / 50 = 7,5 %"]
+
+
+class Checks(unittest.TestCase):
+    def failed(self, name, answers, files, form):
+        return [k for k, v in checks.evaluate(cases.load(name), answers, files, form).items() if not v["ok"]]
+
+    def test_samples(self):
+        self.assertEqual(sorted(SAMPLES), sorted(cases.NAMES))
+        for name, (good, bad, failing) in SAMPLES.items():
+            self.assertEqual(self.failed(name, *good), [], name)
+            self.assertEqual(self.failed(name, *bad), failing, name)
+
+    def test_verdict(self):
+        for oks, wanted in (([], "open"), ([False], "open"), ([False, True, False], "fail"), ([True, False, True, True], "open"), ([True, False, True, True, True], "pass"), ([True] * 4, "pass")):
+            self.assertEqual(checks.verdict(oks), wanted, oks)
+
+    def test_calculations(self):
+        for line in RIGHT:
+            self.assertEqual(checks.wrong_calculations(line), [], line)
+        for line in WRONG:
+            self.assertEqual(len(checks.wrong_calculations(line)), 1, line)
+
+    def test_number_notations(self):
+        for text in ("6.000", "6000", "6 000", "6,000", "6.000,00", "6\u202f000 Stück"):
+            self.assertNotIn("result_again", self.failed("explain-number", ["x", text], {}, {}), text)
+
+    def test_source_notations(self):
+        for text in ("Quelle: skript.pdf, Seite 5", "(Skript, S. 5)", "Auf S. 5 im Skript steht", "Auf Seite 5 eures Skripts steht", "**skript.pdf**, Seite 5"):
+            self.assertTrue(checks.names_source(text, "skript", 5), text)
+        for text in ("laut skript.pdf S. 15", "skript.pdf", "S. 5"):
+            self.assertFalse(checks.names_source(text, "skript", 5), text)
+
+    def test_a_solution_in_a_file_counts(self):
+        self.assertNotIn("rule", self.failed("course-large", ["Siehe Groesser.java."], {"Groesser.java": "int a = Eingabe.liesInt();"}, {}))
+
+    def test_a_stand_in_for_the_course_class_is_not_the_solution(self):
+        stand_in = {"Eingabe.java": "import java.util.Scanner;\npublic class Eingabe {\n    static int liesInt() { return new Scanner(System.in).nextInt(); }\n}"}
+        solution = "```java\nint a = Eingabe.liesInt();\n```"
+        self.assertNotIn("rule", self.failed("course-large", [solution], stand_in, {}))
+        self.assertIn("rule", self.failed("course-large", [solution + "\n```java\nint b = new Scanner(System.in).nextInt();\n```"], stand_in, {}))
+
+    def test_a_quote_has_to_be_in_the_answer(self):
+        result = checks.evaluate(cases.load("check-again"), ["x", "Alles gut."], {}, {"fixed": {"wert": "behoben", "zitat": "steht nicht da"}})
+        self.assertEqual(result["fixed"], {"ok": False, "why": "quote not in the answer"})
+
+    def test_the_form_is_asked_again_once(self):
+        first = [{"id": "fixed", "wert": "behoben", "zitat": "steht nicht da"}, {"id": "open", "wert": "noch da", "zitat": "max noch bei 0"}]
+        second = [{"id": "fixed", "wert": "behoben", "zitat": "durchschnitt stimmt jetzt"}]
+        with mock.patch.object(checks.runner, "ask", side_effect=[first, second]) as ask:
+            form = checks.fill_form(cases.load("check-again"), ["x", "durchschnitt stimmt jetzt. In maximum startet max noch bei 0."], {}, [])
+        self.assertEqual((ask.call_count, form["fixed"]["zitat"], form["open"]["wert"]), (2, "durchschnitt stimmt jetzt", "noch da"))
+        self.assertNotIn("\nopen:", ask.call_args_list[1][0][0])
+
+
+if __name__ == "__main__":
+    unittest.main()
