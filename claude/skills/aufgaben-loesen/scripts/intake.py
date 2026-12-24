@@ -21,12 +21,13 @@ import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+import xml.parsers.expat
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMAGES = (".jpg", ".jpeg", ".png", ".heic", ".webp", ".tif", ".tiff", ".gif", ".bmp")
 TEXTS = (".txt", ".md", ".html", ".htm", ".tex", ".py", ".java", ".sql", ".js", ".ts", ".c", ".cpp", ".cs", ".r", ".json", ".xml", ".ipynb")
-MAX_BYTES, MAX_IMAGES, MAX_CELLS = 60_000_000, 40, 3000
+MAX_BYTES, MAX_IMAGES, MAX_CELLS, MAX_LETTERS = 60_000_000, 40, 3000, 300_000
 
 
 class Unreadable(Exception):
@@ -51,22 +52,26 @@ class Package:
             self.zip = zipfile.ZipFile(path)
         except (zipfile.BadZipFile, OSError):
             raise Unreadable("damaged, password protected or not an Office file")
-        self.names = self.zip.namelist()
+        self.names, self.left = self.zip.namelist(), 3 * MAX_BYTES
 
     def data(self, name):
-        if self.zip.getinfo(name).file_size > MAX_BYTES:
+        size = self.zip.getinfo(name).file_size
+        self.left -= size
+        if size > MAX_BYTES or self.left < 0:
             raise Unreadable("%s is unusually large" % name)
         return self.zip.read(name)
 
     def xml(self, name):
         if name not in self.names:
             return None
-        data = self.data(name)
-        if b"<!ENTITY" in data:
-            raise Unreadable("%s contains XML entities" % name)
+        def refuse(*_):  # Office files have no document type. With one, entities could blow up the text
+            raise Unreadable("%s contains a document type" % name)
+        data, guard = self.data(name), xml.parsers.expat.ParserCreate()
+        guard.StartDoctypeDeclHandler = refuse
         try:
+            guard.Parse(data, True)
             return ET.fromstring(data)
-        except ET.ParseError as e:
+        except (ET.ParseError, xml.parsers.expat.ExpatError) as e:
             raise Unreadable("%s: %s" % (name, e))
 
     def links(self, name):
@@ -193,7 +198,7 @@ def read_sheet(path, job):
     if book is None:
         raise Unreadable("no worksheets inside")
     shared = ["".join(t.text or "" for t in si.iter() if tag(t) == "t") for si in (p.xml("xl/sharedStrings.xml") if "xl/sharedStrings.xml" in p.names else ())]
-    links, pages, left = p.links("xl/workbook.xml"), [], MAX_CELLS
+    links, pages, left, letters = p.links("xl/workbook.xml"), [], MAX_CELLS, MAX_LETTERS
     for sheet in (x for x in book.iter() if tag(x) == "sheet"):
         title, target = sheet.get("name"), links.get(next((v for k, v in sheet.attrib.items() if k.endswith("}id")), None), ("", ""))[1]
         if target not in p.names:
@@ -220,14 +225,15 @@ def read_sheet(path, job):
                     errors.append("%s %s" % (ref, value))
                 if value or formula:
                     line.append("%s: %s%s" % (ref, value, " (=%s)" % formula if formula else ""))
-            if line and left > 0:
-                rows.append("; ".join(line))
+            if line and left > 0 and letters > 0:
+                rows.append("; ".join(x[:500] for x in line))
                 left -= len(line)
+                letters -= len(rows[-1])
         where = "sheet %s of %s" % (title, job.name)
         for found, message in ((texts, "numbers stored as text"), (errors, "error values"), (hidden, "hidden rows")):
             if found:
                 job.warnings.append("%s: %s: %s%s" % (where, message, ", ".join(found[:12]), " and %d more" % (len(found) - 12) if len(found) > 12 else ""))
-        note = "" if left > 0 else "\n[cut off, %d cells in this sheet, evaluate the file with Python]" % cells
+        note = "" if left > 0 and letters > 0 else "\n[cut off, %d cells in this sheet, evaluate the file with Python]" % cells
         pages.append(("sheet " + title, "\n".join(rows) + note))
     return pages
 
@@ -262,9 +268,14 @@ def read_csv(path, job):
 
 
 def read_other(path, job):
+    kind = os.path.splitext(path)[1].lower()[1:]
+    with open(path, "rb") as f:
+        start = f.read(8)
+    if not start.startswith({"doc": b"\xd0\xcf\x11\xe0", "odt": b"PK", "rtf": b"{\\rtf"}[kind]):
+        raise Unreadable("the content is not %s" % kind)
     if not shutil.which("textutil"):
         raise Unreadable("convert it to PDF or docx first")
-    return [("", run(["textutil", "-convert", "txt", "-stdout", path]).stdout)]
+    return [("", run(["textutil", "-format", kind, "-noload", "-convert", "txt", "-stdout", path]).stdout)]
 
 
 # ---------- pages that are pictures
@@ -356,9 +367,17 @@ class Job:
         self.images, self.warnings, self.info, self.pages, self.error = [], [], [], [], ""
 
     def picture(self, package, name, where):
+        try:
+            data = package.data(name) if len(self.images) < MAX_IMAGES else None
+        except Unreadable:
+            data = None
+        if data is None:  # the text is still worth reading
+            note = "%s has more pictures than could be shown, look at the original" % self.name
+            self.warnings += [note] if note not in self.warnings else []
+            return
         target = "%s/%s-%s" % (self.out, self.stem, re.sub(r"[^\w.-]+", "_", os.path.basename(name)))
         with open(target, "wb") as f:
-            f.write(package.data(name))
+            f.write(data)
         if name.lower().endswith(IMAGES):
             self.images.append((target, where, None))
         else:
@@ -523,9 +542,19 @@ def main():
         if not os.path.exists(f):
             print("Not found: " + f, file=sys.stderr)
             return 2
+        if any(x.startswith(".") for x in os.path.realpath(f).split(os.sep)):
+            print("Hidden folders and files are not read: " + f, file=sys.stderr)
+            return 2
         paths += sorted((os.path.join(f, n) for n in os.listdir(f) if not n.startswith((".", "~$")) and os.path.isfile(os.path.join(f, n))), key=natural) if os.path.isdir(f) else [f]
-    out = os.path.abspath(a.out) if a.out else tempfile.mkdtemp(prefix="solve-")
-    os.makedirs(out, exist_ok=True)
+    if a.out:
+        out = os.path.realpath(os.path.expanduser(a.out))
+        inside = any((out + os.sep).startswith(os.path.realpath(x) + os.sep) for x in (os.getcwd(), tempfile.gettempdir()))
+        if not inside or any(x.startswith(".") for x in out.split(os.sep)) or os.path.exists(out) and (not os.path.isdir(out) or os.listdir(out)):
+            print("--out has to be a new or empty folder inside the current or the temporary folder", file=sys.stderr)
+            return 2
+        os.makedirs(out, exist_ok=True)
+    else:
+        out = tempfile.mkdtemp(prefix="solve-")
     jobs = [Job(path, i, out) for i, path in enumerate(paths, 1)]
     for job in jobs:
         job.read()

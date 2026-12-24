@@ -14,6 +14,7 @@ import ast
 import json
 import math
 import operator
+import os
 import re
 import statistics
 import sys
@@ -172,6 +173,9 @@ def main():
         print("Cannot read the input: %s" % e, file=sys.stderr)
         return 2
     if a.parts or a.correction:
+        if os.path.basename(a.inventory) != "inventory.json" or not isinstance(inventory, dict) or "parts" not in inventory:
+            print("Only an inventory.json written by intake.py can be changed", file=sys.stderr)
+            return 2
         if a.parts:
             inventory["parts"] = [{"id": x.partition("=")[0].strip().lower(), "points": max(readings(x.partition("=")[2]), default=None)} for x in a.parts]
         for part, value in a.correction or ():

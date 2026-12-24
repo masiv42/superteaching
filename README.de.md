@@ -2,7 +2,7 @@
 
 > **Claude löst dir jetzt jede Klausur.**
 
-**Multi-Agenten-Team und Lernmodus für Claude Code.** 17 Agenten, 15 Skills und eine Auftragsakte, die große Aufträge abarbeiten: verstehen, planen, ausführen, unabhängig prüfen, korrigieren. Dazu ein Lernmodus fürs Studium: Aufgabe zuerst, Erklärung nur bei Bedarf. Alles auf Deutsch.
+**Aufgabenlöser und Lernmodus für Claude Code.** Foto, Scan, PDF, Word, PowerPoint oder Excel in den Ordner legen, „löse komplett“ schreiben. Claude liest alles, löst jede Teilaufgabe, rechnet die Zahlen nach und meldet, was fehlt. Wer lieber selbst üben will, sagt „üb mit mir“.
 
 [English](README.md) · Deutsch
 
@@ -10,17 +10,30 @@
 
 Code und Texte sind größtenteils mit Claude Code geschrieben. Privates Projekt, keine Verbindung zu Anthropic.
 
-## Nur der Lernmodus
+## Schnellstart: das Plugin
 
-Als Plugin mit einem Befehl in Claude Code, ohne Änderungen an deiner Einrichtung:
+Mit einem Befehl in Claude Code, ohne Änderungen an deiner Einrichtung:
 
 ```
 /plugin install superteaching --marketplace masiv42/superteaching
 ```
 
-Dann „lern mit mir Break-even“ schreiben. Das Plugin ist auf Englisch geschrieben, antwortet aber in deiner Sprache. Der Rest dieser Seite beschreibt das große System.
+| Du schreibst | Du bekommst |
+|---|---|
+| „Löse komplett“ (oder schickst nur die Dateien) | alle Teile mit Rechenweg und Ergebnis |
+| „Nur Ergebnisse“ | eine Zeile je Teil |
+| „Erklär mir das“ | Lösung und Idee in einfachen Worten |
+| „Prüf meine Lösung“ | erst eigene Lösung, dann Vergleich mit dem ersten Fehler je Teil |
+| „Bearbeite die Datei“ | die fertige Datei |
+| „Üb mit mir“, „frag mich ab“ | den Lernmodus, Schritt für Schritt mit Wiederholungsplan |
 
-## Was es kann
+Beim Einlesen werden schiefe, dunkle Handyfotos entzerrt und aufgehellt. Danach steht fest, welche Teilaufgaben es gibt, ob die Punkte aufgehen, welche Anlage fehlt und wo auf dem Blatt etwas handschriftlich korrigiert wurde. Das Entzerren und die Texterkennung brauchen macOS mit den Xcode-Werkzeugen, PDF braucht `poppler`. Ohne beides sieht sich Claude die Originale direkt an.
+
+Das Plugin ist auf Englisch geschrieben, antwortet aber in deiner Sprache. Der Rest dieser Seite beschreibt das große System, das ganz auf Deutsch ist.
+
+## Das große System
+
+17 Agenten, 16 Skills und eine Auftragsakte für große Aufträge: verstehen, planen, ausführen, unabhängig prüfen, korrigieren. Für einzelne Aufgabenblätter genügt das Plugin.
 
 - **Große Aufträge abschließen:** Jede Anforderung steht in einer Akte. Erst wenn alle belegt erledigt sind, darf Claude „fertig“ melden.
 - **Blind gegenprüfen:** Ein Agent löst schwere Teile ein zweites Mal. Ein Hook sperrt ihm so lange die Erstlösung.
@@ -29,7 +42,7 @@ Dann „lern mit mir Break-even“ schreiben. Das Plugin ist auf Englisch geschr
 
 | Bereich | Skills |
 |---|---|
-| Studium | `lernmodus`, `exam-mode`, `exam-simulation`, `academic-problem-solving`, `mathematical-reasoning` |
+| Studium | `aufgaben-loesen` (Standard), `lernmodus`, `exam-mode`, `exam-simulation`, `academic-problem-solving`, `mathematical-reasoning` |
 | Fachlich | `business-analysis`, `excel-execution`, `coding-and-debugging` |
 | Texte und Quellen | `deep-document-analysis`, `research-and-verification`, `writing-and-document-creation` |
 | Ablauf | `universal-task-completion`, `quality-review`, `output-completion`, `refusal-analysis-and-recovery` |
@@ -65,7 +78,8 @@ Gleichnamige Dateien werden vorher nach `~/.claude/backups` gesichert. `CLAUDE.m
 Einfach normal schreiben:
 
 - „Erstelle aus diesen drei Dateien einen vollständigen Bericht mit Excel-Auswertung.“
-- „Lern mit mir Deckungsbeitrag.“
+- „Löse alle Aufgaben auf diesen Fotos.“
+- „Üb mit mir Deckungsbeitrag.“
 - „Kontrollier meine Übungsklausur.“
 - „… mit kompletter Pipeline“ für mehrere Agenten. Das verbraucht deutlich mehr.
 

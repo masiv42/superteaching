@@ -51,9 +51,10 @@ class Base(unittest.TestCase):
         return r.returncode, r.stdout + r.stderr
 
     def intake(self, *files, path=None):
-        code, out = self.run_script("intake.py", *files, "--out", self.t + "/out", path=path)
+        folder = tempfile.mkdtemp(dir=self.t, prefix="out")
+        code, out = self.run_script("intake.py", *files, "--out", folder, path=path)
         self.assertEqual(code, 0, out)
-        with open(self.t + "/out/text.md", encoding="utf-8") as f, open(self.t + "/out/inventory.json", encoding="utf-8") as g:
+        with open(folder + "/text.md", encoding="utf-8") as f, open(folder + "/inventory.json", encoding="utf-8") as g:
             return out, f.read(), json.load(g)
 
 
@@ -138,6 +139,53 @@ class Intake(Base):
         with zipfile.ZipFile(self.t + "/a.docx", "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("word/document.xml", "<x>" + " " * 120_000_000 + "</x>")
         self.assertRegex(self.intake(self.t + "/a.docx")[0], "NOT READ.*a.docx")
+
+    def test_xml_entities_are_refused_in_any_encoding(self):
+        xml = '<?xml version="1.0" encoding="%s"?><!DOCTYPE x [<!ENTITY a "AAAA"><!ENTITY b "&a;&a;&a;">]><x>&b;</x>'
+        for encoding in ("UTF-8", "UTF-16"):
+            pack(self.t + "/a.docx", {"word/document.xml": (xml % encoding).encode(encoding)})
+            self.assertRegex(self.intake(self.t + "/a.docx")[0], "NOT READ.*a.docx.*document type", encoding)
+
+    def test_total_size_of_a_package_is_limited(self):
+        with zipfile.ZipFile(self.t + "/a.docx", "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", "<w:document %s/>" % W)
+            for i in range(60):
+                z.writestr("word/media/image%d.png" % i, b"\0" * 5_000_000)
+        out, _, inv = self.intake(self.t + "/a.docx")
+        self.assertLessEqual(len(inv["images"]), 40)
+        self.assertLess(sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(self.t) for f in fs if r != self.t), 210_000_000)
+        self.assertIn("more pictures", out)
+
+    def test_long_cells_are_cut(self):
+        pack(self.t + "/a.xlsx", {"xl/workbook.xml": '<workbook %s><sheets><sheet name="D" sheetId="1" r:id="rId1"/></sheets></workbook>' % S, "xl/_rels/workbook.xml.rels": '<Relationships><Relationship Id="rId1" Type="%s/worksheet" Target="worksheets/sheet1.xml"/></Relationships>' % REL,
+                                  "xl/worksheets/sheet1.xml": "<worksheet %s><sheetData>%s</sheetData></worksheet>" % (S, "".join('<row r="%d"><c r="A%d" t="inlineStr"><is><t>%s</t></is></c></row>' % (i, i, "x" * 30000) for i in range(1, 100)))})
+        self.assertLess(len(self.intake(self.t + "/a.xlsx")[1]), 400_000)
+
+    def test_old_formats_are_checked_and_load_nothing(self):
+        self.file("a.doc", "<html><img src='http://127.0.0.1:9/x'>Aufgabe</html>"), self.file("b.rtf", "{\\rtf1 Aufgabe 1: Rechnen\\par}")
+        out, text, _ = self.intake(self.t + "/a.doc", self.t + "/b.rtf")
+        self.assertRegex(out, "NOT READ.*a.doc")
+        with open(SCRIPTS + "/intake.py", encoding="utf-8") as f:
+            self.assertIn('"-noload"', f.read())
+
+    def test_output_folder_must_be_new_and_harmless(self):
+        sheet = self.file("a.txt", SHEET)
+        os.makedirs(self.t + "/full"), os.makedirs(self.t + "/.claude/x"), os.symlink(self.t + "/.claude/x", self.t + "/link")
+        with open(self.t + "/full/text.md", "w") as f:
+            f.write("important")
+        for target in ("/full", "/.claude/new", "/link", "/link/new"):
+            code, out = self.run_script("intake.py", sheet, "--out", self.t + target)
+            self.assertEqual((code, len(out.strip().splitlines())), (2, 1), target)
+        self.assertEqual(self.run_script("intake.py", sheet, "--out", os.path.expanduser("~/solve-test-outside"))[0], 2)
+        self.assertFalse(os.path.exists(os.path.expanduser("~/solve-test-outside")))
+        with open(self.t + "/full/text.md") as f:
+            self.assertEqual(f.read(), "important")
+
+    def test_hidden_configuration_is_not_read(self):
+        os.makedirs(self.t + "/.secret")
+        with open(self.t + "/.secret/key.json", "w") as f:
+            f.write("{}")
+        self.assertEqual(self.run_script("intake.py", self.t + "/.secret/key.json", "--out", self.t + "/o")[0], 2)
 
     @unittest.skipUnless(shutil.which("pdftoppm"), "needs poppler")
     def test_scanned_pdf_gets_page_images(self):
@@ -227,6 +275,13 @@ class Check(Base):
         code, out = self.run_script("check.py", self.inv, "--parts", "1a=5", "1b=7", "2=3")
         self.assertEqual(code, 0)
         self.assertEqual(self.check("## 1a\n5\n## 1b\nx\n## 2\nja")[0], 0)
+
+    def test_only_an_inventory_can_be_changed(self):
+        for name, text in (("package.json", '{"parts": []}'), ("inventory.json", '{"name": "x"}')):
+            path = self.file(name, text)
+            self.assertEqual(self.run_script("check.py", path, "--parts", "1a=5")[0], 2, name)
+            with open(path) as f:
+                self.assertEqual(f.read(), text)
 
     def test_empty_inventory_is_not_success(self):
         self.inv = self.file("inventory.json", json.dumps({"parts": []}))
