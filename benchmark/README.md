@@ -52,6 +52,20 @@ Both only show what they would do until you add `--yes`.
 
 The grader itself is tested: correct sample answers get 60 marks, wrong and empty ones 0.
 
+## Behaviour
+
+Marks hardly tell the setups apart. `behaviour/` asks something else: does Claude act differently with the plugin? Six short conversations test three moments. Does it use the rule in the lecture notes and name the page? Does it find the root of a mistake and really look again after "corrected"? Does it change its approach after "I don't get it"?
+
+A check needs 4 of 5 runs. Text is only added to a skill where Claude alone and the present plugin fail. Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer.
+
+There are no results yet. The conversations are invented, short and in German.
+
+```bash
+python3 benchmark/behaviour/play.py
+```
+
+shows the state and the price and starts nothing.
+
 ## Run it
 
 ```bash
@@ -87,4 +101,5 @@ python3 -m unittest discover -s benchmark/tests
 | `generate/` | the scripts that made exams and references, in German |
 | `results/results.json` | marks per part, cost, tokens and time of all 104 sessions |
 | `results/solver.json` | the same for the 24 sessions with the solve skill |
+| `behaviour/` | six conversations, the checks and the program that plays them |
 | `run.py`, `score.py`, `sandbox.py`, `report.py`, `routing.py` | run, grade, isolate Java, draw the chart, test ordinary messages |

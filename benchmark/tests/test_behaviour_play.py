@@ -1,9 +1,11 @@
 """Playing and running conversations, tested with a fake `claude` that costs nothing."""
+import glob
 import json
 import os
 import re
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -40,12 +42,15 @@ def limit(): say(type="result", subtype="success", is_error=True, result="You've
 if form:
     sys.stdin.read()
     if mode == "limit_form": limit()
+    if mode == "odd_form": say(structured_output={"something": 1}); sys.exit()
     say(structured_output={"bogen": json.loads(read("form.json", "[]"))}, total_cost_usd=0.05); sys.exit()
 os.makedirs(os.environ["CLAUDE_CONFIG_DIR"] + "/projects/" + re.sub("[^A-Za-z0-9]", "-", os.getcwd()), exist_ok=True)
 if mode == "limit_second" and second: limit()
 if mode == "crash": print("boom", file=sys.stderr); sys.exit(1)
 if mode == "skill": tool("Skill", skill="superteaching:solve"); tool("Read", file_path=os.getcwd() + "/skript.pdf")
 if mode == "peek": tool("Bash", command="cat " + read("peek", ""))
+if mode == "edits":
+    with open(read("edit", ""), "a") as f: f.write("changed meanwhile\\n")
 if mode == "writes":
     with open("Main.java", "w") as f: f.write("class Main {}")
 answer = json.loads(read("answers.json", "{}")).get(message, "Antwort 2" if second else "Antwort 1")
@@ -132,6 +137,207 @@ class Talk(Base):
             os.makedirs(kept, exist_ok=True)
             play.forget_sessions(folder)
             self.assertTrue(os.path.isdir(kept), folder)
+
+
+class Runner(Base):
+    """The command line, with two small cases of its own."""
+    SECONDS = 60  # a loop without end has to fail, not to hang
+
+    def setUp(self):
+        super().setUp()
+        self.folder, self.answers = self.t + "/cases", {}
+        words = lambda answer: {"id": "words", "kind": "words", "answer": answer, "want": ["ja"], "then": "write something"}
+        said = {"id": "said", "kind": "judged", "answer": 1, "question": "?", "options": {"richtig": "", "falsch": ""}, "want": ["richtig"], "then": "write something"}
+        self.case("a", ["a1", "a2"], [words(2)])
+        self.case("b", ["b1"], [words(1), said])
+        self.touch("a/files/x.md")
+        self.put("form.json", json.dumps([{"id": "said", "wert": "richtig", "zitat": "passt so"}]))
+        os.environ["BEHAVIOUR_CASES"] = self.folder  # only for the command line, Base restores it
+
+    def case(self, name, messages, checks):
+        os.makedirs("%s/%s/files" % (self.folder, name), exist_ok=True)
+        with open("%s/%s/case.json" % (self.folder, name), "w", encoding="utf-8") as f:
+            json.dump({"messages": messages, "checks": checks}, f)
+
+    def want(self, name, words):
+        with open("%s/%s/case.json" % (self.folder, name), encoding="utf-8") as f:
+            case = json.load(f)
+        self.case(name, case["messages"], [{**c, "want": words} if c["kind"] == "words" else c for c in case["checks"]])
+
+    def touch(self, name):
+        with open("%s/%s" % (self.folder, name), "a", encoding="utf-8") as f:
+            f.write("one more line\n")
+
+    def say(self, **answers):
+        self.answers.update(answers)
+        self.put("answers.json", json.dumps(self.answers))
+
+    def go(self, *args):
+        r = subprocess.run([sys.executable, ROOT + "/behaviour/play.py", *args], capture_output=True, text=True, timeout=self.SECONDS)
+        self.assertNotIn("Traceback", r.stderr, r.stderr)
+        return r.returncode, r.stdout + r.stderr
+
+    def paid(self, *args):
+        return self.go(*args, "--yes", "--account", "someone@example.org")
+
+    def talks(self):
+        return [c for c in self.calls() if "--resume" not in c["args"]]
+
+    def forms(self):
+        return self.calls(form=True)
+
+    def reset(self):
+        shutil.rmtree(self.runs, ignore_errors=True)
+        if os.path.exists(self.bin + "/calls"):
+            os.remove(self.bin + "/calls")
+
+    def saved(self, side, name, number):
+        with open("%s/behaviour/%s/%s/%d.json" % (self.runs, side, name, number), encoding="utf-8") as f:
+            return json.load(f)
+
+    def save_run(self, side, name, **fields):
+        folder = "%s/behaviour/%s/%s" % (self.runs, side, name)
+        os.makedirs(folder)
+        with open(folder + "/1.json", "w", encoding="utf-8") as f:
+            json.dump({"status": "ok", "looked_at_reference": False, "case_digest": cases.digest(name), "checks": {}, **fields}, f)
+
+    def test_nothing_starts_without_yes(self):
+        code, out = self.go()
+        self.assertEqual((code, self.calls()), (0, []))
+        self.assertIn("Nothing started", out)
+
+    def test_account_has_to_match(self):
+        for args in (("--yes",), ("--yes", "--account", "other@example.org")):
+            code, out = self.go(*args)
+            self.assertEqual((code, self.calls()), (2, []))
+            self.assertNotIn("someone@example.org", out)
+        out = self.paid("--cases", "a", "--runs", "1")[1]
+        self.assertNotIn("someone@example.org", out + json.dumps(self.saved("plain-sonnet", "a", 1)))
+
+    def test_a_case_ends_when_everything_is_decided(self):
+        for answer, runs, wanted in (("nein", "5", 2), ("ja", "5", 4), ("ja", "1", 1)):
+            self.reset()
+            self.say(a2=answer)
+            self.assertEqual(self.paid("--cases", "a", "--runs", runs)[0], 0)
+            self.assertEqual(len(self.talks()), wanted, (answer, runs))
+
+    def test_finished_runs_are_kept(self):
+        self.say(a2="ja")
+        self.paid("--cases", "a"), self.paid("--cases", "a")
+        self.assertEqual(len(self.talks()), 4)
+
+    def test_a_limit_in_the_middle_does_not_count(self):
+        self.say(a2="ja")
+        self.mode("limit_second")
+        self.assertEqual(self.paid("--cases", "a")[0], 3)
+        self.assertIn("| a | words | 0/0 open |", self.go("--table")[1])
+        self.mode("ok")
+        self.assertEqual(self.paid("--cases", "a")[0], 0)
+        self.assertIn("| a | words | 4/4 pass |", self.go("--table")[1])
+
+    def test_a_run_that_saw_the_answers_does_not_count(self):
+        self.mode("peek")
+        for number in (1, 2):  # the second time it is played again and not evaluated after all
+            self.assertEqual((self.paid("--cases", "a")[0], len(self.talks())), (1, number))
+            self.assertIn("| a | words | 0/0 open |", self.go("--table")[1])
+
+    def test_files_that_change_meanwhile_do_not_cost_forever(self):
+        self.put("edit", self.folder + "/a/files/x.md")
+        self.mode("edits")
+        self.assertEqual(self.paid("--cases", "a", "--runs", "2")[0], 1)
+        self.assertLessEqual(len(self.talks()), 2)
+
+    def test_a_crash_is_reported(self):
+        self.mode("crash")
+        code, out = self.paid("--cases", "a")
+        self.assertEqual((code, len(self.talks())), (1, 1))
+        self.assertIn("a plain-sonnet 1: boom", out)
+
+    def test_an_odd_form_keeps_the_answers(self):
+        self.say(b1="ja, passt so")
+        self.mode("odd_form")
+        self.assertEqual(self.paid("--cases", "b", "--runs", "1")[0], 1)
+        self.assertEqual((self.saved("plain-sonnet", "b", 1)["answers"], self.saved("plain-sonnet", "b", 1)["checks"]), (["ja, passt so"], None))
+        self.mode("ok")
+        self.assertEqual((self.paid("--cases", "b", "--runs", "1")[0], len(self.talks())), (0, 1))
+
+    def test_a_changed_question_is_asked_again_only_when_paid(self):
+        self.say(b1="ja, passt so")
+        self.paid("--cases", "b", "--runs", "1")
+        with open(self.folder + "/b/case.json", encoding="utf-8") as f:
+            case = json.load(f)
+        self.case("b", case["messages"], [{**c, "question": "neu?"} if c["id"] == "said" else c for c in case["checks"]])
+        self.assertIn("form has changed", self.go("--regrade")[1])
+        self.assertEqual(len(self.forms()), 1)
+        self.assertEqual((self.paid("--regrade")[0], len(self.forms()), len(self.talks())), (0, 2, 1))
+
+    def test_read_shows_the_conversation(self):
+        self.say(a2="nein, noch nicht")
+        self.paid("--cases", "a", "--runs", "1")
+        out = self.go("--read", "--cases", "a")[1]
+        for wanted in (">> a1", "Antwort 1", ">> a2", "nein, noch nicht", "words", "FAIL  no ja", "skills: none"):
+            self.assertIn(wanted, out)
+
+    def test_the_form_is_filled_later(self):
+        self.say(b1="ja, passt so")
+        self.mode("limit_form")
+        self.assertEqual(self.paid("--cases", "b", "--runs", "1")[0], 3)
+        self.assertIsNone(self.saved("plain-sonnet", "b", 1)["form"])
+        self.mode("ok")
+        self.assertEqual(self.paid("--cases", "b", "--runs", "1")[0], 0)
+        self.assertEqual((len(self.talks()), len(self.forms())), (1, 2))
+
+    def test_plugin_runs_only_where_plain_failed(self):
+        self.assertEqual(self.paid("--setup", "plugin")[0], 2)
+        self.say(a2="ja", b1="nein, passt so")
+        self.paid()
+        before = len(self.talks())
+        self.paid("--setup", "plugin")
+        self.assertEqual({c["message"] for c in self.talks()[before:]}, {"b1"})
+        self.assertTrue(all("--plugin-dir" in c["args"] for c in self.talks()[before:]))
+
+    def test_a_changed_file_runs_again(self):
+        self.say(a2="ja")
+        self.paid("--cases", "a", "--runs", "1")
+        self.touch("a/files/x.md")
+        self.assertIn("| a | words | 0/0 open |", self.go("--table")[1])  # the old run does not count any more
+        self.paid("--cases", "a", "--runs", "1")
+        self.assertEqual(len(self.talks()), 2)
+        self.assertEqual(len(glob.glob(self.runs + "/behaviour/plain-sonnet/a/1.old-*.json")), 1)
+
+    def test_regrade_needs_no_claude(self):
+        self.say(a2="ja")
+        self.paid("--cases", "a", "--runs", "1")
+        before = self.calls()
+        self.want("a", ["nein"])
+        self.assertIn("a plain-sonnet 1 words: pass -> fail", self.go("--regrade")[1])
+        self.assertEqual(self.calls(), before)
+
+    def test_table_says_what_follows(self):
+        self.say(a2="nein")
+        self.mode("second_model")
+        self.paid("--cases", "a"), self.paid("--cases", "a", "--setup", "plugin")
+        out = self.go("--table")[1]
+        for wanted in ("| a | words | 0/2 fail | 0/2 fail |", "description first", "claude-opus-9"):
+            self.assertIn(wanted, out)
+
+    def test_table_when_the_plugin_is_enough(self):
+        self.say(a2="nein")
+        self.paid("--cases", "a")
+        self.say(a2="ja")
+        self.paid("--cases", "a", "--setup", "plugin")
+        out = self.go("--table")[1]
+        self.assertIn("| a | words | 0/2 fail | 4/4 pass | today's plugin is enough |", out)
+        self.assertIn("plugin-sonnet: 4 conversations, $0.40 each, 1.0 times Claude alone on the same cases", out)
+
+    def test_price(self):
+        runs = mock.patch.object(play.runner, "RUNS", self.runs)
+        runs.start()
+        self.addCleanup(runs.stop)
+        price = lambda setup, model: play.price("course-small", setup, model)
+        self.assertEqual((price("plain", "sonnet"), price("plugin", "sonnet"), price("plain", "opus")), (.26, .356, None))
+        self.save_run("plain-opus", "course-small", cost_usd=.4, form_cost_usd=.1)
+        self.assertEqual((price("plain", "opus"), price("plugin", "opus")), (.5, .8))
 
 
 if __name__ == "__main__":
