@@ -32,7 +32,7 @@ open("loesung.md", "w").write("## 1a\\n42")
 model = "claude-" + args[args.index("--model") + 1] + "-9"
 if mode == "solver":
     os.mkdir("in"); open("in/inventory.json", "w").write("{}"); open("in/text.md", "w").write("ERKANNTER TEXT")
-    print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "superteaching:solve"}}]}}))
+    print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "superteaching:solve"}}] + [{"type": "tool_use", "name": "Bash", "input": {"command": c}} for c in ("python3 x/intake.py a", "python3 x/check.py i --parts 1a", "python3 x/check.py i s")]}}))
 if mode == "peek": print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": "cat " + open(here + "/peek").read()}}]}}))
 print(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "Fertig, 42."}, {"type": "tool_use", "name": "Write", "input": {"file_path": "/elsewhere/extra.md", "content": "Zusatz 43"}}]}}))
 print(json.dumps({"type": "result", "subtype": "success", "result": "Fertig, 42.", "total_cost_usd": 0.2, "modelUsage": {model: {"inputTokens": 5, "outputTokens": 7}, **({"claude-opus-9": {"inputTokens": 1, "outputTokens": 1}} if mode == "second_model" else {})}}))
@@ -179,6 +179,7 @@ class Run(unittest.TestCase):
         with open(folder + "run.json") as f, open(folder + "answer.md") as g:
             run, answer = json.load(f), g.read()
         self.assertEqual(run["skills"], ["superteaching:solve"])
+        self.assertEqual((run["intake_runs"], run["check_runs"]), (1, 2))
         self.assertFalse(run["looked_at_reference"])
         self.assertNotIn("ERKANNTER TEXT", answer)  # what the intake read is not part of the answer
 

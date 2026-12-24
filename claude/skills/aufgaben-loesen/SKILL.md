@@ -61,7 +61,7 @@ Dazu kein Wort in der Antwort. Bei gemischten Blättern je Teil entscheiden. Fac
 | Recht | Anspruch oder Frage, Norm, Voraussetzungen einzeln am Sachverhalt, Ergebnis | Fristen: erster Tag, letzter Tag, Wochenende, Feiertag. Wortlaut nachlesen |
 | Programm, SQL | schreiben, ausführen, eigene Tests mit den Randfällen aus dem Text | Namen, Ausgabe und Typen genau |
 | „Was gibt das Programm aus?“ | von Hand verfolgen, dann ausführen | Zeichen für Zeichen |
-| Diagramm, ER, UML, Prozess | erst alle Werte und Multiplizitäten ablesen, dann antworten | noch einmal mit dem Bild vergleichen |
+| Diagramm, ER, UML, Prozess | erst alles auflisten: Werte, Richtungen, Multiplizitäten, Attribute an Linien. Kleingedrucktes vergrößern. Dann antworten | noch einmal mit dem Bild vergleichen |
 | Excel, CSV, Daten | Python. Doppelte, Zahlen als Text, Leerzeichen, Ausgeblendetes, Einheiten suchen | Zeilen zählen, Summen anders nachrechnen |
 | Text, Sprache, Übersetzung | Textstelle nennen, Zeit und Person halten, nur die verlangten Wörter | ganzen Satz mit der Antwort lesen |
 | Definition, offene Frage | Definition mit Merkmalen, dann das Verb: nennen, erklären, vergleichen, diskutieren | Punkte sind das Maß für die Länge |

@@ -138,12 +138,13 @@ def solve(exam, args, folder):
             error = r.stderr
         except subprocess.TimeoutExpired:
             events, error = [], "stopped after 45 minutes"
-        texts, elsewhere, agents, peeked, skills = [], {}, 0, False, []
+        texts, elsewhere, agents, peeked, skills, scripts = [], {}, 0, False, [], ""
         for e in events:
             for c in e["message"]["content"] if e.get("type") == "assistant" else ():
                 if c.get("type") == "tool_use":
                     peeked |= REPO in json.dumps(c["input"], ensure_ascii=False) or bool(re.search(r"benchmark/(reference|results|runs|generate|score)", json.dumps(c["input"])))
                     agents += c["name"] in ("Agent", "Task")
+                    scripts += str(c["input"].get("command", "")) if c["name"] == "Bash" else ""
                     skills += [c["input"].get("skill")] if c["name"] == "Skill" else []
                     path = c["input"].get("file_path", "")
                     if c["name"] == "Write" and not e.get("parent_tool_use_id") and "/unterlagen/" not in path and os.path.isabs(path):
@@ -164,7 +165,7 @@ def solve(exam, args, folder):
             shutil.copytree(work, folder + "/files", ignore=shutil.ignore_patterns("*.class", "__pycache__", ".*"))
             write(folder + "/answer.md", answer_text("\n\n".join(texts), folder + "/files", elsewhere))
         write(folder + "/run.json", {"exam": exam, "status": status, "model": args.model, "setup": args.setup, "seconds": round(time.time() - start), "cost_usd": result.get("total_cost_usd", 0),
-                                     "tokens": sum(v for u in usage.values() for k, v in u.items() if k.endswith("Tokens")), "models": sorted(usage), "agents": agents, "skills": skills, "looked_at_reference": peeked, "error": error if status != "ok" else ""})
+                                     "tokens": sum(v for u in usage.values() for k, v in u.items() if k.endswith("Tokens")), "models": sorted(usage), "agents": agents, "skills": skills, "intake_runs": scripts.count("intake.py"), "check_runs": scripts.count("check.py"), "looked_at_reference": peeked, "error": error if status != "ok" else ""})
         return status
     finally:
         shutil.rmtree(base, ignore_errors=True)

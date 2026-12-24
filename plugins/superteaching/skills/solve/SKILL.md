@@ -62,7 +62,7 @@ Say nothing about this step. Mixed sheets: choose per part.
 | Law | claim or question, rule with paragraph, conditions one by one on the facts, result | deadlines: first day, last day, weekend and holiday. Read the current text if you can |
 | Program, SQL | write it, run it, own tests with edge cases from the text | exact names, output and types |
 | "What does this program print?" | trace by hand, then run it | character by character |
-| Diagram, ER, UML, process | read off all values and multiplicities first, then answer | compare with the picture again |
+| Diagram, ER, UML, process | list everything first: values, directions, multiplicities, attributes on lines. Zoom in on small print. Then answer | compare with the picture again |
 | Excel, CSV, data | Python with openpyxl or csv. Look for duplicates, text numbers, spaces, hidden rows, units | count rows, recalculate totals another way |
 | Text, language, translation | quote the place, keep tense and person, only the words asked for | read the whole sentence with the answer in it |
 | Definition, open question | the definition with its features, then what the verb asks: name, explain, compare, discuss | points are the measure of length |
