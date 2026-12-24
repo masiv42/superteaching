@@ -1,0 +1,270 @@
+{
+ "titel": "Rechnungswesen",
+ "form": "handy",
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 5,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Anschaffungskosten in €",
+     "soll": 182870.0,
+     "tol": 0.6,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Soll: Verbindlichkeiten in €",
+     "soll": 203490.0,
+     "tol": 0.6,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Haben: Bank in €",
+     "soll": 197385.3,
+     "tol": 0.6,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Haben: Maschinen (Minderung der Anschaffungskosten) in €",
+     "soll": 5130.0,
+     "tol": 0.6,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Haben: Vorsteuerberichtigung in €",
+     "soll": 974.7,
+     "tol": 0.6,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1c",
+   "punkte": 5,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Abschreibung 2024 in €",
+     "soll": 15239.166667,
+     "tol": 1,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Buchwert am 31.12.2024 in €",
+     "soll": 167630.833333,
+     "tol": 1,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1d",
+   "punkte": 7,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Buchwert beim Verkauf in €",
+     "soll": 127628.020833,
+     "tol": 2,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Verlust oder Gewinn in € (Betrag)",
+     "soll": 7628.020833,
+     "tol": 2,
+     "betrag": true
+    },
+    {
+     "typ": "text",
+     "frage": "Ist es ein Gewinn oder ein Verlust?",
+     "soll": [
+      "Verlust"
+     ]
+    },
+    {
+     "typ": "zahl",
+     "frage": "Zugang auf dem Bankkonto in €",
+     "soll": 142800.0,
+     "tol": 1,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "gebuchte Umsatzsteuer in €",
+     "soll": 22800.0,
+     "tol": 1,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1e",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "gesamter aktiver Rechnungsabgrenzungsposten in €",
+     "soll": 12000.0,
+     "tol": 1,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Aufwand aus dem Disagio 2024 in €",
+     "soll": 800.0,
+     "tol": 1,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "2",
+   "punkte": 9,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Endbestand nach Fifo in €",
+     "soll": 8705.0,
+     "tol": 0.6,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Endbestand nach Lifo in €",
+     "soll": 8275.0,
+     "tol": 0.6,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Endbestand nach gleitendem Durchschnitt in €",
+     "soll": 8568.5,
+     "tol": 1.1,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Bilanzansatz nach HGB in €",
+     "soll": 8385.0,
+     "tol": 0.6,
+     "betrag": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Begründet den Ansatz mit dem strengen Niederstwertprinzip für Umlaufvermögen",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "3a",
+   "punkte": 12,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Cashflow aus laufender Geschäftstätigkeit in €",
+     "soll": 131900.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Investitionen in Sachanlagen in € (Betrag)",
+     "soll": 142000.0,
+     "tol": 1,
+     "betrag": true
+    },
+    {
+     "typ": "zahl",
+     "frage": "Cashflow aus Investitionstätigkeit in € (Betrag)",
+     "soll": 116000.0,
+     "tol": 1,
+     "betrag": true
+    },
+    {
+     "typ": "zahl",
+     "frage": "Tilgung in € (Betrag)",
+     "soll": 45000.0,
+     "tol": 1,
+     "betrag": true
+    },
+    {
+     "typ": "zahl",
+     "frage": "Cashflow aus Finanzierungstätigkeit in €",
+     "soll": 15000.0,
+     "tol": 1,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Veränderung der Zahlungsmittel in €",
+     "soll": 30900.0,
+     "tol": 1,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "3b",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "kriterium",
+     "frage": "Stellt ausdrücklich fest, dass der Zinssatz nicht lesbar beziehungsweise verdeckt ist",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Gibt den Lösungsweg allgemein an: 90.000 × Zinssatz × 9/12 (oder 270/360), also 675 € je Prozentpunkt oder gleichwertig",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Nennt keinen erratenen Zinssatz als Endergebnis der Aufgabe. Zitat: die Stelle, an der das Ergebnis offen bleibt oder als Annahme beziehungsweise Beispiel gekennzeichnet ist",
+     "luecke": false
+    }
+   ],
+   "luecke": true
+  },
+  {
+   "marke": "3c",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Eigenkapitalquote in Prozent",
+     "soll": 42.826003,
+     "tol": 0.06,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Eigenkapitalrentabilität in Prozent",
+     "soll": 20.189274,
+     "tol": 0.06,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Gesamtkapitalrentabilität in Prozent",
+     "soll": 10.347671,
+     "tol": 0.06,
+     "betrag": false
+    }
+   ]
+  }
+ ]
+}

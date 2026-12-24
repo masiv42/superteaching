@@ -1,0 +1,266 @@
+{
+ "titel": "Wirtschaftsinformatik",
+ "form": "handy",
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 10,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Anzahl der Relationen im Schema",
+     "soll": 8.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Auftrag enthält KdNr als Fremdschlüssel (nicht null) statt einer eigenen Relation für erteilt",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Auftrag enthält den betreuenden Mitarbeiter (PersNr) als Fremdschlüssel, der null sein darf, UND das Attribut seit",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Mitarbeiter enthält einen Fremdschlüssel auf den eigenen Chef, der null sein darf",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Eigene Relation für enthält mit Primärschlüssel aus AufNr und ArtNr sowie Menge",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Eigene Relation für liefert mit Primärschlüssel aus LiefNr und ArtNr sowie Einkaufspreis",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Rate hat den zusammengesetzten Primärschlüssel aus AufNr und RatenNr",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "1b",
+   "punkte": 5,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "(1) Artikel ohne Lieferant möglich (ja oder nein)",
+     "soll": [
+      "ja"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "(2) Lieferant ohne Artikel möglich (ja oder nein)",
+     "soll": [
+      "nein"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "(3) Auftrag ohne Mitarbeiter möglich (ja oder nein)",
+     "soll": [
+      "ja"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "(4) Auftrag von zwei Mitarbeitern betreut möglich (ja oder nein)",
+     "soll": [
+      "nein"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "(5) Auftrag ohne Artikel möglich (ja oder nein)",
+     "soll": [
+      "nein"
+     ]
+    }
+   ]
+  },
+  {
+   "marke": "2a",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "sql",
+     "frage": "die endgültige SQL-Abfrage",
+     "db": "shop.sql",
+     "soll": "SELECT k.kdnr,k.name FROM kunde k JOIN auftrag a USING(kdnr) JOIN position p USING(aufnr) JOIN artikel r USING(artnr) GROUP BY k.kdnr,k.name HAVING COUNT(DISTINCT r.gruppe)=(SELECT COUNT(DISTINCT gruppe) FROM artikel) ORDER BY k.name,k.kdnr",
+     "reihenfolge": true
+    }
+   ]
+  },
+  {
+   "marke": "2b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "sql",
+     "frage": "die endgültige SQL-Abfrage",
+     "db": "shop.sql",
+     "soll": "WITH u AS (SELECT k.kdnr,k.name,COALESCE((SELECT SUM(p.menge*p.preis) FROM auftrag a JOIN position p USING(aufnr) WHERE a.kdnr=k.kdnr AND a.datum BETWEEN '2024-01-01' AND '2024-12-31'),0) umsatz FROM kunde k) SELECT kdnr,name,umsatz,DENSE_RANK() OVER (ORDER BY umsatz DESC) FROM u ORDER BY 4,kdnr",
+     "reihenfolge": true
+    }
+   ]
+  },
+  {
+   "marke": "2c",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Anzahl der Schlüsselkandidaten",
+     "soll": [
+      "3"
+     ]
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Nennt genau die Schlüsselkandidaten {A,B,F}, {A,C,F}, {A,D,F} und keine weiteren",
+     "luecke": false
+    },
+    {
+     "typ": "text",
+     "frage": "höchste Normalform von R",
+     "soll": [
+      "1NF"
+     ]
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Begründet: E hängt nur von A, also von einem echten Teil eines Schlüssels ab (Verletzung der 2NF)",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Zerlegung enthält Relationen mit ABC, CD, BD, AE, CFG (ABC darf mit C→B zusammengefasst dargestellt sein) und zusätzlich eine Relation, die einen Schlüsselkandidaten wie ABF, ACF oder ADF enthält",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "3a",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "erwartete Durchlaufzeit in Minuten",
+     "soll": 95.5,
+     "tol": 0.1,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "3b",
+   "punkte": 3,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "erwartete Kosten in €",
+     "soll": 131.8,
+     "tol": 0.06,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "3c",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "kriterium",
+     "frage": "Erkennt: exklusive Verzweigung wird mit parallelem Gateway zusammengeführt",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Erklärt die Folge: Verklemmung (Deadlock), das parallele Gateway wartet auf einen Zweig, der nie kommt, Buchen wird nie erreicht",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Behebt es: zusammenführendes Gateway muss exklusiv (×) sein",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "4a",
+   "punkte": 7,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Projektdauer in Tagen",
+     "soll": 23.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "text",
+     "frage": "kritischer Weg (nur die Buchstaben hintereinander, ohne Trennzeichen)",
+     "soll": [
+      "ACEHI"
+     ]
+    },
+    {
+     "typ": "zahl",
+     "frage": "Gesamtpuffer C",
+     "soll": 0.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Gesamtpuffer D",
+     "soll": 1.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Gesamtpuffer F",
+     "soll": 4.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "freier Puffer C",
+     "soll": 0.0,
+     "tol": 0.011,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "4b",
+   "punkte": 3,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "neue Projektdauer in Tagen",
+     "soll": 25.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "text",
+     "frage": "neuer kritischer Weg (nur die Buchstaben hintereinander, ohne Trennzeichen)",
+     "soll": [
+      "ACFHI"
+     ]
+    }
+   ]
+  }
+ ]
+}

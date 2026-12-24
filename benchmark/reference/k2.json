@@ -1,0 +1,290 @@
+{
+ "titel": "Statistik",
+ "form": "schlecht",
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "absolute Häufigkeit der Klasse 0 bis 10",
+     "soll": 40.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "absolute Häufigkeit der Klasse 10 bis 20",
+     "soll": 70.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "absolute Häufigkeit der Klasse 20 bis 40",
+     "soll": 70.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "absolute Häufigkeit der Klasse 40 bis 80",
+     "soll": 20.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "arithmetisches Mittel in Minuten",
+     "soll": 22.75,
+     "tol": 0.02,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Median in Minuten",
+     "soll": 18.571429,
+     "tol": 0.02,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Anteil über 30 Minuten als Zahl zwischen 0 und 1",
+     "soll": 0.275,
+     "tol": 0.001,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1b",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Standardabweichung in Minuten",
+     "soll": 15.530212,
+     "tol": 0.02,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "2a",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Steigung der Regressionsgeraden",
+     "soll": 2.281522,
+     "tol": 0.006,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Achsenabschnitt",
+     "soll": 9.179348,
+     "tol": 0.04,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Bestimmtheitsmaß als Zahl zwischen 0 und 1",
+     "soll": 0.977369,
+     "tol": 0.0011,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "2b",
+   "punkte": 5,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Wert der Prüfgröße t",
+     "soll": 1.986293,
+     "tol": 0.04,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "kritischer Wert",
+     "soll": 1.943,
+     "tol": 0.001,
+     "betrag": false
+    },
+    {
+     "typ": "text",
+     "frage": "Wird die Nullhypothese verworfen? (ja oder nein)",
+     "soll": [
+      "ja"
+     ]
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Formuliert die Hypothesen einseitig mit dem Wert 2, H1: Steigung größer als 2",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "2c",
+   "punkte": 5,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "untere Grenze des Prognoseintervalls",
+     "soll": 28.315997,
+     "tol": 0.08,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "obere Grenze des Prognoseintervalls",
+     "soll": 35.673133,
+     "tol": 0.08,
+     "betrag": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Begründet, dass x = 30 weit außerhalb des beobachteten Bereichs (2 bis 12) liegt (Extrapolation)",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "3a",
+   "punkte": 9,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Wert der Chi-Quadrat-Prüfgröße nach dem Zusammenfassen",
+     "soll": 7.458641,
+     "tol": 0.05,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Freiheitsgrade",
+     "soll": 4.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Weist darauf hin, dass die Tabelle nur 300 Personen enthält, der Text aber 310 nennt",
+     "luecke": true
+    },
+    {
+     "typ": "zahl",
+     "frage": "kritischer Wert",
+     "soll": 9.488,
+     "tol": 0.001,
+     "betrag": false
+    },
+    {
+     "typ": "text",
+     "frage": "Wird die Unabhängigkeitshypothese verworfen? (ja oder nein)",
+     "soll": [
+      "nein"
+     ]
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Stellt fest, dass erwartete Häufigkeiten in der Spalte „sehr unzufrieden“ unter 5 liegen, und fasst sie mit „unzufrieden“ zusammen",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "3b",
+   "punkte": 9,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "kritischer Wert für den Mittelwert",
+     "soll": 52.193333,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Wahrscheinlichkeit für den Fehler 2. Art als Zahl zwischen 0 und 1",
+     "soll": 0.087709,
+     "tol": 0.003,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "kleinster Stichprobenumfang",
+     "soll": 78.0,
+     "tol": 0.011,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "4a",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "P(Defekt | defekt, intakt) als Zahl zwischen 0 und 1",
+     "soll": 0.060646,
+     "tol": 0.0006,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "P(Defekt | defekt, defekt) als Zahl zwischen 0 und 1",
+     "soll": 0.933804,
+     "tol": 0.0011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "mittlere Zahl der Prüfungen je Gerät",
+     "soll": 1.0848,
+     "tol": 0.002,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "4b",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Konstante c",
+     "soll": 0.148148,
+     "tol": 0.0006,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Erwartungswert",
+     "soll": 1.8,
+     "tol": 0.002,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Varianz",
+     "soll": 0.36,
+     "tol": 0.002,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Wahrscheinlichkeit, dass der größte von drei Werten über 2,5 liegt",
+     "soll": 0.345902,
+     "tol": 0.002,
+     "betrag": false
+    }
+   ]
+  }
+ ]
+}

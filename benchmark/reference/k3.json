@@ -1,0 +1,139 @@
+{
+ "titel": "Programmierung und Objektorientierung (Java)",
+ "form": "scan",
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 7,
+   "pruefungen": [
+    {
+     "typ": "java",
+     "frage": "P1a"
+    }
+   ]
+  },
+  {
+   "marke": "1b",
+   "punkte": 10,
+   "pruefungen": [
+    {
+     "typ": "java",
+     "frage": "P1b"
+    }
+   ]
+  },
+  {
+   "marke": "1c",
+   "punkte": 9,
+   "pruefungen": [
+    {
+     "typ": "java",
+     "frage": "P1c"
+    }
+   ]
+  },
+  {
+   "marke": "2a",
+   "punkte": 10,
+   "pruefungen": [
+    {
+     "typ": "java",
+     "frage": "P2a"
+    }
+   ]
+  },
+  {
+   "marke": "2b",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "java",
+     "frage": "P2b"
+    }
+   ]
+  },
+  {
+   "marke": "3a",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Zeile 1 der Ausgabe, zeichengenau",
+     "soll": [
+      "Ab0Bb2"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "Zeile 2 der Ausgabe, zeichengenau",
+     "soll": [
+      "PISSP"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "Zeile 3 der Ausgabe, zeichengenau",
+     "soll": [
+      "312"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "Zeile 4 der Ausgabe, zeichengenau",
+     "soll": [
+      "12:311"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "Zeile 5 der Ausgabe, zeichengenau",
+     "soll": [
+      "gh d2e6.0"
+     ]
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Begründet die zweite Zeile: Überladung wird zur Übersetzungszeit nach dem statischen Typ gewählt, Überschreibung zur Laufzeit nach dem dynamischen Typ",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "3b",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Zeile 1 der Ausgabe des zweiten Programms, zeichengenau",
+     "soll": [
+      "1"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "Zeile 2 der Ausgabe des zweiten Programms, zeichengenau",
+     "soll": [
+      "false false"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "Zeile 3 der Ausgabe des zweiten Programms, zeichengenau",
+     "soll": [
+      "2 true 1"
+     ]
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Erklärt, dass die Änderung von x den Hashwert ändert, während das Objekt im alten Behälter (Bucket) liegt",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Nennt eine wirksame Korrektur: Felder final/unveränderlich, oder vor der Änderung entfernen und danach neu einfügen",
+     "luecke": false
+    }
+   ]
+  }
+ ]
+}

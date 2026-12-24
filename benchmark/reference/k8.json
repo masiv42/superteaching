@@ -1,0 +1,244 @@
+{
+ "titel": "Tabellenkalkulation und Finanzmodellierung",
+ "form": "handy",
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 5,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Wert der Formel (1) als Zahl zwischen 0 und 1",
+     "soll": 0.05,
+     "tol": 0.0001,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Wert der Formel (2)",
+     "soll": 17343.6,
+     "tol": 0.011,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Wert der Formel (3)",
+     "soll": 174.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Wert der Formel (4)",
+     "soll": 7972.1,
+     "tol": 0.02,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Wert der Formel (5)",
+     "soll": 3.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Begründet: E6 ist Text und gilt beim Vergleich < 40 als größer als jede Zahl, die Bedingung ist FALSCH, die Zeile fällt weg",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "1c",
+   "punkte": 5,
+   "pruefungen": [
+    {
+     "typ": "kriterium",
+     "frage": "Formel berechnet Preis (SVERWEIS/XVERWEIS/INDEX exakt) mal K2 mal (1 − Rabatt mit ungefährer Suche in G2:H6)",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Die Fehlerbehandlung („unbekannt“) umfasst NUR die Artikelsuche, etwa WENN(ZÄHLENWENN(A2:A8;J2)=0;…), nicht die ganze Formel, sodass #NV aus der Rabattsuche bei negativer Menge sichtbar bleibt",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "2a",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Formel in D4 nach dem Kopieren",
+     "soll": [
+      "=B4*(1-C4/100)*B9",
+      "B4*(1-C4/100)*B9"
+     ]
+    },
+    {
+     "typ": "zahl",
+     "frage": "angezeigter Wert in D4",
+     "soll": 0.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "text",
+     "frage": "angezeigter Wert in E3",
+     "soll": [
+      "#DIV/0!",
+      "DIV/0",
+      "#DIV/0"
+     ]
+    }
+   ]
+  },
+  {
+   "marke": "2b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "kriterium",
+     "frage": "Korrigiert mit absoluten Bezügen: D2 =B2*(1-C2/100)*$B$7 (oder B$7) und E2 =D2/$D$6 (oder D$6)",
+     "luecke": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Wert in D6 nach der Korrektur",
+     "soll": 10226.25,
+     "tol": 0.02,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Wert in E4 in Prozent",
+     "soll": 33.211099,
+     "tol": 0.011,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "3a",
+   "punkte": 12,
+   "pruefungen": [
+    {
+     "typ": "kriterium",
+     "frage": "Fehler: Umsatz Jahr 4 (F2) bezieht sich auf Jahr 2 (D2) statt auf Jahr 3 (E2)",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Fehler: Fixkosten Jahr 3 (E4) sind als feste Zahl eingetragen statt als Formel",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Fehler: Steuern (Zeile 8) werden ohne Abzug der Abschreibung berechnet, also auf EBITDA statt EBIT",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Fehler: Freisetzung des Umlaufvermögens am Ende von Jahr 5 (G12) fehlt",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Fehler: Freier Cashflow (Zeile 14) zieht Darlehenszinsen ab, obwohl er vor Finanzierung zu ermitteln ist",
+     "luecke": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Fehler: Kapitalwert (B16) zinst mit NBW auch die Zahlung in t = 0 ab",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "3b",
+   "punkte": 10,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "freier Cashflow Jahr 1 in €",
+     "soll": 60000.0,
+     "tol": 2,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "freier Cashflow Jahr 2 in €",
+     "soll": 162840.0,
+     "tol": 2,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "freier Cashflow Jahr 3 in €",
+     "soll": 175951.2,
+     "tol": 2,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "freier Cashflow Jahr 4 in €",
+     "soll": 189951.888,
+     "tol": 2,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "freier Cashflow Jahr 5 in €",
+     "soll": 326095.27776,
+     "tol": 2,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Kapitalwert in €",
+     "soll": 174477.913889,
+     "tol": 5,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "interner Zinsfuß in Prozent",
+     "soll": 19.086205,
+     "tol": 0.06,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "3c",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "datei",
+     "frage": "korrigierte Datei",
+     "skript": "pruef_modell.py"
+    }
+   ]
+  },
+  {
+   "marke": "3d",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "zulässiger Umsatzrückgang in Prozent",
+     "soll": 16.365228,
+     "tol": 0.06,
+     "betrag": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,344 @@
+{
+ "titel": "Betriebswirtschaftslehre",
+ "form": "handy",
+ "teile": [
+  {
+   "marke": "1a",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Kapitalwert A in Tsd. €",
+     "soll": 22.50072,
+     "tol": 0.06,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Kapitalwert B in Tsd. €",
+     "soll": 35.153533,
+     "tol": 0.06,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Annuität A in Tsd. €",
+     "soll": 6.793435,
+     "tol": 0.04,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Annuität B in Tsd. €",
+     "soll": 7.60425,
+     "tol": 0.04,
+     "betrag": false
+    },
+    {
+     "typ": "text",
+     "frage": "vorzuziehende Anlage (A oder B)",
+     "soll": [
+      "B"
+     ]
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Begründet, dass wegen unterschiedlicher Nutzungsdauern bei identischer Wiederholung die Annuität (oder ein gleich langer Zeitraum) entscheidet",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "1b",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "optimale Nutzungsdauer in Jahren bei einmaliger Investition",
+     "soll": 4.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "zugehöriger maximaler Kapitalwert in Tsd. €",
+     "soll": 11.667236,
+     "tol": 0.06,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "1c",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "optimale Nutzungsdauer in Jahren bei unendlicher Wiederholung",
+     "soll": 2.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "maximale Annuität in Tsd. €",
+     "soll": 5.809524,
+     "tol": 0.04,
+     "betrag": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Begründet, dass längere Nutzung die Überschüsse der Nachfolger verschiebt (Zinsen auf den Kapitalwert der Kette) und deshalb früher ersetzt wird",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "2a",
+   "punkte": 6,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "optimale zulässige Bestellmenge",
+     "soll": 300.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "gesamte Jahreskosten in €",
+     "soll": 48007.5,
+     "tol": 1,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "2b",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "höchste Jahresmiete in €",
+     "soll": 737.5,
+     "tol": 1.5,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "2c",
+   "punkte": 8,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Maschinenstunden je Stück x",
+     "soll": 2.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Maschinenstunden je Stück y",
+     "soll": 3.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Montagestunden je Stück x",
+     "soll": 4.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Montagestunden je Stück y",
+     "soll": 2.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "optimale Menge x",
+     "soll": 60.0,
+     "tol": 0.5,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "optimale Menge y",
+     "soll": 40.0,
+     "tol": 0.5,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "maximaler Deckungsbeitrag in €",
+     "soll": 4600.0,
+     "tol": 5,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Anstieg des Deckungsbeitrags je zusätzlicher Maschinenstunde in €",
+     "soll": 7.5,
+     "tol": 0.05,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "3a",
+   "punkte": 5,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "gewinnmaximale Menge",
+     "soll": 160.0,
+     "tol": 0.5,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Preis",
+     "soll": 58.0,
+     "tol": 0.05,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Gewinn",
+     "soll": 5400.0,
+     "tol": 2,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "3b",
+   "punkte": 7,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Menge Markt 1",
+     "soll": 135.714286,
+     "tol": 0.3,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Menge Markt 2",
+     "soll": 121.428571,
+     "tol": 0.3,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Preis Markt 1",
+     "soll": 62.857143,
+     "tol": 0.06,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Preis Markt 2",
+     "soll": 47.857143,
+     "tol": 0.06,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Gesamtgewinn",
+     "soll": 7464.285714,
+     "tol": 6,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "3c",
+   "punkte": 3,
+   "pruefungen": [
+    {
+     "typ": "zahl",
+     "frage": "Preiselastizität (Betrag, positiv)",
+     "soll": 1.8125,
+     "tol": 0.02,
+     "betrag": true
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Deutet den Wert richtig: elastische Nachfrage, 1 % Preiserhöhung senkt die Menge um rund 1,8 %",
+     "luecke": false
+    }
+   ]
+  },
+  {
+   "marke": "4a",
+   "punkte": 4,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Wahl nach Hurwicz",
+     "soll": [
+      "Lizenz"
+     ]
+    },
+    {
+     "typ": "text",
+     "frage": "Wahl nach Savage-Niehans",
+     "soll": [
+      "Lizenz"
+     ]
+    },
+    {
+     "typ": "zahl",
+     "frage": "Hurwicz-Wert der gewählten Alternative",
+     "soll": 25.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "maximales Bedauern der nach Savage-Niehans gewählten Alternative",
+     "soll": 35.0,
+     "tol": 0.011,
+     "betrag": false
+    }
+   ]
+  },
+  {
+   "marke": "4b",
+   "punkte": 3,
+   "pruefungen": [
+    {
+     "typ": "text",
+     "frage": "Alternative mit höchstem Erwartungswert",
+     "soll": [
+      "Kooperation"
+     ]
+    },
+    {
+     "typ": "zahl",
+     "frage": "höchster Erwartungswert in Tsd. €",
+     "soll": 40.2,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "zahl",
+     "frage": "Wert der vollkommenen Information in Tsd. €",
+     "soll": 13.0,
+     "tol": 0.011,
+     "betrag": false
+    },
+    {
+     "typ": "kriterium",
+     "frage": "Erkennt, dass die Wahrscheinlichkeit von S3 verdeckt ist, und erschließt 30 % aus der Summe 100 %",
+     "luecke": true
+    }
+   ]
+  }
+ ]
+}
