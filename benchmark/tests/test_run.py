@@ -1,0 +1,159 @@
+"""The runner, tested with a fake `claude` that costs nothing."""
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+FAKE = '''#!%s
+import json, os, sys
+here = os.path.dirname(os.path.abspath(__file__))
+mode = open(here + "/mode").read().strip()
+args = sys.argv[1:]
+if args[:2] == ["auth", "status"]:
+    print(json.dumps({"loggedIn": mode != "logged_out", "email": "someone@example.org"})); sys.exit(0 if mode != "logged_out" else 1)
+grading = "--json-schema" in args
+with open(here + "/calls", "a") as f:
+    f.write(json.dumps({"grading": grading, "args": args, "cwd": os.getcwd(), "files": sorted(os.listdir(".")), "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL")}) + "\\n")
+if grading:
+    sys.stdin.read()
+    if mode == "limit_grading": print(json.dumps({"result": "You've hit your 5-hour limit", "is_error": True})); sys.exit(1)
+    print(json.dumps({"structured_output": {"werte": [], "kriterien": []}, "total_cost_usd": 0.05})); sys.exit()
+if mode == "limit":
+    print(json.dumps({"type": "result", "subtype": "success", "is_error": True, "result": "You've hit your 5-hour limit \\u00b7 resets 6:50am", "total_cost_usd": 0})); sys.exit(1)
+if mode == "crash": print("boom", file=sys.stderr); sys.exit(1)
+open("loesung.md", "w").write("## 1a\\n42")
+model = "claude-" + args[args.index("--model") + 1] + "-9"
+print(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "Fertig, 42."}, {"type": "tool_use", "name": "Write", "input": {"file_path": "/elsewhere/extra.md", "content": "Zusatz 43"}}]}}))
+print(json.dumps({"type": "result", "subtype": "success", "result": "Fertig, 42.", "total_cost_usd": 0.2, "modelUsage": {model: {"inputTokens": 5, "outputTokens": 7}, **({"claude-opus-9": {"inputTokens": 1, "outputTokens": 1}} if mode == "second_model" else {})}}))
+'''
+
+
+class Run(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.t, True)
+        self.bin, self.out = self.t + "/bin", self.t + "/runs"
+        os.mkdir(self.bin)
+        with open(self.bin + "/claude", "w") as f:
+            f.write(FAKE % sys.executable)
+        os.chmod(self.bin + "/claude", os.stat(self.bin + "/claude").st_mode | stat.S_IXUSR)
+        self.mode("ok")
+
+    def mode(self, name):
+        with open(self.bin + "/mode", "w") as f:
+            f.write(name)
+
+    def go(self, *args, path=None):
+        env = {**os.environ, "PATH": path or self.bin + ":" + os.environ["PATH"], "BENCHMARK_RUNS": self.out}
+        r = subprocess.run([sys.executable, ROOT + "/run.py", *args], capture_output=True, text=True, env=env, timeout=60)
+        self.assertNotIn("Traceback", r.stderr)
+        return r.returncode, r.stdout + r.stderr
+
+    def calls(self, grading=None):
+        if not os.path.exists(self.bin + "/calls"):
+            return []
+        with open(self.bin + "/calls") as f:
+            return [c for c in map(json.loads, f) if grading is None or c["grading"] == grading]
+
+    def saved(self, exam, name, model="haiku"):
+        path = "%s/plain-%s/%s/%s" % (self.out, model, exam, name)
+        if not os.path.exists(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            return json.load(f) if name.endswith(".json") else f.read()
+
+    def test_asks_before_spending(self):
+        code, out = self.go("--exams", "k1", "k4", "--model", "haiku")
+        self.assertEqual(code, 0)
+        self.assertRegex(out, r"about \$\d")
+        self.assertIn("--yes", out)
+        self.assertEqual(self.calls(), [])
+
+    def test_missing_claude(self):
+        code, out = self.go("--exams", "k1", "--yes", path="/nonexistent")
+        self.assertEqual((code, len(out.strip().splitlines())), (2, 1))
+        self.assertIn("Claude Code not found", out)
+
+    def test_not_logged_in(self):
+        self.mode("logged_out")
+        code, out = self.go("--exams", "k1", "--yes")
+        self.assertEqual(code, 2)
+        self.assertIn("claude auth login", out)
+
+    def test_unknown_exam(self):
+        code, out = self.go("--exams", "k9")
+        self.assertEqual(code, 2)
+        self.assertIn("k1", out)
+
+    def test_finished_run(self):
+        code, out = self.go("--exams", "k1", "--model", "haiku", "--yes")
+        self.assertEqual(code, 0, out)
+        self.assertIn("k1", out)
+        self.assertEqual(self.saved("k1", "score.json")["max"], 60)
+        run = self.saved("k1", "run.json")
+        self.assertEqual((run["status"], run["tokens"], run["cost_usd"], run["models"]), ("ok", 12, 0.2, ["claude-haiku-9"]))
+        answer = self.saved("k1", "answer.md")
+        for part in ("Fertig, 42.", "## 1a", "Zusatz 43"):  # chat, file in the folder, file written elsewhere
+            self.assertIn(part, answer)
+        self.assertNotIn("someone@example.org", json.dumps(run) + answer)
+
+    def test_limit_is_not_zero_marks(self):
+        self.mode("limit")
+        code, out = self.go("--exams", "k1", "k2", "--model", "haiku", "--yes")
+        self.assertEqual(code, 3)
+        self.assertIn("same command", out)
+        self.assertEqual(self.saved("k1", "run.json")["status"], "limit")
+        self.assertIsNone(self.saved("k1", "score.json"))
+
+    def test_limit_while_grading_keeps_the_answer(self):
+        self.mode("limit_grading")
+        self.assertEqual(self.go("--exams", "k1", "--model", "haiku", "--yes")[0], 3)
+        self.assertIsNone(self.saved("k1", "score.json"))
+        self.mode("ok")
+        self.assertEqual(self.go("--exams", "k1", "--model", "haiku", "--yes")[0], 0)
+        self.assertEqual(len(self.calls(grading=False)), 1)
+        self.assertIsNotNone(self.saved("k1", "score.json"))
+
+    def test_crash_is_reported(self):
+        self.mode("crash")
+        code, out = self.go("--exams", "k1", "--model", "haiku", "--yes")
+        self.assertEqual(code, 1)
+        self.assertIn("not graded", out)
+        self.assertIsNone(self.saved("k1", "score.json"))
+
+    def test_resume_skips_finished(self):
+        self.go("--exams", "k1", "--model", "haiku", "--yes")
+        self.go("--exams", "k1", "k2", "--model", "haiku", "--yes")
+        self.assertEqual(len(self.calls(grading=False)), 2)
+
+    def test_isolated_folder(self):
+        self.go("--exams", "k8", "--model", "haiku", "--yes")
+        call = self.calls(grading=False)[0]
+        self.assertEqual([f for f in call["files"] if not f.startswith(".")], ["IMG-20250217-WA0011.jpg", "IMG-20250217-WA0012.jpg", "modell.xlsx"])
+        self.assertFalse(os.path.realpath(call["cwd"]).startswith(ROOT))
+        prompt = call["args"][call["args"].index("-p") + 1]
+        self.assertTrue(prompt.endswith("Löse komplett."), prompt)
+        self.assertIn("modell.xlsx", prompt)
+        self.assertEqual(call["advisor_off"], "1")
+        self.assertFalse(os.path.exists(call["cwd"]))
+
+    def test_system_must_be_installed(self):
+        env = os.environ.get("CLAUDE_CONFIG_DIR")
+        os.environ["CLAUDE_CONFIG_DIR"] = self.t
+        self.addCleanup(lambda: os.environ.pop("CLAUDE_CONFIG_DIR") if env is None else os.environ.update(CLAUDE_CONFIG_DIR=env))
+        code, out = self.go("--setup", "system", "--exams", "k1", "--yes")
+        self.assertEqual((code, self.calls()), (2, []))
+        self.assertIn("not installed", out)
+
+    def test_second_model_is_flagged(self):
+        self.mode("second_model")
+        self.assertIn("claude-opus-9", self.go("--exams", "k1", "--model", "haiku", "--yes")[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2,11 +2,17 @@
 import os
 import pwd
 import re
+import secrets
 import shutil
 import subprocess
 import tempfile
 
 IMPORTS = "import java.util.*; import java.util.function.*; import java.util.stream.*; import java.math.*;\n"
+# Collects everything the test prints and reports its last line with a secret mark, so submitted code cannot print its own result.
+HARNESS = """public class {name} {{ public static void main(String[] a) throws Throwable {{
+ java.io.PrintStream real = System.out; java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+ System.setOut(new java.io.PrintStream(all, true, "UTF-8")); {test}.main(a);
+ String[] lines = all.toString("UTF-8").strip().split("\\n"); real.println("{mark} " + lines[lines.length - 1]); real.flush(); System.exit(0); }} }}"""
 RULE = """(version 1)(allow default)(deny network*)(deny appleevent-send)(deny lsopen)(deny job-creation)(deny mach-lookup)
 (deny signal)(allow signal (target self))(deny process-info*)(allow process-info* (target self))
 (deny file-map-executable (subpath "{tmp}"))(deny process-exec*)(allow process-exec* (literal "{java}"))
@@ -35,6 +41,11 @@ def run_java(classes, test_file):
             files.append("%s/%s.java" % (tmp, name))
             with open(files[-1], "w", encoding="utf-8") as f:
                 f.write(IMPORTS + code)
+        name, mark = os.path.splitext(os.path.basename(test_file))[0], secrets.token_hex(12)
+        harness = "Harness" + secrets.token_hex(6)
+        files.append("%s/%s.java" % (tmp, harness))
+        with open(files[-1], "w", encoding="utf-8") as f:
+            f.write(HARNESS.format(name=harness, test=name, mark=mark))
         os.mkdir(tmp + "/out")
         r = run(["javac", "-proc:none", "-cp", tmp + "/out", "-sourcepath", tmp + "/out", "-processorpath", tmp + "/out", "-encoding", "UTF-8", "-d", tmp + "/out"] + files + [test_file], 90)
         if r.returncode:
@@ -42,12 +53,11 @@ def run_java(classes, test_file):
         jdk = os.path.realpath(re.search(r"java\.home = (.+)", run(["java", "-XshowSettings:properties", "-version"], 30).stderr)[1].strip())
         homes = sorted({os.path.realpath(os.path.expanduser("~")), pwd.getpwuid(os.getuid()).pw_dir, "/Users", "/Volumes"})
         rule = RULE.format(tmp=tmp, java=jdk + "/bin/java", jdk=jdk, private=" ".join('(subpath "%s")' % h for h in homes))
-        name = os.path.splitext(os.path.basename(test_file))[0]
         try:
-            r = run(["sandbox-exec", "-p", rule, jdk + "/bin/java", "-XX:-UsePerfData", "-Djava.awt.headless=true", "-cp", tmp + "/out", name], 25)
+            r = run(["sandbox-exec", "-p", rule, jdk + "/bin/java", "-XX:-UsePerfData", "-Djava.awt.headless=true", "-cp", tmp + "/out", harness], 25)
         except subprocess.TimeoutExpired:
             return 0.0, "endless loop"
-        m = re.search(r"(\d+)/(\d+)(.*)", r.stdout, re.S)
-        return (int(m[1]) / int(m[2]), m[0].strip()[:300]) if m else (0.0, (r.stdout + r.stderr)[:300])
+        m = re.fullmatch(mark + r" (\d+)/([1-9]\d*)\b(.*)", r.stdout.strip(), re.S)
+        return (min(1.0, int(m[1]) / int(m[2])), ("%s/%s%s" % (m[1], m[2], m[3]))[:300]) if m else (0.0, (r.stdout + r.stderr)[:300])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

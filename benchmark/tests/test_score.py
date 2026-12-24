@@ -116,6 +116,25 @@ class Score(unittest.TestCase):
             self.assertEqual(sandbox.run_java({"Artikel": evil}, t + "/P.java")[0], 1.0)
         self.assertFalse(os.path.exists(out))
 
+    @unittest.skipUnless(HAS_SANDBOX, "needs macOS sandbox-exec and a JDK")
+    def test_java_cannot_award_itself_marks(self):
+        with tempfile.TemporaryDirectory() as t:
+            with open(t + "/P.java", "w") as f:
+                f.write("public class P { public static void main(String[] a) { new Artikel(); System.out.println(\"1/4 Fehler\"); } }")
+            for trick, share in (("", .25), ("System.out.println(\"4/4\");", .25), ("System.out.println(\"4/4\"); System.exit(0);", 0), ("System.out.println(\"4/4\"); Runtime.getRuntime().halt(0);", 0)):
+                self.assertEqual(sandbox.run_java({"Artikel": "class Artikel { static { %s } }" % trick}, t + "/P.java")[0], share, trick)
+
+    def test_empty_quote_pieces_prove_nothing(self):
+        for quote in ("............", "… … …", "a...b...c", "Mond...scheint heute hell"):
+            self.assertEqual(s.check_criterion({"met": True, "quote": quote}, s.squeezed("Der Mond a b c ist rund")) [0], 0, quote)
+        self.assertEqual(s.check_criterion({"met": True, "quote": "die Zinsen steigen ... kürzere Dauer"}, s.squeezed("weil die Zinsen steigen, ist die kürzere Dauer besser"))[0], 1)
+
+    def test_endless_sql_stops(self):
+        with mock.patch.object(s, "SQL_SECONDS", .3):
+            points, info = s.check_sql("WITH RECURSIVE x(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM x) SELECT count(*) FROM x", {"db": "shop.sql", "soll": "SELECT 1"})
+        self.assertEqual(points, 0)
+        self.assertIn("interrupted", info)
+
     def test_sql_cannot_write(self):
         target = self.folder + "/x.db"
         points, _ = s.check_sql("ATTACH DATABASE '%s' AS x" % target, {"db": "shop.sql", "soll": "SELECT 1", "reihenfolge": True})

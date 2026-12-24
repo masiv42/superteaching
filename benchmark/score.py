@@ -6,11 +6,13 @@ import re
 import sqlite3
 import subprocess
 import sys
+import time
 
 import sandbox
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HELPER_FILES = r"(^|/)(\.|erfassung|blind|node_modules|zweit|verif|pruef|vergleich|unabh|kontroll|akte)"
+SQL_SECONDS = 5
 UNITS = (1, 1000, .001, 100, .01, 1e6, 1e-6)
 
 
@@ -101,6 +103,8 @@ def check_sql(query, check):
     try:
         with open("%s/reference/%s" % (HERE, check["db"]), encoding="utf-8") as f:
             db.executescript(f.read())
+        deadline = time.monotonic() + SQL_SECONDS
+        db.set_progress_handler(lambda: time.monotonic() > deadline, 10000)
         db.set_authorizer(lambda action, *_: sqlite3.SQLITE_OK if action in allowed else sqlite3.SQLITE_DENY)
         got, want = clean(db.execute(query.strip().rstrip(";")).fetchmany(1000)), clean(db.execute(check["soll"]).fetchall())
     except (sqlite3.Error, sqlite3.Warning) as e:
@@ -143,8 +147,8 @@ def check_text(value, check):
 
 def check_criterion(judgement, squeezed_text):
     quote = judgement.get("quote") or ""
-    pieces = [squeezed(q) for q in re.split(r"\.\.\.|…", quote)]
-    found = len(squeezed(quote)) > 5 and (squeezed(quote) in squeezed_text or all(p in squeezed_text for p in pieces))
+    pieces = [p for p in (squeezed(q) for q in re.split(r"\.\.\.|…", quote)) if p]
+    found = bool(pieces) and all(len(p) > 5 and p in squeezed_text for p in pieces)
     return float(bool(judgement.get("met")) and found), "criterion not met" if not judgement.get("met") else "quote is not in the answer"
 
 

@@ -6,3 +6,4 @@ akten/
 venvs/
 *.env
 Lernstand.json
+benchmark/runs/
