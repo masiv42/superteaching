@@ -14,7 +14,7 @@ import sandbox
 import score as s
 
 EXAMS = ["k%d" % i for i in range(1, 9)]
-HAS_SANDBOX = shutil.which("sandbox-exec") and shutil.which("javac")
+HAS_SANDBOX = sandbox.available()
 try:
     import openpyxl
 except ImportError:
@@ -157,6 +157,72 @@ class Score(unittest.TestCase):
         check = {"db": "shop.sql", "soll": "SELECT kdnr, name FROM kunde ORDER BY kdnr", "reihenfolge": True}
         self.assertEqual(s.check_sql("SELECT name, kdnr FROM kunde ORDER BY kdnr", check)[0], 1)
         self.assertEqual(s.check_sql("SELECT name, kdnr FROM kunde ORDER BY kdnr DESC", check)[0], 0)
+
+    def fake_tools(self, version):
+        """A folder with a javac and java that answer like the given ones (None: Apple's stub without a JDK)."""
+        body = "echo 'Unable to locate a Java Runtime.' >&2; exit 1" if version is None else "echo 'javac %s'" % version
+        for name in ("javac", "java", "sandbox-exec"):
+            with open("%s/%s" % (self.folder, name), "w") as f:
+                f.write("#!/bin/sh\n%s\n" % body)
+            os.chmod("%s/%s" % (self.folder, name), 0o755)
+        return mock.patch.dict(os.environ, PATH=self.folder + ":/usr/bin:/bin")
+
+    def test_mac_without_a_usable_jdk_is_not_graded(self):
+        self.addCleanup(sandbox.available.cache_clear)
+        for version, usable in ((None, False), ("1.8.0_392", False), ("11.0.2", False), ("17.0.9", True), ("25", True)):
+            with self.fake_tools(version):
+                sandbox.available.cache_clear()
+                self.assertEqual(sandbox.available(), usable, version)
+
+    @unittest.skipUnless(openpyxl, "needs openpyxl")
+    def test_workbook_checker_needs_no_image_library(self):
+        import k_excel
+        k_excel.mappe(self.folder + "/modell.xlsx", richtig=True)
+        with tempfile.TemporaryDirectory() as t:
+            with open(t + "/PIL.py", "w") as f:
+                f.write("raise ImportError('no Pillow')")
+            with mock.patch.dict(os.environ, PYTHONPATH=t):
+                self.assertEqual(s.check_file({"skript": "pruef_modell.py"}, self.folder)[0], 1)
+
+    @unittest.skipUnless(openpyxl, "needs openpyxl")
+    def test_broken_checker_is_not_graded(self):
+        with tempfile.TemporaryDirectory() as t:
+            os.mkdir(t + "/reference")
+            with open(t + "/reference/x.py", "w") as f:
+                f.write("raise SystemError('broken')")
+            with mock.patch.object(s, "HERE", t):
+                points, info = s.check_file({"skript": "x.py"}, self.folder)
+        self.assertIsNone(points)
+        self.assertIn("broken", info)
+
+    def test_german_notation_counts_like_english(self):
+        number = lambda value, target: s.check_number(value, {"soll": target, "tol": .001, "betrag": False}, s.numbers_in(value))[0]
+        for value, target, share in (("1.08", 1.0848, 1), ("1,08", 1.0848, 1), ("1,09", 1.0848, 0), ("-1,65", -1.6512, 1), ("−1,65", -1.6512, 1), ("182.870", 182870, 1), ("182.870,00", 182870, 1), ("182870", 182870, 1), ("182.870", 182.87, 1), ("182.870", 18287, 0), ("0.275", .275, 1)):
+            self.assertEqual(number(value, target), share, value)
+
+    def test_value_given_in_percent(self):
+        self.assertEqual(s.check_number("0.275", {"soll": .275, "tol": .001, "betrag": False}, s.numbers_in("27,5 %"))[0], 1)
+
+    def test_text_values(self):
+        cases = ((["0"], "0", 1), (["0"], "t = 0", 1), (["0"], "0.5", 0), (["0"], "0,5", 0), (["-2"], "−2", 1), (["-2"], "t = -2", 1), (["-2"], "-2.5", 0), (["-2"], "2", 0), (["3"], "3 Schlüsselkandidaten", 1),
+                 (["Verlust"], "Verlust", 1), (["Verlust"], "ein Verlust von 300 €", 1), (["Verlust"], "kein Verlust, Gewinn", 0), (["ja"], "Ja, weil", 1), (["ja"], "nein", 0), (["B"], "Anlage B", 1), (["A"], "B statt A", 0),
+                 (["1NF"], "1. NF", 1), (["1NF"], "1. Normalform", 1), (["1NF"], "2NF", 0), (["ACEHI"], "A-C-E-H-I", 1), (["ACEHI"], "A → C → E → H → I", 1), (["ACEHI"], "ACFHI", 0), (["#DIV/0!"], "#DIV/0!", 1), (["Tiefpunkt"], "Tiefpunkt", 1))
+        for want, value, share in cases:
+            self.assertEqual(s.check_text(value, {"frage": "x", "soll": want})[0], share, (want, value))
+        for value, share in (("Ab0Bb2", 1), ("`Ab0Bb2`", 1), ("ab0bb2", 0), ("Ab0 Bb2", 0), ("Ab0Bb2 ", 1)):
+            self.assertEqual(s.check_text(value, {"frage": "Zeile 1, zeichengenau", "soll": ["Ab0Bb2"]})[0], share, value)
+
+    def test_java_types_are_found_in_unusual_layouts(self):
+        find = lambda text: s.java_classes(text, self.folder)
+        self.assertIn("int last;", find("```java\nclass Artikel { char c = '{'; String t = \"}\"; /* } */ // }\n int last; }\n```")["Artikel"])
+        self.assertIn("Artikel", find("```java\n/** Preis usw. */\nclass Artikel { /* rundet ... kaufmännisch */ int a; }\n```"))
+        self.assertIn("Artikel", find("1. Lösung\n\n   ```java title=\"Artikel.java\"\n   class Artikel { int a; }\n   ```"))
+        self.assertIn("int a;", find("```sql\nSELECT 1\n```\nText\n```java\nclass Artikel { int a; }\n```")["Artikel"])
+        nested = find("```java\npublic class Main {\n    interface Bewertbar { long wert(); }\n    static abstract class Posten implements Bewertbar { int a; }\n    public static void main(String[] a) { }\n}\n```")
+        self.assertTrue(nested["Posten"].strip().startswith("abstract class Posten"), nested)
+        self.assertIn("Bewertbar", nested)
+        self.assertNotIn("Knoten", find("```java\nclass Planer { static class Knoten { } }\n```"))
+        self.assertIn("int a;", find("```java\nclass Paket { int a; }\n```\n```java\nclass Paket {\n  // ...\n}\n```")["Paket"])
 
     def test_java_from_blocks_and_files(self):
         with open(self.folder + "/Posten.java", "w") as f:

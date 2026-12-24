@@ -18,10 +18,12 @@ if args[:2] == ["auth", "status"]:
     print(json.dumps({"loggedIn": mode != "logged_out", "email": "someone@example.org"})); sys.exit(0 if mode != "logged_out" else 1)
 grading = "--json-schema" in args
 with open(here + "/calls", "a") as f:
-    f.write(json.dumps({"grading": grading, "args": args, "cwd": os.getcwd(), "files": sorted(os.listdir(".")), "open_to_others": os.stat("..").st_mode & 0o077, "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL")}) + "\\n")
+    f.write(json.dumps({"grading": grading, "args": args, "cwd": os.getcwd(), "files": sorted(os.listdir(".")), "open_to_others": os.stat("..").st_mode & 0o077, "env": sorted(os.environ), "subagents": os.environ.get("CLAUDE_CODE_SUBAGENT_MODEL"), "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL")}) + "\\n")
 if grading:
     sys.stdin.read()
     if mode == "limit_grading": print(json.dumps({"result": "You've hit your 5-hour limit", "is_error": True})); sys.exit(1)
+    if mode == "grading_hangs": import time; time.sleep(30)
+    if mode == "grading_odd": print(json.dumps({"structured_output": {"anders": 1}})); sys.exit()
     print(json.dumps({"structured_output": {"werte": [], "kriterien": []}, "total_cost_usd": 0.05})); sys.exit()
 if mode == "limit":
     print(json.dumps({"type": "result", "subtype": "success", "is_error": True, "result": "You've hit your 5-hour limit \\u00b7 resets 6:50am", "total_cost_usd": 0})); sys.exit(1)
@@ -49,8 +51,8 @@ class Run(unittest.TestCase):
         with open(self.bin + "/mode", "w") as f:
             f.write(name)
 
-    def go(self, *args, path=None):
-        env = {**os.environ, "PATH": path or self.bin + ":" + os.environ["PATH"], "BENCHMARK_RUNS": self.out}
+    def go(self, *args, path=None, **extra):
+        env = {**os.environ, **extra, "PATH": path or self.bin + ":" + os.environ["PATH"], "BENCHMARK_RUNS": self.out}
         r = subprocess.run([sys.executable, ROOT + "/run.py", *args], capture_output=True, text=True, env=env, timeout=60)
         self.assertNotIn("Traceback", r.stderr)
         return r.returncode, r.stdout + r.stderr
@@ -124,8 +126,50 @@ class Run(unittest.TestCase):
         self.mode("crash")
         code, out = self.go("--exams", "k1", "--model", "haiku", "--yes")
         self.assertEqual(code, 1)
+        self.assertIn("boom", out)
+        self.assertIn("boom", self.saved("k1", "run.json")["error"])
         self.assertIn("not graded", out)
         self.assertIsNone(self.saved("k1", "score.json"))
+
+    def test_odd_or_hanging_grader_ends_only_that_exam(self):
+        for mode in ("grading_odd", "grading_hangs"):
+            self.mode(mode)
+            code, out = self.go("--exams", "k1", "--model", "haiku", "--yes", BENCHMARK_GRADING_SECONDS="1")
+            self.assertEqual(code, 1, out)
+            self.assertIn("not graded", out)
+            self.assertIn("grading", out)
+        self.assertEqual(len(self.calls(grading=False)), 1)  # the paid answer is kept
+
+    def test_same_exam_twice_runs_once(self):
+        code, out = self.go("--exams", "k4", "k4", "--model", "haiku", "--yes")
+        self.assertEqual((code, len(self.calls(grading=False))), (0, 1), out)
+
+    def test_provider_and_proxy_settings_reach_claude(self):
+        secret = {"AWS_PROFILE": "x", "MY_SECRET": "y"}
+        self.go("--exams", "k1", "--model", "haiku", "--yes", HTTPS_PROXY="http://p", ANTHROPIC_BASE_URL="http://b", **secret)
+        self.go("--exams", "k2", "--model", "haiku", "--yes", CLAUDE_CODE_USE_BEDROCK="1", **secret)
+        first, second = self.calls(grading=False)
+        self.assertLessEqual({"HTTPS_PROXY", "ANTHROPIC_BASE_URL"}, set(first["env"]))
+        self.assertNotIn("AWS_PROFILE", first["env"])
+        self.assertIn("AWS_PROFILE", second["env"])
+        self.assertNotIn("MY_SECRET", first["env"] + second["env"])
+
+    def test_second_solution_setup(self):
+        os.makedirs(self.t + "/config/rules")
+        open(self.t + "/config/rules/auftragssystem.md", "w").close()
+        code, out = self.go("--setup", "second-solution", "--exams", "k1", "--model", "haiku", "--yes", CLAUDE_CONFIG_DIR=self.t + "/config")
+        self.assertEqual(code, 0, out)
+        call = self.calls(grading=False)[0]
+        self.assertIn("independent-verifier", call["args"][call["args"].index("--append-system-prompt") + 1])
+        self.assertEqual(call["subagents"], "haiku")
+
+    def test_grading_cost_is_shown(self):
+        out = self.go("--exams", "k1", "--model", "haiku", "--yes")[1]
+        self.assertEqual(self.saved("k1", "score.json")["grading_cost_usd"], .1)
+        self.assertIn("$0.20 + $0.10 grading", out)
+        os.remove(self.out + "/plain-haiku/k1/score.json")
+        out = self.go("--exams", "k1", "--model", "haiku", "--grade-only")[1]
+        self.assertIn("about $0.20", out)  # only the grading, not a new session
 
     def test_resume_skips_finished(self):
         self.go("--exams", "k1", "--model", "haiku", "--yes")

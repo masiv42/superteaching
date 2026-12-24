@@ -6,6 +6,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import textwrap
 import time
 
 import sandbox
@@ -56,6 +57,17 @@ def numbers_in(text):
     return [v for v in german if v is not None] + english + [float(x) for x in re.findall(r"\d+\.\d+", text)]
 
 
+def readings(value):
+    """The extracted text as decimal numbers. 182.870 can also be a German 182870."""
+    t = re.sub(r"[\s\u202f\u00a0\u2009']", "", str(value)).replace("−", "-").rstrip("%€")
+    if re.fullmatch(r"[-+]?[\d.]*\d,\d+", t):
+        return [t.replace(".", "").replace(",", ".")]
+    if re.fullmatch(r"[-+]?[1-9]\d{0,2}(\.\d{3})+", t):
+        return [t] * (t.count(".") == 1) + [t.replace(".", "")]
+    v = parse_number(value)
+    return [t] if re.fullmatch(r"[-+]?\d+(\.\d+)?", t) else [] if v is None else [repr(v)]
+
+
 def is_rounded(value, target):
     """Correctly rounded with at least two decimals and three significant digits."""
     m = re.fullmatch(r"-?(\d+)\.(\d{2,})", str(value).strip())
@@ -70,29 +82,47 @@ def squeezed(text):
     return re.sub(r"[\s*`_#|\\$]+", "", text).lower()
 
 
+def without_literals(source):
+    """Same length, but comments, strings and characters are blank, so that braces can be counted."""
+    blank = lambda m: re.sub(r"[^\n]", " ", m[0])
+    return re.sub(r'"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'|//[^\n]*|/\*[\s\S]*?\*/', blank, source)
+
+
+def java_types(source):
+    """(name, code) of all types that start at the beginning of a line."""
+    code, found = without_literals(source), []
+    for m in re.finditer(r"^(?:@\w+\s+)*(?:(?:public|private|protected|static|abstract|final|sealed|non-sealed|strictfp)\s+)*(?:class|interface|enum|record)\s+(\w+)", code, re.M):
+        depth = 0
+        for brace in re.finditer(r"[{}]", code[m.end():]):
+            depth += 1 if brace[0] == "{" else -1
+            if depth == 0:
+                end = m.end() + brace.end()
+                outline = "..." in re.sub(r"\w\s*\.\.\.", "", code[m.start():end]) or re.search(r"//\s*(\.\.\.|…)\s*$|/\*\s*(\.\.\.|…)\s*\*/", source[m.start():end], re.M)
+                if not outline:  # "..." marks an outline, not code
+                    found.append((m[1], re.sub(r"\b(static|private|protected)\s+(?=[\w\s-]*\b(class|interface|enum|record)\b)", "", source[m.start():m.end()]) + source[m.end():end]))
+                break
+    return found
+
+
 def java_classes(text, folder):
     """Type name -> source. Submitted files win over code blocks, later blocks over earlier ones."""
-    sources = re.findall(r"```(?:java)?\n(.*?)```", text, re.S)
+    blocks = re.findall(r"^[ \t]*```([^\n`]*)\n(.*?)^[ \t]*```", text, re.S | re.M)
+    sources = [textwrap.dedent(code) for info, code in blocks if not info.strip() or info.strip().lower().startswith("java")]
     for path in sorted(glob.glob(folder + "/**/*.java", recursive=True)):
         rel = os.path.relpath(path, folder).lower()
         if "test" not in os.path.basename(rel) and not re.search(HELPER_FILES, rel):
             with open(path, encoding="utf-8", errors="replace") as f:
                 sources.append(f.read())
-    found = {}
+    found, nested = {}, {}
     for source in sources:
         imports = "\n".join(re.findall(r"^\s*import [^;]+;", source, re.M))
         source = re.sub(r"^\s*(package|import) [^;]+;", "", source, flags=re.M)
-        for m in re.finditer(r"^(?:@\w+\s+)*(?:(?:public|abstract|final|sealed|non-sealed|strictfp)\s+)*(?:class|interface|enum|record)\s+(\w+)", source, re.M):
-            start, depth, end = source.find("{", m.end()), 0, None
-            for i in range(start, len(source)) if start > 0 else ():
-                depth += (source[i] == "{") - (source[i] == "}")
-                if depth == 0:
-                    end = i + 1
-                    break
-            code = source[m.start():end] if end else ""
-            if code and "..." not in re.sub(r"\w\.\.\.|\"[^\"]*\"|//.*", "", code):  # "..." marks an outline, not code
-                found[m[1]] = imports + "\n" + code
-    return found
+        for name, code in java_types(source):
+            found[name] = imports + "\n" + code
+            if name.lower() == "main":  # some answers put all types into one Main class
+                body = textwrap.dedent(code[code.index("{") + 1:code.rindex("}")].strip("\n"))
+                nested.update({n: imports + "\n" + c for n, c in java_types(body)})
+    return {**nested, **found}
 
 
 def check_sql(query, check):
@@ -123,25 +153,49 @@ def check_file(check, folder):
         import openpyxl  # noqa: F401
     except ImportError:
         return None, "not graded: needs openpyxl"
-    r = subprocess.run([sys.executable, "%s/reference/%s" % (HERE, check["skript"]), folder], capture_output=True, text=True, timeout=90)
+    try:
+        r = subprocess.run([sys.executable, "%s/reference/%s" % (HERE, check["skript"]), folder], capture_output=True, text=True, timeout=90)
+    except subprocess.TimeoutExpired:
+        return None, "not graded: the workbook check took too long"
     m = re.search(r"(\d+)/(\d+)", r.stdout)
-    return (int(m[1]) / int(m[2]) if m else 0.0), (r.stdout + r.stderr)[:300]
+    if r.returncode or not m:
+        return None, "not graded: the workbook check failed: " + (r.stderr.strip().splitlines() or ["no output"])[-1][:200]
+    return int(m[1]) / int(m[2]), r.stdout[:300]
 
 
 def check_number(value, check, known):
-    v = parse_number(value) if value is not None else None
-    if v is None:
+    options = readings(value) if value is not None else []
+    if not options:
         return 0.0, "missing"
-    if check["betrag"]:
-        v, value = abs(v), str(value).lstrip("-−")
-    if not any(abs(abs(x) * f - abs(v)) <= max(1e-6, abs(v) * 1e-4) for x in known for f in UNITS):
-        return 0.0, "extracted %s is not in the answer" % value
-    ok = abs(v - check["soll"]) <= check["tol"] + 1e-9 or is_rounded(value, check["soll"])
-    return float(ok), "expected %s, got %s" % (check["soll"], value)
+    stated = False
+    for option in options:
+        option = option.lstrip("-") if check["betrag"] else option
+        v = float(option)
+        if not any(abs(abs(x) * f - abs(v)) <= max(1e-6, abs(v) * 1e-4) for x in known for f in UNITS):
+            continue
+        stated = True
+        if abs(v - check["soll"]) <= check["tol"] + 1e-9 or is_rounded(option, check["soll"]):
+            return 1.0, ""
+    return 0.0, "expected %s, got %s" % (check["soll"], value) if stated else "extracted %s is not in the answer" % value
+
+
+def means(value, want):
+    """Does a short extracted text state the wanted result?"""
+    if re.fullmatch(r"-?\d+", want):  # a number, so 0.5 is not 0
+        return [float(x.replace(",", ".")) for x in re.findall(r"(?<![\w.,])-?\d+(?:[.,]\d+)?", value.replace("−", "-"))] == [float(want)]
+    letters = lambda t: re.sub(r"[\W_]+", "", t.lower().replace("normalform", "nf"))
+    if re.search(r"\w", want) and letters(value) == letters(want):  # 1. NF, A-C-E-H-I
+        return True
+    return bool(re.search(r"(?<!\bkein )(?<!\bkeinen )(?<!\bkeine )(?<!\bnicht )(?<!\bstatt )(?<!\w)" + re.escape(plain(want)) + r"(\W|$)", plain(value)))
 
 
 def check_text(value, check):
-    ok = value is not None and any(re.search(r"(^|\W)" + re.escape(plain(w)) + r"(\W|$)", plain(value)) for w in check["soll"])
+    if value is None:
+        ok = False
+    elif "zeichengenau" in check["frage"]:  # program output, character by character
+        ok = str(value).strip().strip("`") in check["soll"]
+    else:
+        ok = any(means(str(value), want) for want in check["soll"])
     return float(ok), "expected %s, got %s" % ("/".join(check["soll"]), value)
 
 

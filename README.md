@@ -13,9 +13,9 @@ The test: eight self-made university exams, given as phone photos, bad scans and
 
 ## What I learned
 
-**1. More agents, same marks.** With Sonnet, all three setups scored 478.6 of 480. They even lost the same 1.4 marks on the same question. The system cost 1.8 times as much, and 4.2 times as much once every answer had to be solved a second time by an independent agent. In the cheaper setup the system's own routing decided it needed no agents at all, and it was right.
+**1. More agents, same marks.** With Sonnet, all three setups scored 478.6 of 480. They even lost the same 1.4 marks on the same question. The system cost 1.8 times as much, and 4.2 times as much once every answer had to be solved a second time by an independent agent. In the cheaper setup the system's own routing started no agent at all. In all runs together, only 2 of the 17 agents ever started, almost always the one that solves everything again.
 
-**2. It helped the smaller model.** Haiku went from 445 to 470 with the second solution and beat Haiku alone in all three runs. The logs show no recorded corrections, so I can't say whether the second solution did it or just the instruction to work more thoroughly.
+**2. It helped the smaller model.** Haiku went from 445 to 470 with the second solution and beat Haiku alone in all three runs. It cost 9 times as much, about the same as plain Sonnet, which scores higher. Without the second solution the system was no help: 441. The logs show no recorded corrections, so I can't say whether the second solution did it or just the instruction to work more thoroughly.
 
 **3. The benchmark was harder to get right than the agents.** Early runs looked perfect because my settings let Opus advise Sonnet without my noticing. My first grading had bugs that cost one setup up to 67 of 480 marks, mostly because answers were saved in a folder I didn't check. Either one would have given me a wrong story.
 
@@ -52,7 +52,7 @@ cd superteaching
 python3 benchmark/run.py
 ```
 
-This only prints the estimated cost. Add `--yes` to start. Exams, reference solutions, grader and the marks of all 104 sessions are in [benchmark/](benchmark/README.md).
+With Claude Code installed and logged in, this only prints the estimated cost. Add `--yes` to start. Exams, reference solutions, grader and the marks of the 104 counted sessions are in [benchmark/](benchmark/README.md).
 
 ## Limits
 

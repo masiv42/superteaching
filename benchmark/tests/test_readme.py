@@ -52,6 +52,24 @@ class Readme(unittest.TestCase):
         self.assertRegex(read("README.md"), r"written with Claude Code")
         self.assertRegex(read("README.de.md"), r"mit Claude Code (gebaut|geschrieben)")
 
+    def test_inconvenient_facts_are_stated(self):
+        runs = report.load()
+        self.assertEqual(sum(r["agents"] for r in runs if r["arm"] == "B"), 0)
+        self.assertEqual(sum(r["agents"] for r in runs if (r["model"], r["arm"]) == ("sonnet", "C")), 15)
+        front, back = read("README.md"), read("benchmark/README.md")
+        self.assertIn("only 2 of the 17 agents ever started", front)
+        self.assertIn("441", front)  # the system without the second solution was below Haiku alone
+        self.assertEqual(round(ROWS["haiku", "B"]["marks_mean"]), 441)
+        self.assertIn("%.0f times" % (ROWS["haiku", "C"]["cost_mean"] / ROWS["haiku", "A"]["cost_mean"]), front)
+        for fact in ("second-solution", "older version", "discarded", "0 agent starts"):
+            self.assertIn(fact, back)
+
+    def test_quoted_prices_match_the_runner(self):
+        import run
+        text = read("benchmark/README.md")
+        self.assertIn("$%.2f" % run.estimate(["k4"], "haiku", "plain")[0], text)
+        self.assertIn("$%.2f" % run.estimate(run.EXAMS, "sonnet", "plain")[0], text)
+
     def test_links_work(self):
         for page in ("README.md", "README.de.md", "benchmark/README.md"):
             links = re.findall(r"\]\((?!https?:|#)([^)#]+)|(?:src|srcset)=\"(?!https?:)([^\"]+)\"", read(page))

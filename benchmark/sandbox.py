@@ -1,4 +1,5 @@
 """Runs submitted Java code without network, other programs, or access to the home folder (macOS sandbox-exec)."""
+import functools
 import os
 import pwd
 import re
@@ -24,14 +25,23 @@ RULE = """(version 1)(allow default)(deny network*)(deny appleevent-send)(deny l
 (deny file-read-data {private})(allow file-read-data (subpath "{tmp}") (subpath "{jdk}"))"""
 
 
+@functools.lru_cache(maxsize=None)
 def available():
-    return bool(shutil.which("sandbox-exec") and shutil.which("javac") and shutil.which("java"))
+    """macOS has a javac and java even without a JDK. They only print a hint, so ask for the version."""
+    if not all(map(shutil.which, ("sandbox-exec", "javac", "java"))):
+        return False
+    try:
+        r = subprocess.run(["javac", "-version"], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    version = re.search(r"javac (\d+)", r.stdout + r.stderr)
+    return r.returncode == 0 and bool(version) and int(version[1]) >= 17
 
 
 def run_java(classes, test_file):
     """Compile the classes with one test program. Returns (share of passed checks, message), None if not graded."""
     if not available():
-        return None, "not graded: needs macOS sandbox-exec and a JDK"
+        return None, "not graded: needs macOS sandbox-exec and a JDK 17 or newer"
     tmp = os.path.realpath(tempfile.mkdtemp())
     try:
         env = {"PATH": os.environ["PATH"], "HOME": tmp, "LANG": "de_DE.UTF-8"}

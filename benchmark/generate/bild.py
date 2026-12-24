@@ -1,6 +1,7 @@
 """HTML -> PDF -> Scan oder simuliertes Handyfoto. Keine Metadaten, keine Textebene bei Bildern."""
 import glob, io, os, random, subprocess, tempfile
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
+try: from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
+except ImportError: Image = None  # nur zum Erzeugen der Fotos nötig, nicht zum Bewerten
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 CSS = """@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font:11.5pt/1.42 'Times New Roman',serif;color:#111}
 .s{width:210mm;height:297mm;padding:17mm 19mm 14mm;page-break-after:always;position:relative;overflow:hidden}.s:last-child{page-break-after:auto}

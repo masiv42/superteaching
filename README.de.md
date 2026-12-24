@@ -104,7 +104,7 @@ python3 ~/.claude/auftragssystem/verwalten.py pruefen
 python3 ~/.claude/auftragssystem/verwalten.py testen
 ```
 
-`stresstest/` und `benchmark/` starten echte Claude-Sitzungen und verbrauchen Kontingent. Sie laufen nur nach ausdrücklicher Angabe des Kontos.
+Die Ordner `stresstest/` und `benchmark/` in `~/.claude/auftragssystem/` starten echte Claude-Sitzungen und verbrauchen Kontingent. Sie laufen nur nach ausdrücklicher Angabe des Kontos.
 
 ## Entfernen
 

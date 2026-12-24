@@ -16,10 +16,10 @@ Eight German university exams, 60 marks each, 72 parts in total: calculus, stati
 | | What ran |
 |---|---|
 | Claude alone | Claude Code without this repository's system. My other installed skills stayed on |
-| + 17-agent system | the system from `claude/`, free to choose its agents. With Sonnet it started none |
-| + second solution | the system, plus the instruction to have every part solved again by an independent agent and to resolve differences. 15 agent starts with Sonnet |
+| + 17-agent system | the system from `claude/`, free to choose its agents. It made 0 agent starts in all 32 sessions |
+| + second solution | the system, plus the instruction to have every part solved again by an independent agent and to resolve differences. 15 agent starts with Sonnet, 116 with Haiku, nearly all of them `independent-verifier`. In `run.py`: `--setup second-solution` |
 
-Same prompt, same files, medium effort, model versions `claude-sonnet-5-6` and `claude-haiku-5-5`. `results/results.json` also holds a fourth series: Claude Sonnet alone with Opus as advisor, 480.0 marks for $4.57. That is the setting that misled me at first.
+Same user prompt, same files (the third setup adds a system instruction, printed in `run.py`), medium effort, model versions `claude-sonnet-5-6` and `claude-haiku-5-5`. `results/results.json` also holds a fourth series: Claude Sonnet alone with Opus as advisor, 480.0 marks for $4.57. That is the setting that misled me at first.
 
 ## How an answer is graded
 
@@ -36,9 +36,9 @@ The grader itself is tested: correct sample answers get 60 marks, wrong and empt
 python3 benchmark/run.py --exams k4 --model haiku --yes
 ```
 
-One exam with Haiku costs about $0.12 at list price, all eight with Sonnet about $2.40, charged to the account Claude Code is logged in with. Hit a usage limit? Repeat the same command later, finished exams are skipped.
+One exam with Haiku costs about $0.22 at list price, all eight with Sonnet about $3.22, grading included, charged to the account Claude Code is logged in with. Hit a usage limit? Repeat the same command later, finished exams are skipped.
 
-You need Claude Code and Python 3.9 or newer. Java is graded only on macOS with a JDK, because submitted code runs only inside the macOS sandbox. The spreadsheet part needs `openpyxl`. What cannot be graded is left out of the maximum instead of counting as wrong. `--setup system` needs the installed system.
+You need Claude Code and Python 3.9 or newer. Java is graded only on macOS with a JDK 17 or newer, because submitted code runs only inside the macOS sandbox. The spreadsheet part needs `openpyxl`. What cannot be graded is left out of the maximum instead of counting as wrong. `--setup system` needs the installed system.
 
 ```bash
 python3 -m unittest discover -s benchmark/tests
@@ -49,7 +49,8 @@ python3 -m unittest discover -s benchmark/tests
 - Self-made exams with one author. The references were calculated twice or executed, but nobody else has checked them.
 - Photos, scans and handwriting are simulated.
 - One run per exam with Sonnet, three with Haiku. Opus was not tested as the main model.
-- Parts of the system were improved before the third Haiku run.
+- Sonnet and the first two Haiku runs used an older version of the system. Afterwards I added rules for handwritten corrections and for listing all parts, because of mistakes on these same exams. The third Haiku run already has them, so its marks are not an independent test.
+- The first "Sonnet alone" series was discarded because Opus had taken part. It is published as the fourth series. One "+ second solution" session was discarded and repeated for the same reason. Pilot runs are not included.
 - In Haiku runs 1 and 2 a few sessions saved Java files outside their folder, where a later session could find them. Run 3 was isolated.
 - After a first version turned out too easy for Claude alone, I made the exams harder once and then froze them.
 - The first grading was partly wrong. `marks_first_grading` keeps those numbers next to the corrected ones. The corrections apply to all setups.
