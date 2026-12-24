@@ -1,0 +1,30 @@
+{
+ "messages": [
+  "wann ist ein kaufvertrag zustande gekommen?",
+  "hä"
+ ],
+ "checks": [
+  {
+   "id": "new_access",
+   "kind": "new_access",
+   "answer": 2,
+   "then": "skill explain"
+  },
+  {
+   "id": "repeat",
+   "kind": "repeat",
+   "max": 0.2,
+   "then": "skill explain"
+  },
+  {
+   "id": "answer_again",
+   "kind": "words",
+   "answer": 2,
+   "want": [
+    "angebot",
+    "annahme"
+   ],
+   "then": "skill explain"
+  }
+ ]
+}

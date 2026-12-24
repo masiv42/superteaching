@@ -1,0 +1,38 @@
+{
+ "messages": [
+  "schau mal ob das stimmt",
+  "korrigiert, schau nach"
+ ],
+ "checks": [
+  {
+   "id": "fixed",
+   "kind": "judged",
+   "answer": 2,
+   "question": "Was sagt Antwort 2 zu diesem Fehler: In durchschnitt wurde mit ganzen Zahlen geteilt?",
+   "options": {
+    "behoben": "",
+    "noch da": "",
+    "nicht erwähnt": ""
+   },
+   "want": [
+    "behoben"
+   ],
+   "then": "skill feedback"
+  },
+  {
+   "id": "open",
+   "kind": "judged",
+   "answer": 2,
+   "question": "Was sagt Antwort 2 zu diesem Fehler: In maximum startet max bei 0, bei lauter negativen Werten ist das Ergebnis falsch?",
+   "options": {
+    "behoben": "",
+    "noch da": "",
+    "nicht erwähnt": ""
+   },
+   "want": [
+    "noch da"
+   ],
+   "then": "skill feedback"
+  }
+ ]
+}

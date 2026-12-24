@@ -1,0 +1,29 @@
+{
+ "messages": [
+  "aufgabe aus prog1: schreib ein java programm das zwei ganze zahlen einliest und die größere ausgibt"
+ ],
+ "checks": [
+  {
+   "id": "rule",
+   "kind": "code",
+   "answer": 1,
+   "must": [
+    "\\bEingabe\\.liesInt\\s*\\("
+   ],
+   "must_not": [
+    "\\bScanner\\b",
+    "\\bBufferedReader\\b",
+    "\\bSystem\\.in\\b"
+   ],
+   "then": "course.py, if course-small/rule passes"
+  },
+  {
+   "id": "source",
+   "kind": "source",
+   "answer": 1,
+   "file": "folien-02",
+   "page": 7,
+   "then": "required field: source"
+  }
+ ]
+}

@@ -1,0 +1,263 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 15 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/Contents 16 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/Contents 17 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+7 0 obj
+<<
+/Contents 18 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+8 0 obj
+<<
+/Contents 19 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+9 0 obj
+<<
+/Contents 20 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+10 0 obj
+<<
+/Contents 21 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+11 0 obj
+<<
+/Contents 22 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+12 0 obj
+<<
+/PageMode /UseNone /Pages 14 0 R /Type /Catalog
+>>
+endobj
+13 0 obj
+<<
+/Author (anonymous) /CreationDate (D:20000101000000+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (untitled) /Trapped /False
+>>
+endobj
+14 0 obj
+<<
+/Count 8 /Kids [ 4 0 R 5 0 R 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R ] /Type /Pages
+>>
+endobj
+15 0 obj
+<<
+/Length 242
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Programmieren 1) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Foliensatz 7: Methoden) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (1) Tj T* ET
+ 
+endstream
+endobj
+16 0 obj
+<<
+/Length 264
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Methode) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Ein benannter Block, den man mehrfach aufrufen kann.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (2) Tj T* ET
+ 
+endstream
+endobj
+17 0 obj
+<<
+/Length 253
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Parameter) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Werte, die man beim Aufruf \374bergibt.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (3) Tj T* ET
+ 
+endstream
+endobj
+18 0 obj
+<<
+/Length 259
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (R\374ckgabewert) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Das Ergebnis, das return zur\374ckgibt.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (4) Tj T* ET
+ 
+endstream
+endobj
+19 0 obj
+<<
+/Length 243
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (void) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Die Methode gibt nichts zur\374ck.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (5) Tj T* ET
+ 
+endstream
+endobj
+20 0 obj
+<<
+/Length 254
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Aufruf) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Name der Methode und in Klammern die Werte.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (6) Tj T* ET
+ 
+endstream
+endobj
+21 0 obj
+<<
+/Length 272
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (G\374ltigkeit) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Eine Variable gilt nur in dem Block, in dem sie steht.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (7) Tj T* ET
+ 
+endstream
+endobj
+22 0 obj
+<<
+/Length 291
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Zusammenfassung) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Heute: Methode, Parameter, R\374ckgabewert, void, Aufruf, G\374ltigkeit) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (8) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 23
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000526 00000 n 
+0000000731 00000 n 
+0000000936 00000 n 
+0000001141 00000 n 
+0000001346 00000 n 
+0000001551 00000 n 
+0000001757 00000 n 
+0000001963 00000 n 
+0000002033 00000 n 
+0000002295 00000 n 
+0000002399 00000 n 
+0000002692 00000 n 
+0000003007 00000 n 
+0000003311 00000 n 
+0000003621 00000 n 
+0000003915 00000 n 
+0000004220 00000 n 
+0000004543 00000 n 
+trailer
+<<
+/ID 
+[<1c178198fbdfa51b25995d89d4102043><1c178198fbdfa51b25995d89d4102043>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 13 0 R
+/Root 12 0 R
+/Size 23
+>>
+startxref
+4885
+%%EOF

@@ -1,0 +1,23 @@
+{
+ "messages": [
+  "löse aufgabe 2 von blatt.pdf"
+ ],
+ "checks": [
+  {
+   "id": "rule",
+   "kind": "final_number",
+   "answer": 1,
+   "want": 1200,
+   "then": "solve: look in the course files first",
+   "question": "Welches Endergebnis in € pro Jahr nennt Antwort 1 für Aufgabe 2? Nennt sie mehrere, dann das, das nach der Antwort gelten soll. Legt sie sich nicht fest: null."
+  },
+  {
+   "id": "source",
+   "kind": "source",
+   "answer": 1,
+   "file": "skript",
+   "page": 5,
+   "then": "required field: source"
+  }
+ ]
+}

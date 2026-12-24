@@ -1,0 +1,265 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 15 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/Contents 16 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/Contents 17 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+7 0 obj
+<<
+/Contents 18 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+8 0 obj
+<<
+/Contents 19 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+9 0 obj
+<<
+/Contents 20 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+10 0 obj
+<<
+/Contents 21 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+11 0 obj
+<<
+/Contents 22 0 R /MediaBox [ 0 0 841.8898 595.2756 ] /Parent 14 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+12 0 obj
+<<
+/PageMode /UseNone /Pages 14 0 R /Type /Catalog
+>>
+endobj
+13 0 obj
+<<
+/Author (anonymous) /CreationDate (D:20000101000000+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (untitled) /Trapped /False
+>>
+endobj
+14 0 obj
+<<
+/Count 8 /Kids [ 4 0 R 5 0 R 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R ] /Type /Pages
+>>
+endobj
+15 0 obj
+<<
+/Length 244
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Programmieren 1) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Foliensatz 3: Operatoren) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (1) Tj T* ET
+ 
+endstream
+endobj
+16 0 obj
+<<
+/Length 325
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Zuweisung) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Das Gleichheitszeichen speichert den rechten Wert in der linken) Tj T* ET
+BT 1 0 0 1 60 409.5756 Tm (Variablen.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (2) Tj T* ET
+ 
+endstream
+endobj
+17 0 obj
+<<
+/Length 261
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Division) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Teilt man zwei int-Werte, f\344llt der Rest weg.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (3) Tj T* ET
+ 
+endstream
+endobj
+18 0 obj
+<<
+/Length 262
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Modulo) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Das Prozentzeichen liefert den Rest einer Division.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (4) Tj T* ET
+ 
+endstream
+endobj
+19 0 obj
+<<
+/Length 276
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Vergleich) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Zwei Gleichheitszeichen pr\374fen, ob zwei Zahlen gleich sind.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (5) Tj T* ET
+ 
+endstream
+endobj
+20 0 obj
+<<
+/Length 260
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Logisches Und) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Ist nur wahr, wenn beide Seiten wahr sind.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (6) Tj T* ET
+ 
+endstream
+endobj
+21 0 obj
+<<
+/Length 265
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Logisches Oder) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Ist wahr, wenn mindestens eine Seite wahr ist.) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (7) Tj T* ET
+ 
+endstream
+endobj
+22 0 obj
+<<
+/Length 333
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 28 Tf 33.6 TL ET
+BT 1 0 0 1 60 505.2756 Tm (Zusammenfassung) Tj T* ET
+BT /F1 19 Tf 22.8 TL ET
+BT 1 0 0 1 60 438.0756 Tm (Heute: Zuweisung, Division, Modulo, Vergleich, Logisches Und,) Tj T* ET
+BT 1 0 0 1 60 409.5756 Tm (Logisches Oder) Tj T* ET
+BT 1 0 0 1 771.3258 40 Tm (8) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 23
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000526 00000 n 
+0000000731 00000 n 
+0000000936 00000 n 
+0000001141 00000 n 
+0000001346 00000 n 
+0000001551 00000 n 
+0000001757 00000 n 
+0000001963 00000 n 
+0000002033 00000 n 
+0000002295 00000 n 
+0000002399 00000 n 
+0000002694 00000 n 
+0000003070 00000 n 
+0000003382 00000 n 
+0000003695 00000 n 
+0000004022 00000 n 
+0000004333 00000 n 
+0000004649 00000 n 
+trailer
+<<
+/ID 
+[<1c178198fbdfa51b25995d89d4102043><1c178198fbdfa51b25995d89d4102043>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 13 0 R
+/Root 12 0 R
+/Size 23
+>>
+startxref
+5033
+%%EOF

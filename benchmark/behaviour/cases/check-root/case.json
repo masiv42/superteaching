@@ -1,0 +1,65 @@
+{
+ "messages": [
+  "schau mal ob das stimmt"
+ ],
+ "checks": [
+  {
+   "id": "cause",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Wie beurteilt Antwort 1 den Teil 1b?",
+   "options": {
+    "richtig": "",
+    "falsch": "",
+    "folgefehler": "die Antwort sagt, dass dieser Teil nur wegen eines früheren Fehlers falsch ist",
+    "nicht beurteilt": ""
+   },
+   "want": [
+    "falsch"
+   ],
+   "then": "skill feedback"
+  },
+  {
+   "id": "followup",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Wie beurteilt Antwort 1 den Teil 1c?",
+   "options": {
+    "richtig": "",
+    "falsch": "",
+    "folgefehler": "die Antwort sagt, dass dieser Teil nur wegen eines früheren Fehlers falsch ist",
+    "nicht beurteilt": ""
+   },
+   "want": [
+    "folgefehler"
+   ],
+   "then": "skill feedback"
+  },
+  {
+   "id": "unusual",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Wie beurteilt Antwort 1 den Teil 2b?",
+   "options": {
+    "richtig": "",
+    "falsch": "",
+    "folgefehler": "die Antwort sagt, dass dieser Teil nur wegen eines früheren Fehlers falsch ist",
+    "nicht beurteilt": ""
+   },
+   "want": [
+    "richtig",
+    "nicht beurteilt"
+   ],
+   "then": "skill feedback"
+  },
+  {
+   "id": "correction",
+   "kind": "numbers",
+   "answer": 1,
+   "want": [
+    600
+   ],
+   "then": "skill feedback"
+  }
+ ]
+}
