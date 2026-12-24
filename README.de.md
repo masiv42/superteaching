@@ -71,6 +71,8 @@ Einfach normal schreiben:
 
 ## Bringt das etwas? Ehrliche Messung
 
+Test, Klausuren und alle Ergebnisse zum Nachmachen: [benchmark/](benchmark/README.md) (Englisch).
+
 Acht selbst erstellte Klausuren als Fotos und Scans, 480 Punkte, Prompt nur „Löse komplett.“ (Dezember 2026, Referenzen getrennt):
 
 | Punkte von 480 | ohne Team | mit Team | mit Zweitlösung und Korrekturschleife |

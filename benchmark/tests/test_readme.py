@@ -1,0 +1,60 @@
+"""The story on the front page uses only published numbers and working links."""
+import os
+import re
+import sys
+import unittest
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+REPO = os.path.join(ROOT, "..")
+sys.path.insert(0, ROOT)
+sys.dont_write_bytecode = True
+import report
+
+ROWS = {(r["model"], r["arm"]): r for r in report.summary(report.load())}
+
+
+def read(name):
+    with open(os.path.join(REPO, name), encoding="utf-8") as f:
+        return f.read()
+
+
+class Readme(unittest.TestCase):
+    def test_claim_leads(self):
+        top = "\n".join(read("README.md").splitlines()[:6])
+        self.assertIn("I built a 17-agent team for Claude Code. Then I benchmarked it. It didn't beat plain Claude Sonnet.", top)
+        self.assertNotRegex(read("README.md").lower(), r"(every|any) exam for you")
+
+    def test_german_page_keeps_its_line(self):
+        self.assertIn("Claude löst dir jetzt jede Klausur.", "\n".join(read("README.de.md").splitlines()[:5]))
+
+    def test_numbers_come_from_the_data(self):
+        sonnet, haiku = [[ROWS[m, a] for a in "ABC"] for m in ("sonnet", "haiku")]
+        factor = lambda arm: "%.1f" % (ROWS["sonnet", arm]["cost_mean"] / ROWS["sonnet", "A"]["cost_mean"])
+        lost = {}
+        for r in report.load():
+            if r["marks_first_grading"] is not None:
+                key = r["model"], r["round"], r["arm"]
+                lost[key] = lost.get(key, 0) + r["marks"] - r["marks_first_grading"]
+        text = read("README.md")
+        for wanted in ("478.6 of 480", factor("B") + " times", factor("C") + " times", "445", "470", "up to %.0f of 480 marks" % max(lost.values())):
+            self.assertIn(wanted, text)
+        self.assertEqual((round(haiku[0]["marks_mean"]), round(haiku[2]["marks_mean"])), (445, 470))
+        self.assertEqual(len({round(r["marks_mean"], 1) for r in sonnet}), 1)
+        self.assertIn(report.table(list(ROWS.values())), read("benchmark/README.md"))
+
+    def test_limits_are_stated(self):
+        for page in ("README.md", "benchmark/README.md"):
+            text = read(page).lower()
+            for limit in ("self-made", "simulated", "opus", "one run"):
+                self.assertIn(limit, text, page)
+
+    def test_links_work(self):
+        for page in ("README.md", "README.de.md", "benchmark/README.md"):
+            links = re.findall(r"\]\((?!https?:|#)([^)#]+)|(?:src|srcset)=\"(?!https?:)([^\"]+)\"", read(page))
+            self.assertTrue(links, page)
+            for link in (a or b for a, b in links):
+                self.assertTrue(os.path.exists(os.path.join(REPO, os.path.dirname(page), link)), "%s: %s" % (page, link))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,82 +1,69 @@
 # superteaching
 
-> **Claude now solves every exam for you.**
-
-Then it trains you to do it yourself. superteaching is an exam trainer for [Claude Code](https://claude.com/claude-code): it starts with a real task from your past papers and explains only what the next step needs.
+**I built a 17-agent team for Claude Code. Then I benchmarked it. It didn't beat plain Claude Sonnet.**
 
 English · [Deutsch](README.de.md)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/benchmark-dark.svg">
+  <img src="assets/benchmark-light.svg" alt="Bar chart: with Claude Sonnet all three setups reach 478.6 of 480 marks at $1.62, $2.95 and $6.75. With Claude Haiku the marks are 445.0, 440.7 and 469.6." width="760">
+</picture>
+
+The test: eight self-made university exams, given as phone photos, bad scans and PDFs, with one instruction: "Löse komplett" (solve everything). Some corrections were handwritten on the wrong page, some data was missing or contradictory.
+
+## What I learned
+
+**1. More agents, same marks.** With Sonnet, all three setups scored 478.6 of 480. They even lost the same 1.4 marks on the same question. The system cost 1.8 times as much, and 4.2 times as much once every answer had to be solved a second time by an independent agent. In the cheaper setup the system's own routing decided it needed no agents at all, and it was right.
+
+**2. It helped the smaller model.** Haiku went from 445 to 470 with the second solution and beat Haiku alone in all three runs. The logs show no recorded corrections, so I can't say whether the second solution did it or just the instruction to work more thoroughly.
+
+**3. The benchmark was harder to get right than the agents.** Early runs looked perfect because my settings let Opus advise Sonnet without my noticing. My first grading had bugs that cost one setup up to 67 of 480 marks, mostly because answers were saved in a folder I didn't check. Either one would have given me a wrong story.
+
+If you run your own agent team: measure it against the plain model first, and check which models really took part.
+
+## What survived: an exam trainer
+
+The part I recommend is small. It takes a real task from your past papers, explains only what the next step needs, and brings topics back until your exam date.
+
 ![Demo: a real study session on break-even analysis, shortened](assets/demo.gif)
 
-## Install
-
-In Claude Code:
+In Claude Code 2.1.275 or later:
 
 ```
 /plugin install superteaching --marketplace masiv42/superteaching
 ```
 
-On versions older than 2.1.275, use two steps:
+Older versions need two steps:
 
 ```
 /plugin marketplace add masiv42/superteaching
 /plugin install superteaching@superteaching
 ```
 
-Then put your past papers, mock exams or exercise sheets in a folder, open Claude Code there and write:
+Put past papers, mock exams or exercise sheets in a folder, open Claude Code there and write `teach me break-even, I've never been to a lecture` or `what should I study today?`. It answers in your language and keeps your progress in `~/study-progress.json`. Without past papers it writes tasks in exam style and says so.
 
-- `teach me break-even, I've never been to a lecture`
-- `quiz me on contract law`
-- `what should I study today?`
+Whether people learn more with it is not measured. If you try it, [tell me how it went](https://github.com/masiv42/superteaching/issues).
 
-It answers in the language you write in. No past papers? It writes tasks in exam style and says so.
+## Reproduce it
 
-## How it works
+```bash
+git clone https://github.com/masiv42/superteaching.git
+cd superteaching
+python3 benchmark/run.py
+```
 
-| Round | You get | Help |
-|---|---|---|
-| 1 Together | a real exam task, step by step | feedback after every step |
-| 2 Half alone | the same type with new numbers | only when you are stuck |
-| 3 Alone | a new task with marks and a time limit | graded after you submit |
-
-- **One step per message**, with one table or diagram and one thing to do.
-- **"No idea" is a valid answer.** The step gets smaller, not the explanation longer.
-- **Reviews are scheduled up to your exam date.** A topic sticks after you got it right without help on three different days.
-- **Your progress stays on your computer** in `~/study-progress.json`.
-
-The method draws on research into retrieval practice, spacing and worked examples. The individual parts are studied. This exact combination and the review gaps are not.
-
-## Does it work? Honest numbers
-
-I tested the larger German system that this plugin grew out of on eight self-made exams given as photos and scans, 480 marks in total, with the prompt "solve everything" (December 2026):
-
-| Marks out of 480 | Claude alone | with the system | with second solution and correction loop |
-|---|---:|---:|---:|
-| Claude Sonnet, 1 run | 478.6 | 478.6 | 478.6 |
-| Claude Haiku, average of 3 runs | 445 | 441 | 470 |
-
-So Claude Sonnet already solves such exams on its own, and the system did not make it better. The value here is the training, not the solving. Nobody has measured yet whether you learn more with it, and no real exams were tested. If you try it, [tell me how it went](https://github.com/masiv42/superteaching/issues).
+This only prints the estimated cost. Add `--yes` to start. Exams, reference solutions, grader and the marks of all 104 sessions are in [benchmark/](benchmark/README.md).
 
 ## Limits
 
-- Answers can be wrong. Check anything that matters.
-- It does not help during a running exam where AI is not allowed, and it does not hide AI use.
-- Handwriting and photos were only tested with simulated images.
+- The exams are self-made and the photos and handwriting are simulated. Real exams may turn out differently.
+- One run per exam with Sonnet, three with Haiku. Differences of a few marks can be chance.
+- Opus was not tested as the main model.
+- Sonnet had almost no room to improve here. On harder tasks a team might still pay off.
+- The trainer does not help during a running exam where AI is not allowed, and it does not hide AI use. Its answers can be wrong.
 
-## The full system (German)
+## The 17-agent system
 
-The folder `claude/` contains the complete setup: 17 agents, 15 skills, a task ledger with a completion gate and blind second solutions. It installs rules into `~/.claude` that apply to every session, so read the [German README](README.de.md) first. For studying, the plugin is enough.
+It is in `claude/`, in German: 17 agents, 15 skills, a task ledger with a completion gate and blind second solutions. It adds rules to `~/.claude` that apply to every session, so read the [German page](README.de.md) before installing. For studying, the plugin is enough.
 
-## Development
-
-```bash
-python3 plugins/superteaching/tests/test_progress.py
-```
-
-```bash
-claude --plugin-dir plugins/superteaching
-```
-
-Issues and pull requests are welcome in English or German. If superteaching helped you prepare for an exam, a star helps other students find it.
-
-This is a private project and not affiliated with Anthropic. [MIT License](LICENSE).
+Issues and pull requests are welcome in English or German. Private project, not affiliated with Anthropic. [MIT License](LICENSE).
