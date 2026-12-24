@@ -84,6 +84,30 @@ class Intake(Base):
         a, b = self.file("p1.txt", "Aufgabe 1 (6 Punkte)\na) Rechnen Sie. (2 P)\nb) Begründen Sie, ob\n"), self.file("p2.txt", "der Wert stimmt. (4 P)\nc) Zeichnen Sie.\nAufgabe 2\na) x\n")
         self.assertEqual([p["id"] for p in self.intake(a, b)[2]["parts"]], ["1a", "1b", "1c", "2a"])
 
+    def test_second_sheet_with_the_same_numbers_is_pointed_out(self):
+        one = self.file("sheet1.txt", "Aufgabe 1 (10 Punkte)\na) x (4 P)\nb) y (6 P)\n")
+        for text in ("Aufgabe 1 (12 Punkte)\na) x (5 P)\nb) y (7 P)\n", "Aufgabe 1\nEin Text dazu.\na) x\n", "Aufgabe 1: Beweisen Sie den Satz.\n", "Aufgabe 1 Zinsen\n1.1 Definieren Sie BIP.\n"):
+            out, _, inv = self.intake(one, self.file("sheet2.txt", text))
+            self.assertIn("task 1 starts again in sheet2.txt", out, text)
+            self.assertEqual(inv["repeated"], [{"task": "1", "file": "sheet2.txt"}], text)
+
+    def test_second_sheet_with_plain_numbers_is_pointed_out(self):
+        out = self.intake(self.file("sheet1.txt", "1. Was ist ein Kernel?\n2. Was ist RAM?\n"), self.file("sheet2.txt", "1. Was ist Skonto?\n2. Was ist Rabatt?\n"))[0]
+        self.assertIn("task 1 starts again in sheet2.txt", out)
+
+    def test_sheets_with_the_same_file_name_are_told_apart(self):
+        os.mkdir(self.t + "/other")
+        out = self.intake(self.file("sheet.txt", "Aufgabe 1\na) x\n"), self.file("other/sheet.txt", "Aufgabe 1\na) y\n"))[0]
+        self.assertIn("task 1 starts again in sheet.txt", out)
+
+    def test_remarks_on_another_page_are_not_a_second_sheet(self):
+        one = self.file("p1.txt", "Aufgabe 1 (10 Punkte)\na) x (4 P)\n")
+        for text in ("b) Nutzen Sie das Ergebnis aus\nAufgabe 1 und runden Sie. (6 P)\n", "Aufgabe 1 (Fortsetzung)\nb) y (6 P)\n", "b) y (6 P)\nAufg. 1: in A4 steht 130, nicht 100\nAufgabe 2\na) z\n",
+                     "b) y (6 P)\nAufgabe 2\nNehmen Sie das Ergebnis aus\nAufgabe 1 als Startwert.\na) z\n"):
+            out, _, inv = self.intake(one, self.file("p2.txt", text))
+            self.assertNotIn("starts again", out, text)
+            self.assertEqual(inv["repeated"], [], text)
+
     def test_word(self):
         doc = '<w:document %s><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Aufgabe 1</w:t></w:r></w:p><w:p><w:r><w:t xml:space="preserve">a) Wert </w:t></w:r><w:ins><w:r><w:t>neu 7</w:t></w:r></w:ins><w:del><w:r><w:delText>alt 5</w:delText></w:r></w:del></w:p><m:oMath><m:r><m:t>x+1</m:t></m:r></m:oMath><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Jahr</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Wert</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:tc><w:p><w:r><w:t>1</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>40</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>' % W
         note = '<w:%s ' + W + '><w:%s w:id="3"><w:p><w:r><w:t>%s</w:t></w:r></w:p></w:%s></w:%s>'
@@ -260,6 +284,17 @@ class Copies(unittest.TestCase):
 
 
 class Check(Base):
+    def test_a_second_sheet_is_never_reported_as_complete(self):
+        self.intake(self.file("sheet1.txt", "Aufgabe 1\na) x\nb) y\n"), self.file("sheet2.txt", "Aufgabe 1\na) v\nb) w\n"))
+        inventory = next(os.path.join(self.t, n, "inventory.json") for n in os.listdir(self.t) if n.startswith("out"))
+        solution = self.file("solution.md", "## 1a\nErgebnis 5\n## 1b\nErgebnis 56\n")
+        code, out = self.run_script("check.py", inventory, solution)
+        self.assertEqual(code, 1, out)
+        self.assertIn("task 1 starts again in sheet2.txt", out)
+        self.assertIn("NOT FINISHED", out)
+        code, out = self.run_script("check.py", inventory, solution, "--parts", "1a", "1b")  # looked at it, one sheet after all
+        self.assertEqual((code, out.splitlines()[-1]), (0, "COMPLETE"), out)
+
     def setUp(self):
         super().setUp()
         self.inv = self.file("inventory.json", json.dumps({"parts": [{"id": "1a", "points": 5}, {"id": "1b", "points": 7}, {"id": "2.1", "points": None}], "points_total": 12}))

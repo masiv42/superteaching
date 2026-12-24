@@ -32,7 +32,7 @@ Three more exams (`s1` to `s3`) test what the plugin's skill `solve` adds: econo
 | Claude Haiku, mean of 3 runs | 176.8 of 180 | 177.6 of 180 |
 | Cost per run | $0.04 | $0.06 |
 
-No measurable gain. By hand I found two real mistakes: Claude alone miscalculated one physics question, and the skill left out one legal reason. The other marks were lost because the grading model overlooked an answer that was there. The table shows the marks as graded. The exams were too easy to separate the setups. All numbers are in `results/solver.json`. After the measurement only file-reading safety limits were added to the skill.
+No measurable gain. By hand I found two real mistakes: Claude alone miscalculated one physics question, and the skill left out one legal reason. The other marks were lost because the grading model overlooked an answer that was there. The table shows the marks as graded. The exams were too easy to separate the setups. All numbers are in `results/solver.json`. After the measurement only file-reading safety limits and a warning about a second sheet with the same task numbers were added to the skill.
 
 `routing.py` checks something else: do 12 ordinary messages end up in the right place (solve, train, or no solution during a running exam)? With Haiku: 12 of 12, one run.
 

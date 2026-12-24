@@ -2,7 +2,7 @@
 """Check a written solution before it is called finished.
 
   check.py inventory.json solution.md [--claims claims.json]   every part answered? numbers recalculated?
-  check.py inventory.json --parts 1a=5 1b=7                    correct the list of parts (points are optional: 1a)
+  check.py inventory.json --parts 1a=5 1b=7                    correct or confirm the list of parts (points are optional: 1a)
   check.py inventory.json --correction 1a 3,9                  a corrected value that the answer to 1a has to use
 
 claims.json: [{"part": "1a", "value": "1763.25", "expr": "240000*(0.039/12)/(1-(1+0.039/12)**-180)"}]
@@ -178,6 +178,7 @@ def main():
             return 2
         if a.parts:
             inventory["parts"] = [{"id": x.partition("=")[0].strip().lower(), "points": max(readings(x.partition("=")[2]), default=None)} for x in a.parts]
+            inventory["repeated"] = []
         for part, value in a.correction or ():
             inventory.setdefault("corrections", []).append({"part": part.lower(), "value": value})
         with open(a.inventory, "w", encoding="utf-8") as f:
@@ -206,6 +207,8 @@ def main():
             problems.append("%s: empty" % i)
         elif PLACEHOLDER.search(text):
             problems.append("%s: contains a placeholder: %s" % (i, PLACEHOLDER.search(text)[0].strip()))
+    for r in inventory.get("repeated", []):
+        problems.append("list of parts: task %s starts again in %s. Another sheet needs its own run of intake.py and check.py. If it is the same sheet, confirm the list with --parts" % (r["task"], r["file"]))
     for c in inventory.get("corrections", []):
         if not states(found.get(c["part"], ""), c["value"]):
             problems.append("%s: does not mention the corrected value %s" % (c["part"], c["value"]))

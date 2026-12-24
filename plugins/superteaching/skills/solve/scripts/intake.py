@@ -404,6 +404,7 @@ DOTTED = re.compile(r"^[\s#*_]*(\d{1,2}\.\d{1,2})[.):]?\s+(\S.*)")
 NUMBERED = re.compile(r"^[\s*_]*(\d{1,2})[.)]\s+(\S.*)")
 CHOICE = re.compile(r"multiple.choice|ankreuz|kreuzen sie|welche der folgenden|welche aussage|which of the following|tick ", re.I)
 FIX = re.compile(r"korrektur\s*(?:zu\b|gilt|[:!])|korrigiert:|druckfehler|nachtrag|errat(?:um|a)\b|\bstatt\b.{0,15}\d|\d.{0,18}[,;(]?\s*\bnicht\b\s*(?:mehr\s*)?\d|correction|corrigend|instead of \d|should (?:be|read)|^\W*(?:zu\s+)?aufg\.\s*\d", re.I)
+TITLE = re.compile(r"\s*(?:[:)]|\.\s|[–-]\s)\s*\S")  # "Aufgabe 1: Zinsen", but not "Aufgabe 1 und runden Sie" in the middle of a sentence
 SOURCE = re.compile(r"\b(Anlage|Anhang|Abbildung|Abb\.|Tabelle|Appendix|Figure|Fig\.|Table|Exhibit|Folie|Material)\s+(\d{1,2}|(?<=(?:pendix|xhibit)\s)[A-Z])\b")
 
 
@@ -413,27 +414,35 @@ def number(text):
 
 
 def inventory(pages):
-    """Find tasks and parts line by line. Returns parts, printed totals and lines that look like corrections."""
-    lines = [(where, line) for where, text in pages for line in text.replace("[unsure] ", "").replace("₽", "P").splitlines()]
-    named = any(MAIN.match(line) for _, line in lines)
-    tasks, current, sheet, fixes = [], None, None, []
-    for where, line in lines:
+    """Find tasks and parts line by line. Returns parts, printed totals, lines that look like corrections
+    and {file: task number} where a known number starts again, probably another sheet."""
+    lines = [(where, line, job) for where, text, job in pages for line in text.replace("[unsure] ", "").replace("₽", "P").splitlines()]
+    named = any(MAIN.match(line) for _, line, _ in lines)
+    tasks, current, sheet, fixes, again, mentioned = [], None, None, [], {}, None
+    for where, line, job in lines:
         if FIX.search(line) and len(line) < 220 and not SUB.match(line):
             fixes.append((where, " ".join(line.split())))
         main, dotted, numbered, sub = MAIN.match(line), DOTTED.match(line), NUMBERED.match(line), SUB.match(line)
         known = {t["id"]: t for t in tasks}
         if main and named:
             if main[1] in known and not re.search(r"fortsetzung|continued", line, re.I):
-                continue  # a remark about an earlier task
-            current = known.get(main[1]) or {"id": main[1], "where": where, "points": number(main[2]), "parts": [], "text": "", "own": None}
+                # A remark about an earlier task, or a second sheet with the same numbers
+                mentioned = main[1] if known[main[1]]["job"] is not job and not FIX.search(line) else None
+                if mentioned and (TITLE.match(main[2]) or number(main[2]) is not None and re.match(r"\s*[^a-zäöüß\s]", main[2])):
+                    again.setdefault(job, mentioned)
+                continue
+            mentioned = None
+            current = known.get(main[1]) or {"id": main[1], "job": job, "where": where, "points": number(main[2]), "parts": [], "text": "", "own": None}
             if main[1] not in known:
                 tasks.append(current)
             current["text"] += main[2]
             continue
         if not named and numbered and int(numbered[1]) == len(tasks) + 1:
-            current = {"id": numbered[1], "where": where, "points": None, "parts": [], "text": numbered[2], "own": number(numbered[2])}
+            current = {"id": numbered[1], "job": job, "where": where, "points": None, "parts": [], "text": numbered[2], "own": number(numbered[2])}
             tasks.append(current)
             continue
+        if not named and numbered and numbered[1] == "1" and tasks[0]["job"] is not job or mentioned and current["job"] is not job and (sub and sub[1] == "a" or dotted and dotted[1] == mentioned + ".1"):
+            again.setdefault(job, mentioned or "1")
         if current is None:
             sheet = sheet or number(line)
             continue
@@ -453,8 +462,8 @@ def inventory(pages):
                 current["points"] = current["points"] or number(line)
     # A number list without task words is only a sheet if there are several tasks.
     if not named and len(tasks) < 2:
-        tasks = []
-    return tasks, sheet, fixes
+        tasks, again = [], {}
+    return tasks, sheet, fixes, again
 
 
 def neat(x):
@@ -477,11 +486,11 @@ def report(jobs, out):
             job.pages.append(("text in " + where, text))
     for job in jobs:
         for title, text in job.pages:
-            pages.append((job.name + (", " + title if title else ""), text))
+            pages.append((job.name + (", " + title if title else ""), text, job))
     with open(out + "/text.md", "w", encoding="utf-8") as f:
-        for where, text in pages:
+        for where, text, _ in pages:
             f.write("===== %s =====\n%s\n\n" % (where, text.strip()))
-    tasks, sheet, fixes = inventory(pages)
+    tasks, sheet, fixes, again = inventory(pages)
     parts, problems = [], []
     for t in tasks:
         for x in t["parts"]:  # a misread number, no part is worth more than its task
@@ -493,14 +502,14 @@ def report(jobs, out):
     totals = [t["points"] for t in tasks]
     if sheet and totals and None not in totals and abs(sum(totals) - sheet) > .01:
         problems.append("all tasks add up to %g, the sheet says %g. A task may be missing" % (sum(totals), sheet))
-    everything = "\n".join(text for _, text in pages)
+    everything = "\n".join(text for _, text, _ in pages)
     named = {m[1] + " " + m[2] for m in SOURCE.finditer(everything)}
     caption = lambda s: re.search(r"(?m)^[\s#*_=]*(?:===== )?" + re.escape(s) + r"\b\s*(?:[:.(–-]|$)", everything)
     slides = {title for job in jobs for title, _ in job.pages}
     gone = sorted(s for s in named if not caption(s) and not any(re.sub(r"\W", "", s.lower()) in re.sub(r"[\W_]", "", j.name.lower()) for j in jobs)
                   and not (s.startswith("Folie") and any(t.startswith("slide " + s.split()[1]) for t in slides)))
     with open(out + "/inventory.json", "w", encoding="utf-8") as f:
-        json.dump({"parts": parts, "points_total": neat(sheet), "images": look_at, "files": [j.name for j in jobs if not j.error], "not_read": {j.name: j.error for j in jobs if j.error}, "corrections": []}, f, ensure_ascii=False, indent=1)
+        json.dump({"parts": parts, "points_total": neat(sheet), "images": look_at, "files": [j.name for j in jobs if not j.error], "not_read": {j.name: j.error for j in jobs if j.error}, "corrections": [], "repeated": [{"task": n, "file": j.name} for j, n in again.items()]}, f, ensure_ascii=False, indent=1)
 
     say = lambda text: print("\n".join(line[:1000] for line in text.split("\n")))
     say("Text: %s/text.md\nInventory: %s/inventory.json" % (out, out))
@@ -519,6 +528,8 @@ def report(jobs, out):
         say("NO NUMBERED PARTS FOUND. List them yourself if there are several: check.py %s/inventory.json --parts 1a=5 ..." % out)
     for p in problems:
         say("CHECK: " + p)
+    for job, task in again.items():
+        say("CHECK: task %s starts again in %s. If that is another sheet, its parts are NOT in the list: run intake.py and check.py once per sheet, each with its own folder. If it is the same sheet, confirm the list with --parts" % (task, job.name))
     unread = [p["id"] for p in parts if p["points"] is None]
     if unread and len(unread) < len(parts):
         say("CHECK: points not readable: %s" % ", ".join(unread))
