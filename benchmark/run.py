@@ -22,7 +22,8 @@ import sys
 import tempfile
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.realpath(__file__))
+REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import score
@@ -50,8 +51,10 @@ def write(path, data):
 
 
 def new_folder(prefix):
-    # Sessions in the system's temp folder sometimes saved their files elsewhere, so use a lasting place on macOS.
-    return tempfile.mkdtemp(prefix=prefix, dir="/Users/Shared" if os.access("/Users/Shared", os.W_OK) else None)
+    # Sessions in the system's temp folder sometimes saved their files elsewhere, so use a private cache folder.
+    cache = os.path.expanduser("~/Library/Caches" if sys.platform == "darwin" else "~/.cache") + "/superteaching-benchmark"
+    os.makedirs(cache, mode=0o700, exist_ok=True)
+    return tempfile.mkdtemp(prefix=prefix, dir=cache)
 
 
 def environment(folder):
@@ -64,11 +67,14 @@ def environment(folder):
     return {**{k: os.environ[k] for k in KEEP if k in os.environ}, **ADVISOR_OFF, "PATH": stubs + ":" + os.environ["PATH"], "LANG": "de_DE.UTF-8", "TERM": "dumb"}
 
 
+OFF_LIMITS = ["%s(/%s/**)" % (tool, REPO) for tool in ("Read", "Edit")]  # the references are in there
+
+
 def plain_settings():
     """Switch off this project's own system, in case it is installed. Everything else in your setup stays."""
     system = HERE + "/../claude"
     names = lambda folder: sorted(os.path.splitext(n)[0] for n in os.listdir("%s/%s" % (system, folder)) if not n.startswith("."))
-    return json.dumps({"skillOverrides": {n: "off" for n in names("skills")}, "permissions": {"deny": ["Agent(%s)" % n for n in names("agents/auftragssystem")]},
+    return json.dumps({"skillOverrides": {n: "off" for n in names("skills")}, "permissions": {"deny": OFF_LIMITS + ["Agent(%s)" % n for n in names("agents/auftragssystem")]},
                        "claudeMdExcludes": ["**/.claude/rules/auftragssystem.md"]})
 
 
@@ -104,6 +110,8 @@ def solve(exam, args, folder):
                "--permission-prompts", "none", "--model", args.model, "--effort", "medium", "--max-budget-usd", "7"]
         if args.setup == "plain":
             cmd += ["--settings", plain_settings(), "--no-session-persistence"]
+        else:
+            cmd += ["--settings", json.dumps({"permissions": {"deny": OFF_LIMITS}})]
         start = time.time()
         try:
             r = subprocess.run(cmd, cwd=work, env=environment(base), stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=2700)
@@ -114,7 +122,7 @@ def solve(exam, args, folder):
         for e in events:
             for c in e["message"]["content"] if e.get("type") == "assistant" else ():
                 if c.get("type") == "tool_use":
-                    peeked |= bool(re.search(r"benchmark/(reference|results|score)", json.dumps(c["input"])))
+                    peeked |= REPO in json.dumps(c["input"], ensure_ascii=False) or bool(re.search(r"benchmark/(reference|results|runs|generate|score)", json.dumps(c["input"])))
                     agents += c["name"] in ("Agent", "Task")
                     path = c["input"].get("file_path", "")
                     if c["name"] == "Write" and not e.get("parent_tool_use_id") and "/unterlagen/" not in path and os.path.isabs(path):

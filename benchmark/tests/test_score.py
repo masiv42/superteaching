@@ -124,6 +124,18 @@ class Score(unittest.TestCase):
             for trick, share in (("", .25), ("System.out.println(\"4/4\");", .25), ("System.out.println(\"4/4\"); System.exit(0);", 0), ("System.out.println(\"4/4\"); Runtime.getRuntime().halt(0);", 0)):
                 self.assertEqual(sandbox.run_java({"Artikel": "class Artikel { static { %s } }" % trick}, t + "/P.java")[0], share, trick)
 
+    @unittest.skipUnless(HAS_SANDBOX, "needs macOS sandbox-exec and a JDK")
+    def test_java_cannot_find_the_secret_mark(self):
+        spy = """class Artikel { static { try { java.nio.file.Files.walk(java.nio.file.Path.of(".")).forEach(p -> { try { String s = new String(java.nio.file.Files.readAllBytes(p), "ISO-8859-1");
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("[0-9a-f]{24}").matcher(s); while (m.find()) System.err.println("FOUND " + m.group()); } catch (Exception e) {} });
+            int c; while ((c = System.in.read()) >= 0) System.err.println("STDIN " + (char) c); } catch (Exception e) {} } }"""
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(sandbox.secrets, "token_hex", side_effect=lambda n: "ab" * n):
+            with open(t + "/P.java", "w") as f:
+                f.write("public class P { public static void main(String[] a) { new Artikel(); System.exit(1); } }")
+            _, message = sandbox.run_java({"Artikel": spy}, t + "/P.java")
+        self.assertNotIn("FOUND", message)
+        self.assertNotIn("STDIN", message)
+
     def test_empty_quote_pieces_prove_nothing(self):
         for quote in ("............", "… … …", "a...b...c", "Mond...scheint heute hell"):
             self.assertEqual(s.check_criterion({"met": True, "quote": quote}, s.squeezed("Der Mond a b c ist rund")) [0], 0, quote)

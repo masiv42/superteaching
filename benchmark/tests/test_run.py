@@ -18,7 +18,7 @@ if args[:2] == ["auth", "status"]:
     print(json.dumps({"loggedIn": mode != "logged_out", "email": "someone@example.org"})); sys.exit(0 if mode != "logged_out" else 1)
 grading = "--json-schema" in args
 with open(here + "/calls", "a") as f:
-    f.write(json.dumps({"grading": grading, "args": args, "cwd": os.getcwd(), "files": sorted(os.listdir(".")), "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL")}) + "\\n")
+    f.write(json.dumps({"grading": grading, "args": args, "cwd": os.getcwd(), "files": sorted(os.listdir(".")), "open_to_others": os.stat("..").st_mode & 0o077, "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL")}) + "\\n")
 if grading:
     sys.stdin.read()
     if mode == "limit_grading": print(json.dumps({"result": "You've hit your 5-hour limit", "is_error": True})); sys.exit(1)
@@ -28,6 +28,7 @@ if mode == "limit":
 if mode == "crash": print("boom", file=sys.stderr); sys.exit(1)
 open("loesung.md", "w").write("## 1a\\n42")
 model = "claude-" + args[args.index("--model") + 1] + "-9"
+if mode == "peek": print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": "cat " + open(here + "/peek").read()}}]}}))
 print(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "Fertig, 42."}, {"type": "tool_use", "name": "Write", "input": {"file_path": "/elsewhere/extra.md", "content": "Zusatz 43"}}]}}))
 print(json.dumps({"type": "result", "subtype": "success", "result": "Fertig, 42.", "total_cost_usd": 0.2, "modelUsage": {model: {"inputTokens": 5, "outputTokens": 7}, **({"claude-opus-9": {"inputTokens": 1, "outputTokens": 1}} if mode == "second_model" else {})}}))
 '''
@@ -149,6 +150,20 @@ class Run(unittest.TestCase):
         code, out = self.go("--setup", "system", "--exams", "k1", "--yes")
         self.assertEqual((code, self.calls()), (2, []))
         self.assertIn("not installed", out)
+
+    def test_repository_is_off_limits(self):
+        self.go("--exams", "k1", "--model", "haiku", "--yes")
+        call = self.calls(grading=False)[0]
+        deny = json.loads(call["args"][call["args"].index("--settings") + 1])["permissions"]["deny"]
+        self.assertIn("Read(/%s/**)" % os.path.dirname(ROOT), deny)
+        self.assertEqual(call["open_to_others"], 0)
+
+    def test_looking_at_the_repository_is_flagged(self):
+        self.mode("peek")
+        for exam, path in (("k1", os.path.dirname(ROOT) + "/benchmark/generate/k_mathe.py"), ("k2", "~/x/benchmark/reference/k2.json")):
+            with open(self.bin + "/peek", "w") as f:
+                f.write(path)
+            self.assertIn("INVALID", self.go("--exams", exam, "--model", "haiku", "--yes")[1], path)
 
     def test_second_model_is_flagged(self):
         self.mode("second_model")

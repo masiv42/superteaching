@@ -8,11 +8,14 @@ import subprocess
 import tempfile
 
 IMPORTS = "import java.util.*; import java.util.function.*; import java.util.stream.*; import java.math.*;\n"
-# Collects everything the test prints and reports its last line with a secret mark, so submitted code cannot print its own result.
+# Collects everything the test prints and reports its last line with a secret mark, so submitted code cannot simply print a result.
+# The mark arrives on stdin and is consumed before any submitted class loads. This stops accidents and easy tricks,
+# not an attacker who tampers with the running JVM through reflection.
 HARNESS = """public class {name} {{ public static void main(String[] a) throws Throwable {{
+ java.util.Scanner in = new java.util.Scanner(System.in); String mark = in.nextLine(); System.setIn(new java.io.ByteArrayInputStream(new byte[0]));
  java.io.PrintStream real = System.out; java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
  System.setOut(new java.io.PrintStream(all, true, "UTF-8")); {test}.main(a);
- String[] lines = all.toString("UTF-8").strip().split("\\n"); real.println("{mark} " + lines[lines.length - 1]); real.flush(); System.exit(0); }} }}"""
+ String[] lines = all.toString("UTF-8").strip().split("\\n"); real.println(mark + " " + lines[lines.length - 1]); real.flush(); System.exit(0); }} }}"""
 RULE = """(version 1)(allow default)(deny network*)(deny appleevent-send)(deny lsopen)(deny job-creation)(deny mach-lookup)
 (deny signal)(allow signal (target self))(deny process-info*)(allow process-info* (target self))
 (deny file-map-executable (subpath "{tmp}"))(deny process-exec*)(allow process-exec* (literal "{java}"))
@@ -32,7 +35,7 @@ def run_java(classes, test_file):
     tmp = os.path.realpath(tempfile.mkdtemp())
     try:
         env = {"PATH": os.environ["PATH"], "HOME": tmp, "LANG": "de_DE.UTF-8"}
-        run = lambda cmd, seconds: subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=tmp, timeout=seconds)
+        run = lambda cmd, seconds, text="": subprocess.run(cmd, input=text, capture_output=True, text=True, env=env, cwd=tmp, timeout=seconds)
         files = []
         for name, code in classes.items():
             if re.match(r"(?i)main$|.*test", name) or not re.fullmatch(r"\w+", name):
@@ -45,7 +48,7 @@ def run_java(classes, test_file):
         harness = "Harness" + secrets.token_hex(6)
         files.append("%s/%s.java" % (tmp, harness))
         with open(files[-1], "w", encoding="utf-8") as f:
-            f.write(HARNESS.format(name=harness, test=name, mark=mark))
+            f.write(HARNESS.format(name=harness, test=name))
         os.mkdir(tmp + "/out")
         r = run(["javac", "-proc:none", "-cp", tmp + "/out", "-sourcepath", tmp + "/out", "-processorpath", tmp + "/out", "-encoding", "UTF-8", "-d", tmp + "/out"] + files + [test_file], 90)
         if r.returncode:
@@ -54,7 +57,7 @@ def run_java(classes, test_file):
         homes = sorted({os.path.realpath(os.path.expanduser("~")), pwd.getpwuid(os.getuid()).pw_dir, "/Users", "/Volumes"})
         rule = RULE.format(tmp=tmp, java=jdk + "/bin/java", jdk=jdk, private=" ".join('(subpath "%s")' % h for h in homes))
         try:
-            r = run(["sandbox-exec", "-p", rule, jdk + "/bin/java", "-XX:-UsePerfData", "-Djava.awt.headless=true", "-cp", tmp + "/out", harness], 25)
+            r = run(["sandbox-exec", "-p", rule, jdk + "/bin/java", "-XX:-UsePerfData", "-Djava.awt.headless=true", "-cp", tmp + "/out", harness], 25, mark + "\n")
         except subprocess.TimeoutExpired:
             return 0.0, "endless loop"
         m = re.fullmatch(mark + r" (\d+)/([1-9]\d*)\b(.*)", r.stdout.strip(), re.S)

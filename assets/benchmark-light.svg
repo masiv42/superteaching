@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 398" width="760" height="398" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">Marks and cost of Claude alone and with a 17-agent system</title>
+<desc id="d">Claude Sonnet, 1 run, Claude alone: 478.6 marks, $1.62; Claude Sonnet, 1 run, + 17-agent system: 478.6 marks, $2.95; Claude Sonnet, 1 run, + second solution: 478.6 marks, $6.75; Claude Haiku, mean of 3 runs, Claude alone: 445.0 marks, $0.18; Claude Haiku, mean of 3 runs, + 17-agent system: 440.7 marks, $0.29; Claude Haiku, mean of 3 runs, + second solution: 469.6 marks, $1.60</desc>
+<text x="0.0" y="26.0" font-size="24" font-weight="600" fill="#191919">A 17-agent team against Claude alone</text>
+<text x="214.0" y="68.0" font-size="17" font-weight="400" fill="#666666">Marks out of 480</text>
+<text x="580.0" y="68.0" font-size="17" font-weight="400" fill="#666666">Cost per run</text>
+<text x="0.0" y="108.0" font-size="18" font-weight="600" fill="#191919">Claude Sonnet, 1 run</text>
+<text x="0.0" y="139.0" font-size="18" font-weight="400" fill="#191919">Claude alone</text>
+<path d="M214.0 124.0h257.2a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-257.2z" fill="#257de0"/>
+<text x="484.2" y="139.0" font-size="18" font-weight="400" fill="#191919">478.6</text>
+<path d="M580.0 124.0h20.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-20.0z" fill="#257de0"/>
+<text x="613.0" y="139.0" font-size="18" font-weight="400" fill="#191919">$1.62</text>
+<text x="0.0" y="171.0" font-size="18" font-weight="400" fill="#191919">+ 17-agent system</text>
+<path d="M214.0 156.0h257.2a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-257.2z" fill="#257de0"/>
+<text x="484.2" y="171.0" font-size="18" font-weight="400" fill="#191919">478.6</text>
+<path d="M580.0 156.0h39.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-39.7z" fill="#257de0"/>
+<text x="632.7" y="171.0" font-size="18" font-weight="400" fill="#191919">$2.95</text>
+<text x="0.0" y="203.0" font-size="18" font-weight="400" fill="#191919">+ second solution</text>
+<path d="M214.0 188.0h257.2a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-257.2z" fill="#257de0"/>
+<text x="484.2" y="203.0" font-size="18" font-weight="400" fill="#191919">478.6</text>
+<path d="M580.0 188.0h96.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-96.0z" fill="#257de0"/>
+<text x="689.0" y="203.0" font-size="18" font-weight="400" fill="#191919">$6.75</text>
+<path d="M214 119v96" stroke="#d5d5d5"/>
+<path d="M580 119v96" stroke="#d5d5d5"/>
+<text x="0.0" y="250.0" font-size="18" font-weight="600" fill="#191919">Claude Haiku, mean of 3 runs</text>
+<text x="0.0" y="281.0" font-size="18" font-weight="400" fill="#191919">Claude alone</text>
+<path d="M214.0 266.0h238.9a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-238.9z" fill="#257de0"/>
+<rect x="448.0" y="262.0" width="2" height="26" fill="#191919"/>
+<rect x="457.8" y="262.0" width="2" height="26" fill="#191919"/>
+<rect x="461.9" y="262.0" width="2" height="26" fill="#191919"/>
+<text x="473.9" y="281.0" font-size="18" font-weight="400" fill="#191919">445.0</text>
+<path d="M580.0 266.0h1.3a1.3 1.3 0 0 1 1.3 1.3v15.3a1.3 1.3 0 0 1 -1.3 1.3h-1.3z" fill="#257de0"/>
+<text x="591.7" y="281.0" font-size="18" font-weight="400" fill="#191919">$0.18</text>
+<text x="0.0" y="313.0" font-size="18" font-weight="400" fill="#191919">+ 17-agent system</text>
+<path d="M214.0 298.0h236.5a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-236.5z" fill="#257de0"/>
+<rect x="457.0" y="294.0" width="2" height="26" fill="#191919"/>
+<rect x="442.0" y="294.0" width="2" height="26" fill="#191919"/>
+<rect x="461.6" y="294.0" width="2" height="26" fill="#191919"/>
+<text x="473.6" y="313.0" font-size="18" font-weight="400" fill="#191919">440.7</text>
+<path d="M580.0 298.0h2.2a2.2 2.2 0 0 1 2.2 2.2v13.7a2.2 2.2 0 0 1 -2.2 2.2h-2.2z" fill="#257de0"/>
+<text x="593.3" y="313.0" font-size="18" font-weight="400" fill="#191919">$0.29</text>
+<text x="0.0" y="345.0" font-size="18" font-weight="400" fill="#191919">+ second solution</text>
+<path d="M214.0 330.0h252.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-252.3z" fill="#257de0"/>
+<rect x="471.0" y="326.0" width="2" height="26" fill="#191919"/>
+<rect x="463.0" y="326.0" width="2" height="26" fill="#191919"/>
+<rect x="473.9" y="326.0" width="2" height="26" fill="#191919"/>
+<text x="485.9" y="345.0" font-size="18" font-weight="400" fill="#191919">469.6</text>
+<path d="M580.0 330.0h19.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-19.7z" fill="#257de0"/>
+<text x="612.7" y="345.0" font-size="18" font-weight="400" fill="#191919">$1.60</text>
+<path d="M214 261v96" stroke="#d5d5d5"/>
+<path d="M580 261v96" stroke="#d5d5d5"/>
+<text x="0.0" y="388.0" font-size="17" font-weight="400" fill="#666666">Eight self-made exams, December 2026. Thin lines: the single runs.</text>
+</svg>
