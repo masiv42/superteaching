@@ -1,7 +1,7 @@
 public class Statistik {
 
     static double durchschnitt(int[] werte) {
-        int summe = 0;
+        long summe = 0;
         for (int i = 0; i < werte.length; i++) {
             summe = summe + werte[i];
         }

@@ -96,6 +96,8 @@ class Cases(unittest.TestCase):
         self.assertIn("return summe / werte.length;", first)
         self.assertIn("return (double) summe / werte.length;", second)
         self.assertEqual(first.count("int max = 0;"), second.count("int max = 0;"))
+        for state in (first, second):  # an int would overflow, a third mistake nobody asks for
+            self.assertIn("long summe = 0;", state)
 
 
 if __name__ == "__main__":

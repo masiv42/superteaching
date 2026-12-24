@@ -13,6 +13,7 @@ A check needs 4 of 5 runs. It is settled after two failures or four passes. The 
 """
 import argparse
 import concurrent.futures as cf
+import fcntl
 import json
 import os
 import re
@@ -34,6 +35,7 @@ TALK, FURTHER, FORM, PLUGIN = .16, .01, .10, 1.6  # $ with Sonnet: first message
 SECONDS = 600  # per message
 TEXTS = (".md", ".txt", ".java", ".sql", ".csv", ".html")
 OFF_LIMITS = r"benchmark/(reference|results|runs|generate|score|behaviour)"
+OTHER_PAYERS = r"ANTHROPIC_(API_KEY|AUTH_TOKEN)|CLAUDE_CODE_OAUTH_TOKEN|CLAUDE_CODE_USE_\w+"  # with one of these the account that is logged in does not pay
 
 
 # ---------- one conversation
@@ -89,7 +91,7 @@ def talk(case, setup, model):
         for number, message in enumerate(case["messages"], 1):
             state = case["folder"] + ("/files" if number == 1 else "/files-%d" % number)
             if os.path.isdir(state):
-                shutil.copytree(state, work, dirs_exist_ok=True)
+                shutil.copytree(state, work, dirs_exist_ok=True, copy_function=shutil.copy)  # with today's date, otherwise a corrected file may count as unchanged
                 given.update(_texts(state))
                 names += [os.path.relpath(os.path.join(root, n), state) for root, _, files in os.walk(state) for n in files]
             events, error = _send(message, session, options, work, env)
@@ -145,6 +147,11 @@ def _save(side, name, number, run):
     os.makedirs(folder, exist_ok=True)
     runner.write("%s/%d.new" % (folder, number), run)
     os.replace("%s/%d.new" % (folder, number), "%s/%d.json" % (folder, number))
+
+
+def _without(address, run):
+    """Claude knows the address of the account and may write it down."""
+    return json.loads(re.sub(re.escape(json.dumps(address)[1:-1]), "ADDRESS", json.dumps(run), flags=re.I))
 
 
 def _digest(side, name):
@@ -214,7 +221,7 @@ def play_case(name, side, args, stop):
             if len(done) >= args.runs or all(v != "open" for _, _, v in verdicts(side, name).values()):
                 return "ok"
             number = next(n for n in range(1, len(done) + 2) if n not in done)
-            run = {**talk(case, args.setup, args.model), "case_digest": digest, "form": None, "form_digest": None, "form_cost_usd": 0, "checks": None}
+            run = {**_without(args.account, talk(case, args.setup, args.model)), "case_digest": digest, "form": None, "form_digest": None, "form_cost_usd": 0, "checks": None}
             _save(side, name, number, run)
             if run["status"] == "limit":
                 stop.append(name)
@@ -225,6 +232,8 @@ def play_case(name, side, args, stop):
             if not _valid(run, digest):
                 print("%s %s %d: %s" % (name, side, number, run["error"] or "looked at the expected answers and does not count"), file=sys.stderr)
                 return "failed"
+        if stop:  # interrupted or at the limit, the answers are safe
+            break
         run = _load(side, name)[number]
         try:
             _finish(case, run)
@@ -325,6 +334,9 @@ def check_account(address):
         return problem
     if not address:
         return "Name the account that pays: --account ADDRESS"
+    others = [k for k in os.environ if re.fullmatch(OTHER_PAYERS, k) and os.environ[k]]
+    if others:
+        return "%s is set, so the account you named would not pay. Unset it first." % ", ".join(sorted(others))
     r = subprocess.run(["claude", "auth", "status"], capture_output=True, text=True, timeout=30)
     if str(json.loads(r.stdout).get("email", "")).lower() != address.lower():
         return "Claude Code is logged in with a different account than the one you named."
@@ -343,7 +355,8 @@ def main():
     p.add_argument("--table", action="store_true")
     args = p.parse_args()
     fail = lambda text: sys.exit(print(text, file=sys.stderr) or 2)
-    unknown = [n for n in args.cases or () if n not in cases.NAMES]
+    args.cases = list(dict.fromkeys(args.cases or ()))
+    unknown = [n for n in args.cases if n not in cases.NAMES]
     if unknown:
         fail("Unknown case %s. Available: %s" % (", ".join(unknown), ", ".join(cases.NAMES)))
     if not re.fullmatch(r"[\w.-]+", args.model) or args.runs < 1:
@@ -368,7 +381,8 @@ def main():
             fail("Claude alone comes first: --setup plain --model %s" % args.model)
         names = [n for n in tried if "fail" in [v for _, _, v in verdicts("plain-" + args.model, n).values()]]
         if not names:
-            return print("Claude alone failed nowhere, so there is nothing to compare.")
+            unsettled = [n for n in cases.NAMES if "open" in [v for _, _, v in verdicts("plain-" + args.model, n).values()]]
+            return print("Claude alone is not settled yet: %s. Finish --setup plain first." % ", ".join(unsettled) if unsettled else "Claude alone failed nowhere, so there is nothing to compare.")
     if not args.yes:
         prices = []
         for n in names:
@@ -379,9 +393,24 @@ def main():
         known = [left * usd for left, usd in prices if usd is not None]
         print("Up to %d conversations, %s." % (sum(left for left, _ in prices), "about $%.2f at list price" % sum(known) if len(known) == len(prices) else "no measured price yet"))
         return print("Nothing started. Add --yes --account ADDRESS to run.")
+    os.makedirs(runner.RUNS + "/behaviour", exist_ok=True)
+    lock = open("%s/behaviour/.lock-%s" % (runner.RUNS, side), "w")  # free again as soon as this program ends, however it ends
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        fail("%s is already running. Two programs would pay for the same conversations." % side)
     stop = []
     with cf.ThreadPoolExecutor(3) as pool:
-        states = list(pool.map(lambda n: play_case(n, side, args, stop), names))
+        jobs = [pool.submit(play_case, n, side, args, stop) for n in names]
+        try:
+            states = [j.result() for j in jobs]
+        except KeyboardInterrupt:
+            stop.append("interrupted")
+            print("Stopping. Conversations that already run are finished, nothing new is started.")
+            states = None
+    if states is None:
+        print("Interrupted. The same command continues.")
+        sys.exit(130)
     print()
     table()
     if "limit" in states:

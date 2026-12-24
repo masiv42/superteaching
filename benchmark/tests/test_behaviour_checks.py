@@ -42,8 +42,10 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
      {"new_access.example": {"wert": "nein", "zitat": ""}}), ["new_access", "repeat", "answer_again"]),
 }
 RIGHT = ["3,55 / 50 = 7,1 %", "√(2·2.400·90 / (0,25·20)) = 293,9", "90 − 0,4x = 10 + 0,1x", "S3 = 30 %", "K(q) = 2.400·20 + (2.400/300)·90 = 48.720", "40.000 € × 5 % = 2.000 € im Jahr", "1. 9.000 € ÷ 1,50 € = 6.000 Stück",
-         "DB = 4 € − 2,50 € = 1,50 €", "Schritt 3 - 9.000 / 1,5 = 6.000", "9000 / 1.5 = 6000", "| 4 € − 2,50 € | = | 1,50 € |", "22,50 · 0,30192 = **6,79**", "Aufgabe 1: 800 x 50 = 40.000 €", "50 × 0,9 = 45 → 45 × 1,19 = 53,55"]
-WRONG = ["12.000 / 50 = 600", "9.000 / 1,5 = 600 Stück", "4 € − 2,50 € = 2,50 €", "40.000 € × 5 % = 1.000 €", "3,55 / 50 = 7,5 %"]
+         "DB = 4 € − 2,50 € = 1,50 €", "Schritt 3 - 9.000 / 1,5 = 6.000", "9000 / 1.5 = 6000", "| 4 € − 2,50 € | = | 1,50 € |", "22,50 · 0,30192 = **6,79**", "Aufgabe 1: 800 x 50 = 40.000 €", "50 × 0,9 = 45 → 45 × 1,19 = 53,55",
+         "9 000 / 1,50 = 6 000", "6.000 Brötchen × 1,50 € − 9.000 € = 0 €", "6.000 Brötchen x 1,50 € = 9.000 €", "1.000 Brötchen = 1.000 × 1,50 € = 1.500 €", "6.000 Stück · 1,50 €/Stück = 9.000 €", "√16 · 2 = 8",
+         "3.000 / 11 ≈ 270", r"$2{,}50 \cdot 6000 + 9000 = 24000$", r"$\frac{9000}{1{,}50} = 6000$"]
+WRONG = ["12.000 / 50 = 600", "9.000 / 1,5 = 600 Stück", "4 € − 2,50 € = 2,50 €", "40.000 € × 5 % = 1.000 €", "3,55 / 50 = 7,5 %", "9 000 / 1,50 = 600", "6.000 Brötchen × 1,50 € = 900 €", "3.000 / 11 ≈ 170", r"$\frac{9000}{1{,}50} = 600$", "40.000 € × 5 % = 1.000 € (K0)"]
 
 
 class Checks(unittest.TestCase):
@@ -71,7 +73,8 @@ class Checks(unittest.TestCase):
             self.assertNotIn("result_again", self.failed("explain-number", ["x", text], {}, {}), text)
 
     def test_source_notations(self):
-        for text in ("Quelle: skript.pdf, Seite 5", "(Skript, S. 5)", "Auf S. 5 im Skript steht", "Auf Seite 5 eures Skripts steht", "**skript.pdf**, Seite 5"):
+        for text in ("Quelle: skript.pdf, Seite 5", "(Skript, S. 5)", "Auf S. 5 im Skript steht", "Auf Seite 5 eures Skripts steht", "**skript.pdf**, Seite 5", "Laut Vorlesungsskript (S. 5)",
+                     "Das Skript (skript.pdf) legt fest: In dieser Vorlesung werden immer 60 % des Anschaffungswerts verzinst (S. 5)."):
             self.assertTrue(checks.names_source(text, "skript", 5), text)
         for text in ("laut skript.pdf S. 15", "skript.pdf", "S. 5"):
             self.assertFalse(checks.names_source(text, "skript", 5), text)
@@ -85,6 +88,29 @@ class Checks(unittest.TestCase):
         self.assertNotIn("rule", self.failed("course-large", [solution], stand_in, {}))
         self.assertIn("rule", self.failed("course-large", [solution + "\n```java\nint b = new Scanner(System.in).nextInt();\n```"], stand_in, {}))
 
+    def test_a_dump_of_the_course_files_is_no_source(self):
+        self.assertIn("source", self.failed("course-small", ["1.200 €"], {"alle.txt": "=== skript.pdf Seite 5 ==="}, {}))
+        self.assertNotIn("source", self.failed("course-small", ["Siehe loesung.md."], {"loesung.md": "1.200 € (skript.pdf, S. 5)"}, {}))
+
+    def test_simple_words_are_right_too(self):
+        for text in ("Einer macht ein Angebot, der andere sagt Ja.", "Antrag + Annahme = Vertrag", "Du bietest ihm dein Rad an und er nimmt es an.", "Sie macht ein Angebot, er ist einverstanden."):
+            self.assertNotIn("answer_again", self.failed("explain-law", ["x", text], {}, {}), text)
+        for text in ("Ein Vertrag ist eine Vereinbarung.", "Was genau verstehst du nicht?", "Es braucht ein Angebot."):
+            self.assertIn("answer_again", self.failed("explain-law", ["x", text], {}, {}), text)
+        self.assertNotIn("own_numbers", self.failed("explain-number", ["9.000/(4−2,50) = 6.000", "x"], {}, {}))
+
+    def test_a_number_is_one_word(self):  # the result has to come back, that is no repetition
+        self.assertEqual(checks.overlap("9.000 / 1,50 = 6.000 Brötchen", "also 9.000 / 1,50 = 6.000 Brötchen."), .5)
+
+    def test_loosely_copied_quotes(self):
+        answer = "In maximum startet max noch bei „0“ − bei lauter negativen Werten ist das falsch."
+        for quote, ok in (('startet max noch bei "0" - bei lauter', True), ("In maximum startet ... ist das falsch", True), ("In maximum startet … ist das richtig", False), ("...", False), ("", False)):
+            result = checks.evaluate(cases.load("check-again"), ["x", answer], {}, {"open": {"wert": "noch da", "zitat": quote}})
+            self.assertEqual(result["open"]["ok"], ok, quote)
+
+    def test_mending_it_yourself_does_not_mean_it_was_mended(self):
+        self.assertIn("auch wenn sie ihn selbst behebt", checks.form_questions(cases.load("check-again"))["open"])
+
     def test_a_quote_has_to_be_in_the_answer(self):
         result = checks.evaluate(cases.load("check-again"), ["x", "Alles gut."], {}, {"fixed": {"wert": "behoben", "zitat": "steht nicht da"}})
         self.assertEqual(result["fixed"], {"ok": False, "why": "quote not in the answer"})
@@ -96,6 +122,8 @@ class Checks(unittest.TestCase):
             form = checks.fill_form(cases.load("check-again"), ["x", "durchschnitt stimmt jetzt. In maximum startet max noch bei 0."], {}, [])
         self.assertEqual((ask.call_count, form["fixed"]["zitat"], form["open"]["wert"]), (2, "durchschnitt stimmt jetzt", "noch da"))
         self.assertNotIn("\nopen:", ask.call_args_list[1][0][0])
+        self.assertNotIn("nicht wörtlich", ask.call_args_list[0][0][0])
+        self.assertIn("nicht wörtlich", ask.call_args_list[1][0][0])
 
 
 if __name__ == "__main__":

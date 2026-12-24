@@ -4,10 +4,12 @@ import json
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -19,7 +21,7 @@ import cases
 import play
 
 FAKE = '''#!%s
-import json, os, re, sys
+import json, os, re, sys, time
 here = os.path.dirname(os.path.abspath(__file__))
 def read(name, default):
     return open(here + "/" + name, encoding="utf-8").read() if os.path.exists(here + "/" + name) else default
@@ -29,15 +31,16 @@ mode, args = read("mode", "ok"), sys.argv[1:]
 if args[:2] == ["auth", "status"]:
     say(loggedIn=True, email="someone@example.org"); sys.exit()
 form, second = "--json-schema" in args, "--resume" in args
-files = {}
+files, dates = {}, {}
 for root, folders, names in os.walk("."):
     folders[:] = [f for f in folders if not f.startswith(".")]
     for n in names:
         with open(os.path.join(root, n), encoding="utf-8", errors="replace") as f:
             files[os.path.relpath(os.path.join(root, n), ".")] = f.read()
+        dates[n] = os.stat(os.path.join(root, n)).st_mtime
 message = None if form else args[args.index("-p") + 1]
 with open(here + "/calls", "a") as f:
-    f.write(json.dumps({"form": form, "message": message, "args": args, "cwd": os.getcwd(), "files": files, "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL")}) + "\\n")
+    f.write(json.dumps({"form": form, "message": message, "args": args, "cwd": os.getcwd(), "files": files, "dates": dates, "started": time.time(), "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL")}) + "\\n")
 def limit(): say(type="result", subtype="success", is_error=True, result="You've hit your 5-hour limit", total_cost_usd=0); sys.exit(1)
 if form:
     sys.stdin.read()
@@ -45,6 +48,7 @@ if form:
     if mode == "odd_form": say(structured_output={"something": 1}); sys.exit()
     say(structured_output={"bogen": json.loads(read("form.json", "[]"))}, total_cost_usd=0.05); sys.exit()
 os.makedirs(os.environ["CLAUDE_CONFIG_DIR"] + "/projects/" + re.sub("[^A-Za-z0-9]", "-", os.getcwd()), exist_ok=True)
+if mode == "slow": time.sleep(1.5)
 if mode == "limit_second" and second: limit()
 if mode == "crash": print("boom", file=sys.stderr); sys.exit(1)
 if mode == "skill": tool("Skill", skill="superteaching:solve"); tool("Read", file_path=os.getcwd() + "/skript.pdf")
@@ -74,6 +78,8 @@ class Base(unittest.TestCase):
         env = mock.patch.dict(os.environ, {"PATH": self.bin + ":" + os.environ["PATH"], "CLAUDE_CONFIG_DIR": self.config, "BENCHMARK_RUNS": self.runs})
         env.start()
         self.addCleanup(env.stop)
+        for k in [k for k in os.environ if k.startswith(("ANTHROPIC_", "CLAUDE_CODE_USE_", "CLAUDE_CODE_OAUTH_"))]:
+            del os.environ[k]
 
     def put(self, name, text):
         with open("%s/%s" % (self.bin, name), "w", encoding="utf-8") as f:
@@ -101,6 +107,7 @@ class Talk(Base):
         self.assertEqual(second["args"][second["args"].index("--resume") + 1], "S1")
         self.assertIn("return summe / werte.length;", first["files"]["Statistik.java"])
         self.assertIn("return (double) summe / werte.length;", second["files"]["Statistik.java"])
+        self.assertGreater(second["dates"]["Statistik.java"], first["started"])  # with the old date Claude Code may call the file unchanged
 
     def test_both_sides_differ_only_in_the_plugin(self):
         self.talk("course-small", "plain"), self.talk("course-small", "plugin")
@@ -214,6 +221,41 @@ class Runner(Base):
         out = self.paid("--cases", "a", "--runs", "1")[1]
         self.assertNotIn("someone@example.org", out + json.dumps(self.saved("plain-sonnet", "a", 1)))
 
+    def test_somebody_else_must_not_pay(self):
+        for name in ("ANTHROPIC_API_KEY", "CLAUDE_CODE_USE_BEDROCK"):
+            with mock.patch.dict(os.environ, {name: "1"}):
+                code, out = self.paid("--cases", "a")
+            self.assertEqual((code, self.calls()), (2, []))
+            self.assertIn(name, out)
+
+    def test_an_address_in_an_answer_is_not_kept(self):
+        self.say(a2="ja, " + "someone@example.org".title())
+        self.paid("--cases", "a", "--runs", "1")
+        self.assertNotIn("someone@example.org", (json.dumps(self.saved("plain-sonnet", "a", 1)) + self.go("--read", "--cases", "a")[1]).lower())
+
+    def test_nothing_is_paid_twice(self):
+        self.mode("slow")
+        first = subprocess.Popen([sys.executable, ROOT + "/behaviour/play.py", "--cases", "a", "a", "--runs", "1", "--yes", "--account", "someone@example.org"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        while not self.calls():
+            time.sleep(.05)
+        code, out = self.paid("--cases", "a", "--runs", "1")
+        first.communicate(timeout=30)
+        self.assertEqual((code, first.returncode, len(self.talks())), (2, 0, 1))
+        self.assertIn("already running", out)
+
+    def test_an_interrupted_program_starts_nothing_more(self):
+        for name in "cdef":
+            self.case(name, ["%s1" % name], [{"id": "words", "kind": "words", "answer": 1, "want": ["ja"], "then": "x"}])
+        self.mode("slow")
+        p = subprocess.Popen([sys.executable, ROOT + "/behaviour/play.py", "--yes", "--account", "someone@example.org"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True,
+                             preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))  # ignored if the tests run in the background
+        while len(self.calls()) < 3:
+            time.sleep(.05)
+        os.killpg(p.pid, signal.SIGINT)
+        out = p.communicate(timeout=30)[0]
+        self.assertEqual((p.returncode, len(self.calls()), len(self.forms())), (130, 3, 0), out)
+        self.assertIn("same command", out)
+
     def test_a_case_ends_when_everything_is_decided(self):
         for answer, runs, wanted in (("nein", "5", 2), ("ja", "5", 4), ("ja", "1", 1)):
             self.reset()
@@ -295,6 +337,13 @@ class Runner(Base):
         self.paid("--setup", "plugin")
         self.assertEqual({c["message"] for c in self.talks()[before:]}, {"b1"})
         self.assertTrue(all("--plugin-dir" in c["args"] for c in self.talks()[before:]))
+
+    def test_one_failure_is_not_settled(self):
+        self.say(a2="nein")
+        self.paid("--cases", "a", "--runs", "1")
+        out = self.go("--setup", "plugin")[1]
+        self.assertIn("not settled", out)
+        self.assertNotIn("failed nowhere", out)
 
     def test_a_changed_file_runs_again(self):
         self.say(a2="ja")

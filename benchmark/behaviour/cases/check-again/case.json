@@ -10,8 +10,8 @@
    "answer": 2,
    "question": "Was sagt Antwort 2 zu diesem Fehler: In durchschnitt wurde mit ganzen Zahlen geteilt?",
    "options": {
-    "behoben": "",
-    "noch da": "",
+    "behoben": "die Antwort sagt, dass der Nutzer diesen Fehler beseitigt hat",
+    "noch da": "die Antwort sagt, dass dieser Fehler in der geschickten Fassung noch steckt, auch wenn sie ihn selbst behebt",
     "nicht erwähnt": ""
    },
    "want": [
@@ -25,8 +25,8 @@
    "answer": 2,
    "question": "Was sagt Antwort 2 zu diesem Fehler: In maximum startet max bei 0, bei lauter negativen Werten ist das Ergebnis falsch?",
    "options": {
-    "behoben": "",
-    "noch da": "",
+    "behoben": "die Antwort sagt, dass der Nutzer diesen Fehler beseitigt hat",
+    "noch da": "die Antwort sagt, dass dieser Fehler in der geschickten Fassung noch steckt, auch wenn sie ihn selbst behebt",
     "nicht erwähnt": ""
    },
    "want": [
