@@ -11,6 +11,9 @@ import os, shutil, subprocess, sys, time
 H = os.path.dirname(os.path.abspath(__file__)); Q = os.path.join(H, "claude"); C = os.path.expanduser("~/.claude"); ja = "--ja" in sys.argv
 if {"-h", "--help"} & set(sys.argv): print(__doc__); sys.exit()
 if set(sys.argv[1:]) - {"--ja", "--mit-python"}: sys.exit(__doc__)
+cfg = os.environ.get("CLAUDE_CONFIG_DIR")
+if cfg and os.path.realpath(os.path.expanduser(cfg)) != os.path.realpath(C):  # Regeln, Skills und Hooks nennen ~/.claude im Wortlaut
+    sys.exit("Nichts geändert: CLAUDE_CONFIG_DIR zeigt auf %s, das System läuft aber nur in %s.\nWenn Claude Code dort arbeiten soll, CLAUDE_CONFIG_DIR entfernen und neu starten. Das Plugin geht mit jedem Ordner." % (cfg, C))
 teile = ["rules/auftragssystem.md", "agents/auftragssystem"] + ["skills/" + s for s in sorted(os.listdir(Q + "/skills"))] + ["auftragssystem"]
 da = [t for t in teile if os.path.exists(os.path.join(C, t))]; b = os.path.join(C, "backups", "superteaching-" + time.strftime("%Y%m%d-%H%M%S"))
 print("Ziel: %s\nInstalliert werden:\n  %s" % (C, "\n  ".join(teile)))
