@@ -161,6 +161,14 @@ class Intake(Base):
                                   "xl/worksheets/sheet1.xml": "<worksheet %s><sheetData>%s</sheetData></worksheet>" % (S, "".join('<row r="%d"><c r="A%d" t="inlineStr"><is><t>%s</t></is></c></row>' % (i, i, "x" * 30000) for i in range(1, 100)))})
         self.assertLess(len(self.intake(self.t + "/a.xlsx")[1]), 400_000)
 
+    def test_shared_long_text_does_not_fill_the_memory(self):
+        cells = "".join('<c r="A1" t="s"><v>0</v></c>' for _ in range(200_000))  # 200,000 times the same 5 MB text
+        pack(self.t + "/a.xlsx", {"xl/workbook.xml": '<workbook %s><sheets><sheet name="D" sheetId="1" r:id="rId1"/></sheets></workbook>' % S, "xl/_rels/workbook.xml.rels": '<Relationships><Relationship Id="rId1" Type="%s/worksheet" Target="worksheets/sheet1.xml"/></Relationships>' % REL,
+                                  "xl/sharedStrings.xml": "<sst %s><si><t>%s</t></si></sst>" % (S, "x" * 5_000_000), "xl/worksheets/sheet1.xml": "<worksheet %s><sheetData><row r='1'>%s</row></sheetData></worksheet>" % (S, cells)})
+        code = "import resource, runpy, sys; sys.argv = sys.argv[1:]\ntry: runpy.run_path(sys.argv[0], run_name='__main__')\nexcept SystemExit: pass\nprint('PEAK', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // (1 if sys.platform != 'darwin' else 1024))"
+        r = subprocess.run([sys.executable, "-c", code, SCRIPTS + "/intake.py", self.t + "/a.xlsx", "--out", self.t + "/o"], capture_output=True, text=True, timeout=60)
+        self.assertLess(int(r.stdout.split("PEAK")[1]), 600_000, "KB")
+
     def test_old_formats_are_checked_and_load_nothing(self):
         self.file("a.doc", "<html><img src='http://127.0.0.1:9/x'>Aufgabe</html>"), self.file("b.rtf", "{\\rtf1 Aufgabe 1: Rechnen\\par}")
         out, text, _ = self.intake(self.t + "/a.doc", self.t + "/b.rtf")
@@ -186,6 +194,16 @@ class Intake(Base):
         with open(self.t + "/.secret/key.json", "w") as f:
             f.write("{}")
         self.assertEqual(self.run_script("intake.py", self.t + "/.secret/key.json", "--out", self.t + "/o")[0], 2)
+        os.makedirs(self.t + "/sheets"), os.makedirs(self.t + "/other")
+        with open(self.t + "/other/private.txt", "w") as f:
+            f.write("not for you")
+        os.symlink(self.t + "/.secret/key.json", self.t + "/sheets/a.json"), os.symlink(self.t + "/other/private.txt", self.t + "/sheets/b.txt")
+        with open(self.t + "/sheets/c.txt", "w") as f:
+            f.write("Aufgabe 1")
+        out, text, inv = self.intake(self.t + "/sheets")
+        self.assertEqual(inv["files"], ["c.txt"])
+        self.assertNotIn("not for you", text)
+        self.assertRegex(out, "NOT READ.*b.txt.*link")
 
     @unittest.skipUnless(shutil.which("pdftoppm"), "needs poppler")
     def test_scanned_pdf_gets_page_images(self):

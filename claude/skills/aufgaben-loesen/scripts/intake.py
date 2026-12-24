@@ -197,7 +197,7 @@ def read_sheet(path, job):
     book = p.xml("xl/workbook.xml")
     if book is None:
         raise Unreadable("no worksheets inside")
-    shared = ["".join(t.text or "" for t in si.iter() if tag(t) == "t") for si in (p.xml("xl/sharedStrings.xml") if "xl/sharedStrings.xml" in p.names else ())]
+    shared = ["".join(t.text or "" for t in si.iter() if tag(t) == "t")[:500] for si in (p.xml("xl/sharedStrings.xml") if "xl/sharedStrings.xml" in p.names else ())]
     links, pages, left, letters = p.links("xl/workbook.xml"), [], MAX_CELLS, MAX_LETTERS
     for sheet in (x for x in book.iter() if tag(x) == "sheet"):
         title, target = sheet.get("name"), links.get(next((v for k, v in sheet.attrib.items() if k.endswith("}id")), None), ("", ""))[1]
@@ -223,12 +223,13 @@ def read_sheet(path, job):
                     texts.append(ref)
                 if kind == "e":
                     errors.append("%s %s" % (ref, value))
-                if value or formula:
+                if (value or formula) and len(line) < left and letters > 0:
+                    value, formula = value[:500], formula[:500]
+                    letters -= len(value) + len(formula) + 8
                     line.append("%s: %s%s" % (ref, value, " (=%s)" % formula if formula else ""))
-            if line and left > 0 and letters > 0:
-                rows.append("; ".join(x[:500] for x in line))
+            if line:
+                rows.append("; ".join(line))
                 left -= len(line)
-                letters -= len(rows[-1])
         where = "sheet %s of %s" % (title, job.name)
         for found, message in ((texts, "numbers stored as text"), (errors, "error values"), (hidden, "hidden rows")):
             if found:
@@ -536,7 +537,7 @@ def main():
     p.add_argument("files", nargs="+")
     p.add_argument("--out")
     a = p.parse_args()
-    paths = []
+    paths, links = [], []
     for f in a.files:
         f = os.path.abspath(os.path.expanduser(f))
         if not os.path.exists(f):
@@ -545,7 +546,14 @@ def main():
         if any(x.startswith(".") for x in os.path.realpath(f).split(os.sep)):
             print("Hidden folders and files are not read: " + f, file=sys.stderr)
             return 2
-        paths += sorted((os.path.join(f, n) for n in os.listdir(f) if not n.startswith((".", "~$")) and os.path.isfile(os.path.join(f, n))), key=natural) if os.path.isdir(f) else [f]
+        if not os.path.isdir(f):
+            paths.append(f)
+            continue
+        for n in sorted(os.listdir(f), key=natural):
+            path = os.path.join(f, n)
+            if os.path.isfile(path) and not n.startswith((".", "~$")):
+                inside = os.path.realpath(path).startswith(os.path.realpath(f) + os.sep)
+                paths.append(path) if inside else links.append(n)  # a link could lead anywhere
     if a.out:
         out = os.path.realpath(os.path.expanduser(a.out))
         inside = any((out + os.sep).startswith(os.path.realpath(x) + os.sep) for x in (os.getcwd(), tempfile.gettempdir()))
@@ -555,6 +563,8 @@ def main():
         os.makedirs(out, exist_ok=True)
     else:
         out = tempfile.mkdtemp(prefix="solve-")
+    for name in links:
+        print("NOT READ: %s: a link to a file outside the folder" % name)
     jobs = [Job(path, i, out) for i, path in enumerate(paths, 1)]
     for job in jobs:
         job.read()
