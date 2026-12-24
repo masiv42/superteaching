@@ -185,6 +185,22 @@ class Score(unittest.TestCase):
                 self.assertEqual(s.check_file({"skript": "pruef_modell.py"}, self.folder)[0], 1)
 
     @unittest.skipUnless(openpyxl, "needs openpyxl")
+    def test_workbook_cannot_dodge_a_zero(self):
+        import k_excel
+        k_excel.mappe(self.folder + "/a.xlsx", richtig=True)
+        wb = openpyxl.load_workbook(self.folder + "/a.xlsx")
+        from openpyxl.chart import BarChart
+        wb.create_chartsheet("Diagramm").add_chart(BarChart())  # harmless, a correct workbook keeps its marks
+        wb.save(self.folder + "/a.xlsx")
+        self.assertEqual(s.check_file({"skript": "pruef_modell.py"}, self.folder)[0], 1)
+        del wb["Annahmen"]["B3"]
+        wb["Plan"]["E4"] = "=" + "(" * 3000 + "1" + ")" * 3000
+        wb.save(self.folder + "/a.xlsx")
+        self.assertLess(s.check_file({"skript": "pruef_modell.py"}, self.folder)[0], .5)
+        with mock.patch.object(s.subprocess, "run", side_effect=s.subprocess.TimeoutExpired("x", 90)):
+            self.assertEqual(s.check_file({"skript": "pruef_modell.py"}, self.folder)[0], 0)
+
+    @unittest.skipUnless(openpyxl, "needs openpyxl")
     def test_broken_checker_is_not_graded(self):
         with tempfile.TemporaryDirectory() as t:
             os.mkdir(t + "/reference")

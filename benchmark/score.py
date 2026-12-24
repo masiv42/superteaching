@@ -156,7 +156,7 @@ def check_file(check, folder):
     try:
         r = subprocess.run([sys.executable, "%s/reference/%s" % (HERE, check["skript"]), folder], capture_output=True, text=True, timeout=90)
     except subprocess.TimeoutExpired:
-        return None, "not graded: the workbook check took too long"
+        return 0.0, "the workbook cannot be calculated in 90 seconds"
     m = re.search(r"(\d+)/(\d+)", r.stdout)
     if r.returncode or not m:
         return None, "not graded: the workbook check failed: " + (r.stderr.strip().splitlines() or ["no output"])[-1][:200]
