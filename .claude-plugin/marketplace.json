@@ -1,0 +1,14 @@
+{
+  "name": "superteaching",
+  "owner": { "name": "masiv42" },
+  "description": "Practice-first exam training for Claude Code",
+  "plugins": [
+    {
+      "name": "superteaching",
+      "source": "./plugins/superteaching",
+      "description": "Exam trainer: starts with a real task, explains only what the next step needs, and schedules reviews until your exam date.",
+      "category": "learning",
+      "keywords": ["study", "exam", "learning", "tutor", "spaced-repetition"]
+    }
+  ]
+}

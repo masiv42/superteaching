@@ -1,105 +1,82 @@
 # superteaching
 
-> **Claude löst dir jetzt jede Klausur.**
+> **Claude now solves every exam for you.**
 
-**Multi-Agenten-Team und Lernmodus für Claude Code.** 17 Agenten, 15 Skills und eine Auftragsakte, die große Aufträge abarbeiten: verstehen, planen, ausführen, unabhängig prüfen, korrigieren. Dazu ein Lernmodus fürs Studium: Aufgabe zuerst, Erklärung nur bei Bedarf. Alles auf Deutsch.
+Then it trains you to do it yourself. superteaching is an exam trainer for [Claude Code](https://claude.com/claude-code): it starts with a real task from your past papers and explains only what the next step needs.
 
-*English: superteaching is a German-language multi-agent setup for Claude Code with 17 agents, 15 skills, a task ledger with a completion gate, blind second solutions and a study mode. See the honest benchmark below before you install it.*
+English · [Deutsch](README.de.md)
 
-Privates Projekt, keine Verbindung zu Anthropic.
+![Demo: a real study session on break-even analysis, shortened](assets/demo.gif)
 
-## Was es kann
+## Install
 
-- **Große Aufträge abschließen:** Jede Anforderung steht in einer Akte. Erst wenn alle belegt erledigt sind, darf Claude „fertig“ melden.
-- **Blind gegenprüfen:** Ein Agent löst schwere Teile ein zweites Mal. Ein Hook sperrt ihm so lange die Erstlösung.
-- **Agenten nach Schwierigkeit:** Leichte Aufgaben laufen ohne Agenten, das spart Kontingent.
-- **Lernen:** Aufgabe zuerst, Erklärung nur bei Bedarf, Wiederholung nach Plan bis zur Klausur.
+In Claude Code:
 
-| Bereich | Skills |
-|---|---|
-| Studium | `lernmodus`, `exam-mode`, `exam-simulation`, `academic-problem-solving`, `mathematical-reasoning` |
-| Fachlich | `business-analysis`, `excel-execution`, `coding-and-debugging` |
-| Texte und Quellen | `deep-document-analysis`, `research-and-verification`, `writing-and-document-creation` |
-| Ablauf | `universal-task-completion`, `quality-review`, `output-completion`, `refusal-analysis-and-recovery` |
-
-| Aufgabe | Agenten |
-|---|---|
-| Verstehen, planen | `intent-analyst`, `solution-strategist`, `prompt-architect`, `domain-router` |
-| Ausführen | `execution-agent`, `full-solution-agent`, `advanced-problem-solver`, `exam-input-agent` |
-| Prüfen | `critical-reviewer`, `independent-verifier`, `completion-auditor` |
-| Verbessern | `refinement-agent`, `answer-optimizer`, `refusal-recovery` |
-| Steuern, testen | `master-orchestrator`, `autonomous-task-completion-controller`, `benchmark-designer` |
-
-## Installieren
-
-Voraussetzung: [Claude Code](https://claude.com/claude-code) und Python 3.9 oder neuer. Entwickelt und getestet auf macOS. Die Texterkennung für Scans braucht macOS mit Xcode-Werkzeugen, PDF-Funktionen brauchen `poppler`.
-
-```bash
-git clone https://github.com/masiv42/superteaching.git
-cd superteaching
-python3 installieren.py
+```
+/plugin install superteaching --marketplace masiv42/superteaching
 ```
 
-zeigt nur an, was passieren würde. Dann installieren:
+On versions older than 2.1.275, use two steps:
 
-```bash
-python3 installieren.py --ja --mit-python
+```
+/plugin marketplace add masiv42/superteaching
+/plugin install superteaching@superteaching
 ```
 
-Gleichnamige Dateien werden vorher nach `~/.claude/backups` gesichert. `CLAUDE.md` und andere Skills, Agenten und Hooks bleiben unverändert. Lies vor der Installation `claude/rules/auftragssystem.md`: Die Regeln gelten danach in jeder Sitzung.
+Then put your past papers, mock exams or exercise sheets in a folder, open Claude Code there and write:
 
-## Benutzen
+- `teach me break-even, I've never been to a lecture`
+- `quiz me on contract law`
+- `what should I study today?`
 
-Einfach normal schreiben:
+It answers in the language you write in. No past papers? It writes tasks in exam style and says so.
 
-- „Erstelle aus diesen drei Dateien einen vollständigen Bericht mit Excel-Auswertung.“
-- „Lern mit mir Deckungsbeitrag.“
-- „Kontrollier meine Übungsklausur.“
-- „… mit kompletter Pipeline“ für mehrere Agenten. Das verbraucht deutlich mehr.
+## How it works
 
-## Bringt das etwas? Ehrliche Messung
+| Round | You get | Help |
+|---|---|---|
+| 1 Together | a real exam task, step by step | feedback after every step |
+| 2 Half alone | the same type with new numbers | only when you are stuck |
+| 3 Alone | a new task with marks and a time limit | graded after you submit |
 
-Acht selbst erstellte Klausuren als Fotos und Scans, 480 Punkte, Prompt nur „Löse komplett.“ (Dezember 2026, Referenzen getrennt):
+- **One step per message**, with one table or diagram and one thing to do.
+- **"No idea" is a valid answer.** The step gets smaller, not the explanation longer.
+- **Reviews are scheduled up to your exam date.** A topic sticks after you got it right without help on three different days.
+- **Your progress stays on your computer** in `~/study-progress.json`.
 
-| Punkte von 480 | ohne Team | mit Team | mit Zweitlösung und Korrekturschleife |
+The method draws on research into retrieval practice, spacing and worked examples. The individual parts are studied. This exact combination and the review gaps are not.
+
+## Does it work? Honest numbers
+
+I tested the larger German system that this plugin grew out of on eight self-made exams given as photos and scans, 480 marks in total, with the prompt "solve everything" (December 2026):
+
+| Marks out of 480 | Claude alone | with the system | with second solution and correction loop |
 |---|---:|---:|---:|
-| Claude Sonnet, 1 Durchgang | 478,6 | 478,6 | 478,6 |
-| Kosten Sonnet (Listenpreis) | 1,62 $ | 2,95 $ | 6,75 $ |
-| Claude Haiku, Schnitt aus 3 Durchgängen | 445 | 441 | 470 |
+| Claude Sonnet, 1 run | 478.6 | 478.6 | 478.6 |
+| Claude Haiku, average of 3 runs | 445 | 441 | 470 |
 
-- Mit Sonnet brachte das Team bei diesen Aufgaben **keinen fachlichen Vorteil** und kostete mehr.
-- Mit Haiku war die Variante mit Zweitlösung in allen drei Durchgängen die beste. Eingetragene Korrekturen gab es dabei keine, die Ursache ist also offen.
-- Während der drei Haiku-Durchgänge wurden Teile des Systems verbessert.
-- Nicht gemessen: Opus, echte Klausuren, Lernerfolg, die meisten Agenten einzeln.
+So Claude Sonnet already solves such exams on its own, and the system did not make it better. The value here is the training, not the solving. Nobody has measured yet whether you learn more with it, and no real exams were tested. If you try it, [tell me how it went](https://github.com/masiv42/superteaching/issues).
 
-Der Nutzen liegt eher in festen Abläufen und Vollständigkeit als in besseren Einzelantworten.
+## Limits
 
-## Grenzen
+- Answers can be wrong. Check anything that matters.
+- It does not help during a running exam where AI is not allowed, and it does not hide AI use.
+- Handwriting and photos were only tested with simulated images.
 
-- Kein Ersatz für eigenes Prüfen. Ergebnisse können falsch sein.
-- Das System hilft nicht bei laufenden Prüfungen, in denen KI verboten ist, und verbirgt KI-Nutzung nicht.
-- Mehrere Agenten verbrauchen viel Kontingent.
-- Die Blindsperre verhindert versehentliches Nachsehen. Sie ist keine Sandbox und kein Sicherheitsschutz.
-- Referenzen für `pruefung.py` können Prüfskripte nennen. Sie laufen nur mit `PRUEFUNG_BEFEHLE=1`. Fremde Referenzen vorher lesen.
-- Abgegebener Java-Code wird beim Bewerten nur in der macOS-Sandbox ausgeführt. Ohne Sandbox startet er nicht. In einem Container lässt sich das mit `PRUEFUNG_OHNE_SANDBOX=1` erlauben.
+## The full system (German)
 
-## Tests
+The folder `claude/` contains the complete setup: 17 agents, 15 skills, a task ledger with a completion gate and blind second solutions. It installs rules into `~/.claude` that apply to every session, so read the [German README](README.de.md) first. For studying, the plugin is enough.
+
+## Development
 
 ```bash
-python3 ~/.claude/auftragssystem/verwalten.py pruefen
-python3 ~/.claude/auftragssystem/verwalten.py testen
+python3 plugins/superteaching/tests/test_progress.py
 ```
-
-`stresstest/` und `benchmark/` starten echte Claude-Sitzungen und verbrauchen Kontingent. Sie laufen nur nach ausdrücklicher Angabe des Kontos.
-
-## Entfernen
 
 ```bash
-python3 ~/.claude/auftragssystem/verwalten.py deinstallieren --ausfuehren
+claude --plugin-dir plugins/superteaching
 ```
 
-Verschiebt alles in einen Sicherungsordner und trägt die Hooks aus.
+Issues and pull requests are welcome in English or German. If superteaching helped you prepare for an exam, a star helps other students find it.
 
-## Lizenz
-
-[MIT](LICENSE)
+This is a private project and not affiliated with Anthropic. [MIT License](LICENSE).
