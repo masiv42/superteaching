@@ -1,5 +1,7 @@
 # superteaching
 
+> **Claude löst dir jetzt jede Klausur.**
+
 **Multi-Agenten-Team und Lernmodus für Claude Code.** 17 Agenten, 15 Skills und eine Auftragsakte, die große Aufträge abarbeiten: verstehen, planen, ausführen, unabhängig prüfen, korrigieren. Dazu ein Lernmodus fürs Studium: Aufgabe zuerst, Erklärung nur bei Bedarf. Alles auf Deutsch.
 
 *English: superteaching is a German-language multi-agent setup for Claude Code with 17 agents, 15 skills, a task ledger with a completion gate, blind second solutions and a study mode. See the honest benchmark below before you install it.*
