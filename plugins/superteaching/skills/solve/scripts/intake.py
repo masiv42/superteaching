@@ -404,7 +404,6 @@ DOTTED = re.compile(r"^[\s#*_]*(\d{1,2}\.\d{1,2})[.):]?\s+(\S.*)")
 NUMBERED = re.compile(r"^[\s*_]*(\d{1,2})[.)]\s+(\S.*)")
 CHOICE = re.compile(r"multiple.choice|ankreuz|kreuzen sie|welche der folgenden|welche aussage|which of the following|tick ", re.I)
 FIX = re.compile(r"korrektur\s*(?:zu\b|gilt|[:!])|korrigiert:|druckfehler|nachtrag|errat(?:um|a)\b|\bstatt\b.{0,15}\d|\d.{0,18}[,;(]?\s*\bnicht\b\s*(?:mehr\s*)?\d|correction|corrigend|instead of \d|should (?:be|read)|^\W*(?:zu\s+)?aufg\.\s*\d", re.I)
-TITLE = re.compile(r"\s*(?:[:)]|\.\s|[–-]\s)\s*\S")  # "Aufgabe 1: Zinsen", but not "Aufgabe 1 und runden Sie" in the middle of a sentence
 SOURCE = re.compile(r"\b(Anlage|Anhang|Abbildung|Abb\.|Tabelle|Appendix|Figure|Fig\.|Table|Exhibit|Folie|Material)\s+(\d{1,2}|(?<=(?:pendix|xhibit)\s)[A-Z])\b")
 
 
@@ -428,7 +427,7 @@ def inventory(pages):
             if main[1] in known and not re.search(r"fortsetzung|continued", line, re.I):
                 # A remark about an earlier task, or a second sheet with the same numbers
                 mentioned = main[1] if known[main[1]]["job"] is not job and not FIX.search(line) else None
-                if mentioned and (TITLE.match(main[2]) or number(main[2]) is not None and re.match(r"\s*[^a-zäöüß\s]", main[2])):
+                if mentioned and not re.match(r"\s*[a-zäöüß,;]", main[2]):  # not "Aufgabe 1 und runden Sie" in the middle of a sentence
                     again.setdefault(job, mentioned)
                 continue
             mentioned = None

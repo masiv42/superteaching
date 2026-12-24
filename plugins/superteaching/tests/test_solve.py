@@ -86,7 +86,7 @@ class Intake(Base):
 
     def test_second_sheet_with_the_same_numbers_is_pointed_out(self):
         one = self.file("sheet1.txt", "Aufgabe 1 (10 Punkte)\na) x (4 P)\nb) y (6 P)\n")
-        for text in ("Aufgabe 1 (12 Punkte)\na) x (5 P)\nb) y (7 P)\n", "Aufgabe 1\nEin Text dazu.\na) x\n", "Aufgabe 1: Beweisen Sie den Satz.\n", "Aufgabe 1 Zinsen\n1.1 Definieren Sie BIP.\n"):
+        for text in ("Aufgabe 1 (12 Punkte)\na) x (5 P)\nb) y (7 P)\n", "Aufgabe 1\nEin Text dazu.\na) x\n", "Aufgabe 1: Beweisen Sie den Satz.\n", "Aufgabe 1\nBeweisen Sie den Satz.\nAufgabe 2\nErklären Sie Skonto.\n", "Aufgabe 1 Zinsen\nBerechnen Sie die Rate.\n", "Aufgabe 1 Zinsen\n1.1 Definieren Sie BIP.\n"):
             out, _, inv = self.intake(one, self.file("sheet2.txt", text))
             self.assertIn("task 1 starts again in sheet2.txt", out, text)
             self.assertEqual(inv["repeated"], [{"task": "1", "file": "sheet2.txt"}], text)
