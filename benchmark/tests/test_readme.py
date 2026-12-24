@@ -48,6 +48,10 @@ class Readme(unittest.TestCase):
             for limit in ("self-made", "simulated", "opus", "one run"):
                 self.assertIn(limit, text, page)
 
+    def test_ai_use_is_disclosed(self):
+        self.assertRegex(read("README.md"), r"written with Claude Code")
+        self.assertRegex(read("README.de.md"), r"mit Claude Code (gebaut|geschrieben)")
+
     def test_links_work(self):
         for page in ("README.md", "README.de.md", "benchmark/README.md"):
             links = re.findall(r"\]\((?!https?:|#)([^)#]+)|(?:src|srcset)=\"(?!https?:)([^\"]+)\"", read(page))

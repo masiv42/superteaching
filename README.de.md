@@ -8,7 +8,7 @@
 
 ![Demo: ein echtes Lerngespräch, gekürzt](assets/demo.gif)
 
-Privates Projekt, keine Verbindung zu Anthropic.
+Code und Texte sind größtenteils mit Claude Code geschrieben. Privates Projekt, keine Verbindung zu Anthropic.
 
 ## Nur der Lernmodus
 

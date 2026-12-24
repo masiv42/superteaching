@@ -66,4 +66,4 @@ This only prints the estimated cost. Add `--yes` to start. Exams, reference solu
 
 It is in `claude/`, in German: 17 agents, 15 skills, a task ledger with a completion gate and blind second solutions. It adds rules to `~/.claude` that apply to every session, so read the [German page](README.de.md) before installing. For studying, the plugin is enough.
 
-Issues and pull requests are welcome in English or German. Private project, not affiliated with Anthropic. [MIT License](LICENSE).
+Issues and pull requests are welcome in English or German. Most of the code and text here was written with Claude Code. Private project, not affiliated with Anthropic. [MIT License](LICENSE).
