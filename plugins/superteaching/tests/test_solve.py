@@ -161,6 +161,12 @@ class Intake(Base):
                                   "xl/worksheets/sheet1.xml": "<worksheet %s><sheetData>%s</sheetData></worksheet>" % (S, "".join('<row r="%d"><c r="A%d" t="inlineStr"><is><t>%s</t></is></c></row>' % (i, i, "x" * 30000) for i in range(1, 100)))})
         self.assertLess(len(self.intake(self.t + "/a.xlsx")[1]), 400_000)
 
+    def test_long_cell_references_are_cut(self):
+        pack(self.t + "/a.xlsx", {"xl/workbook.xml": '<workbook %s><sheets><sheet name="D" sheetId="1" r:id="rId1"/></sheets></workbook>' % S, "xl/_rels/workbook.xml.rels": '<Relationships><Relationship Id="rId1" Type="%s/worksheet" Target="worksheets/sheet1.xml"/></Relationships>' % REL,
+                                  "xl/worksheets/sheet1.xml": "<worksheet %s><sheetData><row r='1'>%s</row></sheetData></worksheet>" % (S, ('<c r="%s"><v>1</v></c>' % ("A" * 20000)) * 500)})
+        out, text, _ = self.intake(self.t + "/a.xlsx")
+        self.assertLess(len(text) + len(out), 50_000)
+
     def test_shared_long_text_does_not_fill_the_memory(self):
         cells = "".join('<c r="A1" t="s"><v>0</v></c>' for _ in range(200_000))  # 200,000 times the same 5 MB text
         pack(self.t + "/a.xlsx", {"xl/workbook.xml": '<workbook %s><sheets><sheet name="D" sheetId="1" r:id="rId1"/></sheets></workbook>' % S, "xl/_rels/workbook.xml.rels": '<Relationships><Relationship Id="rId1" Type="%s/worksheet" Target="worksheets/sheet1.xml"/></Relationships>' % REL,
@@ -204,6 +210,13 @@ class Intake(Base):
         self.assertEqual(inv["files"], ["c.txt"])
         self.assertNotIn("not for you", text)
         self.assertRegex(out, "NOT READ.*b.txt.*link")
+        os.makedirs(self.t + "/sheets/.hidden")
+        with open(self.t + "/sheets/.hidden/d.txt", "w") as f:
+            f.write("not for you")
+        os.symlink(self.t + "/sheets/.hidden/d.txt", self.t + "/sheets/d.txt")
+        self.assertNotIn("not for you", self.intake(self.t + "/sheets")[1])
+        code, out = self.run_script("intake.py", self.t + "/sheets/b.txt", "--out", self.t + "/p")
+        self.assertEqual((code, "link" in out), (2, True))
 
     @unittest.skipUnless(shutil.which("pdftoppm"), "needs poppler")
     def test_scanned_pdf_gets_page_images(self):

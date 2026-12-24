@@ -200,7 +200,7 @@ def read_sheet(path, job):
     shared = ["".join(t.text or "" for t in si.iter() if tag(t) == "t")[:500] for si in (p.xml("xl/sharedStrings.xml") if "xl/sharedStrings.xml" in p.names else ())]
     links, pages, left, letters = p.links("xl/workbook.xml"), [], MAX_CELLS, MAX_LETTERS
     for sheet in (x for x in book.iter() if tag(x) == "sheet"):
-        title, target = sheet.get("name"), links.get(next((v for k, v in sheet.attrib.items() if k.endswith("}id")), None), ("", ""))[1]
+        title, target = str(sheet.get("name"))[:60], links.get(next((v for k, v in sheet.attrib.items() if k.endswith("}id")), None), ("", ""))[1]
         if target not in p.names:
             continue
         if sheet.get("state") in ("hidden", "veryHidden"):
@@ -208,11 +208,11 @@ def read_sheet(path, job):
         rows, texts, errors, hidden, cells = [], [], [], [], 0
         for row in (x for x in p.xml(target).iter() if tag(x) == "row"):
             if row.get("hidden") in ("1", "true"):
-                hidden.append(row.get("r", "?"))
+                hidden.append(row.get("r", "?")[:12])
             line = []
             for c in (x for x in row if tag(x) == "c"):
                 cells += 1
-                kind, ref = c.get("t"), c.get("r", "")
+                kind, ref = c.get("t"), c.get("r", "")[:12]
                 value = next((x.text or "" for x in c if tag(x) == "v"), "")
                 formula = next((x.text or "" for x in c if tag(x) == "f"), "")
                 if kind == "s" and value.isdigit() and int(value) < len(shared):
@@ -224,9 +224,8 @@ def read_sheet(path, job):
                 if kind == "e":
                     errors.append("%s %s" % (ref, value))
                 if (value or formula) and len(line) < left and letters > 0:
-                    value, formula = value[:500], formula[:500]
-                    letters -= len(value) + len(formula) + 8
-                    line.append("%s: %s%s" % (ref, value, " (=%s)" % formula if formula else ""))
+                    line.append("%s: %s%s" % (ref, value[:500], " (=%s)" % formula[:500] if formula else ""))
+                    letters -= len(line[-1]) + 2
             if line:
                 rows.append("; ".join(line))
                 left -= len(line)
@@ -546,14 +545,16 @@ def main():
         if any(x.startswith(".") for x in os.path.realpath(f).split(os.sep)):
             print("Hidden folders and files are not read: " + f, file=sys.stderr)
             return 2
+        if os.path.islink(f):  # it could lead anywhere
+            print("This is a link, name the file itself: " + f, file=sys.stderr)
+            return 2
         if not os.path.isdir(f):
             paths.append(f)
             continue
         for n in sorted(os.listdir(f), key=natural):
             path = os.path.join(f, n)
             if os.path.isfile(path) and not n.startswith((".", "~$")):
-                inside = os.path.realpath(path).startswith(os.path.realpath(f) + os.sep)
-                paths.append(path) if inside else links.append(n)  # a link could lead anywhere
+                links.append(n) if os.path.islink(path) else paths.append(path)
     if a.out:
         out = os.path.realpath(os.path.expanduser(a.out))
         inside = any((out + os.sep).startswith(os.path.realpath(x) + os.sep) for x in (os.getcwd(), tempfile.gettempdir()))
@@ -564,7 +565,7 @@ def main():
     else:
         out = tempfile.mkdtemp(prefix="solve-")
     for name in links:
-        print("NOT READ: %s: a link to a file outside the folder" % name)
+        print("NOT READ: %s: a link, copy the file itself" % name)
     jobs = [Job(path, i, out) for i, path in enumerate(paths, 1)]
     for job in jobs:
         job.read()
