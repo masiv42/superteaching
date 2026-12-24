@@ -1,6 +1,6 @@
 # superteaching
 
-> **Claude löst dir jetzt jede Klausur.**
+> **Ich habe für Claude Code ein Team aus 17 Agenten gebaut. Dann habe ich gemessen. Besser als Claude Sonnet allein war es nicht.**
 
 **Aufgabenlöser und Lernmodus für Claude Code.** Foto, Scan, PDF, Word, PowerPoint oder Excel in den Ordner legen, „löse komplett“ schreiben. Claude liest alles, löst jede Teilaufgabe, rechnet die Zahlen nach und meldet, was fehlt. Wer lieber selbst üben will, sagt „üb mit mir“.
 
@@ -59,7 +59,7 @@ Das Plugin ist auf Englisch geschrieben, antwortet aber in deiner Sprache. Der R
 
 ## Installieren
 
-Voraussetzung: [Claude Code](https://claude.com/claude-code) und Python 3.9 oder neuer. Entwickelt und getestet auf macOS. Die Texterkennung für Scans braucht macOS mit Xcode-Werkzeugen, PDF-Funktionen brauchen `poppler`.
+Voraussetzung: [Claude Code](https://claude.com/claude-code) und Python 3.9 oder neuer. Entwickelt und getestet auf macOS. Die Texterkennung für Scans braucht macOS mit Xcode-Werkzeugen, PDF-Funktionen brauchen `poppler`. Das System läuft nur in `~/.claude`. Zeigt `CLAUDE_CONFIG_DIR` woandershin, bricht der Installer ab, ohne etwas zu ändern.
 
 ```bash
 git clone https://github.com/masiv42/superteaching.git

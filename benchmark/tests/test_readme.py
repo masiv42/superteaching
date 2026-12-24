@@ -25,8 +25,9 @@ class Readme(unittest.TestCase):
         self.assertIn("I built a 17-agent team for Claude Code. Then I benchmarked it. It didn't beat plain Claude Sonnet.", top)
         self.assertNotRegex(read("README.md").lower(), r"(every|any) exam for you")
 
-    def test_german_page_keeps_its_line(self):
-        self.assertIn("Claude löst dir jetzt jede Klausur.", "\n".join(read("README.de.md").splitlines()[:5]))
+    def test_german_page_makes_the_same_claim(self):
+        self.assertIn("Besser als Claude Sonnet allein war es nicht.", "\n".join(read("README.de.md").splitlines()[:5]))
+        self.assertNotRegex(read("README.de.md").lower(), r"jede klausur")
 
     def test_numbers_come_from_the_data(self):
         sonnet, haiku = [[ROWS[m, a] for a in "ABC"] for m in ("sonnet", "haiku")]
