@@ -22,8 +22,10 @@ class Exams(unittest.TestCase):
     def test_frozen(self):
         with open(ROOT + "/exams.md5") as f:
             wanted = dict(reversed(line.split(maxsplit=1)) for line in f.read().splitlines())
-        found = {os.path.relpath(p, ROOT): hashlib.md5(open(p, "rb").read()).hexdigest()
-                 for d in ("exams", "reference") for p in glob.glob("%s/%s/**/*" % (ROOT, d), recursive=True) if os.path.isfile(p)}
+        def md5(path):
+            with open(path, "rb") as f:
+                return hashlib.md5(f.read()).hexdigest()
+        found = {os.path.relpath(p, ROOT): md5(p) for d in ("exams", "reference") for p in glob.glob("%s/%s/**/*" % (ROOT, d), recursive=True) if os.path.isfile(p)}
         self.assertEqual(found, wanted)
 
     def test_marks_and_parts(self):
