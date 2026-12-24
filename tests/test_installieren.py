@@ -15,8 +15,9 @@ class Installieren(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.t, True)
 
     def start(self, *args, ordner=None):
+        # Ohne PYTHONDONTWRITEBYTECODE legt das Python von macOS im leeren Home einen Ordner Library an.
         env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"}
-        env.update({"HOME": self.t}, **({"CLAUDE_CONFIG_DIR": ordner} if ordner else {}))
+        env.update({"HOME": self.t, "PYTHONDONTWRITEBYTECODE": "1"}, **({"CLAUDE_CONFIG_DIR": ordner} if ordner else {}))
         r = subprocess.run([sys.executable, SKRIPT, *args], capture_output=True, text=True, env=env, timeout=60)
         self.assertNotIn("Traceback", r.stderr, r.stderr)
         return r.returncode, r.stdout + r.stderr
