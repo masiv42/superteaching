@@ -163,7 +163,7 @@ class Intake(Base):
 
     def test_long_cell_references_are_cut(self):
         pack(self.t + "/a.xlsx", {"xl/workbook.xml": '<workbook %s><sheets><sheet name="D" sheetId="1" r:id="rId1"/></sheets></workbook>' % S, "xl/_rels/workbook.xml.rels": '<Relationships><Relationship Id="rId1" Type="%s/worksheet" Target="worksheets/sheet1.xml"/></Relationships>' % REL,
-                                  "xl/worksheets/sheet1.xml": "<worksheet %s><sheetData><row r='1'>%s</row></sheetData></worksheet>" % (S, ('<c r="%s"><v>1</v></c>' % ("A" * 20000)) * 500)})
+                                  "xl/worksheets/sheet1.xml": "<worksheet %s><sheetData><row r='1'>%s</row></sheetData></worksheet>" % (S, ('<c r="%s"><v>1</v></c>' % ("A" * 20000)) * 500 + '<c r="B1" t="e"><v>%s</v></c>' % ("#" * 900_000))})
         out, text, _ = self.intake(self.t + "/a.xlsx")
         self.assertLess(len(text) + len(out), 50_000)
 

@@ -222,7 +222,7 @@ def read_sheet(path, job):
                 if kind in ("s", "inlineStr", "str") and not formula and re.fullmatch(r"\s*[-+]?\d[\d.,]*\s*", value):
                     texts.append(ref)
                 if kind == "e":
-                    errors.append("%s %s" % (ref, value))
+                    errors.append("%s %s" % (ref, value[:60]))
                 if (value or formula) and len(line) < left and letters > 0:
                     line.append("%s: %s%s" % (ref, value[:500], " (=%s)" % formula[:500] if formula else ""))
                     letters -= len(line[-1]) + 2
@@ -502,7 +502,7 @@ def report(jobs, out):
     with open(out + "/inventory.json", "w", encoding="utf-8") as f:
         json.dump({"parts": parts, "points_total": neat(sheet), "images": look_at, "files": [j.name for j in jobs if not j.error], "not_read": {j.name: j.error for j in jobs if j.error}, "corrections": []}, f, ensure_ascii=False, indent=1)
 
-    say = print
+    say = lambda text: print("\n".join(line[:1000] for line in text.split("\n")))
     say("Text: %s/text.md\nInventory: %s/inventory.json" % (out, out))
     for job in jobs:
         if job.error:
