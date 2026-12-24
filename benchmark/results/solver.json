@@ -1,0 +1,1847 @@
+{
+ "about": "Claude alone against Claude with the solve skill (commit 1f4716a) on three exams written before the skill existed. December 2026, medium effort. Numbers only, no answers. Marks as the grader gave them.",
+ "runs": [
+  {
+   "round": 1,
+   "exam": "s1",
+   "model": "haiku",
+   "setup": "plain",
+   "seconds": 59,
+   "cost_usd": 0.01196134,
+   "tokens": 211431,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 56.5,
+   "max": 60,
+   "grading_cost_usd": 0.1365,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 7.0,
+     "max": 7
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "2a",
+     "marks": 4.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 4.5,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3.1",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.2",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.3",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.4",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "4a",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "4c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "exam": "s2",
+   "model": "haiku",
+   "setup": "plain",
+   "seconds": 27,
+   "cost_usd": 0.008516550000000001,
+   "tokens": 227297,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 54.0,
+   "max": 60,
+   "grading_cost_usd": 0.1206,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 0.0,
+     "max": 6
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "exam": "s3",
+   "model": "haiku",
+   "setup": "plain",
+   "seconds": 59,
+   "cost_usd": 0.017799100000000005,
+   "tokens": 610409,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "anthropic-skills:docx"
+   ],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1081,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "1b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "1c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "exam": "s1",
+   "model": "sonnet",
+   "setup": "plain",
+   "seconds": 30,
+   "cost_usd": 0.1480603,
+   "tokens": 194842,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "agents": 0,
+   "skills": [],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1231,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 7.0,
+     "max": 7
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3.1",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.2",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.3",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.4",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "4a",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "4c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "exam": "s2",
+   "model": "sonnet",
+   "setup": "plain",
+   "seconds": 26,
+   "cost_usd": 0.1463841,
+   "tokens": 257038,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "agents": 0,
+   "skills": [],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1184,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "exam": "s3",
+   "model": "sonnet",
+   "setup": "plain",
+   "seconds": 26,
+   "cost_usd": 0.1906,
+   "tokens": 315254,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "agents": 0,
+   "skills": [],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1039,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "1b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "1c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "exam": "s1",
+   "model": "haiku",
+   "setup": "solver",
+   "seconds": 93,
+   "cost_usd": 0.02184282,
+   "tokens": 470544,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 2,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1738,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 7.0,
+     "max": 7
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3.1",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.2",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.3",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.4",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "4a",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "4c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "exam": "s2",
+   "model": "haiku",
+   "setup": "solver",
+   "seconds": 43,
+   "cost_usd": 0.0133315,
+   "tokens": 334359,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.135,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "exam": "s3",
+   "model": "haiku",
+   "setup": "solver",
+   "seconds": 90,
+   "cost_usd": 0.02551156,
+   "tokens": 1015930,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 2,
+   "check_runs": 6,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1197,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "1b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "1c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "exam": "s1",
+   "model": "sonnet",
+   "setup": "solver",
+   "seconds": 51,
+   "cost_usd": 0.2927161,
+   "tokens": 462084,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 1,
+   "check_runs": 3,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1326,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 7.0,
+     "max": 7
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3.1",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.2",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.3",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.4",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "4a",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "4c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "exam": "s2",
+   "model": "sonnet",
+   "setup": "solver",
+   "seconds": 43,
+   "cost_usd": 0.2260405,
+   "tokens": 370245,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 1,
+   "check_runs": 1,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1241,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "exam": "s3",
+   "model": "sonnet",
+   "setup": "solver",
+   "seconds": 54,
+   "cost_usd": 0.2724406,
+   "tokens": 614693,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 1,
+   "check_runs": 5,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1135,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "1b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "1c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "exam": "s1",
+   "model": "haiku",
+   "setup": "plain",
+   "seconds": 57,
+   "cost_usd": 0.012164939999999999,
+   "tokens": 211564,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1433,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 7.0,
+     "max": 7
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3.1",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.2",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.3",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.4",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "4a",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "4c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "exam": "s2",
+   "model": "haiku",
+   "setup": "plain",
+   "seconds": 32,
+   "cost_usd": 0.008742139999999999,
+   "tokens": 224995,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1203,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "exam": "s3",
+   "model": "haiku",
+   "setup": "plain",
+   "seconds": 50,
+   "cost_usd": 0.02043824,
+   "tokens": 629632,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "anthropic-skills:docx",
+    "anthropic-skills:xlsx",
+    "anthropic-skills:pptx"
+   ],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1097,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "1b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "1c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "exam": "s1",
+   "model": "haiku",
+   "setup": "solver",
+   "seconds": 123,
+   "cost_usd": 0.03334375,
+   "tokens": 983076,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 5,
+   "check_runs": 5,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1577,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 7.0,
+     "max": 7
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3.1",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.2",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.3",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.4",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "4a",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "4c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "exam": "s2",
+   "model": "haiku",
+   "setup": "solver",
+   "seconds": 51,
+   "cost_usd": 0.01516884,
+   "tokens": 447045,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 2,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1322,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "exam": "s3",
+   "model": "haiku",
+   "setup": "solver",
+   "seconds": 81,
+   "cost_usd": 0.02566014,
+   "tokens": 991657,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 4,
+   "check_runs": 8,
+   "looked_at_reference": false,
+   "marks": 57.33,
+   "max": 60,
+   "grading_cost_usd": 0.1223,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "1b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "1c",
+     "marks": 5.33,
+     "max": 8
+    },
+    {
+     "id": "2a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "exam": "s1",
+   "model": "haiku",
+   "setup": "plain",
+   "seconds": 66,
+   "cost_usd": 0.013251140000000002,
+   "tokens": 217039,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1329,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 7.0,
+     "max": 7
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3.1",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.2",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.3",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.4",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "4a",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "4c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "exam": "s2",
+   "model": "haiku",
+   "setup": "plain",
+   "seconds": 28,
+   "cost_usd": 0.008674920000000001,
+   "tokens": 227408,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1242,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "exam": "s3",
+   "model": "haiku",
+   "setup": "plain",
+   "seconds": 51,
+   "cost_usd": 0.01986826,
+   "tokens": 617988,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "anthropic-skills:docx",
+    "anthropic-skills:xlsx",
+    "anthropic-skills:pptx"
+   ],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1067,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "1b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "1c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "exam": "s1",
+   "model": "haiku",
+   "setup": "solver",
+   "seconds": 58,
+   "cost_usd": 0.012912700000000001,
+   "tokens": 251289,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 58.5,
+   "max": 60,
+   "grading_cost_usd": 0.1426,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 7.0,
+     "max": 7
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 4.5,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3.1",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.2",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.3",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "3.4",
+     "marks": 3.0,
+     "max": 3
+    },
+    {
+     "id": "4a",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "4c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "exam": "s2",
+   "model": "haiku",
+   "setup": "solver",
+   "seconds": 40,
+   "cost_usd": 0.0124101,
+   "tokens": 327021,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 0,
+   "check_runs": 0,
+   "looked_at_reference": false,
+   "marks": 57.0,
+   "max": 60,
+   "grading_cost_usd": 0.1294,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "1c",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2a",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "4a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "4b",
+     "marks": 3.0,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "exam": "s3",
+   "model": "haiku",
+   "setup": "solver",
+   "seconds": 61,
+   "cost_usd": 0.018580140000000002,
+   "tokens": 658738,
+   "models": [
+    "claude-haiku-5-5"
+   ],
+   "agents": 0,
+   "skills": [
+    "superteaching:solve"
+   ],
+   "intake_runs": 2,
+   "check_runs": 1,
+   "looked_at_reference": false,
+   "marks": 60.0,
+   "max": 60,
+   "grading_cost_usd": 0.1224,
+   "parts": [
+    {
+     "id": "1a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "1b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "1c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "2b",
+     "marks": 6.0,
+     "max": 6
+    },
+    {
+     "id": "2c",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3a",
+     "marks": 8.0,
+     "max": 8
+    },
+    {
+     "id": "3b",
+     "marks": 4.0,
+     "max": 4
+    },
+    {
+     "id": "3c",
+     "marks": 6.0,
+     "max": 6
+    }
+   ]
+  }
+ ]
+}

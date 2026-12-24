@@ -29,6 +29,8 @@ So I turned it around: one skill, two scripts, no extra agents. Put photos, scan
 - **It checks before it says "done".** A second script compares the answer with that list and recalculates the key numbers.
 - **It just answers.** Full solution by default. `Only the results`, `explain this`, `check my solution` and `edit the file` work too.
 
+**Does it score higher? Again, not measurably.** On three new exams, written before the skill existed, Sonnet got 180 of 180 marks with and without it. Haiku got 177.6 with it and 176.8 without, which is noise. It costs about 1.5 times as much. What you get is the reading of all file types, the list of parts, and the check. [Details](benchmark/README.md#the-solve-skill)
+
 In Claude Code 2.1.275 or later:
 
 ```

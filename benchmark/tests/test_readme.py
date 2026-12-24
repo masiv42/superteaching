@@ -1,4 +1,5 @@
 """The story on the front page uses only published numbers and working links."""
+import json
 import os
 import re
 import sys
@@ -63,6 +64,19 @@ class Readme(unittest.TestCase):
         self.assertIn("%.0f times" % (ROWS["haiku", "C"]["cost_mean"] / ROWS["haiku", "A"]["cost_mean"]), front)
         for fact in ("second-solution", "older version", "discarded", "0 agent starts"):
             self.assertIn(fact, back)
+
+    def test_solver_result_is_stated_as_it_is(self):
+        with open(os.path.join(ROOT, "results/solver.json"), encoding="utf-8") as f:
+            runs = json.load(f)["runs"]
+        self.assertEqual((len(runs), any(r["looked_at_reference"] for r in runs), {len(r["models"]) for r in runs}), (24, False, {1}))
+        self.assertIn(report.own_table(runs), read("benchmark/README.md"))
+        front = read("README.md")
+        self.assertIn("not measurably", front)
+        for number in ("180 of 180", "177.6", "176.8"):
+            self.assertIn(number, front)
+        german = read("README.de.md").replace("Nicht messbar", "nicht messbar")
+        for number in ("180 von 180", "177,6", "176,8", "nicht messbar"):
+            self.assertIn(number, german)
 
     def test_quoted_prices_match_the_runner(self):
         import run

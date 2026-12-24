@@ -21,6 +21,28 @@ Eight German university exams, 60 marks each, 72 parts in total: calculus, stati
 
 Same user prompt, same files (the third setup adds a system instruction, printed in `run.py`), medium effort, model versions `claude-sonnet-5-6` and `claude-haiku-5-5`. `results/results.json` also holds a fourth series: Claude Sonnet alone with Opus as advisor, 480.0 marks for $4.57. That is the setting that misled me at first.
 
+## The solve skill
+
+Three more exams (`s1` to `s3`) test what the plugin's skill `solve` adds: economics, law, multiple choice, logic, physics, chemistry, English, and a bundle of Word, PowerPoint and Excel files. I wrote and froze them before the skill existed, and did not change the skill after the first result.
+
+| Marks | Claude alone | + solve skill |
+|---|---:|---:|
+| Claude Sonnet, 1 run | 180.0 of 180 | 180.0 of 180 |
+| Cost per run | $0.49 | $0.79 |
+| Claude Haiku, mean of 3 runs | 176.8 of 180 | 177.6 of 180 |
+| Cost per run | $0.04 | $0.06 |
+
+No measurable gain. By hand I found two real mistakes: Claude alone miscalculated one physics question, and the skill left out one legal reason. The other marks were lost because the grading model overlooked an answer that was there. The table shows the marks as graded. The exams were too easy to separate the setups. All numbers are in `results/solver.json`. After the measurement only file-reading safety limits were added to the skill.
+
+`routing.py` checks something else: do 12 ordinary messages end up in the right place (solve, train, or no solution during a running exam)? With Haiku: 12 of 12, one run.
+
+```bash
+python3 benchmark/run.py --setup solver --exams s1 s2 s3
+python3 benchmark/routing.py
+```
+
+Both only show what they would do until you add `--yes`.
+
 ## How an answer is graded
 
 1. A model copies the final results into a form. It does not see the reference, and it may not calculate.
@@ -64,4 +86,5 @@ python3 -m unittest discover -s benchmark/tests
 | `reference/` | expected results, Java tests, test database |
 | `generate/` | the scripts that made exams and references, in German |
 | `results/results.json` | marks per part, cost, tokens and time of all 104 sessions |
-| `run.py`, `score.py`, `sandbox.py`, `report.py` | run, grade, isolate Java, draw the chart |
+| `results/solver.json` | the same for the 24 sessions with the solve skill |
+| `run.py`, `score.py`, `sandbox.py`, `report.py`, `routing.py` | run, grade, isolate Java, draw the chart, test ordinary messages |

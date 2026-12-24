@@ -29,6 +29,8 @@ Mit einem Befehl in Claude Code, ohne Änderungen an deiner Einrichtung:
 
 Beim Einlesen werden schiefe, dunkle Handyfotos entzerrt und aufgehellt. Danach steht fest, welche Teilaufgaben es gibt, ob die Punkte aufgehen, welche Anlage fehlt und wo auf dem Blatt etwas handschriftlich korrigiert wurde. Das Entzerren und die Texterkennung brauchen macOS mit den Xcode-Werkzeugen, PDF braucht `poppler`. Ohne beides sieht sich Claude die Originale direkt an.
 
+**Mehr Punkte? Nicht messbar.** Auf drei neuen Klausuren holte Sonnet mit und ohne Löser 180 von 180 Punkten, Haiku 177,6 mit und 176,8 ohne. Das ist Zufall, und der Löser kostet etwa das Anderthalbfache. Du bekommst dafür das Einlesen aller Dateiarten, die Liste der Teilaufgaben und die Kontrolle.
+
 Das Plugin ist auf Englisch geschrieben, antwortet aber in deiner Sprache. Der Rest dieser Seite beschreibt das große System, das ganz auf Deutsch ist.
 
 ## Das große System
