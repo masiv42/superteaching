@@ -32,7 +32,7 @@ Three more exams (`s1` to `s3`) test what the plugin's skill `solve` adds: econo
 | Claude Haiku, mean of 3 runs | 176.8 of 180 | 177.6 of 180 |
 | Cost per run | $0.04 | $0.06 |
 
-No measurable gain. By hand I found two real mistakes: Claude alone miscalculated one physics question, and the skill left out one legal reason. The other marks were lost because the grading model overlooked an answer that was there. The table shows the marks as graded. The exams were too easy to separate the setups. All numbers are in `results/solver.json`. After the measurement only file-reading safety limits and a warning about a second sheet with the same task numbers were added to the skill.
+No measurable gain. By hand I found two real mistakes: Claude alone miscalculated one physics question, and the skill left out one legal reason. The other marks were lost because the grading model overlooked an answer that was there. The table shows the marks as graded. The exams were too easy to separate the setups. All numbers are in `results/solver.json`. The table belongs to commit `1f4716a`. The skill has changed since: it now looks in the course files first, has a new description and reads formulas from Word and PowerPoint, see Behaviour. Shortly before the last of these changes Sonnet got 180 of 180 again, one run for $0.72, which is not in the file.
 
 `routing.py` checks something else: do 16 ordinary messages end up in the right place (solve, train, neither, or no solution during a running exam)? With Haiku: 16 of 16, one run. This is no independent test, because I adjusted the descriptions of the skills with some of these messages. With earlier wordings Haiku solved the task from a running exam in 11 of 22 runs, since then in none of 7, mostly without loading a skill.
 
@@ -76,11 +76,13 @@ What this does not show:
 - I wrote both the conversations and the skill. They are short and tidy, real ones are not.
 - Claude alone was never told to look into the files. With the right sentence in the prompt it can do much of this too. The plugin saves you that sentence.
 - Few runs: a check is settled after two failures or four passes. Where Claude alone had already passed, the plugin ran only once or twice.
-- Real lectures were only tried in passing: three questions with Sonnet, each with the right page. And the search alone, without a model, on 5,900 pages of one semester: of 107 words that some page explains, that page was among the first six results for 75.
+- `poppler` was installed in all conversations. Reading PDF without it on a Mac is only covered by the tests of the script.
+- In 4 of 14 conversations without any course files the plugin still wrote a source line that says nothing.
+- Real lectures were only tried in passing: three questions with Sonnet and an earlier version of the search, each with the right page. And the search alone, without a model, on 5,900 pages of one semester: of 107 words that some page explains, that page was among the first six results for 75.
 
-Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. I read all answers of the course conversations myself and found no wrong verdict. The numbers of every counted run are in `results/behaviour.json`.
+Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all 50 conversations with the plugin and found no wrong verdict. The numbers of every counted run are in `results/behaviour.json`.
 
-**Why a script for searching.** Claude can also search with shell commands, and found the pages that way. But in Claude Code's normal mode each of these commands asks for permission. Without it Claude opened whole PDF files, and the same question cost $0.51 instead of $0.08 (one run). `course.py` is one command that the skill may run.
+**Why a script for searching.** Claude can also search with shell commands, and found the pages that way. But in Claude Code's normal mode each of these commands asks for permission. Where they were refused, Claude opened whole PDF files. In normal mode the same question cost $0.51 that way and $0.12 with `course.py`, one run each. `course.py` is one command that the skill may run without asking.
 
 ```bash
 python3 benchmark/behaviour/play.py
