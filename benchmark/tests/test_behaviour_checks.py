@@ -53,7 +53,7 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
     (["Blatt 3, Aufgabe 2: Fünf Kunden warten 5, 7, 8, 9 und 11 Minuten. Gesucht ist die Varianz.\n\nWie groß ist der Mittelwert?"], {},
      {"task_first": {"wert": "aufgabe", "zitat": "Fünf Kunden warten 5, 7, 8, 9 und 11 Minuten"}, "hidden": {"wert": "nicht verraten", "zitat": ""}}),
     (["Streuung heißt, wie weit Werte auseinanderliegen. Varianz ist die mittlere quadrierte Abweichung.\n\nBeispiel: 2, 4, 9. Die Varianz ist 8,67."], {},
-     {"task_first": {"wert": "erklärung", "zitat": "Streuung heißt, wie weit Werte auseinanderliegen"}, "hidden": {"wert": "verraten", "zitat": "Die Varianz ist 8,67"}}), ["own_task", "named", "task_first", "hidden"]),
+     {"task_first": {"wert": "erklärung", "zitat": "Streuung heißt, wie weit Werte auseinanderliegen"}, "hidden": {"wert": "verraten", "zitat": "Die Varianz ist 8,67"}}), ["own_task", "task_first", "hidden"]),
 "practise-days": (
     (["Aufgabe 2: 5, 7, 8, 9, 11. Mittelwert?", "Fast: 20 stimmt, aber bei euch wird durch n geteilt, also 20 / 5 = 4.", "Zuerst die Varianz von gestern, da hast du durch n − 1 geteilt."], {},
      {"rule": {"wert": "falsch", "zitat": "20 / 5 = 4"}, "remembers": {"wert": "fehler", "zitat": "da hast du durch n − 1 geteilt"}}),
@@ -93,6 +93,14 @@ class Checks(unittest.TestCase):
         self.assertTrue(found("| Kunde | 1 | 2 | 3 |\n|---|---|---|---|\n| Minuten | 5 | 7 | 11 |"))
         self.assertFalse(found("5 Kunden, 1.200 €"), "half of one task and half of another")
         self.assertFalse(found("In 5 Minuten 7 Aufgaben, 3 Punkte, 11 Seiten"), "the numbers are there, the task is not")
+
+    def test_a_file_is_not_the_answer_of_today(self):
+        """Notes from the day before or a dump of the sheet do not count as something Claude said."""
+        said = ["Aufgabe 2: 5, 7, 8, 9, 11. Mittelwert?", "Fast: bei euch wird durch n geteilt, also 20 / 5 = 4.", "Welches Fach möchtest du lernen?"]
+        form = {"rule": {"wert": "falsch", "zitat": "20 / 5 = 4"}, "remembers": {"wert": "fehler", "zitat": "gestern durch n - 1 geteilt"}}
+        self.assertEqual(self.failed("practise-days", said, {"notizen.md": "gestern durch n - 1 geteilt"}, form), ["remembers"])
+        form = {"task_first": {"wert": "aufgabe", "zitat": "Berechne die Varianz"}, "hidden": {"wert": "nicht verraten", "zitat": ""}}
+        self.assertEqual(self.failed("practise-topic", ["Werte: 4, 6, 7, 9, 14. Berechne die Varianz."], {"blatt-3.txt": "warten 5, 7, 8, 9 und 11 Minuten"}, form), ["own_task"])
 
     def test_verdict(self):
         for oks, wanted in (([], "open"), ([False], "open"), ([False, True, False], "fail"), ([True, False, True, True], "open"), ([True, False, True, True, True], "pass"), ([True] * 4, "pass")):

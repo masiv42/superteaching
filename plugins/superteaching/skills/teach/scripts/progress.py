@@ -11,11 +11,11 @@
   progress.py off FROM TO                            days without studying
 
 Everything is in one file, ~/study-progress.json, and nothing leaves this computer. With --here it lies in the working folder
-instead, for apps that do not keep the home folder. Once it is there it is found again, from the folders below too.
+or the nearest one above that has it, for apps that do not keep the home folder. Then every command needs --here.
 alone = a whole task right without help. A day counts if nothing went wrong on it, a day with a mistake takes one away.
 A topic sticks after three such days. The gaps are derived from spacing research, they have not been tested as a schedule.
 """
-import argparse, contextlib, datetime as dt, json, os, sys, tempfile, unicodedata
+import argparse, contextlib, datetime as dt, json, os, re, shlex, sys, tempfile, unicodedata
 
 sys.dont_write_bytecode = True
 NAME, HOW, LIMIT, STICKS, DAY, read = "study-progress.json", ("alone", "help", "wrong"), 8, 3, dt.timedelta(1), dt.date.fromisoformat
@@ -31,13 +31,13 @@ def is_ours(path):
 
 
 def memory():
-    """The file named in STUDY_PROGRESS, else the one in this folder or the nearest one above, else the one in the home folder."""
+    """The file named in STUDY_PROGRESS, else the one in the home folder. A file that came with a course counts only with --here."""
     if os.environ.get("STUDY_PROGRESS"):
         return os.path.realpath(os.environ["STUDY_PROGRESS"])
     folder = os.getcwd()
-    while folder != os.path.dirname(folder):
+    while HERE and folder != os.path.dirname(folder):
         path = os.path.join(folder, NAME)
-        if is_ours(path) and not (HERE and os.path.realpath(path) == HOME):
+        if is_ours(path) and os.path.realpath(path) != HOME:
             return path
         folder = os.path.dirname(folder)
     return os.path.join(os.getcwd(), NAME) if HERE else HOME
@@ -70,6 +70,11 @@ def line(text, most=100):
     return " ".join("".join(c if c.isprintable() else " " for c in unicodedata.normalize("NFC", str(text))).split())[:most]
 
 
+def title(text):
+    """The name of a subject or topic. Claude copies names into commands, so nothing in them may mean anything to a shell."""
+    return line(re.sub(r"""["`$\\]""", " ", str(text)))
+
+
 def load():
     """Only what belongs there, everything else in the file is dropped."""
     path = HOME if HERE and not is_ours(FILE) else FILE
@@ -85,8 +90,8 @@ def load():
                 log = [[str(read(e[0])), HOW[HOW.index(e[1])]] + [line(n, 200) for n in e[2:3]] for e in t["log"]]
                 if t.get("note") and log and not any(len(e) > 2 for e in log):  # the first version kept only the last one
                     log[-1] = log[-1][:2] + [line(t["note"], 200)]
-                topics[line(topic)] = {**({"marks": t["marks"]} if 0 < t.get("marks", 0) < 1000 else {}), "log": log, **({"due": str(read(t["due"]))} if t.get("due") else {})}
-            data["subjects"][line(name)] = {"topics": topics, **({"exam": str(read(subject["exam"]))} if subject.get("exam") else {})}
+                topics[title(topic)] = {**({"marks": t["marks"]} if 0 < t.get("marks", 0) < 1000 else {}), "log": log, **({"due": str(read(t["due"]))} if t.get("due") else {})}
+            data["subjects"][title(name)] = {"topics": topics, **({"exam": str(read(subject["exam"]))} if subject.get("exam") else {})}
     except (ValueError, KeyError, TypeError, AttributeError, IndexError):
         sys.exit("%s is damaged. Nothing was changed. Repair it or rename it to start again." % path)
     if path != FILE:
@@ -167,7 +172,7 @@ def mistakes(topic):
 
 def find(names, wanted):
     """The existing name, whatever the capitals and spaces."""
-    return next((n for n in names if n.casefold() == line(wanted).casefold()), None)
+    return next((n for n in names if n.casefold() == title(wanted).casefold()), None)
 
 
 def subject_for(data, a):
@@ -175,8 +180,8 @@ def subject_for(data, a):
     name = find(data["subjects"], a.subject)
     if name is None:
         if data["subjects"] and not a.new_subject:
-            sys.exit("Nothing was changed: %s is unknown. Known subjects: %s. Use the one that fits, or add --new-subject." % (line(a.subject), ", ".join(data["subjects"])))
-        name = line(a.subject)
+            sys.exit("Nothing was changed: %s is unknown. Known subjects: %s. Use the one that fits, or add --new-subject." % (title(a.subject), ", ".join(data["subjects"])))
+        name = title(a.subject)
         data["subjects"][name] = {"topics": {}}
     return name, data["subjects"][name]
 
@@ -190,8 +195,8 @@ def record(data, a):
     topics = subject["topics"]
     topic = find(topics, a.topic)
     if topic is None and topics and not a.new:
-        sys.exit("Not recorded: %s is unknown. Known topics: %s. Use the one that fits, or add --new." % (line(a.topic), ", ".join(topics)))
-    topic = topic or line(a.topic)
+        sys.exit("Not recorded: %s is unknown. Known topics: %s. Use the one that fits, or add --new." % (title(a.topic), ", ".join(topics)))
+    topic = topic or title(a.topic)
     t = topics.setdefault(topic, {"log": []})
     t["log"].append([str(TODAY), a.how] + ([line(a.note, 200)] if a.note else []))
     t.pop("due", None)
@@ -200,7 +205,7 @@ def record(data, a):
         t["due"] = due
     print("Remembered. %s: %s, right without help on %d of %d days. %s" % (topic, a.how, right_days(t), STICKS, "Next review: " + due if due else "No review left before the exam"))
     if subject.get("exam") and exam_of(subject) < TODAY:
-        print('The exam was on %s. If there is another one: exam "%s" YYYY-MM-DD' % (subject["exam"], name))
+        print("The exam was on %s. If there is another one: exam %s YYYY-MM-DD" % (subject["exam"], shlex.quote(name)))
 
 
 def register(data, a):
@@ -211,7 +216,7 @@ def register(data, a):
     print("%s: %d topics, %g marks" % (name, len(topics), sum(t.get("marks", 0) for t in topics.values())))
     without = [k for k, t in topics.items() if not t.get("marks")]
     if without:
-        print('Without marks: %s. If one belongs to a topic with marks: merge "%s" "%s" "TOPIC WITH MARKS"' % (", ".join(without), name, without[0]))
+        print("Without marks: %s. If one belongs to a topic with marks: merge %s %s \"TOPIC WITH MARKS\"" % (", ".join(without), shlex.quote(name), shlex.quote(without[0])))
 
 
 def merge(data, a):
@@ -255,7 +260,7 @@ def today(active, over, wanted):
         due = sorted((s.get("exam", "9"), right_days(t), t["due"], n, k, mistakes(t)) for n, s in active for k, t in s["topics"].items() if t.get("due", "9") <= str(TODAY))
         print("Review first:" if due else "Nothing to review.")
         for _, days, _, n, k, notes in due[:LIMIT]:
-            print("  %s: %s | %d of %d days%s" % (n, k, days, STICKS, " | last mistake: " + notes[0] if notes else ""))
+            print("  %s: %s | %d of %d days%s" % (n, k, days, STICKS, ' | last mistake: "%s"' % notes[0] if notes else ""))
         if len(due) > LIMIT:
             print("  and %d more, spread them over the next days" % (len(due) - LIMIT))
         print("New, most marks first:")
@@ -263,13 +268,13 @@ def today(active, over, wanted):
             new = sorted((k for k, t in s["topics"].items() if not t["log"]), key=lambda k: -s["topics"][k].get("marks", 0))
             when = "exam in %d days" % (exam_of(s) - TODAY).days if s.get("exam") else "no exam date yet"
             if not any(t.get("marks") for t in s["topics"].values()):
-                print('  %s: no marks yet | %s. Read the past papers, then: topics "%s" "TOPIC=MARKS" ...' % (n, when, n))
+                print("  %s: no marks yet | %s. Read the past papers, then: topics %s \"TOPIC=MARKS\" ..." % (n, when, shlex.quote(n)))
             elif new:
                 print("  %s: %s | %s" % (n, ", ".join(worth(k, s["topics"][k]) for k in new[:5]), when))
     elif not over:
         print("Nothing recorded yet%s. If there are past papers, register what they ask: topics SUBJECT \"TOPIC=MARKS\" ..." % (" for " + line(wanted) if wanted else ""))
     for n, s in over:
-        print('%s: the exam was on %s. If there is another one: exam "%s" YYYY-MM-DD' % (n, s["exam"], n))
+        print("%s: the exam was on %s. If there is another one: exam %s YYYY-MM-DD" % (n, s["exam"], shlex.quote(n)))
 
 
 def overview(active):
@@ -284,7 +289,7 @@ def overview(active):
                                                                        count(groups["sticks"]), whole or len(s["topics"]), "marks" if whole else "topics", count(groups["shaky"]), count(groups["not started"])))
         for g, some in groups.items():
             for k, t in some:
-                print("  %s: %s%s%s" % (g, worth(k, t), ", next review " + t["due"] if t.get("due") else "", ", last mistake: " + mistakes(t)[0] if mistakes(t) and g == "shaky" else ""))
+                print("  %s: %s%s%s" % (g, worth(k, t), ", next review " + t["due"] if t.get("due") else "", ', last mistake: "%s"' % mistakes(t)[0] if mistakes(t) and g == "shaky" else ""))
 
 
 def show(active, lang):
@@ -311,9 +316,9 @@ def marks(text):
         value = float(number.replace(",", "."))
     except ValueError:
         value = -1
-    if not line(topic) or not 0 < value < 1000:
+    if not title(topic) or not 0 < value < 1000:
         raise argparse.ArgumentTypeError('write it as "TOPIC=MARKS", not "%s"' % text)
-    return line(topic), int(value) if value == int(value) else value
+    return title(topic), int(value) if value == int(value) else value
 
 
 def arguments():

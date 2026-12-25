@@ -108,6 +108,12 @@ def check_claude():
             return "Claude Code is not logged in. Run: claude auth login"
     except (ValueError, OSError, subprocess.TimeoutExpired):
         return "Cannot read the login state of Claude Code. Try: claude auth status"
+    try:
+        r = subprocess.run(["claude", "plugin", "list", "--json"], capture_output=True, text=True, timeout=30)
+        if any(p.get("enabled") and str(p.get("id")).startswith("superteaching@") for p in json.loads(r.stdout)):
+            return "The superteaching plugin is switched on in Claude Code, so Claude alone would have it too. While you measure: claude plugin disable superteaching"
+    except (ValueError, AttributeError, TypeError, OSError, subprocess.TimeoutExpired):
+        pass  # an older Claude Code without this list
 
 
 def solve(exam, args, folder):

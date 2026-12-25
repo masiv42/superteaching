@@ -14,6 +14,7 @@ import json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 mode = open(here + "/mode").read().strip()
 args = sys.argv[1:]
+if args[:2] == ["plugin", "list"]: print("[]"); sys.exit()
 if args[:2] == ["auth", "status"]:
     print(json.dumps({"loggedIn": mode != "logged_out", "email": "someone@example.org"})); sys.exit(0 if mode != "logged_out" else 1)
 grading = "--json-schema" in args

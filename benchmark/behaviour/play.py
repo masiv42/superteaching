@@ -130,7 +130,7 @@ def talk(case, setup, model):
                         if c["name"] == "Write" and not e.get("parent_tool_use_id") and path.endswith(TEXTS) and not os.path.realpath(path).startswith(os.path.realpath(work) + os.sep):
                             elsewhere[os.path.basename(path)] = c["input"].get("content", "")
             result["denied"] += [_call(d["tool_name"], d.get("tool_input") or {}, work) for d in end.get("permission_denials") or ()]
-            result["models"] = sorted(end.get("modelUsage") or result["models"])
+            result["models"] = sorted({*result["models"], *(end.get("modelUsage") or ())})
             result["cost_usd"] = max(result["cost_usd"], before + (end.get("total_cost_usd") or 0))  # a resumed conversation reports its whole cost, not the last message
             if end.get("subtype") != "success" or end.get("is_error"):
                 text = str(end.get("result") or "")
@@ -187,9 +187,9 @@ def _valid(run, digest):
 
 
 def counting(side, name):
-    """The runs that count: valid and evaluated."""
-    digest = _digest(side, name)
-    return {n: r for n, r in _load(side, name).items() if _valid(r, digest) and r["checks"] is not None}
+    """The runs that count: valid and evaluated, with the questions of today."""
+    digest, form = _digest(side, name), checks.form_digest(cases.load(name))
+    return {n: r for n, r in _load(side, name).items() if _valid(r, digest) and r["checks"] is not None and r.get("form_digest", form) == form}
 
 
 def verdicts(side, name):
@@ -211,7 +211,8 @@ def price(name, setup, model):
         own = PLUGIN * mean("plain-" + model)
     if own is None and model == "sonnet":
         case = cases.load(name)
-        own = (TALK + FURTHER * (len(case["messages"]) - 1)) * (PLUGIN if setup == "plugin" else 1) + (FORM if checks.form_questions(case) else 0)
+        talks = 1 + len(case.get("new_day", ()))
+        own = (TALK * talks + FURTHER * (len(case["messages"]) - talks)) * (PLUGIN if setup == "plugin" else 1) + (FORM if checks.form_questions(case) else 0)
     return None if own is None else round(own, 3)
 
 
@@ -239,7 +240,7 @@ def play_case(name, side, args, stop):
             os.replace("%s/%d.json" % (folder, n), old + ".json")
     while not stop:
         runs, done = _load(side, name), counting(side, name)
-        number = next((n for n, r in runs.items() if _valid(r, digest) and r["checks"] is None), None)
+        number = next((n for n, r in runs.items() if _valid(r, digest) and n not in done), None)  # the answers are there, the form is missing or asks something old
         if number is None:
             if len(done) >= args.runs or all(v != "open" for _, _, v in verdicts(side, name).values()):
                 return "ok"

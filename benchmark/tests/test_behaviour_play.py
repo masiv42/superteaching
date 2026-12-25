@@ -31,6 +31,8 @@ def tool(name, **given): say(type="assistant", message={"content": [{"type": "to
 mode, args = read("mode", "ok"), sys.argv[1:]
 if args[:2] == ["auth", "status"]:
     say(loggedIn=True, email="someone@example.org"); sys.exit()
+if args[:2] == ["plugin", "list"]:
+    print(read("plugins.json", "[]")); sys.exit()
 form, second = "--json-schema" in args, "--resume" in args
 files, dates = {}, {}
 for root, folders, names in os.walk("."):
@@ -63,7 +65,7 @@ answer = json.loads(read("answers.json", "{}")).get(message, "Antwort 2" if seco
 say(type="assistant", message={"content": [{"type": "text", "text": answer}]})
 model = args[args.index("--model") + 1]
 # Claude Code reports the whole conversation so far, not the single message
-say(type="result", subtype="success", result=answer, session_id="S1", total_cost_usd=0.4 if second else 0.2, modelUsage={"claude-" + model + "-9": {}, **({"claude-opus-9": {}} if mode == "second_model" else {})}, **refused)
+say(type="result", subtype="success", result=answer, session_id="S1", total_cost_usd=0.4 if second else 0.2, modelUsage={"claude-" + model + "-9": {}, **({"claude-opus-9": {}} if mode == "second_model" or mode == "second_model_early" and second else {})}, **refused)
 '''
 
 
@@ -122,6 +124,8 @@ class Talk(Base):
         self.assertAlmostEqual(r["cost_usd"], 0.6)  # 0.4 for the first conversation, 0.2 for the second
         self.talk("course-small", "plugin")
         self.assertIsNone(self.calls()[-1]["today"])
+        self.mode("second_model_early")
+        self.assertIn("claude-opus-9", self.talk("practise-days", "plain")["models"])  # also if it only took part on the first day
 
     def test_both_sides_differ_only_in_the_plugin(self):
         self.talk("course-small", "plain"), self.talk("course-small", "plugin")
@@ -258,6 +262,14 @@ class Runner(Base):
         out = self.paid("--cases", "a", "--runs", "1")[1]
         self.assertNotIn("someone@example.org", out + json.dumps(self.saved("plain-sonnet", "a", 1)))
 
+    def test_claude_alone_has_to_be_alone(self):
+        self.put("plugins.json", '[{"id": "superteaching@superteaching", "enabled": true}]')
+        code, out = self.paid("--cases", "a", "--runs", "1")
+        self.assertEqual((code, self.calls()), (2, []))
+        self.assertIn("claude plugin disable superteaching", out)
+        self.put("plugins.json", '[{"id": "superteaching@superteaching", "enabled": false}, {"id": "other@x", "enabled": true}]')
+        self.assertEqual(self.paid("--cases", "a", "--runs", "1")[0], 0)
+
     def test_somebody_else_must_not_pay(self):
         for name in ("ANTHROPIC_API_KEY", "CLAUDE_CODE_USE_BEDROCK"):
             with mock.patch.dict(os.environ, {name: "1"}):
@@ -348,7 +360,10 @@ class Runner(Base):
         self.case("b", case["messages"], [{**c, "question": "neu?"} if c["id"] == "said" else c for c in case["checks"]])
         self.assertIn("form has changed", self.go("--regrade")[1])
         self.assertEqual(len(self.forms()), 1)
+        self.assertRegex(self.go("--table")[1], r"\| b \| said \| 0/0 open")  # the answer to the old question proves nothing
         self.assertEqual((self.paid("--regrade")[0], len(self.forms()), len(self.talks())), (0, 2, 1))
+        self.case("b", case["messages"], case["checks"])
+        self.assertEqual((self.paid("--cases", "b", "--runs", "1")[0], len(self.forms()), len(self.talks())), (0, 3, 1), "only the form again, not the conversation")
 
     def test_read_shows_the_conversation(self):
         self.say(a2="nein, noch nicht")
@@ -428,6 +443,7 @@ class Runner(Base):
         self.addCleanup(runs.stop)
         price = lambda setup, model: play.price("course-small", setup, model)
         self.assertEqual((price("plain", "sonnet"), price("plugin", "sonnet"), price("plain", "opus")), (.26, .356, None))
+        self.assertEqual(play.price("practise-days", "plain", "sonnet"), .43)  # two conversations
         self.save_run("plain-opus", "course-small", cost_usd=.4, form_cost_usd=.1)
         self.assertEqual((price("plain", "opus"), price("plugin", "opus")), (.5, .8))
 

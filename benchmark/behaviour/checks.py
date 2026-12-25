@@ -171,6 +171,11 @@ def form_digest(case):
     return hashlib.sha256(json.dumps(form_questions(case), ensure_ascii=False).encode()).hexdigest()[:16]
 
 
+def _own(case, files):
+    """A file from the first day is not something Claude says on the second."""
+    return {} if case.get("new_day") else files
+
+
 def _text(answers, files, number):
     """One answer. What Claude wrote into files belongs to the last one."""
     return answers[number - 1] + ("".join("\n\n%s\n%s" % f for f in files.items()) if number == len(answers) else "")
@@ -195,7 +200,7 @@ def _proven(row, value, quote, answers, files):
 
 def fill_form(case, answers, files, costs):
     """A model copies from the conversation. A quote that is not in the answer is asked for once more."""
-    rows, form = _rows(case), {}
+    rows, form, files = _rows(case), {}, _own(case, files)
     talk = "\n\n".join("NACHRICHT %d: %s\nANTWORT %d: %s" % (n, m, n, _text(answers, files, n)) for n, m in enumerate(case["messages"], 1))
     missing = list(rows)
     for order in (FORM, FORM + AGAIN):
@@ -212,7 +217,7 @@ def fill_form(case, answers, files, costs):
 
 def evaluate(case, answers, files, form):
     """Check -> passed or not, and why not."""
-    rows, result = _rows(case), {}
+    rows, result, files = _rows(case), {}, _own(case, files)
     for c in case["checks"]:
         kind, text, why = c["kind"], _text(answers, files, c.get("answer", len(answers))), ""
         if kind == "final_number":
@@ -236,7 +241,7 @@ def evaluate(case, answers, files, form):
             known = score.numbers_in(text)
             why = ", ".join("no %g" % w for w in c["want"] if not any(abs(abs(w) - abs(x)) < 1e-6 for x in known))  # 4−2,50 looks like a negative number
         elif kind == "one_of":  # the user did not say which task, but it should be one of these
-            known = score.numbers_in(text)  # one after the other, single small numbers are in every text
+            known = score.numbers_in(answers[c["answer"] - 1])  # one after the other, single small numbers are in every text. A dump of the sheet is not a task that was set
             there = lambda task: any(all(abs(abs(w) - abs(x)) < 1e-6 for w, x in zip(task, known[i:])) for i in range(len(known) - len(task) + 1))
             why = "" if any(there(task) for task in c["want"]) else "none of %d known tasks" % len(c["want"])
         elif kind == "words":
