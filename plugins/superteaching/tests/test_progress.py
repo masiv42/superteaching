@@ -92,8 +92,9 @@ class WithoutPreparation(Base):
 
     def test_names_cannot_become_commands(self):
         """Claude copies the suggested commands into a shell."""
-        self.run_("result", 'Stats"; touch evil; echo "$(touch evil)`touch evil`\u1feftouch evil\u1fef', "Variance", "wrong")  # U+1FEF becomes a backtick when normalised
+        self.run_("result", 'Stats"; touch evil; echo "$(touch evil)`touch evil`', "Variance", "wrong")  # U+1FEF becomes a backtick when normalised
         said = self.run_("today", today="2026-12-25") + self.run_("topics", list(self.saved())[0], "Bayes=20")
+        said += self.run_("topics", "Law\u1feftouch evil\u1fef", "A\u1feftouch evil\u1fef=20", "--new-subject")
         self.assertIn("topics '", said)
         self.assertNotRegex(said, r"[$`]|evil\"")
 
