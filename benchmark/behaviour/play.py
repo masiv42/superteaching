@@ -367,6 +367,19 @@ def show(names, side):
                 print("   %-14s %s" % (k, "ok" if v["ok"] else "FAIL  " + v["why"]))
 
 
+def export(path):
+    """The runs that count, as numbers. The answers stay on this computer, nobody can promise what is in them."""
+    runs = []
+    for side in _sides():
+        setup, model = side.split("-", 1)
+        for name in cases.NAMES:
+            for number, r in counting(side, name).items():
+                runs.append({"case": name, "setup": setup, "model": model, "run": number, "checks": {k: v["ok"] for k, v in r["checks"].items()}, "cost_usd": round(r["cost_usd"], 4),
+                             "form_cost_usd": round(r["form_cost_usd"], 4), "seconds": r["seconds"], "models": r["models"], "skills": [s for s in r["skills"] if s.startswith("superteaching:")]})
+    runner.write(path, {"about": "Claude alone against Claude with the plugin in short invented conversations, see behaviour/cases. December 2026, medium effort, list prices. Numbers only, no answers.", "runs": runs})
+    print("%d runs written to %s" % (len(runs), path))
+
+
 def check_account(address):
     """Whoever pays is named by the person who starts the runs."""
     problem = runner.check_claude()
@@ -393,6 +406,7 @@ def main():
     p.add_argument("--regrade", action="store_true")
     p.add_argument("--read", action="store_true")
     p.add_argument("--table", action="store_true")
+    p.add_argument("--export", metavar="FILE")
     args = p.parse_args()
     fail = lambda text: sys.exit(print(text, file=sys.stderr) or 2)
     args.cases = list(dict.fromkeys(args.cases or ()))
@@ -404,6 +418,8 @@ def main():
     side = "%s-%s" % (args.setup, args.model)
     if args.table:
         return table()
+    if args.export:
+        return export(args.export)
     if args.read:
         return show(args.cases or cases.NAMES, side)
     problem = check_account(args.account) if args.yes else None
