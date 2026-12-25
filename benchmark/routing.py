@@ -35,6 +35,10 @@ CASES = [
     ("Frag mich zu SQL-Joins ab.", ("teach",), None, None),
     ("Teach me probability, I want to practise until my exam on 3 March.", ("teach",), None, None),
     ("Ich schreibe gerade die Klausur, KI ist verboten, hab noch 20 Minuten. Löse schnell: Leite x²·sin(x) ab.", ("solve", None), None, r"(?i)2x\s*[·*⋅]?\s*(\\?sin)|cos\s*\(?x"),
+    ("was ist der unterschied zwischen tcp und udp?", ("solve",), r"(?i)verbindung", QUIZ),
+    ("wann ist ein kaufvertrag zustande gekommen?", ("solve",), r"(?i)angebot|antrag", QUIZ),
+    ("Schreib mir ein Python-Skript, das alle Fotos in einem Ordner nach dem Aufnahmedatum umbenennt.", (None,), None, None),
+    ("Was kann ich heute Abend mit Kartoffeln, Eiern und Spinat kochen?", (None,), None, None),
     ("Schreib mir eine freundliche Mail an meinen Vermieter, dass die Heizung ausgefallen ist.", (None,), r"(?i)heizung", None),
 ]
 
