@@ -18,7 +18,7 @@ if args[:2] == ["auth", "status"]:
     print(json.dumps({"loggedIn": mode != "logged_out", "email": "someone@example.org"})); sys.exit(0 if mode != "logged_out" else 1)
 grading = "--json-schema" in args
 with open(here + "/calls", "a") as f:
-    f.write(json.dumps({"grading": grading, "args": args, "cwd": os.getcwd(), "files": sorted(os.listdir(".")), "open_to_others": os.stat("..").st_mode & 0o077, "env": sorted(os.environ), "subagents": os.environ.get("CLAUDE_CODE_SUBAGENT_MODEL"), "plugin_skills": sorted(os.listdir(args[args.index("--plugin-dir") + 1] + "/skills")) if "--plugin-dir" in args else [], "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL"), "workflows_off": os.environ.get("CLAUDE_CODE_DISABLE_WORKFLOWS")}) + "\\n")
+    f.write(json.dumps({"grading": grading, "args": args, "cwd": os.getcwd(), "files": sorted(os.listdir(".")), "open_to_others": os.stat("..").st_mode & 0o077, "env": sorted(os.environ), "subagents": os.environ.get("CLAUDE_CODE_SUBAGENT_MODEL"), "plugin_skills": sorted(os.listdir(args[args.index("--plugin-dir") + 1] + "/skills")) if "--plugin-dir" in args else [], "progress": os.environ.get("STUDY_PROGRESS", ""), "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL"), "workflows_off": os.environ.get("CLAUDE_CODE_DISABLE_WORKFLOWS")}) + "\\n")
 if grading:
     sys.stdin.read()
     if mode == "limit_grading": print(json.dumps({"result": "You've hit your 5-hour limit", "is_error": True})); sys.exit(1)
@@ -195,6 +195,12 @@ class Run(unittest.TestCase):
         self.go("--exams", "k1", "--model", "haiku", "--yes")
         self.go("--exams", "k1", "k2", "--model", "haiku", "--yes")
         self.assertEqual(len(self.calls(grading=False)), 2)
+
+    def test_study_progress_of_the_user_is_not_touched(self):
+        """The trainer writes to the home folder by default. A test conversation must not do that."""
+        self.go("--exams", "k1", "--model", "haiku", "--yes", STUDY_PROGRESS="/Users/someone/study-progress.json")
+        call = self.calls(grading=False)[0]
+        self.assertTrue(call["progress"].startswith(os.path.dirname(call["cwd"])), call["progress"])
 
     def test_isolated_folder(self):
         self.go("--exams", "k8", "--model", "haiku", "--yes")

@@ -74,7 +74,8 @@ def environment(folder):
         write("%s/%s" % (stubs, name), "#!/bin/sh\necho '%s is disabled in the benchmark' >&2\nexit 1\n" % name)
         os.chmod("%s/%s" % (stubs, name), 0o755)
     keep = KEEP + "".join(names for switch, names in CLOUD.items() if os.environ.get(switch))
-    return {**{k: v for k, v in os.environ.items() if re.fullmatch(keep, k)}, **EXTRAS_OFF, "PATH": stubs + ":" + os.environ["PATH"], "LANG": "de_DE.UTF-8", "TERM": "dumb"}
+    return {**{k: v for k, v in os.environ.items() if re.fullmatch(keep, k)}, **EXTRAS_OFF, "PATH": stubs + ":" + os.environ["PATH"], "LANG": "de_DE.UTF-8", "TERM": "dumb",
+            "STUDY_PROGRESS": folder + "/study-progress.json"}  # the trainer keeps this in the home folder otherwise
 
 
 OFF_LIMITS = ["%s(/%s/**)" % (tool, REPO) for tool in ("Read", "Edit")]  # the references are in there
