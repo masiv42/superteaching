@@ -82,7 +82,7 @@ What this does not show:
 
 Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all 50 conversations with the plugin and found no wrong verdict. The numbers of every counted run are in `results/behaviour.json`.
 
-**Why a script for searching.** Claude can also search with shell commands, and found the pages that way. But in Claude Code's normal mode each of these commands asks for permission. Where they were refused, Claude opened whole PDF files. In normal mode the same question cost $0.51 that way and $0.12 with `course.py`, one run each. `course.py` is one command that the skill may run without asking.
+**Why a script for searching.** Claude can also search with shell commands, and found the pages that way. But in Claude Code's normal mode each of these commands asks for permission. Where they were refused, Claude opened whole PDF files. In normal mode the same question cost $0.51 that way and $0.12 with `course.py`, one run each. `course.py` is one command that the skill may run without asking, but only until your next message. For a later question in the same conversation Claude Code asks again in normal mode. All conversations in the table ran in auto mode, so they do not show this.
 
 ```bash
 python3 benchmark/behaviour/play.py
