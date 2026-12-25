@@ -1,0 +1,42 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}, ${{ matrix.poppler && 'with' || 'without' }} poppler
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.9", poppler: true }
+          - { os: ubuntu-latest, python: "3.14", poppler: true }
+          - { os: macos-latest, python: "3.14", poppler: true }
+          - { os: macos-latest, python: "3.14", poppler: false } # most people: PDF files are read with what macOS brings along
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: poppler
+        if: matrix.poppler
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils; else brew install -q poppler; fi
+      - run: python3 -m pip install -q openpyxl
+      - run: python3 -m unittest discover -s plugins/superteaching/tests
+      - run: python3 -m unittest discover -s benchmark/tests
+      - run: python3 -m unittest discover -s tests
+
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm install -g --silent @anthropic-ai/claude-code
+      - run: claude plugin validate . && claude plugin validate plugins/superteaching
