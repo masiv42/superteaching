@@ -127,10 +127,18 @@ class Page(Base):
         self.run_("result", "Stats", "Bayes", "wrong", "--note", "read P(A|B) as <b>P(B|A)</b> & no tree", today="2027-01-02")
 
     def page(self, *args, today="2027-01-02"):
-        said = self.run_("page", "--out", self.folder + "/me.html", *args, today=today)
-        self.assertIn(self.folder + "/me.html", said)
-        with open(self.folder + "/me.html", encoding="utf-8") as f:
+        said = self.run_("page", *args, today=today)
+        self.assertIn(self.folder + "/p.html", said)
+        with open(self.folder + "/p.html", encoding="utf-8") as f:
             return f.read()
+
+    def test_it_writes_nowhere_else(self):
+        """The skill may run this script without asking. A sentence in a course file must not be able to choose the target."""
+        with open(self.folder + "/other", "w") as f:
+            f.write("mine")
+        self.run_("page", "--out", self.folder + "/other", ok=False)
+        with open(self.folder + "/other") as f:
+            self.assertEqual(f.read(), "mine")
 
     def test_one_box_is_one_mark(self):
         html = self.page()
