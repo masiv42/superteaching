@@ -52,8 +52,9 @@ class Course(unittest.TestCase):
         self.assertEqual(self.places(out)[0], "Personal & Löhne/Übungen und Folien WS25/Vorlesung 05.pdf, page 3")
         self.assertIn("Überstunden\nKommen", out)  # printed with normal umlauts
         self.assertIn("30 % Zuschlag auf den", out)
+        self.assertEqual(self.places(self.search("Überstunden"))[0], self.places(out)[0])  # the page with this headline, not the summary that lists it
         for scan in ("Scan 2025-11-04.pdf", "Scan 2025-11-18.pdf"):
-            self.assertRegex(out, r"No text.*" + scan)
+            self.assertRegex(out, r"text inside.*" + scan)
         self.assertEqual(self.places(self.search("Sicherheitsabstand", "Gewinnschwelle", "Absatz"))[0], "KLR/folien-05.pdf, page 4")
 
     def test_spelling_does_not_matter(self):
@@ -170,6 +171,17 @@ class Course(unittest.TestCase):
         out = self.search("Kosten", PATH="")
         self.assertEqual(self.places(out), ["a.md"])
         self.assertRegex(out, r"(?s)poppler.*folien-05\.pdf.*Read")
+
+    @unittest.skipUnless(sys.platform == "darwin", "needs macOS")
+    def test_a_mac_reads_pdf_without_poppler(self):
+        for name in ("_library/KLR/folien-05.pdf", "course-messy/files/Personal & Löhne/Übungen und Folien WS25/Vorlesung 05.pdf", "course-messy/files/Personal & Löhne/Mitschriften/Scan 2025-11-04.pdf"):
+            shutil.copy(os.path.join(CASES, name), self.t)
+        self.file("kaputt.pdf", "kein PDF")
+        out = self.search("Sicherheitsabstand", "Überstunde", PATH="/usr/bin:/bin")
+        self.assertEqual(sorted(self.places(out)[:2]), ["Vorlesung 05.pdf, page 3", "folien-05.pdf, page 4"])
+        self.assertRegex(out, r"text inside.*Scan 2025-11-04\.pdf")
+        self.assertRegex(out, r"Not readable.*kaputt\.pdf")
+        self.assertNotIn("poppler", out)
 
     def test_nothing_is_written(self):
         self.file("a.md", "Kosten")
