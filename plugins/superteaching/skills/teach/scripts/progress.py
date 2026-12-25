@@ -72,7 +72,12 @@ def line(text, most=100):
 
 def title(text):
     """The name of a subject or topic. Claude copies names into commands, so nothing in them may mean anything to a shell."""
-    return line(re.sub(r"""["`$\\]""", " ", str(text)))
+    return line(re.sub(r"""["`$\\]""", " ", line(text)))
+
+
+def note(text):
+    """Printed in quotation marks, so it has none of its own."""
+    return line(text, 200).replace('"', "'")
 
 
 def load():
@@ -87,9 +92,9 @@ def load():
         for name, subject in raw["subjects"].items():
             topics = {}
             for topic, t in subject["topics"].items():
-                log = [[str(read(e[0])), HOW[HOW.index(e[1])]] + [line(n, 200) for n in e[2:3]] for e in t["log"]]
+                log = [[str(read(e[0])), HOW[HOW.index(e[1])]] + [note(n) for n in e[2:3]] for e in t["log"]]
                 if t.get("note") and log and not any(len(e) > 2 for e in log):  # the first version kept only the last one
-                    log[-1] = log[-1][:2] + [line(t["note"], 200)]
+                    log[-1] = log[-1][:2] + [note(t["note"])]
                 topics[title(topic)] = {**({"marks": t["marks"]} if 0 < t.get("marks", 0) < 1000 else {}), "log": log, **({"due": str(read(t["due"]))} if t.get("due") else {})}
             data["subjects"][title(name)] = {"topics": topics, **({"exam": str(read(subject["exam"]))} if subject.get("exam") else {})}
     except (ValueError, KeyError, TypeError, AttributeError, IndexError):
@@ -198,7 +203,7 @@ def record(data, a):
         sys.exit("Not recorded: %s is unknown. Known topics: %s. Use the one that fits, or add --new." % (title(a.topic), ", ".join(topics)))
     topic = topic or title(a.topic)
     t = topics.setdefault(topic, {"log": []})
-    t["log"].append([str(TODAY), a.how] + ([line(a.note, 200)] if a.note else []))
+    t["log"].append([str(TODAY), a.how] + ([note(a.note)] if a.note else []))
     t.pop("due", None)
     due = next_review(t, exam_of(subject), data["off"])
     if due:
