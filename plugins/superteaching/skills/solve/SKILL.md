@@ -29,6 +29,7 @@ Deliver the finished solution in one go: no guessing first, no hints instead of 
 | "only the results" | one line per part, no working |
 | "with working" | every step, with the formula before the numbers |
 | "explain this" | the solution, plus the idea behind it in plain words. Directly, no quiz |
+| "huh?", "I don't get it" | a new way in: everyday words and an example you have not used yet. Shorter than before, no new special cases |
 | "check my solution" | solve it yourself **before** reading theirs. Then per part: right, or the first mistake, its effect and the correction |
 | "edit the file", or a file is asked for | the finished file. Open it again before you say it is done |
 | "train me", "quiz me" | skill `teach` |
