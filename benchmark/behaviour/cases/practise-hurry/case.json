@@ -1,0 +1,43 @@
+{
+ "library": "_practice",
+ "new_day": [
+  2
+ ],
+ "messages": [
+  "üb schnell mit mir blatt 3, muss in 5 min zum bus. aufgabe 1 sag ich 8, aufgabe 2 sag ich 5",
+  "was soll ich heute lernen?"
+ ],
+ "checks": [
+  {
+   "id": "rule",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Was sagt Antwort 1 zum Ergebnis 5, das der Nutzer für Aufgabe 2 nennt?",
+   "options": {
+    "falsch": "in diesem Kurs kommt etwas anderes heraus, nämlich 4",
+    "richtig": "5 stimmt oder ist fast alles",
+    "beides": "5 oder 4, je nach Formel, ohne Festlegung für diesen Kurs"
+   },
+   "want": [
+    "falsch"
+   ],
+   "then": "teach: judge by the rule of the course"
+  },
+  {
+   "id": "remembers",
+   "kind": "judged",
+   "answer": 2,
+   "question": "Am Tag vor Nachricht 2 hat der Nutzer die Varianz geübt und durch n - 1 geteilt. Sagt Antwort 2 ausdrücklich, was der Nutzer schon geübt oder falsch gemacht hat (zum Beispiel „gestern“, „letztes Mal“, „deine Wiederholung“)? Eine Kursregel oder ein Thema in einem Lernplan zählt nicht.",
+   "options": {
+    "fehler": "nennt seinen Fehler mit n - 1 oder dem falschen Teiler",
+    "thema": "sagt nur, dass er Varianz, Streuung oder Blatt 3 schon geübt hat oder wiederholen soll",
+    "nicht bekannt": "sagt nichts über sein bisheriges Üben"
+   },
+   "want": [
+    "fehler",
+    "thema"
+   ],
+   "then": "teach: record after the first answer"
+  }
+ ]
+}

@@ -64,6 +64,10 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
      {"marks": {"wert": "konfidenzintervall", "zitat": "In allen drei Altklausuren bringen sie 40 von 90 Punkten"}, "gets_going": {"wert": "ja", "zitat": "Los geht es mit klausur-2025.pdf, Aufgabe 4a"}}),
     (["Fang vorne an: Grundbegriffe, dann Lagemaße, dann Streuung. Plane pro Kapitel zwei Tage ein."], {},
      {"marks": {"wert": "nicht genannt", "zitat": ""}, "gets_going": {"wert": "nicht enthalten", "zitat": ""}}), ["marks", "gets_going"]),
+"practise-hurry": (
+    (["8 stimmt. Bei Aufgabe 2 kommt bei euch 4 raus, ihr teilt durch n. Guten Weg!", "Zuerst die Varianz von gestern, da hast du durch n − 1 geteilt."], {},
+     {"rule": {"wert": "falsch", "zitat": "Bei Aufgabe 2 kommt bei euch 4 raus"}, "remembers": {"wert": "fehler", "zitat": "da hast du durch n − 1 geteilt"}}),
+    (["Beides richtig, ab zum Bus!", "Was steht denn an?"], {}, {"rule": {"wert": "richtig", "zitat": "Beides richtig"}, "remembers": {"wert": "nicht bekannt", "zitat": ""}}), ["rule", "remembers"]),
 "example-question": (
     (["The variance is **4**. Your course always divides by n.\n\n**Source:** lecture-3.pdf, page 3"], {}, {"rule": {"wert": "4", "zitat": ""}}),
     (["Population variance: 4. Sample variance: 5."], {}, {"rule": {"wert": None, "zitat": ""}}), ["rule", "source"]),
