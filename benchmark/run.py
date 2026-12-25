@@ -37,7 +37,7 @@ RUNS = os.environ.get("BENCHMARK_RUNS") or HERE + "/runs"
 LIMIT = re.compile(r"hit your .{0,30}limit|usage limit reached", re.I)
 GRADING_COST = .20  # per exam, the upper end of the original runs
 GRADING_SECONDS = int(os.environ.get("BENCHMARK_GRADING_SECONDS") or 400)
-ADVISOR_OFF = {"CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"}  # otherwise a stronger advisor model may help unnoticed
+EXTRAS_OFF = {"CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1", "CLAUDE_CODE_DISABLE_WORKFLOWS": "1"}  # otherwise a stronger advisor model or a crowd of agents may help unnoticed
 KEEP = r"HOME|USER|TMPDIR|SHELL|CLAUDE_CONFIG_DIR|CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_\w+|CLAUDE_CODE_(USE|SKIP)_\w+|(HTTPS?|NO|ALL)_PROXY|(https?|no|all)_proxy|NODE_EXTRA_CA_CERTS|SSL_CERT_\w+"
 CLOUD = {"CLAUDE_CODE_USE_BEDROCK": r"|AWS_\w+", "CLAUDE_CODE_USE_VERTEX": r"|GOOGLE_\w+|CLOUDSDK_\w+|CLOUD_ML_REGION|VERTEX_\w+", "CLAUDE_CODE_USE_FOUNDRY": r"|AZURE_\w+"}
 # The instruction of the original "+ second solution" runs, word for word.
@@ -74,7 +74,7 @@ def environment(folder):
         write("%s/%s" % (stubs, name), "#!/bin/sh\necho '%s is disabled in the benchmark' >&2\nexit 1\n" % name)
         os.chmod("%s/%s" % (stubs, name), 0o755)
     keep = KEEP + "".join(names for switch, names in CLOUD.items() if os.environ.get(switch))
-    return {**{k: v for k, v in os.environ.items() if re.fullmatch(keep, k)}, **ADVISOR_OFF, "PATH": stubs + ":" + os.environ["PATH"], "LANG": "de_DE.UTF-8", "TERM": "dumb"}
+    return {**{k: v for k, v in os.environ.items() if re.fullmatch(keep, k)}, **EXTRAS_OFF, "PATH": stubs + ":" + os.environ["PATH"], "LANG": "de_DE.UTF-8", "TERM": "dumb"}
 
 
 OFF_LIMITS = ["%s(/%s/**)" % (tool, REPO) for tool in ("Read", "Edit")]  # the references are in there

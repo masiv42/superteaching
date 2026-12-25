@@ -40,7 +40,7 @@ for root, folders, names in os.walk("."):
         dates[n] = os.stat(os.path.join(root, n)).st_mtime
 message = None if form else args[args.index("-p") + 1]
 with open(here + "/calls", "a") as f:
-    f.write(json.dumps({"form": form, "message": message, "args": args, "cwd": os.getcwd(), "files": files, "dates": dates, "started": time.time(), "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL")}) + "\\n")
+    f.write(json.dumps({"form": form, "message": message, "args": args, "cwd": os.getcwd(), "files": files, "dates": dates, "started": time.time(), "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL"), "workflows_off": os.environ.get("CLAUDE_CODE_DISABLE_WORKFLOWS")}) + "\\n")
 def limit(): say(type="result", subtype="success", is_error=True, result="You've hit your 5-hour limit", total_cost_usd=0); sys.exit(1)
 if form:
     sys.stdin.read()
@@ -118,6 +118,7 @@ class Talk(Base):
         self.assertEqual(plain, plugin[:i] + plugin[i + 2:])
         self.assertIn("aufgaben-loesen", plain[plain.index("--settings") + 1])
         self.assertEqual({c["advisor_off"] for c in self.calls()}, {"1"})
+        self.assertEqual({c["workflows_off"] for c in self.calls()}, {"1"})
 
     def test_written_files_skills_and_opened_files(self):
         self.mode("writes")

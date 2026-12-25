@@ -18,7 +18,7 @@ if args[:2] == ["auth", "status"]:
     print(json.dumps({"loggedIn": mode != "logged_out", "email": "someone@example.org"})); sys.exit(0 if mode != "logged_out" else 1)
 grading = "--json-schema" in args
 with open(here + "/calls", "a") as f:
-    f.write(json.dumps({"grading": grading, "args": args, "cwd": os.getcwd(), "files": sorted(os.listdir(".")), "open_to_others": os.stat("..").st_mode & 0o077, "env": sorted(os.environ), "subagents": os.environ.get("CLAUDE_CODE_SUBAGENT_MODEL"), "plugin_skills": sorted(os.listdir(args[args.index("--plugin-dir") + 1] + "/skills")) if "--plugin-dir" in args else [], "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL")}) + "\\n")
+    f.write(json.dumps({"grading": grading, "args": args, "cwd": os.getcwd(), "files": sorted(os.listdir(".")), "open_to_others": os.stat("..").st_mode & 0o077, "env": sorted(os.environ), "subagents": os.environ.get("CLAUDE_CODE_SUBAGENT_MODEL"), "plugin_skills": sorted(os.listdir(args[args.index("--plugin-dir") + 1] + "/skills")) if "--plugin-dir" in args else [], "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL"), "workflows_off": os.environ.get("CLAUDE_CODE_DISABLE_WORKFLOWS")}) + "\\n")
 if grading:
     sys.stdin.read()
     if mode == "limit_grading": print(json.dumps({"result": "You've hit your 5-hour limit", "is_error": True})); sys.exit(1)
@@ -205,6 +205,7 @@ class Run(unittest.TestCase):
         self.assertTrue(prompt.endswith("Löse komplett."), prompt)
         self.assertIn("modell.xlsx", prompt)
         self.assertEqual(call["advisor_off"], "1")
+        self.assertEqual(call["workflows_off"], "1")
         self.assertFalse(os.path.exists(call["cwd"]))
 
     def test_office_files_are_named_not_attached(self):
