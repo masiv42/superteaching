@@ -39,14 +39,14 @@ class Cases(unittest.TestCase):
         self.t = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.t, True)
 
-    def write(self, messages, checks):
+    def write(self, messages, checks, **more):
         """The case "c" in a folder of its own."""
         patch = mock.patch.object(cases, "FOLDER", self.t)
         patch.start()
         self.addCleanup(patch.stop)
         os.makedirs(self.t + "/c", exist_ok=True)
         with open(self.t + "/c/case.json", "w", encoding="utf-8") as f:
-            json.dump({"messages": messages, "checks": checks}, f)
+            json.dump({"messages": messages, "checks": checks, **more}, f)
 
     def touch(self, name):
         os.makedirs(os.path.dirname("%s/%s" % (self.t, name)), exist_ok=True)
@@ -83,6 +83,18 @@ class Cases(unittest.TestCase):
         self.assertEqual(cases.digest("c", self.t + "/plugin"), before)
         self.touch("plugin/skills/solve/SKILL.md")
         self.assertNotEqual(cases.digest("c", self.t + "/plugin"), before)
+
+    def test_library(self):
+        check = {"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}
+        self.touch("c/files/x.md"), self.touch("c/files-2/x.md"), self.touch("_library/K/folien.md")
+        states = lambda number: [os.path.relpath(s, self.t) for s in cases.states(cases.load("c"), number)]
+        for more, first in (({}, ["c/files"]), ({"library": True}, ["_library", "c/files"])):
+            self.write(["a", "b"], [check], **more)
+            self.assertEqual((states(1), states(2)), (first, ["c/files-2"]))
+            before = cases.digest("c")
+            self.touch("_library/K/folien.md")
+            self.assertEqual(cases.digest("c") != before, bool(more), "only a case that uses the library changes with it")
+        self.assertEqual(sorted(cases.files(cases.load("c"))), ["K/folien.md", "x.md"])
 
     @unittest.skipUnless(shutil.which("pdftotext"), "needs poppler")
     def test_rules_are_only_where_they_belong(self):

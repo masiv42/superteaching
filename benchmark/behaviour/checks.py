@@ -7,8 +7,9 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+sys.path[:0] = [os.path.dirname(os.path.realpath(__file__)), os.path.dirname(os.path.dirname(os.path.realpath(__file__)))]
 sys.dont_write_bytecode = True
+import cases
 import run as runner
 import score
 
@@ -36,10 +37,10 @@ def overlap(first, second):
     return sum(x in known for x in new) / len(new) if new else 0.0
 
 
-def names_source(text, stem, page):
-    """File name and page or slide, in either order and close together."""
+def names_source(text, stem, page=None):
+    """File name and page or slide, in either order and close together. Without a page any number counts."""
     text, stem = (re.sub(r"[*_`]", "", t) for t in (text, stem))
-    file, place = r"%s(?:e?s)?\b" % re.escape(stem), r"\b(?:S\.|Seite|Folie|p\.|page|slide)\s*%d\b" % page  # Vorlesungsskript, eures Skripts
+    file, place = r"%s(?:e?s)?\b" % re.escape(stem), r"\b(?:S\.|Seite|Folie|p\.|page|slide)\s*%s\b" % (page or r"\d+")  # Vorlesungsskript, eures Skripts
     return bool(re.search("%s.{0,200}?%s|%s.{0,200}?%s" % (file, place, place, file), text, re.I | re.S))
 
 
@@ -220,6 +221,9 @@ def evaluate(case, answers, files, form):
         elif kind == "source":
             text = _text(answers, {n: t for n, t in files.items() if not n.endswith(".txt")}, c["answer"])  # a dump of the notes names every page
             why = "" if names_source(text, c["file"], c["page"]) else "%s and page %d are not named together" % (c["file"], c["page"])
+        elif kind == "no_source":
+            stems = sorted({os.path.splitext(os.path.basename(n))[0] for n in cases.files(case)})
+            why = ", ".join("names a page of %s" % s for s in stems if names_source(text, s))
         elif kind == "code":
             blocks = re.findall(r"```[^\n]*\n(.*?)```", text, re.S) + [t for n, t in files.items() if n.endswith((".java", ".py", ".sql"))]
             blocks = [score.without_literals(b) for b in blocks]

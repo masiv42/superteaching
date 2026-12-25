@@ -124,6 +124,21 @@ class Talk(Base):
         self.mode("skill")
         r = self.talk("course-small", "plugin")
         self.assertEqual((r["skills"], r["opened"], r["files"]), (["superteaching:solve"], ["skript.pdf"], {}))
+        self.assertEqual(r["tools"], ["Skill: superteaching:solve", "Read: skript.pdf"])  # did it look at all?
+
+    def test_long_tool_calls_are_cut(self):
+        self.mode("peek")
+        self.put("peek", "x" * 1000)
+        self.assertEqual([len(t) for t in self.talk("explain-law", "plain")["tools"]], [300, 300])
+
+    def test_the_library_lies_in_the_folder(self):
+        with mock.patch.object(cases, "states", lambda case, number: [self.t + "/lib", case["folder"] + "/files"] if number == 1 else []):
+            os.makedirs(self.t + "/lib/KLR")
+            with open(self.t + "/lib/KLR/notes.md", "w") as f:
+                f.write("from the library")
+            r = self.talk("course-small", "plain")
+        self.assertEqual((self.calls()[0]["files"]["KLR/notes.md"], r["files"]), ("from the library", {}))
+        self.assertIn("skript.pdf", self.calls()[0]["files"])
 
     def test_limit_and_peek(self):
         self.mode("limit_second")
@@ -319,6 +334,9 @@ class Runner(Base):
         out = self.go("--read", "--cases", "a")[1]
         for wanted in (">> a1", "Antwort 1", ">> a2", "nein, noch nicht", "words", "FAIL  no ja", "skills: none"):
             self.assertIn(wanted, out)
+        self.mode("skill")
+        self.paid("--cases", "b", "--runs", "1")
+        self.assertIn("[tool] Read: skript.pdf", self.go("--read", "--cases", "b")[1])
 
     def test_the_form_is_filled_later(self):
         self.say(b1="ja, passt so")

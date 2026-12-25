@@ -17,6 +17,7 @@ FIELDS = {  # what a check of this kind needs besides id, kind and then
     "repeat": ("max",),
     "calculations": ("answer",),
     "new_access": ("answer",),
+    "no_source": ("answer",),
 }
 
 
@@ -39,11 +40,25 @@ def load(name):
     return {**case, "name": name, "folder": folder}
 
 
+def states(case, number):
+    """Folders that are copied into the working folder before this message. Several cases can share the course library."""
+    folders = [case["folder"] + ("/files" if number == 1 else "/files-%d" % number)]
+    if number == 1 and case.get("library"):
+        folders.insert(0, FOLDER + "/_library")
+    return [f for f in folders if os.path.isdir(f)]
+
+
+def files(case):
+    """Relative names of everything that lies in the working folder."""
+    return {os.path.relpath(os.path.join(root, n), top) for number in range(1, len(case["messages"]) + 1) for top in states(case, number) for root, _, names in os.walk(top) for n in names if n != ".DS_Store"}
+
+
 def digest(name, plugin=None):
     """Changes with every message, file and, if given, with the plugin. Checks do not count, saved answers can be evaluated again."""
     case = load(name)
     h = hashlib.sha256(json.dumps(case["messages"], ensure_ascii=False).encode())
-    for label, top in (("files", case["folder"] + "/files"), ("files-2", case["folder"] + "/files-2"), ("plugin", plugin or "")):
+    tops = [("files", case["folder"] + "/files"), ("files-2", case["folder"] + "/files-2"), ("plugin", plugin or "")]
+    for label, top in tops + ([("library", FOLDER + "/_library")] if case.get("library") else []):
         for root, folders, files in os.walk(top):
             folders[:] = sorted(set(folders) - {"tests", "__pycache__"})
             for n in sorted(set(files) - {".DS_Store"}):

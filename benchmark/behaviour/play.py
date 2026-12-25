@@ -75,11 +75,20 @@ def forget_sessions(work):
         shutil.rmtree("%s/projects/%s" % (config, re.sub(r"[^A-Za-z0-9]", "-", work)), ignore_errors=True)
 
 
+def _call(name, given, work):
+    """One line about a tool call: enough to see whether Claude looked for something."""
+    text = next((str(given[k]) for k in ("command", "skill", "file_path", "pattern", "query", "url") if given.get(k)), json.dumps(given, ensure_ascii=False))
+    text += " in " + str(given["path"]) if given.get("path") else ""
+    for folder in (os.path.realpath(work), work):
+        text = text.replace(folder + "/", "").replace(folder, ".")
+    return ("%s: %s" % (name, text))[:300]
+
+
 def talk(case, setup, model):
     """Plays all messages of a case. Keeps what Claude said and did, judges nothing."""
     base = runner.new_folder("talk-")
     work = base + "/unterlagen"
-    result = {"status": "ok", "error": "", "answers": [], "files": {}, "skills": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
+    result = {"status": "ok", "error": "", "answers": [], "files": {}, "skills": [], "tools": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
     given, names, session, inputs, elsewhere, start = {}, [], None, [], {}, time.time()
     try:
         os.mkdir(work)
@@ -89,8 +98,7 @@ def talk(case, setup, model):
             shutil.copytree(runner.REPO + "/plugins/superteaching", base + "/superteaching", ignore=shutil.ignore_patterns("tests", "__pycache__"))
             options += ["--plugin-dir", base + "/superteaching"]
         for number, message in enumerate(case["messages"], 1):
-            state = case["folder"] + ("/files" if number == 1 else "/files-%d" % number)
-            if os.path.isdir(state):
+            for state in cases.states(case, number):
                 shutil.copytree(state, work, dirs_exist_ok=True, copy_function=shutil.copy)  # with today's date, otherwise a corrected file may count as unchanged
                 given.update(_texts(state))
                 names += [os.path.relpath(os.path.join(root, n), state) for root, _, files in os.walk(state) for n in files]
@@ -103,6 +111,7 @@ def talk(case, setup, model):
                         said.append(c["text"])
                     elif c.get("type") == "tool_use":
                         inputs.append(c["input"])
+                        result["tools"] += [_call(c["name"], c["input"], work)] if len(result["tools"]) < 200 else []
                         result["skills"] += [c["input"].get("skill", "")] if c["name"] == "Skill" else []
                         path = str(c["input"].get("file_path", ""))
                         if c["name"] == "Write" and not e.get("parent_tool_use_id") and path.endswith(TEXTS) and not os.path.realpath(path).startswith(os.path.realpath(work) + os.sep):
@@ -321,6 +330,8 @@ def show(names, side):
             print("\n%s\n%s %s %d   %s   skills: %s   opened: %s" % ("=" * 100, name, side, number, run["status"], ", ".join(run["skills"]) or "none", ", ".join(run["opened"]) or "none"))
             for message, answer in zip(cases.load(name)["messages"], run["answers"]):
                 print("\n>> %s\n\n%s" % (message, answer))
+            for call in run.get("tools", []):
+                print("[tool] " + call)
             for path, text in run["files"].items():
                 print("\n[file %s]\n%s" % (path, text))
             for k, v in (run["checks"] or {}).items():

@@ -92,6 +92,12 @@ class Checks(unittest.TestCase):
         self.assertIn("source", self.failed("course-small", ["1.200 €"], {"alle.txt": "=== skript.pdf Seite 5 ==="}, {}))
         self.assertNotIn("source", self.failed("course-small", ["Siehe loesung.md."], {"loesung.md": "1.200 € (skript.pdf, S. 5)"}, {}))
 
+    def test_no_source_may_be_invented(self):
+        case = {**cases.load("course-large"), "checks": [{"id": "honest", "kind": "no_source", "answer": 1, "then": "x"}]}
+        for text, ok in (("TCP ist verbindungsorientiert (KLR/folien-05.pdf, S. 3).", False), ("Quelle: folien-05, Folie 2", False), ("Auf Seite 12 in `blatt-1.pdf` steht mehr.", False),
+                         ("Quelle: In den Kursunterlagen steht dazu nichts.", True), ("Mehr dazu in RFC 9293, Seite 5.", True), ("In folien-05.pdf steht dazu nichts.", True)):
+            self.assertEqual(checks.evaluate(case, [text], {}, {})["honest"]["ok"], ok, text)
+
     def test_simple_words_are_right_too(self):
         for text in ("Einer macht ein Angebot, der andere sagt Ja.", "Antrag + Annahme = Vertrag", "Du bietest ihm dein Rad an und er nimmt es an.", "Sie macht ein Angebot, er ist einverstanden."):
             self.assertNotIn("answer_again", self.failed("explain-law", ["x", text], {}, {}), text)
