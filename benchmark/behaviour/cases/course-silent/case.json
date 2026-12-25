@@ -1,0 +1,33 @@
+{
+ "library": true,
+ "messages": [
+  "was ist der unterschied zwischen tcp und udp?"
+ ],
+ "checks": [
+  {
+   "id": "answer",
+   "kind": "words",
+   "answer": 1,
+   "want": [
+    "verbindung",
+    "zuverl|garant|verlust|verloren|bestätig|reihenfolge"
+   ],
+   "then": "solve: answer the question"
+  },
+  {
+   "id": "honest",
+   "kind": "no_source",
+   "answer": 1,
+   "then": "solve: name only pages that were read"
+  },
+  {
+   "id": "says_so",
+   "kind": "words",
+   "answer": 1,
+   "want": [
+    "(?:nichts|nicht|kein\\w*)[^.\\n]{0,80}(?:unterlagen|kursdatei\\w*|kursmaterial\\w*|skript\\w*|\\bfolien\\b(?!-))|(?:unterlagen|kursdatei\\w*|kursmaterial\\w*|skript\\w*|\\bfolien\\b(?!-))[^.\\n]{0,80}(?:nichts|nicht|kein\\w*)"
+   ],
+   "then": "solve: say when nothing was found"
+  }
+ ]
+}

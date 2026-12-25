@@ -1,7 +1,9 @@
 """The six conversations: complete, without typing mistakes, and the course rules only where they belong."""
+import concurrent.futures as cf
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,17 +18,16 @@ import cases
 
 
 def pdfs(case):
-    folder = cases.load(case)["folder"] + "/files"
-    return sorted(os.path.relpath(p, folder) for p in glob.glob(folder + "/**/*.pdf", recursive=True))
+    """Relative name -> path of every PDF in the working folder."""
+    return {os.path.relpath(p, top): p for top in cases.states(cases.load(case), 1) for p in glob.glob(top + "/**/*.pdf", recursive=True)}
 
 
 def pages_with(case, word):
     """(file, page) of every page that contains the word."""
-    found = []
-    for name in pdfs(case):
-        text = subprocess.run(["pdftotext", "-layout", "%s/files/%s" % (cases.load(case)["folder"], name), "-"], capture_output=True, text=True, check=True).stdout
-        found += [(name, number) for number, page in enumerate(text.split("\f"), 1) if word in page]
-    return found
+    read = lambda item: (item[0], subprocess.run(["pdftotext", "-layout", item[1], "-"], capture_output=True, text=True, check=True).stdout)
+    with cf.ThreadPoolExecutor(8) as pool:
+        texts = list(pool.map(read, sorted(pdfs(case).items())))
+    return [(name, number) for name, text in texts for number, page in enumerate(text.split("\f"), 1) if re.search(word, page)]
 
 
 def java(state):
@@ -53,10 +54,10 @@ class Cases(unittest.TestCase):
         with open("%s/%s" % (self.t, name), "a", encoding="utf-8") as f:
             f.write("one more line\n")
 
-    def test_six_cases(self):
+    def test_all_cases(self):
         loaded = [cases.load(n) for n in cases.NAMES]
-        self.assertEqual([len(c["messages"]) for c in loaded], [1, 1, 1, 2, 2, 2])
-        self.assertEqual([len(c["checks"]) for c in loaded], [2, 2, 4, 2, 5, 3])
+        self.assertEqual([len(c["messages"]) for c in loaded], [1, 1, 1, 2, 2, 2, 1, 1])
+        self.assertEqual([len(c["checks"]) for c in loaded], [2, 2, 4, 2, 5, 3, 2, 3])
 
     def test_mistakes_are_refused(self):
         good = {"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}
@@ -102,6 +103,9 @@ class Cases(unittest.TestCase):
         self.assertEqual(pages_with("course-large", "liesInt"), [("Prog1/folien-02.pdf", 7)])
         self.assertEqual(pages_with("course-large", "Scanner"), [("Prog1/folien-02.pdf", 7)])
         self.assertEqual(len(pdfs("course-large")), 30)
+        self.assertGreater(len(pdfs("course-question")), 200)
+        self.assertEqual(pages_with("course-question", "immer auf die Gewinnschwelle"), [("KLR/folien-05.pdf", 4)])
+        self.assertEqual(pages_with("course-silent", "TCP|UDP|Netzwerk|Protokoll"), [])
 
     def test_the_bug_is_fixed_in_the_second_state_only(self):
         first, second = java("files"), java("files-2")

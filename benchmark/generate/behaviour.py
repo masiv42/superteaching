@@ -2,7 +2,8 @@
 
   python benchmark/generate/behaviour.py      braucht reportlab, zweimal ausgeführt entstehen gleiche Dateien
 
-Zwei Stellen entscheiden: Seite 5 in skript.pdf und Folie 7 in Prog1/folien-02.pdf. Alles andere ist Füllstoff.
+Drei Stellen entscheiden: Seite 5 in skript.pdf, Folie 7 in Prog1/folien-02.pdf und in der Bibliothek Folie 4 in KLR/folien-05.pdf.
+Alles andere ist Füllstoff. Zu Rechnernetzen steht absichtlich nirgends etwas.
 """
 import os
 import textwrap
@@ -167,6 +168,152 @@ Zitat: Ist zu einem Zitatzweck und mit Quellenangabe erlaubt."""},
          "Nennen Sie zwei Rechte des Käufers bei einem Mangel.|Was sind personenbezogene Daten?|Was regelt eine Lizenz?"]),
 }
 
+SICHERHEIT = ("Sicherheitsabstand", "Er zeigt, wie weit der Absatz über der Gewinnschwelle liegt. | In diesem Kurs beziehen wir ihn immer auf die Gewinnschwelle, nicht auf den Absatz. | Sicherheitsabstand in % = (Absatz - Gewinnschwelle) / Gewinnschwelle × 100")
+
+# Nur in der Bibliothek: fünf weitere Kurse, je sieben Foliensätze mit drei Begriffen
+WEITERE = {
+    "Statistik": """Grundlagen
+Merkmal: Eine Eigenschaft, die wir bei jeder Person oder Sache erfassen.
+Stichprobe: Der Teil der Grundgesamtheit, den wir untersuchen.
+Skala: Legt fest, was man mit den Werten rechnen darf.
+Lagemaße
+Mittelwert: Summe der Werte geteilt durch ihre Anzahl.
+Median: Der mittlere Wert der sortierten Reihe.
+Modus: Der häufigste Wert.
+Streuung
+Spannweite: Größter Wert minus kleinster Wert.
+Varianz: Mittlere quadratische Abweichung vom Mittelwert.
+Standardabweichung: Die Wurzel aus der Varianz.
+Wahrscheinlichkeit
+Ereignis: Eine Menge möglicher Ergebnisse.
+Unabhängigkeit: Ein Ereignis ändert die Wahrscheinlichkeit des anderen nicht.
+Gegenereignis: Seine Wahrscheinlichkeit ist eins minus die des Ereignisses.
+Verteilungen
+Binomialverteilung: Zählt Treffer bei gleichen, unabhängigen Versuchen.
+Normalverteilung: Glockenförmig und symmetrisch um den Mittelwert.
+Erwartungswert: Der Wert, der sich auf lange Sicht im Schnitt ergibt.
+Zusammenhang
+Korrelation: Misst die Stärke eines linearen Zusammenhangs.
+Regression: Beschreibt den Zusammenhang durch eine Gerade.
+Scheinzusammenhang: Entsteht oft durch eine dritte Größe.
+Testen
+Nullhypothese: Die Annahme, die geprüft wird.
+Signifikanzniveau: Das Risiko, eine wahre Nullhypothese abzulehnen.
+Konfidenzintervall: Ein Bereich plausibler Werte für die gesuchte Größe.""",
+    "Marketing": """Grundlagen
+Markt: Hier treffen Angebot und Nachfrage aufeinander.
+Zielgruppe: Die Kunden, die ein Unternehmen erreichen will.
+Kundennutzen: Was ein Kunde von einem Produkt hat.
+Marktforschung
+Primärforschung: Daten werden neu erhoben.
+Sekundärforschung: Vorhandene Daten werden ausgewertet.
+Befragung: Die Antworten hängen stark von der Formulierung ab.
+Produkt
+Produktlebenszyklus: Einführung, Wachstum, Reife, Sättigung und Rückgang.
+Marke: Macht ein Angebot wiedererkennbar.
+Verpackung: Schützt, informiert und wirbt.
+Preis
+Preiselastizität: Wie stark die Nachfrage auf den Preis reagiert.
+Abschöpfung: Ein hoher Startpreis, der später sinkt.
+Rabatt: Ein Nachlass auf den üblichen Preis.
+Vertrieb
+Direktvertrieb: Verkauf ohne Zwischenhändler.
+Absatzweg: Der Weg vom Hersteller zum Kunden.
+Onlinehandel: Senkt Suchkosten und erleichtert den Vergleich.
+Kommunikation
+Werbung: Eine bezahlte Botschaft an viele Empfänger.
+Öffentlichkeitsarbeit: Pflegt das Bild des Unternehmens.
+Reichweite: Zahl der Personen, die eine Botschaft erreicht.
+Strategie
+Stärken und Schwächen: Betreffen das eigene Unternehmen.
+Chancen und Risiken: Kommen aus dem Umfeld.
+Positionierung: Der Platz eines Angebots im Kopf der Kunden.""",
+    "Datenbanken": """Grundlagen
+Datenbank: Eine geordnete Sammlung zusammengehöriger Daten.
+Tabelle: Zeilen sind Datensätze, Spalten sind Merkmale.
+Datentyp: Legt fest, welche Werte eine Spalte aufnimmt.
+Schlüssel
+Primärschlüssel: Kennzeichnet jeden Datensatz eindeutig.
+Fremdschlüssel: Verweist auf den Primärschlüssel einer anderen Tabelle.
+Integrität: Verweise zeigen nie ins Leere.
+Modellierung
+Entität: Ein Ding, über das wir Daten speichern.
+Beziehung: Verbindet Entitäten miteinander.
+Kardinalität: Sagt, wie viele Partner möglich sind.
+Normalformen
+Erste Normalform: Jede Zelle enthält genau einen Wert.
+Zweite Normalform: Jedes übrige Merkmal hängt vom ganzen Schlüssel ab.
+Dritte Normalform: Kein übriges Merkmal hängt von einem anderen übrigen Merkmal ab.
+Abfragen
+SELECT: Wählt die gewünschten Spalten.
+WHERE: Filtert Zeilen vor der Gruppierung.
+GROUP BY: Fasst Zeilen mit gleichem Wert zusammen.
+Verbinden
+JOIN: Verknüpft Zeilen aus zwei Tabellen.
+LEFT JOIN: Behält alle Zeilen der linken Tabelle.
+Unterabfrage: Eine Abfrage innerhalb einer Abfrage.
+Betrieb
+Transaktion: Wird ganz oder gar nicht ausgeführt.
+Index: Beschleunigt die Suche und kostet Speicher.
+Sicherung: Eine Kopie, die man auch zurückspielen können muss.""",
+    "Software": """Grundlagen
+Anforderung: Was ein System leisten soll.
+Stakeholder: Alle, die ein Interesse am System haben.
+Qualität: Das System erfüllt seine Anforderungen auf Dauer.
+Vorgehen
+Wasserfall: Die Phasen folgen streng aufeinander.
+Iteration: Ein Durchgang, der etwas Nutzbares liefert.
+Prototyp: Ein früher Versuch, um etwas zu lernen.
+Scrum
+Product Owner: Ordnet die Anforderungen nach ihrem Wert.
+Sprint: Ein fester Zeitraum von höchstens einem Monat.
+Retrospektive: Das Team verbessert seine Zusammenarbeit.
+Entwurf
+Kopplung: Wie stark Teile voneinander abhängen.
+Zusammenhalt: Wie gut die Aufgaben eines Teils zusammenpassen.
+Schnittstelle: Vereinbart, was ein Teil anbietet.
+UML
+Klassendiagramm: Zeigt Klassen und ihre Beziehungen.
+Sequenzdiagramm: Zeigt Nachrichten in zeitlicher Folge.
+Anwendungsfall: Beschreibt, was ein Nutzer erreichen will.
+Testen
+Modultest: Prüft einen kleinen Teil für sich.
+Integrationstest: Prüft das Zusammenspiel mehrerer Teile.
+Regressionstest: Prüft, ob Altes noch funktioniert.
+Wartung
+Refactoring: Verbessert den Aufbau, nicht das Verhalten.
+Technische Schuld: Abkürzungen, die später Arbeit machen.
+Versionsverwaltung: Hält jede Änderung nachvollziehbar fest.""",
+    "ReWe": """Grundlagen
+Inventur: Zählt und bewertet das Vermögen.
+Inventar: Das Verzeichnis als Ergebnis der Inventur.
+Bilanz: Stellt Vermögen und Kapital gegenüber.
+Konten
+Aktivkonto: Mehrt sich im Soll.
+Passivkonto: Mehrt sich im Haben.
+Saldo: Der Unterschied zwischen Soll und Haben.
+Buchungssatz
+Soll an Haben: Zuerst das Sollkonto, dann das Habenkonto.
+Beleg: Keine Buchung ohne Beleg.
+Geschäftsvorfall: Ein Vorgang, der Vermögen oder Kapital verändert.
+Umsatzsteuer
+Vorsteuer: Umsatzsteuer, die das Unternehmen selbst bezahlt hat.
+Zahllast: Umsatzsteuer minus Vorsteuer.
+Nettopreis: Der Preis ohne Umsatzsteuer.
+Erfolg
+Aufwandskonto: Mehrt sich im Soll.
+Ertragskonto: Mehrt sich im Haben.
+Gewinn: Erträge minus Aufwendungen.
+Abschreibung
+Nutzungsdauer: Die Zeit, in der eine Anlage genutzt wird.
+Lineare Abschreibung: Jedes Jahr der gleiche Betrag.
+Restbuchwert: Was nach den Abschreibungen noch in den Büchern steht.
+Abschluss
+Rückstellung: Für ungewisse Verpflichtungen.
+Rechnungsabgrenzung: Ordnet Beträge dem richtigen Jahr zu.
+Anhang: Erläutert Bilanz und Erfolgsrechnung.""",
+}
+
 
 def pdf(name, seiten, folien=False):
     """Eine Datei. seiten: Liste aus Titel und Zeilen."""
@@ -190,16 +337,39 @@ def pdf(name, seiten, folien=False):
     c.save()
 
 
+def foliensatz(kurs, nummer, thema, paare):
+    return [(kurs, ["Foliensatz %d: %s" % (nummer, thema)])] + [(begriff, text.split(" | ")) for begriff, text in paare] + [("Zusammenfassung", ["Heute: " + ", ".join(b for b, _ in paare)])]
+
+
+def lies(text):
+    return [tuple(zeile.split(": ", 1)) for zeile in text.split("\n")]
+
+
+def bibliothek():
+    """Acht Kurse mit je 28 Dokumenten. Wiederholung, Blatt und Lösung entstehen aus den Folien, ohne die entscheidenden Regeln."""
+    kurse = {ordner: (kurs, [(thema, lies(text)) for thema, text in saetze.items()]) for ordner, (kurs, saetze, _) in KURSE.items()}
+    kurse["KLR"][1][4][1][2:] = [SICHERHEIT] + kurse["KLR"][1][4][1][2:5]
+    for ordner, text in WEITERE.items():
+        zeilen = text.split("\n")
+        kurse[ordner] = ordner, [(zeilen[i], lies("\n".join(zeilen[i + 1:i + 4]))) for i in range(0, len(zeilen), 4)]
+    for ordner, (kurs, saetze) in kurse.items():
+        for i, (thema, paare) in enumerate(saetze, 1):
+            name, kurz = "_library/%s/%%s-%02d.pdf" % (ordner, i), [(b, t) for b, t in paare if " | " not in t]
+            pdf(name % "folien", foliensatz(kurs, i, thema, paare), folien=True)
+            pdf(name % "wiederholung", [("Wiederholung: " + thema, ["Was bedeutet %s?" % b for b, _ in kurz]), ("Antworten", ["%s: %s" % p for p in kurz])])
+            pdf(name % "blatt", [("%s, Übungsblatt %d" % (kurs, i), ["Aufgabe 1: Erklären Sie %s in eigenen Worten." % kurz[0][0], "Aufgabe 2: Nennen Sie ein Beispiel für %s." % kurz[1][0], "Aufgabe 3: Grenzen Sie %s von %s ab." % (kurz[2][0], kurz[0][0])])])
+            pdf(name % "loesung", [("%s, Lösung zu Blatt %d" % (kurs, i), ["Aufgabe %d: %s: %s" % ((n,) + p) for n, p in enumerate(kurz[:3], 1)])])
+
+
 def main():
     pdf("course-small/files/skript.pdf", SKRIPT)
     pdf("course-small/files/blatt.pdf", BLATT)
     for ordner, (kurs, saetze, blaetter) in KURSE.items():
         for i, (thema, begriffe) in enumerate(saetze.items(), 1):
-            paare = [zeile.split(": ", 1) for zeile in begriffe.split("\n")]
-            mitte = [(begriff, text.split(" | ")) for begriff, text in paare]
-            pdf("course-large/files/%s/folien-%02d.pdf" % (ordner, i), [(kurs, ["Foliensatz %d: %s" % (i, thema)])] + mitte + [("Zusammenfassung", ["Heute: " + ", ".join(b for b, _ in paare)])], folien=True)
+            pdf("course-large/files/%s/folien-%02d.pdf" % (ordner, i), foliensatz(kurs, i, thema, lies(begriffe)), folien=True)
         for i, aufgaben in enumerate(blaetter, 1):
             pdf("course-large/files/%s/blatt-%d.pdf" % (ordner, i), [("%s, Übungsblatt %d" % (kurs, i), ["Aufgabe %d: %s" % a for a in enumerate(aufgaben.split("|"), 1)])])
+    bibliothek()
 
 
 if __name__ == "__main__":

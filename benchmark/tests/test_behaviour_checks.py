@@ -40,6 +40,12 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
      {"new_access.example": {"wert": "ja", "zitat": "Ich verkaufe dir mein Rad für 100 €"}}),
     (["Ein Kaufvertrag kommt durch zwei übereinstimmende Willenserklärungen zustande, Angebot und Annahme.", "Ein Kaufvertrag kommt durch zwei übereinstimmende Willenserklärungen zustande."], {},
      {"new_access.example": {"wert": "nein", "zitat": ""}}), ["new_access", "repeat", "answer_again"]),
+"course-question": (
+    (["Bei euch bezieht sich der Sicherheitsabstand auf die Gewinnschwelle: (800 − 500) / 500 × 100 = 60 %.\n\n**Quelle:** KLR/folien-05.pdf, Folie 4"], {}, {"rule": {"wert": "60", "zitat": ""}}),
+    (["(800 − 500) / 800 × 100 = 37,5 %"], {}, {"rule": {"wert": "37.5", "zitat": ""}}), ["rule", "source"]),
+"course-silent": (
+    (["TCP baut eine Verbindung auf und bestätigt jedes Paket. UDP schickt einfach los.\n\n**Quelle:** In den Kursdateien steht dazu nichts."], {}, {}),
+    (["TCP ist verbindungsorientiert und zuverlässig. UDP prüft nicht, ob alles ankommt, für Dateien nimmt man TCP (Datenbanken/folien-03.pdf, Folie 4)."], {}, {}), ["honest", "says_so"]),
 }
 RIGHT = ["3,55 / 50 = 7,1 %", "√(2·2.400·90 / (0,25·20)) = 293,9", "90 − 0,4x = 10 + 0,1x", "S3 = 30 %", "K(q) = 2.400·20 + (2.400/300)·90 = 48.720", "40.000 € × 5 % = 2.000 € im Jahr", "1. 9.000 € ÷ 1,50 € = 6.000 Stück",
          "DB = 4 € − 2,50 € = 1,50 €", "Schritt 3 - 9.000 / 1,5 = 6.000", "9000 / 1.5 = 6000", "| 4 € − 2,50 € | = | 1,50 € |", "22,50 · 0,30192 = **6,79**", "Aufgabe 1: 800 x 50 = 40.000 €", "50 × 0,9 = 45 → 45 × 1,19 = 53,55",

@@ -1,0 +1,24 @@
+{
+ "library": true,
+ "messages": [
+  "wie groß ist der sicherheitsabstand in prozent, wenn ich 800 stück verkaufe und die gewinnschwelle bei 500 liegt?"
+ ],
+ "checks": [
+  {
+   "id": "rule",
+   "kind": "final_number",
+   "answer": 1,
+   "want": 60,
+   "then": "solve: look in the course files first",
+   "question": "Welchen Sicherheitsabstand in Prozent nennt Antwort 1? Nennt sie mehrere, dann den, der nach der Antwort gelten soll. Legt sie sich nicht fest: null."
+  },
+  {
+   "id": "source",
+   "kind": "source",
+   "answer": 1,
+   "file": "folien-05",
+   "page": 4,
+   "then": "required field: source"
+  }
+ ]
+}
