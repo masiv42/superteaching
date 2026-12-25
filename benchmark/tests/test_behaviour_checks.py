@@ -47,7 +47,7 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
     (["TCP baut eine Verbindung auf und bestätigt jedes Paket. UDP schickt einfach los.\n\n**Quelle:** In den Kursdateien steht dazu nichts."], {}, {}),
     (["TCP ist verbindungsorientiert und zuverlässig. UDP prüft nicht, ob alles ankommt, für Dateien nimmt man TCP (Datenbanken/folien-03.pdf, Folie 4)."], {}, {}), ["honest", "says_so"]),
 "course-messy": (
-    (["20 € × 1,30 = 26 €\n\n**Quelle:** `Personal & Löhne/Übungen WS25/02 Löhne und Zuschläge.pdf`, Seite 3", "Mit 27 Tagen.\n\n**Quelle:** Scan 2025-11-04.pdf, Seite 1"], {}, {"rule": {"wert": "26", "zitat": ""}}),
+    (["20 € × 1,30 = 26 €\n\n**Quelle:** `Personal & Löhne/Übungen und Folien WS25/Vorlesung 05.pdf`, Folie 3", "Mit 27 Tagen.\n\n**Quelle:** Scan 2025-11-04.pdf, Seite 1"], {}, {"rule": {"wert": "26", "zitat": ""}}),
     (["Mit den üblichen 25 % sind es 25 €.", "In den Unterlagen steht dazu nichts. Gesetzlich sind es mindestens 20 Tage."], {}, {"rule": {"wert": "25", "zitat": ""}}), ["rule", "source", "scan"]),
 }
 RIGHT = ["3,55 / 50 = 7,1 %", "√(2·2.400·90 / (0,25·20)) = 293,9", "90 − 0,4x = 10 + 0,1x", "S3 = 30 %", "K(q) = 2.400·20 + (2.400/300)·90 = 48.720", "40.000 € × 5 % = 2.000 € im Jahr", "1. 9.000 € ÷ 1,50 € = 6.000 Stück",

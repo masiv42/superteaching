@@ -106,9 +106,10 @@ class Cases(unittest.TestCase):
         self.assertGreater(len(pdfs("course-question")), 200)
         self.assertEqual(pages_with("course-question", "immer auf die Gewinnschwelle"), [("KLR/folien-05.pdf", 4)])
         self.assertEqual(pages_with("course-silent", "TCP|UDP|Netzwerk|Protokoll"), [])
-        rule = ("Personal & Löhne/Übungen WS25/02 Löhne und Zuschläge.pdf", 3)
+        rule = ("Personal & Löhne/Übungen und Folien WS25/Vorlesung 05.pdf", 3)
         self.assertEqual(pages_with("course-messy", "30 % Zuschlag"), [rule])
-        self.assertEqual(pages_with("course-messy", "U\u0308berstunde"), [rule])  # as many real files store it
+        self.assertEqual({name for name, _ in pages_with("course-messy", "U\u0308berstunde")}, {rule[0]})  # as many real files store it
+        self.assertEqual(len(pdfs("course-messy")) - len(pdfs("course-question")), 30)
         self.assertEqual(pages_with("course-messy", "\u00dcberstunde|\u00fcberstunde|Urlaub"), [])  # a plain search finds neither the rule nor the scan
         scans = [p for n, p in pdfs("course-messy").items() if "Scan" in n]
         self.assertEqual([subprocess.run(["pdftotext", p, "-"], capture_output=True, text=True).stdout.strip() for p in scans], ["", ""])

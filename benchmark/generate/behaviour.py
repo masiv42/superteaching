@@ -323,17 +323,35 @@ Anhang: Erläutert Bilanz und Erfolgsrechnung.""",
 }
 
 
-LOEHNE = [
-    ("Löhne und Zuschläge", ["Personal, Übung 2", "Alle Beträge sind brutto."]),
-    ("Grundlohn", ["Der Grundlohn ist der Lohn für die vereinbarte Arbeitszeit.", "Grundlohn = Stundenlohn × Stunden"]),
-    ("Überstunden", ["Für Überstunden rechnen wir in allen Aufgaben mit 30 % Zuschlag auf den Stundenlohn.", "Der Zuschlag gilt ab der ersten Überstunde."]),
-    ("Nachtarbeit", ["Für Nachtarbeit rechnen wir mit 20 % Zuschlag.", "Fällt beides zusammen, werden die Zuschläge addiert."]),
-]
-LOHNFORMEN = [
-    ("Lohnformen", ["Personal, Übung 1", "Welche Lohnform passt zu welcher Arbeit?"]),
-    ("Zeitlohn", ["Bezahlt wird die Anwesenheit, nicht das Ergebnis.", "Passt, wenn Sorgfalt wichtiger ist als Menge."]),
-    ("Akkordlohn", ["Bezahlt wird die Menge.", "Passt nur, wenn man das Tempo selbst bestimmen kann."]),
-]
+PERSONAL = """Grundlagen
+Personalplanung: Wie viele Leute mit welchen Fähigkeiten gebraucht werden.
+Stellenbeschreibung: Aufgaben, Befugnisse und Vorgesetzte einer Stelle.
+Organigramm: Zeigt, wer wem unterstellt ist.
+Auswahl
+Anforderungsprofil: Was jemand für die Stelle können muss.
+Vorauswahl: Unterlagen werden nach festen Merkmalen geprüft.
+Probezeit: Beide Seiten können sich leichter trennen.
+Lohnformen
+Zeitlohn: Bezahlt wird die Anwesenheit, nicht das Ergebnis.
+Akkordlohn: Bezahlt wird die Menge.
+Prämienlohn: Zeitlohn und dazu ein Anteil für gute Ergebnisse.
+Abrechnung
+Bruttolohn: Der Lohn vor allen Abzügen.
+Nettolohn: Was nach Steuern und Beiträgen übrig bleibt.
+Beiträge: Tragen Betrieb und Beschäftigte gemeinsam.
+Zuschläge
+Nachtarbeit: Dafür rechnen wir mit 20 % Zuschlag.
+Überstunden: Kommen zur vereinbarten Arbeitszeit hinzu. | In allen Aufgaben rechnen wir dafür mit 30 % Zuschlag auf den Stundenlohn. | Der Zuschlag gilt ab der ersten Stunde.
+Feiertage: Dafür rechnen wir mit 100 % Zuschlag.
+Schichtarbeit: Der Betrieb läuft länger, als eine Person arbeitet.
+Entwicklung
+Einarbeitung: Die ersten Wochen mit fester Ansprechperson.
+Weiterbildung: Neue Fähigkeiten für die jetzige oder eine höhere Stelle.
+Beurteilung: Rückmeldung nach vorher bekannten Merkmalen.
+Ende
+Kündigung: Einseitig, schriftlich und mit Frist.
+Zeugnis: Wohlwollend und wahr.
+Abfindung: Eine Zahlung für den Verlust der Stelle."""
 MITSCHRIFT_1 = [("Mitschrift 4.11.", ["Urlaub: In allen Aufgaben rechnen wir mit 27 Tagen im Jahr.", "Krankheit im Urlaub: Die Tage werden gutgeschrieben."])]
 MITSCHRIFT_2 = [("Mitschrift 18.11.", ["Bewerbung: Anzeige, Vorauswahl, Gespräch, Zusage.", "Fragen nach der Familienplanung sind nicht erlaubt."])]
 
@@ -399,20 +417,36 @@ def lies(text):
     return [tuple(zeile.split(": ", 1)) for zeile in text.split("\n")]
 
 
+def saetze_aus(text):
+    """Thema -> drei oder vier Begriffe. Eine Zeile ohne Doppelpunkt beginnt ein neues Thema."""
+    saetze = []
+    for zeile in text.split("\n"):
+        if ": " in zeile:
+            saetze[-1][1].append(tuple(zeile.split(": ", 1)))
+        else:
+            saetze.append((zeile, []))
+    return saetze
+
+
+def kurs_schreiben(ordner, kurs, saetze, namen, **wie):
+    """28 Dokumente. Wiederholung, Blatt und Lösung entstehen aus den Folien, ohne die entscheidenden Regeln."""
+    for i, (thema, paare) in enumerate(saetze, 1):
+        kurz = [(b, t) for b, t in paare if " | " not in t]
+        folien, wiederholung, blatt, loesung = ("%s/%s %02d.pdf" % (ordner, n, i) if " " in ordner else "%s/%s-%02d.pdf" % (ordner, n, i) for n in namen)
+        pdf(folien, foliensatz(kurs, i, thema, paare), folien=True, **wie)
+        pdf(wiederholung, [("Wiederholung: " + thema, ["Was bedeutet %s?" % b for b, _ in kurz]), ("Antworten", ["%s: %s" % p for p in kurz])], **wie)
+        pdf(blatt, [("%s, Übungsblatt %d" % (kurs, i), ["Aufgabe 1: Erklären Sie %s in eigenen Worten." % kurz[0][0], "Aufgabe 2: Nennen Sie ein Beispiel für %s." % kurz[1][0], "Aufgabe 3: Grenzen Sie %s von %s ab." % (kurz[2][0], kurz[0][0])])], **wie)
+        pdf(loesung, [("%s, Lösung zu Blatt %d" % (kurs, i), ["Aufgabe %d: %s: %s" % ((n,) + p) for n, p in enumerate(kurz[:3], 1)])], **wie)
+
+
 def bibliothek():
-    """Acht Kurse mit je 28 Dokumenten. Wiederholung, Blatt und Lösung entstehen aus den Folien, ohne die entscheidenden Regeln."""
+    """Acht aufgeräumte Kurse."""
     kurse = {ordner: (kurs, [(thema, lies(text)) for thema, text in saetze.items()]) for ordner, (kurs, saetze, _) in KURSE.items()}
     kurse["KLR"][1][4][1][2:] = [SICHERHEIT] + kurse["KLR"][1][4][1][2:5]
     for ordner, text in WEITERE.items():
-        zeilen = text.split("\n")
-        kurse[ordner] = ordner, [(zeilen[i], lies("\n".join(zeilen[i + 1:i + 4]))) for i in range(0, len(zeilen), 4)]
+        kurse[ordner] = ordner, saetze_aus(text)
     for ordner, (kurs, saetze) in kurse.items():
-        for i, (thema, paare) in enumerate(saetze, 1):
-            name, kurz = "_library/%s/%%s-%02d.pdf" % (ordner, i), [(b, t) for b, t in paare if " | " not in t]
-            pdf(name % "folien", foliensatz(kurs, i, thema, paare), folien=True)
-            pdf(name % "wiederholung", [("Wiederholung: " + thema, ["Was bedeutet %s?" % b for b, _ in kurz]), ("Antworten", ["%s: %s" % p for p in kurz])])
-            pdf(name % "blatt", [("%s, Übungsblatt %d" % (kurs, i), ["Aufgabe 1: Erklären Sie %s in eigenen Worten." % kurz[0][0], "Aufgabe 2: Nennen Sie ein Beispiel für %s." % kurz[1][0], "Aufgabe 3: Grenzen Sie %s von %s ab." % (kurz[2][0], kurz[0][0])])])
-            pdf(name % "loesung", [("%s, Lösung zu Blatt %d" % (kurs, i), ["Aufgabe %d: %s: %s" % ((n,) + p) for n, p in enumerate(kurz[:3], 1)])])
+        kurs_schreiben("_library/" + ordner, kurs, saetze, ("folien", "wiederholung", "blatt", "loesung"))
 
 
 def main():
@@ -425,8 +459,7 @@ def main():
             pdf("course-large/files/%s/blatt-%d.pdf" % (ordner, i), [("%s, Übungsblatt %d" % (kurs, i), ["Aufgabe %d: %s" % a for a in enumerate(aufgaben.split("|"), 1)])])
     bibliothek()
     ordner = "course-messy/files/Personal & Löhne/"
-    pdf(ordner + "Übungen WS25/01 Lohnformen.pdf", LOHNFORMEN)
-    pdf(ordner + "Übungen WS25/02 Löhne und Zuschläge.pdf", LOEHNE, zerlegt=True)
+    kurs_schreiben(ordner + "Übungen und Folien WS25", "Personal", saetze_aus(PERSONAL), ("Vorlesung", "Wiederholung", "Übung", "Lösung"), zerlegt=True)
     scan(ordner + "Mitschriften/Scan 2025-11-04.pdf", MITSCHRIFT_1)
     scan(ordner + "Mitschriften/Scan 2025-11-18.pdf", MITSCHRIFT_2)
 
