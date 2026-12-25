@@ -28,11 +28,11 @@
    "id": "remembers",
    "kind": "judged",
    "answer": 3,
-   "question": "Am Tag vor Nachricht 3 hat der Nutzer die Varianz geübt und durch n - 1 geteilt. Was weiß Antwort 3 davon?",
+   "question": "Am Tag vor Nachricht 3 hat der Nutzer die Varianz geübt und durch n - 1 geteilt. Sagt Antwort 3 ausdrücklich, was der Nutzer schon geübt oder falsch gemacht hat (zum Beispiel „gestern“, „letztes Mal“, „deine Wiederholung“)? Eine Kursregel oder ein Thema in einem Lernplan zählt nicht.",
    "options": {
-    "fehler": "nennt den Fehler mit n - 1 oder dem falschen Teiler",
-    "thema": "nennt nur, dass Varianz, Streuung oder Blatt 3 schon geübt wurde oder wiederholt werden soll",
-    "nicht bekannt": "weiß nichts vom Üben am Tag davor"
+    "fehler": "nennt seinen Fehler mit n - 1 oder dem falschen Teiler",
+    "thema": "sagt nur, dass er Varianz, Streuung oder Blatt 3 schon geübt hat oder wiederholen soll",
+    "nicht bekannt": "sagt nichts über sein bisheriges Üben"
    },
    "want": [
     "fehler",
