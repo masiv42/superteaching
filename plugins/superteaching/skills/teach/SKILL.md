@@ -54,7 +54,7 @@ Solve the step yourself with the rule of the course before you judge. Courses ha
 3. The next small step.
 4. `Remembered: TOPIC, back on DATE`, translated, as the last line.
 
-"How am I doing?": `MEMORY overview`, in marks.
+"How am I doing?": `MEMORY overview`, in marks. To look at or print: `MEMORY page`, for German with `--lang de`. Name the file it wrote.
 
 ## Limits
 

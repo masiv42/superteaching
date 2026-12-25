@@ -5,6 +5,7 @@
   progress.py result SUBJECT TOPIC alone|help|wrong [--note "the mistake"] [--new]
   progress.py topics SUBJECT "TOPIC=MARKS" ...       what the past papers ask, with the marks of one paper
   progress.py overview                               how many marks stick, are shaky or not started
+  progress.py page [--lang en|de] [--out FILE]       the same as a page to look at and print: one box is one mark
   progress.py exam SUBJECT YYYY-MM-DD                set or change an exam date
   progress.py off FROM TO                            days without studying
 
@@ -158,14 +159,20 @@ def main():
     s.add_parser("overview")
     q = s.add_parser("result"); q.add_argument("subject"); q.add_argument("topic"); q.add_argument("how", choices=["alone", "help", "wrong"]); q.add_argument("--note"); q.add_argument("--new", action="store_true")
     q = s.add_parser("topics"); q.add_argument("subject"); q.add_argument("topics", nargs="+", type=marks, metavar="TOPIC=MARKS")
+    q = s.add_parser("page"); q.add_argument("--lang", choices=["en", "de"], default="en"); q.add_argument("--out", default=os.path.splitext(FILE)[0] + ".html")
     q = s.add_parser("exam"); q.add_argument("subject"); q.add_argument("date", type=day)
     q = s.add_parser("off"); q.add_argument("start", type=day); q.add_argument("end", type=day)
     a = p.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     data = load()
     subjects = data["subjects"]
-    if a.cmd in ("today", "overview"):
+    if a.cmd in ("today", "overview", "page"):
         active = sorted(((n, x) for n, x in subjects.items() if not x.get("exam") or exam_of(x) >= TODAY), key=lambda x: x[1].get("exam") or "9")
+        if a.cmd == "page":
+            import page
+            with open(a.out, "w", encoding="utf-8") as f:
+                f.write(page.render(active, TODAY, a.lang))
+            return print("Written: " + os.path.abspath(a.out))
         return today(active, a.subject) if a.cmd == "today" else overview(active)
     if a.cmd == "result":
         record(data, a)

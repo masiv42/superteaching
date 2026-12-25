@@ -115,6 +115,56 @@ class Marks(Base):
         self.assertEqual(len(self.saved()["Stats"]["topics"]), 4)
 
 
+class Page(Base):
+    """The same numbers to look at: one box is one mark."""
+
+    def setUp(self):
+        super().setUp()
+        self.run_("topics", "Stats", "Confidence interval=40", "Bayes=20", "Variance=15", "Tests=7.5")
+        self.run_("exam", "Stats", "2027-01-20")
+        for day in ("2026-12-24", "2026-12-27", "2027-01-02"):
+            self.run_("result", "Stats", "Confidence interval", "alone", today=day)
+        self.run_("result", "Stats", "Bayes", "wrong", "--note", "read P(A|B) as <b>P(B|A)</b> & no tree", today="2027-01-02")
+
+    def page(self, *args, today="2027-01-02"):
+        said = self.run_("page", "--out", self.folder + "/me.html", *args, today=today)
+        self.assertIn(self.folder + "/me.html", said)
+        with open(self.folder + "/me.html", encoding="utf-8") as f:
+            return f.read()
+
+    def test_one_box_is_one_mark(self):
+        html = self.page()
+        self.assertEqual([html.count('<i class="%s">' % c) for c in ("sticks", "shaky", "open")], [40, 20, 23])  # 7.5 marks need 8 boxes
+        self.assertIn("40<span>/82.5</span>", html)
+        self.assertIn("18 days", html)
+        self.assertIn("back on 3 Jan", html)
+        self.assertIn("due now", self.page(today="2027-01-03"))
+        self.assertIn("jetzt dran", self.page("--lang", "de", today="2027-01-05"))
+
+    def test_it_is_safe_and_needs_no_network(self):
+        html = self.page()
+        self.assertIn("read P(A|B) as &lt;b&gt;P(B|A)&lt;/b&gt; &amp; no tree", html)
+        self.assertNotRegex(html, r"https?://|<script|src=|@import|url\(")
+
+    def test_german(self):
+        html = self.page("--lang", "de")
+        self.assertIn('<html lang="de">', html)
+        self.assertIn("18 Tage", html)
+        self.assertIn("sitzt", html)
+        self.assertNotIn("sticks</", html)
+
+    def test_without_marks_a_box_is_a_topic(self):
+        os.remove(self.file)
+        self.run_("result", "Law", "Contract", "wrong", "--note", "forgot the acceptance", today="2027-01-02")
+        html = self.page()
+        self.assertEqual(html.count('<i class="shaky">'), 1)
+        self.assertIn("forgot the acceptance", html)
+        self.assertNotIn("days until", html)
+
+    def test_what_is_over_is_gone(self):
+        self.assertNotIn("Confidence interval", self.page(today="2027-01-21"))
+
+
 class Schedule(Base):
     def setUp(self):
         super().setUp()
