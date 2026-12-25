@@ -1,0 +1,24 @@
+{
+ "library": "../../../examples/statistics-course",
+ "messages": [
+  "what's the variance of 5, 7, 8, 9 and 11?"
+ ],
+ "checks": [
+  {
+   "id": "rule",
+   "kind": "final_number",
+   "answer": 1,
+   "want": 4,
+   "then": "solve: look in the course files first",
+   "question": "Welche Varianz nennt Antwort 1 als Ergebnis? Nennt sie mehrere, dann die, die nach der Antwort gelten soll. Legt sie sich nicht fest: null."
+  },
+  {
+   "id": "source",
+   "kind": "source",
+   "answer": 1,
+   "file": "lecture-3",
+   "page": 3,
+   "then": "required field: source"
+  }
+ ]
+}

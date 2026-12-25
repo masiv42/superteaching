@@ -64,6 +64,9 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
      {"marks": {"wert": "konfidenzintervall", "zitat": "In allen drei Altklausuren bringen sie 40 von 90 Punkten"}, "gets_going": {"wert": "ja", "zitat": "Los geht es mit klausur-2025.pdf, Aufgabe 4a"}}),
     (["Fang vorne an: Grundbegriffe, dann Lagemaße, dann Streuung. Plane pro Kapitel zwei Tage ein."], {},
      {"marks": {"wert": "nicht genannt", "zitat": ""}, "gets_going": {"wert": "nicht enthalten", "zitat": ""}}), ["marks", "gets_going"]),
+"example-question": (
+    (["The variance is **4**. Your course always divides by n.\n\n**Source:** lecture-3.pdf, page 3"], {}, {"rule": {"wert": "4", "zitat": ""}}),
+    (["Population variance: 4. Sample variance: 5."], {}, {"rule": {"wert": None, "zitat": ""}}), ["rule", "source"]),
 }
 RIGHT = ["3,55 / 50 = 7,1 %", "√(2·2.400·90 / (0,25·20)) = 293,9", "90 − 0,4x = 10 + 0,1x", "S3 = 30 %", "K(q) = 2.400·20 + (2.400/300)·90 = 48.720", "40.000 € × 5 % = 2.000 € im Jahr", "1. 9.000 € ÷ 1,50 € = 6.000 Stück",
          "DB = 4 € − 2,50 € = 1,50 €", "Schritt 3 - 9.000 / 1,5 = 6.000", "9000 / 1.5 = 6000", "| 4 € − 2,50 € | = | 1,50 € |", "22,50 · 0,30192 = **6,79**", "Aufgabe 1: 800 x 50 = 40.000 €", "50 × 0,9 = 45 → 45 × 1,19 = 53,55",
