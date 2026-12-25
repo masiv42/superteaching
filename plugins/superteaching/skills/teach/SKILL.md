@@ -1,6 +1,6 @@
 ---
 name: teach
-description: "Use when someone wants to practise, be quizzed or plan their studying: teach me, quiz me, let me try, practise with me, let's do sheet 3 together, what should I study today, where do I start, exam prep over days or weeks. Not for tasks that should be solved, checked or explained, that is solve."
+description: "Use when someone wants to practise, be quizzed or plan their studying, or asks where they stand: teach me, quiz me, give me a task on this topic, let me try it myself, let's do sheet 3 together, a mock exam to write, a study plan, what should I study today, how am I doing in statistics, what did I get wrong last time, where do I start, exam prep over days or weeks. Not for tasks that should be solved, checked or explained, that is solve."
 argument-hint: "[subject or topic], empty: what is due today"
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/progress.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/../solve/scripts/course.py *)
 ---
