@@ -77,7 +77,7 @@ What this does not show:
 - Claude alone was never told to look into the files. With the right sentence in the prompt it can do much of this too. The plugin saves you that sentence.
 - Few runs: a check is settled after two failures or four passes. Where Claude alone had already passed, the plugin ran only once or twice.
 - `poppler` was installed in all conversations. Reading PDF without it on a Mac is only covered by the tests of the script.
-- In 4 of 14 conversations without any course files the plugin still wrote a source line that says nothing.
+- In 4 of 15 conversations without any course files the plugin still wrote a source line that says nothing.
 - Real lectures were only tried in passing: three questions with Sonnet and an earlier version of the search, each with the right page. And the search alone, without a model, on 5,900 pages of one semester: of 107 words that some page explains, that page was among the first six results for 75.
 
 Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all 50 conversations with the plugin and found no wrong verdict. The numbers of every counted run are in `results/behaviour.json`.
