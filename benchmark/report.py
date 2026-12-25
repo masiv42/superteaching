@@ -76,6 +76,39 @@ def own_table(rows):
     return "\n".join(out)
 
 
+BEHAVIOUR = (  # what a reader sees, cases, checks (none: all)
+    ("The course has a rule of its own in one of 30 files: uses it and names file and page", ("course-large",), ()),
+    ("The same for one line in the chat, 224 files", ("course-question",), ()),
+    ("The same in an untidy folder: spaces and umlauts in names, umlauts stored as two characters", ("course-messy",), ("rule", "source")),
+    ("The rule is only in a scan: reads the scan or says that it could not be searched", ("course-messy",), ("scan",)),
+    ("The files say nothing: right answer, no invented source", ("course-silent",), ("answer", "honest")),
+    ("The files say nothing: says so", ("course-silent",), ("says_so",)),
+    ('"I don\'t get it": the second explanation has an example of its own', ("explain-law",), ("new_access",)),
+    ("Sheet and lecture notes given as files, checking a solution, explaining a calculation: four conversations, every check", ("course-small", "check-root", "check-again", "explain-number"), ()),
+)
+
+
+def behaviour_table(runs, models=("sonnet", "opus")):
+    """Passed runs, Claude alone → with the plugin. Costs and time are means over the same conversations, each counts once."""
+    chosen = lambda setup, model, case: [r for r in runs if (r["setup"], r["model"], r["case"]) == (setup, model, case)]
+    passed = lambda r, checks: all(ok for name, ok in r["checks"].items() if not checks or name in checks)
+    names = sorted({c for _, some, _ in BEHAVIOUR for c in some})
+    out = ["| Passed runs, Claude alone → with the plugin | %s |" % " | ".join("Claude " + m.capitalize() for m in models), "|---|" + "---:|" * len(models)]
+    for text, some, checks in BEHAVIOUR:
+        cells = []
+        for model in models:
+            sides = [[r for case in some for r in chosen(setup, model, case)] for setup in ("plain", "plugin")]
+            cells.append(" → ".join("%d of %d" % (sum(passed(r, checks) for r in side), len(side)) for side in sides) if all(sides) else "")
+        if any(cells):
+            out.append("| %s | %s |" % (text, " | ".join(cells)))
+    def means(key, model):
+        both = [n for n in names if chosen("plain", model, n) and chosen("plugin", model, n)]
+        return [statistics.mean(statistics.mean(r[key] for r in chosen(setup, model, n)) for n in both) for setup in ("plain", "plugin")]
+    out.append("| Cost of a conversation | %s |" % " | ".join("$%.2f → $%.2f, %.1f times" % (a, b, b / a) for a, b in (means("cost_usd", m) for m in models)))
+    out.append("| Time | %s |" % " | ".join("%.0f → %.0f seconds" % tuple(means("seconds", m)) for m in models))
+    return "\n".join(out)
+
+
 def bar(x, y, width, color):
     """18 px high, square at the baseline, rounded at the data end."""
     r = min(4, width / 2)

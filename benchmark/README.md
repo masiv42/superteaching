@@ -34,7 +34,7 @@ Three more exams (`s1` to `s3`) test what the plugin's skill `solve` adds: econo
 
 No measurable gain. By hand I found two real mistakes: Claude alone miscalculated one physics question, and the skill left out one legal reason. The other marks were lost because the grading model overlooked an answer that was there. The table shows the marks as graded. The exams were too easy to separate the setups. All numbers are in `results/solver.json`. After the measurement only file-reading safety limits and a warning about a second sheet with the same task numbers were added to the skill.
 
-`routing.py` checks something else: do 12 ordinary messages end up in the right place (solve, train, or no solution during a running exam)? With Haiku: 12 of 12, one run.
+`routing.py` checks something else: do 16 ordinary messages end up in the right place (solve, train, neither, or no solution during a running exam)? With Haiku: 16 of 16, one run. This is no independent test, because I adjusted the descriptions of the skills with some of these messages. With earlier wordings Haiku solved the task from a running exam in 11 of 22 runs, since then in none of 7, mostly without loading a skill.
 
 ```bash
 python3 benchmark/run.py --setup solver --exams s1 s2 s3
@@ -54,11 +54,33 @@ The grader itself is tested: correct sample answers get 60 marks, wrong and empt
 
 ## Behaviour
 
-Marks hardly tell the setups apart. `behaviour/` asks something else: does Claude act differently with the plugin? Six short conversations test three moments. Does it use the rule in the lecture notes and name the page? Does it find the root of a mistake and really look again after "corrected"? Does it change its approach after "I don't get it"?
+Marks hardly tell the setups apart. `behaviour/` asks something else: does Claude act differently with the plugin? Short invented conversations in German test three moments. Does it use the rule in the course files and name the page? Does it find the root of a mistake and really look again after "corrected"? Does it change its approach after "I don't get it"?
 
-A check needs 4 of 5 runs. Text is only added to a skill where Claude alone and the present plugin fail. Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer.
+| Passed runs, Claude alone → with the plugin | Claude Sonnet | Claude Opus |
+|---|---:|---:|
+| The course has a rule of its own in one of 30 files: uses it and names file and page | 0 of 2 → 4 of 4 | 0 of 2 → 4 of 4 |
+| The same for one line in the chat, 224 files | 0 of 2 → 4 of 4 | 0 of 2 → 4 of 4 |
+| The same in an untidy folder: spaces and umlauts in names, umlauts stored as two characters | 0 of 2 → 4 of 4 | 0 of 2 → 4 of 4 |
+| The rule is only in a scan: reads the scan or says that it could not be searched | 1 of 2 → 4 of 4 | 2 of 2 → 4 of 4 |
+| The files say nothing: right answer, no invented source | 4 of 4 → 4 of 4 | 4 of 4 → 4 of 4 |
+| The files say nothing: says so | 0 of 4 → 4 of 4 | 0 of 4 → 4 of 4 |
+| "I don't get it": the second explanation has an example of its own | 4 of 4 → 2 of 2 | 2 of 4 → 4 of 4 |
+| Sheet and lecture notes given as files, checking a solution, explaining a calculation: four conversations, every check | 16 of 17 → 8 of 8 | 16 of 16 → 4 of 4 |
+| Cost of a conversation | $0.10 → $0.13, 1.3 times | $0.21 → $0.26, 1.3 times |
+| Time | 10 → 14 seconds | 13 → 18 seconds |
 
-There are no results yet. The conversations are invented, short and in German.
+The biggest difference is in the first three rows. In all twelve runs Claude alone answered the question from the chat with the usual rule or with none. Opus even called the rule of the course a common mistake. In three of the four conversations with a second question it then looked into the files on its own, and Opus corrected its first answer.
+
+What this does not show:
+
+- I wrote both the conversations and the skill. They are short and tidy, real ones are not.
+- Claude alone was never told to look into the files. With the right sentence in the prompt it can do much of this too. The plugin saves you that sentence.
+- Few runs: a check is settled after two failures or four passes. Where Claude alone had already passed, the plugin ran only once or twice.
+- Real lectures were only tried in passing: three questions with Sonnet, each with the right page. And the search alone, without a model, on 5,900 pages of one semester: of 107 words that some page explains, that page was among the first six results for 75.
+
+Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. I read all answers of the course conversations myself and found no wrong verdict. The numbers of every counted run are in `results/behaviour.json`.
+
+**Why a script for searching.** Claude can also search with shell commands, and found the pages that way. But in Claude Code's normal mode each of these commands asks for permission. Without it Claude opened whole PDF files, and the same question cost $0.51 instead of $0.08 (one run). `course.py` is one command that the skill may run.
 
 ```bash
 python3 benchmark/behaviour/play.py
@@ -101,5 +123,6 @@ python3 -m unittest discover -s benchmark/tests
 | `generate/` | the scripts that made exams and references, in German |
 | `results/results.json` | marks per part, cost, tokens and time of all 104 sessions |
 | `results/solver.json` | the same for the 24 sessions with the solve skill |
-| `behaviour/` | six conversations, the checks and the program that plays them |
+| `behaviour/` | the conversations, the checks and the program that plays them |
+| `results/behaviour.json` | the counted runs, numbers only |
 | `run.py`, `score.py`, `sandbox.py`, `report.py`, `routing.py` | run, grade, isolate Java, draw the chart, test ordinary messages |

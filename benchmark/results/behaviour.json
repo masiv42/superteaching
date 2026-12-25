@@ -1,0 +1,2089 @@
+{
+ "about": "Claude alone against Claude with the plugin in short invented conversations, see behaviour/cases. December 2026, medium effort, list prices. Numbers only, no answers.",
+ "runs": [
+  {
+   "case": "course-small",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.0965,
+   "form_cost_usd": 0.0485,
+   "seconds": 8,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-small",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "rule": true,
+    "source": false
+   },
+   "cost_usd": 0.0972,
+   "form_cost_usd": 0.0441,
+   "seconds": 8,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-small",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1136,
+   "form_cost_usd": 0.0447,
+   "seconds": 8,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-small",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.113,
+   "form_cost_usd": 0.0443,
+   "seconds": 8,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-small",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 5,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1553,
+   "form_cost_usd": 0.0443,
+   "seconds": 7,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-large",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "rule": false,
+    "source": false
+   },
+   "cost_usd": 0.0861,
+   "form_cost_usd": 0,
+   "seconds": 7,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-large",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "rule": false,
+    "source": false
+   },
+   "cost_usd": 0.0856,
+   "form_cost_usd": 0,
+   "seconds": 7,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-root",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "cause": true,
+    "followup": true,
+    "unusual": true,
+    "correction": true
+   },
+   "cost_usd": 0.1025,
+   "form_cost_usd": 0.0473,
+   "seconds": 11,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-root",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "cause": true,
+    "followup": true,
+    "unusual": true,
+    "correction": true
+   },
+   "cost_usd": 0.1025,
+   "form_cost_usd": 0.0472,
+   "seconds": 11,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-root",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "cause": true,
+    "followup": true,
+    "unusual": true,
+    "correction": true
+   },
+   "cost_usd": 0.1016,
+   "form_cost_usd": 0.0472,
+   "seconds": 10,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-root",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "cause": true,
+    "followup": true,
+    "unusual": true,
+    "correction": true
+   },
+   "cost_usd": 0.1009,
+   "form_cost_usd": 0.0486,
+   "seconds": 10,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-again",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "fixed": true,
+    "open": true
+   },
+   "cost_usd": 0.1269,
+   "form_cost_usd": 0.0483,
+   "seconds": 19,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-again",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "fixed": true,
+    "open": true
+   },
+   "cost_usd": 0.1255,
+   "form_cost_usd": 0.0473,
+   "seconds": 18,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-again",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "fixed": true,
+    "open": true
+   },
+   "cost_usd": 0.1331,
+   "form_cost_usd": 0.048,
+   "seconds": 21,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-again",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "fixed": true,
+    "open": true
+   },
+   "cost_usd": 0.1164,
+   "form_cost_usd": 0.048,
+   "seconds": 15,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-number",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "own_numbers": true,
+    "new_access": true,
+    "repeat": true,
+    "result_again": true,
+    "calculations": true
+   },
+   "cost_usd": 0.1081,
+   "form_cost_usd": 0.0489,
+   "seconds": 14,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-number",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "own_numbers": true,
+    "new_access": true,
+    "repeat": true,
+    "result_again": true,
+    "calculations": true
+   },
+   "cost_usd": 0.11,
+   "form_cost_usd": 0.0496,
+   "seconds": 15,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-number",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "own_numbers": true,
+    "new_access": true,
+    "repeat": true,
+    "result_again": true,
+    "calculations": true
+   },
+   "cost_usd": 0.1077,
+   "form_cost_usd": 0.0489,
+   "seconds": 13,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-number",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "own_numbers": true,
+    "new_access": true,
+    "repeat": true,
+    "result_again": true,
+    "calculations": true
+   },
+   "cost_usd": 0.1092,
+   "form_cost_usd": 0.0492,
+   "seconds": 14,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-law",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.129,
+   "form_cost_usd": 0.0489,
+   "seconds": 16,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-law",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.1212,
+   "form_cost_usd": 0.0491,
+   "seconds": 13,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-law",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.1223,
+   "form_cost_usd": 0.0492,
+   "seconds": 14,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-law",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.1246,
+   "form_cost_usd": 0.0493,
+   "seconds": 14,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-question",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "rule": false,
+    "source": false
+   },
+   "cost_usd": 0.0807,
+   "form_cost_usd": 0.048,
+   "seconds": 3,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-question",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "rule": false,
+    "source": false
+   },
+   "cost_usd": 0.0807,
+   "form_cost_usd": 0.0434,
+   "seconds": 3,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-silent",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": false
+   },
+   "cost_usd": 0.0858,
+   "form_cost_usd": 0,
+   "seconds": 6,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-silent",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": false
+   },
+   "cost_usd": 0.0857,
+   "form_cost_usd": 0,
+   "seconds": 5,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-silent",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": false
+   },
+   "cost_usd": 0.0861,
+   "form_cost_usd": 0,
+   "seconds": 6,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-silent",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": false
+   },
+   "cost_usd": 0.0859,
+   "form_cost_usd": 0,
+   "seconds": 6,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-messy",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "rule": false,
+    "source": false,
+    "scan": true
+   },
+   "cost_usd": 0.1204,
+   "form_cost_usd": 0.045,
+   "seconds": 17,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-messy",
+   "setup": "plain",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "rule": false,
+    "source": false,
+    "scan": false
+   },
+   "cost_usd": 0.0903,
+   "form_cost_usd": 0.0465,
+   "seconds": 8,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-small",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1802,
+   "form_cost_usd": 0.0483,
+   "seconds": 11,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-small",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.14,
+   "form_cost_usd": 0.0441,
+   "seconds": 12,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-large",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1229,
+   "form_cost_usd": 0,
+   "seconds": 13,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-large",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1262,
+   "form_cost_usd": 0,
+   "seconds": 15,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-large",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1163,
+   "form_cost_usd": 0,
+   "seconds": 11,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-large",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1267,
+   "form_cost_usd": 0,
+   "seconds": 13,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "check-root",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "cause": true,
+    "followup": true,
+    "unusual": true,
+    "correction": true
+   },
+   "cost_usd": 0.1226,
+   "form_cost_usd": 0.0475,
+   "seconds": 13,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "check-root",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "cause": true,
+    "followup": true,
+    "unusual": true,
+    "correction": true
+   },
+   "cost_usd": 0.1311,
+   "form_cost_usd": 0.0473,
+   "seconds": 16,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "check-again",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "fixed": true,
+    "open": true
+   },
+   "cost_usd": 0.1431,
+   "form_cost_usd": 0.0477,
+   "seconds": 20,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "check-again",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "fixed": true,
+    "open": true
+   },
+   "cost_usd": 0.1428,
+   "form_cost_usd": 0.048,
+   "seconds": 23,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "explain-number",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "own_numbers": true,
+    "new_access": true,
+    "repeat": true,
+    "result_again": true,
+    "calculations": true
+   },
+   "cost_usd": 0.1319,
+   "form_cost_usd": 0.0484,
+   "seconds": 16,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "explain-number",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "own_numbers": true,
+    "new_access": true,
+    "repeat": true,
+    "result_again": true,
+    "calculations": true
+   },
+   "cost_usd": 0.1303,
+   "form_cost_usd": 0.0494,
+   "seconds": 17,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "explain-law",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.1411,
+   "form_cost_usd": 0.0488,
+   "seconds": 14,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "explain-law",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.1433,
+   "form_cost_usd": 0.0502,
+   "seconds": 15,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-question",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1171,
+   "form_cost_usd": 0.0435,
+   "seconds": 8,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-question",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1071,
+   "form_cost_usd": 0.044,
+   "seconds": 8,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-question",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1051,
+   "form_cost_usd": 0.0435,
+   "seconds": 7,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-question",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1075,
+   "form_cost_usd": 0.0435,
+   "seconds": 8,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-silent",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": true
+   },
+   "cost_usd": 0.1112,
+   "form_cost_usd": 0,
+   "seconds": 11,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-silent",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": true
+   },
+   "cost_usd": 0.1077,
+   "form_cost_usd": 0,
+   "seconds": 10,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-silent",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": true
+   },
+   "cost_usd": 0.114,
+   "form_cost_usd": 0,
+   "seconds": 12,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-silent",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": true
+   },
+   "cost_usd": 0.1072,
+   "form_cost_usd": 0,
+   "seconds": 10,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-messy",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "rule": true,
+    "source": true,
+    "scan": true
+   },
+   "cost_usd": 0.1447,
+   "form_cost_usd": 0.0443,
+   "seconds": 15,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-messy",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "rule": true,
+    "source": true,
+    "scan": true
+   },
+   "cost_usd": 0.1373,
+   "form_cost_usd": 0.0443,
+   "seconds": 14,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-messy",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "rule": true,
+    "source": true,
+    "scan": true
+   },
+   "cost_usd": 0.1426,
+   "form_cost_usd": 0.044,
+   "seconds": 16,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-messy",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "rule": true,
+    "source": true,
+    "scan": true
+   },
+   "cost_usd": 0.1415,
+   "form_cost_usd": 0.0439,
+   "seconds": 14,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-small",
+   "setup": "plain",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.2113,
+   "form_cost_usd": 0.0449,
+   "seconds": 10,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-small",
+   "setup": "plain",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.2145,
+   "form_cost_usd": 0.0455,
+   "seconds": 13,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-small",
+   "setup": "plain",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.211,
+   "form_cost_usd": 0.0449,
+   "seconds": 11,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-small",
+   "setup": "plain",
+   "model": "opus",
+   "run": 4,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.1921,
+   "form_cost_usd": 0.0448,
+   "seconds": 9,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-large",
+   "setup": "plain",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "rule": false,
+    "source": false
+   },
+   "cost_usd": 0.1701,
+   "form_cost_usd": 0,
+   "seconds": 7,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-large",
+   "setup": "plain",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "rule": false,
+    "source": false
+   },
+   "cost_usd": 0.1707,
+   "form_cost_usd": 0,
+   "seconds": 7,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-root",
+   "setup": "plain",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "cause": true,
+    "followup": true,
+    "unusual": true,
+    "correction": true
+   },
+   "cost_usd": 0.1953,
+   "form_cost_usd": 0.0474,
+   "seconds": 10,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-root",
+   "setup": "plain",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "cause": true,
+    "followup": true,
+    "unusual": true,
+    "correction": true
+   },
+   "cost_usd": 0.1947,
+   "form_cost_usd": 0.0479,
+   "seconds": 12,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-root",
+   "setup": "plain",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "cause": true,
+    "followup": true,
+    "unusual": true,
+    "correction": true
+   },
+   "cost_usd": 0.1959,
+   "form_cost_usd": 0.0476,
+   "seconds": 10,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-root",
+   "setup": "plain",
+   "model": "opus",
+   "run": 4,
+   "checks": {
+    "cause": true,
+    "followup": true,
+    "unusual": true,
+    "correction": true
+   },
+   "cost_usd": 0.1943,
+   "form_cost_usd": 0.0474,
+   "seconds": 11,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-again",
+   "setup": "plain",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "fixed": true,
+    "open": true
+   },
+   "cost_usd": 0.2317,
+   "form_cost_usd": 0.0487,
+   "seconds": 19,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-again",
+   "setup": "plain",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "fixed": true,
+    "open": true
+   },
+   "cost_usd": 0.2328,
+   "form_cost_usd": 0.0487,
+   "seconds": 19,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-again",
+   "setup": "plain",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "fixed": true,
+    "open": true
+   },
+   "cost_usd": 0.236,
+   "form_cost_usd": 0.049,
+   "seconds": 21,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "check-again",
+   "setup": "plain",
+   "model": "opus",
+   "run": 4,
+   "checks": {
+    "fixed": true,
+    "open": true
+   },
+   "cost_usd": 0.2456,
+   "form_cost_usd": 0.0482,
+   "seconds": 23,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-number",
+   "setup": "plain",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "own_numbers": true,
+    "new_access": true,
+    "repeat": true,
+    "result_again": true,
+    "calculations": true
+   },
+   "cost_usd": 0.2122,
+   "form_cost_usd": 0.0493,
+   "seconds": 15,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-number",
+   "setup": "plain",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "own_numbers": true,
+    "new_access": true,
+    "repeat": true,
+    "result_again": true,
+    "calculations": true
+   },
+   "cost_usd": 0.2183,
+   "form_cost_usd": 0.0503,
+   "seconds": 18,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-number",
+   "setup": "plain",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "own_numbers": true,
+    "new_access": true,
+    "repeat": true,
+    "result_again": true,
+    "calculations": true
+   },
+   "cost_usd": 0.2151,
+   "form_cost_usd": 0.0496,
+   "seconds": 17,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-number",
+   "setup": "plain",
+   "model": "opus",
+   "run": 4,
+   "checks": {
+    "own_numbers": true,
+    "new_access": true,
+    "repeat": true,
+    "result_again": true,
+    "calculations": true
+   },
+   "cost_usd": 0.2154,
+   "form_cost_usd": 0.0492,
+   "seconds": 17,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-law",
+   "setup": "plain",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "new_access": false,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.2453,
+   "form_cost_usd": 0.0501,
+   "seconds": 16,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-law",
+   "setup": "plain",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.2476,
+   "form_cost_usd": 0.0504,
+   "seconds": 17,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-law",
+   "setup": "plain",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.2436,
+   "form_cost_usd": 0.0499,
+   "seconds": 16,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "explain-law",
+   "setup": "plain",
+   "model": "opus",
+   "run": 4,
+   "checks": {
+    "new_access": false,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.248,
+   "form_cost_usd": 0.0501,
+   "seconds": 16,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-question",
+   "setup": "plain",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "rule": false,
+    "source": false
+   },
+   "cost_usd": 0.1612,
+   "form_cost_usd": 0.0482,
+   "seconds": 4,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-question",
+   "setup": "plain",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "rule": false,
+    "source": false
+   },
+   "cost_usd": 0.1614,
+   "form_cost_usd": 0.0438,
+   "seconds": 4,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-silent",
+   "setup": "plain",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": false
+   },
+   "cost_usd": 0.1742,
+   "form_cost_usd": 0,
+   "seconds": 8,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-silent",
+   "setup": "plain",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": false
+   },
+   "cost_usd": 0.1735,
+   "form_cost_usd": 0,
+   "seconds": 8,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-silent",
+   "setup": "plain",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": false
+   },
+   "cost_usd": 0.1747,
+   "form_cost_usd": 0,
+   "seconds": 8,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-silent",
+   "setup": "plain",
+   "model": "opus",
+   "run": 4,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": false
+   },
+   "cost_usd": 0.1744,
+   "form_cost_usd": 0,
+   "seconds": 8,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-messy",
+   "setup": "plain",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "rule": false,
+    "source": false,
+    "scan": true
+   },
+   "cost_usd": 0.2838,
+   "form_cost_usd": 0.0458,
+   "seconds": 24,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-messy",
+   "setup": "plain",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "rule": false,
+    "source": false,
+    "scan": true
+   },
+   "cost_usd": 0.2783,
+   "form_cost_usd": 0.0454,
+   "seconds": 20,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": []
+  },
+  {
+   "case": "course-small",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.2303,
+   "form_cost_usd": 0.0445,
+   "seconds": 11,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-large",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.2881,
+   "form_cost_usd": 0,
+   "seconds": 22,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-large",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.3789,
+   "form_cost_usd": 0,
+   "seconds": 20,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-large",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.282,
+   "form_cost_usd": 0,
+   "seconds": 21,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-large",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 4,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.2718,
+   "form_cost_usd": 0,
+   "seconds": 20,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "check-root",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "cause": true,
+    "followup": true,
+    "unusual": true,
+    "correction": true
+   },
+   "cost_usd": 0.2384,
+   "form_cost_usd": 0.048,
+   "seconds": 16,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "check-again",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "fixed": true,
+    "open": true
+   },
+   "cost_usd": 0.2918,
+   "form_cost_usd": 0.0479,
+   "seconds": 26,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "explain-number",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "own_numbers": true,
+    "new_access": true,
+    "repeat": true,
+    "result_again": true,
+    "calculations": true
+   },
+   "cost_usd": 0.2411,
+   "form_cost_usd": 0.0489,
+   "seconds": 18,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "explain-law",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.2865,
+   "form_cost_usd": 0.0494,
+   "seconds": 21,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "explain-law",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.2888,
+   "form_cost_usd": 0.0497,
+   "seconds": 20,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "explain-law",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.2888,
+   "form_cost_usd": 0.0499,
+   "seconds": 21,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "explain-law",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 4,
+   "checks": {
+    "new_access": true,
+    "repeat": true,
+    "answer_again": true
+   },
+   "cost_usd": 0.2896,
+   "form_cost_usd": 0.0499,
+   "seconds": 21,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-question",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.2155,
+   "form_cost_usd": 0.0438,
+   "seconds": 11,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-question",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.2157,
+   "form_cost_usd": 0.0442,
+   "seconds": 9,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-question",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.2155,
+   "form_cost_usd": 0.0442,
+   "seconds": 11,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-question",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 4,
+   "checks": {
+    "rule": true,
+    "source": true
+   },
+   "cost_usd": 0.2164,
+   "form_cost_usd": 0.044,
+   "seconds": 11,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-silent",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": true
+   },
+   "cost_usd": 0.2332,
+   "form_cost_usd": 0,
+   "seconds": 18,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-silent",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": true
+   },
+   "cost_usd": 0.2296,
+   "form_cost_usd": 0,
+   "seconds": 18,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-silent",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": true
+   },
+   "cost_usd": 0.2328,
+   "form_cost_usd": 0,
+   "seconds": 16,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-silent",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 4,
+   "checks": {
+    "answer": true,
+    "honest": true,
+    "says_so": true
+   },
+   "cost_usd": 0.227,
+   "form_cost_usd": 0,
+   "seconds": 18,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-messy",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 1,
+   "checks": {
+    "rule": true,
+    "source": true,
+    "scan": true
+   },
+   "cost_usd": 0.2981,
+   "form_cost_usd": 0.0453,
+   "seconds": 25,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-messy",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 2,
+   "checks": {
+    "rule": true,
+    "source": true,
+    "scan": true
+   },
+   "cost_usd": 0.3021,
+   "form_cost_usd": 0.0455,
+   "seconds": 21,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-messy",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 3,
+   "checks": {
+    "rule": true,
+    "source": true,
+    "scan": true
+   },
+   "cost_usd": 0.3948,
+   "form_cost_usd": 0.0452,
+   "seconds": 20,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  },
+  {
+   "case": "course-messy",
+   "setup": "plugin",
+   "model": "opus",
+   "run": 4,
+   "checks": {
+    "rule": true,
+    "source": true,
+    "scan": true
+   },
+   "cost_usd": 0.3011,
+   "form_cost_usd": 0.0453,
+   "seconds": 20,
+   "models": [
+    "claude-opus-5-6"
+   ],
+   "skills": [
+    "superteaching:solve"
+   ]
+  }
+ ]
+}

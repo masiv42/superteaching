@@ -267,6 +267,16 @@ class Runner(Base):
         self.assertIn("plugin-sonnet: 1 conversations", out)
         self.assertNotIn("plugin-opus: 1 conversations", out)  # the skill was not loaded, so this is the digest of something else
 
+    def test_export_holds_numbers_and_no_answers(self):
+        self.say(a2="ja, sehr privat")
+        self.paid("--cases", "a", "--runs", "1")
+        self.go("--export", self.t + "/out.json")
+        with open(self.t + "/out.json", encoding="utf-8") as f:
+            text = f.read()
+        run, = json.loads(text)["runs"]
+        self.assertEqual((run["case"], run["setup"], run["model"], run["run"], run["checks"]), ("a", "plain", "sonnet", 1, {"words": True}))
+        self.assertNotIn("privat", text)
+
     def test_nothing_starts_without_yes(self):
         code, out = self.go()
         self.assertEqual((code, self.calls()), (0, []))

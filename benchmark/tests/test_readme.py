@@ -79,6 +79,19 @@ class Readme(unittest.TestCase):
         for number in ("180 von 180", "177,6", "176,8", "nicht messbar"):
             self.assertIn(number, german)
 
+    def test_behaviour_table_comes_from_the_data(self):
+        with open(os.path.join(ROOT, "results/behaviour.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        back = read("benchmark/README.md")
+        self.assertIn(report.behaviour_table(data["runs"]), back)
+        for fact in ("invented", "I wrote both the conversations and the skill", "was never told to look"):
+            self.assertIn(fact, back)
+        run = lambda setup, ok, cost: {"case": "course-large", "setup": setup, "model": "sonnet", "checks": {"rule": ok, "source": True}, "cost_usd": cost, "seconds": 10 * cost}
+        table = report.behaviour_table([run("plain", False, 1), run("plain", True, 1), run("plugin", True, 2)], ("sonnet",))
+        self.assertIn("| 1 of 2 → 1 of 1 |", table)
+        self.assertIn("| $1.00 → $2.00, 2.0 times |", table)
+        self.assertIn("| 10 → 20 seconds |", table)
+
     def test_quoted_prices_match_the_runner(self):
         import run
         text = read("benchmark/README.md")
