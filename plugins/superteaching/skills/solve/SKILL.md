@@ -1,6 +1,6 @@
 ---
 name: solve
-description: "Use whenever a task, exercise, worksheet, past paper, quiz, case or problem should be solved, checked or explained, in any subject, as text, photo, screenshot, scan, PDF, Word, PowerPoint, Excel or CSV, and for every plain question about a term, rule, formula or method someone may be studying, even one line you could answer from memory, or when an explanation was not understood. The default when someone sends tasks without saying what to do. Not for practising step by step, that is teach. Not for mails, everyday requests or work on a code project."
+description: "Use for every question about a subject someone may be studying, even one line you could answer or calculate from memory (what is X, how do X and Y differ, how much is X if Y), when an explanation was not understood, and whenever a task, exercise, worksheet, past paper, quiz, case or problem should be solved, checked or explained, even in the middle of an exam, in any subject, as text, photo, screenshot, scan, PDF, Word, PowerPoint, Excel or CSV. The default when someone sends tasks without saying what to do. Not for practising step by step, that is teach. Not for mails, everyday requests or work on a code project."
 argument-hint: "[files or task] [results only | with working | explain | check mine]"
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/intake.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/course.py *)
 ---

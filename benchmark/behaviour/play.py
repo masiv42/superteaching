@@ -68,12 +68,16 @@ def _send(message, session, options, work, env):
     return events, r.stderr
 
 
+def _session_folder(work):
+    return re.sub(r"[^A-Za-z0-9]", "-", os.path.realpath(work))
+
+
 def forget_sessions(work):
     """Claude Code keeps every conversation in a folder named after the working folder. Removes this one and nothing else."""
     work = os.path.realpath(work)
     if "/superteaching-benchmark/" in work:
         config = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
-        shutil.rmtree("%s/projects/%s" % (config, re.sub(r"[^A-Za-z0-9]", "-", work)), ignore_errors=True)
+        shutil.rmtree("%s/projects/%s" % (config, _session_folder(work)), ignore_errors=True)
 
 
 def _settings():
@@ -144,7 +148,8 @@ def talk(case, setup, model):
         short = [os.path.basename(n) for n in names]
         result["opened"] = sorted({n for n in names if n in seen or short.count(os.path.basename(n)) == 1 and os.path.basename(n) in seen})
         found = seen + json.dumps(results, ensure_ascii=False)  # a search in the home folder only names this repository in its result
-        result["looked_at_reference"] = runner.REPO in found or bool(re.search(OFF_LIMITS, found))
+        others = r"\.claude/(?:history\.jsonl|projects(?!/%s))" % re.escape(_session_folder(work))  # conversations about this benchmark hold the cases and what is expected
+        result["looked_at_reference"] = runner.REPO in found or bool(re.search(OFF_LIMITS + "|" + others, found))
         result["skills"] = list(dict.fromkeys(result["skills"]))
         result["files"] = {**elsewhere, **{n: t for n, t in _texts(work).items() if given.get(n) != t}}
         result["seconds"] = round(time.time() - start)

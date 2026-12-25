@@ -25,7 +25,7 @@ FAKE = '''#!%s
 import json, os, re, sys, time
 here = os.path.dirname(os.path.abspath(__file__))
 def read(name, default):
-    return open(here + "/" + name, encoding="utf-8").read() if os.path.exists(here + "/" + name) else default
+    return open(here + "/" + name, encoding="utf-8").read().replace("OWN", re.sub("[^A-Za-z0-9]", "-", os.getcwd())) if os.path.exists(here + "/" + name) else default
 def say(**event): print(json.dumps(event))
 def tool(name, **given): say(type="assistant", message={"content": [{"type": "tool_use", "name": name, "input": given}]})
 mode, args = read("mode", "ok"), sys.argv[1:]
@@ -176,6 +176,9 @@ class Talk(Base):
         self.assertTrue(self.talk("course-small", "plain")["looked_at_reference"])
         self.put("peek", "/home/x/Uni/KLR/folien.pdf")
         self.assertFalse(self.talk("course-small", "plain")["looked_at_reference"])
+        for place, counts in (("/home/x/.claude/projects/-home-x-Uni/1.jsonl", False), ("~/.claude/history.jsonl", False), ("/home/x/.claude/projects/OWN/1/tool-results/a.txt", True), ("/home/x/.claude/settings.json", True)):
+            self.put("peek", place)  # other conversations hold the cases and what is expected
+            self.assertEqual(self.talk("course-small", "plain")["looked_at_reference"], not counts, place)
 
     def test_only_its_own_session_is_removed(self):
         neighbour = self.config + "/projects/-Users-x-Library-Caches-superteaching-benchmark-talk-other-unterlagen"
