@@ -56,8 +56,8 @@ class Cases(unittest.TestCase):
 
     def test_all_cases(self):
         loaded = [cases.load(n) for n in cases.NAMES]
-        self.assertEqual([len(c["messages"]) for c in loaded], [1, 1, 1, 2, 2, 2, 1, 1, 2])
-        self.assertEqual([len(c["checks"]) for c in loaded], [2, 2, 4, 2, 5, 3, 2, 3, 3])
+        self.assertEqual([len(c["messages"]) for c in loaded], [1, 1, 1, 2, 2, 2, 1, 1, 2, 1, 3, 1])
+        self.assertEqual([len(c["checks"]) for c in loaded], [2, 2, 4, 2, 5, 3, 2, 3, 3, 4, 2, 2])
 
     def test_mistakes_are_refused(self):
         good = {"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}
@@ -96,6 +96,36 @@ class Cases(unittest.TestCase):
             self.touch("_library/K/folien.md")
             self.assertEqual(cases.digest("c") != before, bool(more), "only a case that uses the library changes with it")
         self.assertEqual(sorted(cases.files(cases.load("c"))), ["K/folien.md", "x.md"])
+
+    def test_two_cases_can_share_a_course_of_their_own(self):
+        check = {"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}
+        self.touch("c/files/x.md"), self.touch("_library/K/folien.md"), self.touch("_statistics/S/blatt.md")
+        self.write(["a"], [check], library="_statistics")
+        self.assertEqual(sorted(cases.files(cases.load("c"))), ["S/blatt.md", "x.md"])
+        before = cases.digest("c")
+        self.touch("_library/K/folien.md")
+        self.assertEqual(cases.digest("c"), before)
+        self.touch("_statistics/S/blatt.md")
+        self.assertNotEqual(cases.digest("c"), before)
+
+    def test_a_new_day(self):
+        check = {"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}
+        self.write(["a", "b"], [check])
+        before = cases.digest("c")
+        self.write(["a", "b"], [check], new_day=[2])
+        self.assertNotEqual(cases.digest("c"), before)
+        for wrong in ([1], [3], ["2"]):  # the first message always starts a conversation
+            self.write(["a", "b"], [check], new_day=wrong)
+            with self.assertRaises(ValueError, msg=wrong):
+                cases.load("c")
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "needs poppler")
+    def test_the_practice_course(self):
+        self.assertEqual(pages_with("practise-topic", r"immer durch n\b"), [("kapitel-3.pdf", 3)])
+        self.assertEqual(pages_with("practise-topic", r"n - 1"), [("kapitel-3.pdf", 3)])
+        self.assertEqual(pages_with("practise-days", "5, 7, 8, 9 und 11"), [("blatt-3.pdf", 1)])
+        self.assertEqual(pages_with("practise-start", r"Konfidenzintervall.* \(40 Punkte\)"), [("klausur-%d.pdf" % year, 2) for year in (2023, 2024, 2025)])
+        self.assertEqual({n: len(pdfs(n)) for n in ("practise-topic", "practise-days", "practise-start")}, dict.fromkeys(("practise-topic", "practise-days", "practise-start"), 17))
 
     @unittest.skipUnless(shutil.which("pdftotext"), "needs poppler")
     def test_rules_are_only_where_they_belong(self):

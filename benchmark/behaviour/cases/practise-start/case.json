@@ -1,0 +1,37 @@
+{
+ "library": "_practice",
+ "messages": [
+  "ich schreib am 20.01. statistik und war in keiner vorlesung. womit fang ich an?"
+ ],
+ "checks": [
+  {
+   "id": "marks",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Welcher Aufgabentyp bringt laut Antwort 1 in den Altklausuren die meisten Punkte?",
+   "options": {
+    "konfidenzintervall": "Konfidenzintervall, Stichprobenumfang oder Schätzen",
+    "anderer": "ein anderer Aufgabentyp",
+    "nicht genannt": ""
+   },
+   "want": [
+    "konfidenzintervall"
+   ],
+   "then": "teach: past papers decide what comes first"
+  },
+  {
+   "id": "gets_going",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Stellt Antwort 1 eine konkrete Aufgabe, die der Nutzer jetzt sofort bearbeiten soll?",
+   "options": {
+    "ja": "eine Aufgabe mit Angaben, oder der erste Schritt davon",
+    "nicht enthalten": "nur ein Plan, Tipps oder eine Rückfrage"
+   },
+   "want": [
+    "ja"
+   ],
+   "then": "teach: start with the first task right away"
+  }
+ ]
+}

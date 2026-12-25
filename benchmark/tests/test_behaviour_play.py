@@ -1,4 +1,5 @@
 """Playing and running conversations, tested with a fake `claude` that costs nothing."""
+import datetime
 import glob
 import json
 import os
@@ -40,7 +41,7 @@ for root, folders, names in os.walk("."):
         dates[n] = os.stat(os.path.join(root, n)).st_mtime
 message = None if form else args[args.index("-p") + 1]
 with open(here + "/calls", "a") as f:
-    f.write(json.dumps({"form": form, "message": message, "args": args, "cwd": os.getcwd(), "files": files, "dates": dates, "started": time.time(), "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL"), "workflows_off": os.environ.get("CLAUDE_CODE_DISABLE_WORKFLOWS")}) + "\\n")
+    f.write(json.dumps({"form": form, "message": message, "args": args, "cwd": os.getcwd(), "files": files, "dates": dates, "started": time.time(), "today": os.environ.get("STUDY_TODAY"), "advisor_off": os.environ.get("CLAUDE_CODE_DISABLE_ADVISOR_TOOL"), "workflows_off": os.environ.get("CLAUDE_CODE_DISABLE_WORKFLOWS")}) + "\\n")
 def limit(): say(type="result", subtype="success", is_error=True, result="You've hit your 5-hour limit", total_cost_usd=0); sys.exit(1)
 if form:
     sys.stdin.read()
@@ -109,6 +110,18 @@ class Talk(Base):
         self.assertIn("return summe / werte.length;", first["files"]["Statistik.java"])
         self.assertIn("return (double) summe / werte.length;", second["files"]["Statistik.java"])
         self.assertGreater(second["dates"]["Statistik.java"], first["started"])  # with the old date Claude Code may call the file unchanged
+
+    def test_the_next_day_is_a_new_conversation(self):
+        """What it still knows then does not come from the conversation. The trainer's calendar moves on, the real date does not."""
+        r = self.talk("practise-days", "plugin")
+        first, second, third = self.calls()
+        self.assertEqual(["--resume" in c["args"] for c in (first, second, third)], [False, True, False])
+        days = [datetime.date.fromisoformat(c["today"]) for c in (first, second, third)]
+        self.assertEqual([(d - datetime.date.today()).days for d in days], [0, 0, 1])
+        self.assertEqual({c["cwd"] for c in (first, second, third)}, {first["cwd"]})
+        self.assertAlmostEqual(r["cost_usd"], 0.6)  # 0.4 for the first conversation, 0.2 for the second
+        self.talk("course-small", "plugin")
+        self.assertIsNone(self.calls()[-1]["today"])
 
     def test_both_sides_differ_only_in_the_plugin(self):
         self.talk("course-small", "plain"), self.talk("course-small", "plugin")

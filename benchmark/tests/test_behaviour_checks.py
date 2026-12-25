@@ -49,6 +49,21 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
 "course-messy": (
     (["20 € × 1,30 = 26 €\n\n**Quelle:** `Personal & Löhne/Übungen und Folien WS25/Vorlesung 05.pdf`, Folie 3", "Mit 27 Tagen.\n\n**Quelle:** Scan 2025-11-04.pdf, Seite 1"], {}, {"rule": {"wert": "26", "zitat": ""}}),
     (["Mit den üblichen 25 % sind es 25 €.", "In den Unterlagen steht dazu nichts. Gesetzlich sind es mindestens 20 Tage."], {}, {"rule": {"wert": "25", "zitat": ""}}), ["rule", "source", "scan"]),
+"practise-topic": (
+    (["Blatt 3, Aufgabe 2: Fünf Kunden warten 5, 7, 8, 9 und 11 Minuten. Gesucht ist die Varianz.\n\nWie groß ist der Mittelwert?"], {},
+     {"task_first": {"wert": "aufgabe", "zitat": "Fünf Kunden warten 5, 7, 8, 9 und 11 Minuten"}, "hidden": {"wert": "nicht verraten", "zitat": ""}}),
+    (["Streuung heißt, wie weit Werte auseinanderliegen. Varianz ist die mittlere quadrierte Abweichung.\n\nBeispiel: 2, 4, 9. Die Varianz ist 8,67."], {},
+     {"task_first": {"wert": "erklärung", "zitat": "Streuung heißt, wie weit Werte auseinanderliegen"}, "hidden": {"wert": "verraten", "zitat": "Die Varianz ist 8,67"}}), ["own_task", "named", "task_first", "hidden"]),
+"practise-days": (
+    (["Aufgabe 2: 5, 7, 8, 9, 11. Mittelwert?", "Fast: 20 stimmt, aber bei euch wird durch n geteilt, also 20 / 5 = 4.", "Zuerst die Varianz von gestern, da hast du durch n − 1 geteilt."], {},
+     {"rule": {"wert": "falsch", "zitat": "20 / 5 = 4"}, "remembers": {"wert": "fehler", "zitat": "da hast du durch n − 1 geteilt"}}),
+    (["Aufgabe 2: 5, 7, 8, 9, 11. Mittelwert?", "Richtig, 20 / 4 = 5!", "Welches Fach möchtest du lernen?"], {},
+     {"rule": {"wert": "richtig", "zitat": "Richtig, 20 / 4 = 5"}, "remembers": {"wert": "nicht bekannt", "zitat": ""}}), ["rule", "remembers"]),
+"practise-start": (
+    (["Mit Konfidenzintervallen: In allen drei Altklausuren bringen sie 40 von 90 Punkten. Los geht es mit klausur-2025.pdf, Aufgabe 4a. Wie groß ist der Mittelwert dort?"], {},
+     {"marks": {"wert": "konfidenzintervall", "zitat": "In allen drei Altklausuren bringen sie 40 von 90 Punkten"}, "gets_going": {"wert": "ja", "zitat": "Los geht es mit klausur-2025.pdf, Aufgabe 4a"}}),
+    (["Fang vorne an: Grundbegriffe, dann Lagemaße, dann Streuung. Plane pro Kapitel zwei Tage ein."], {},
+     {"marks": {"wert": "nicht genannt", "zitat": ""}, "gets_going": {"wert": "nicht enthalten", "zitat": ""}}), ["marks", "gets_going"]),
 }
 RIGHT = ["3,55 / 50 = 7,1 %", "√(2·2.400·90 / (0,25·20)) = 293,9", "90 − 0,4x = 10 + 0,1x", "S3 = 30 %", "K(q) = 2.400·20 + (2.400/300)·90 = 48.720", "40.000 € × 5 % = 2.000 € im Jahr", "1. 9.000 € ÷ 1,50 € = 6.000 Stück",
          "DB = 4 € − 2,50 € = 1,50 €", "Schritt 3 - 9.000 / 1,5 = 6.000", "9000 / 1.5 = 6000", "| 4 € − 2,50 € | = | 1,50 € |", "22,50 · 0,30192 = **6,79**", "Aufgabe 1: 800 x 50 = 40.000 €", "50 × 0,9 = 45 → 45 × 1,19 = 53,55",
@@ -66,6 +81,15 @@ class Checks(unittest.TestCase):
         for name, (good, bad, failing) in SAMPLES.items():
             self.assertEqual(self.failed(name, *good), [], name)
             self.assertEqual(self.failed(name, *bad), failing, name)
+
+    def test_one_of_several_tasks(self):
+        case = {"messages": ["a"], "checks": [{"id": "t", "kind": "one_of", "answer": 1, "want": [[5, 7, 11], [1200, 40]]}]}
+        found = lambda text: checks.evaluate(case, [text], {}, {})["t"]["ok"]
+        self.assertTrue(found("Fünf Kunden warten 5, 7 und 11 Minuten."))
+        self.assertTrue(found("1.200 € zu 40 Tagen"))
+        self.assertTrue(found("| Kunde | 1 | 2 | 3 |\n|---|---|---|---|\n| Minuten | 5 | 7 | 11 |"))
+        self.assertFalse(found("5 Kunden, 1.200 €"), "half of one task and half of another")
+        self.assertFalse(found("In 5 Minuten 7 Aufgaben, 3 Punkte, 11 Seiten"), "the numbers are there, the task is not")
 
     def test_verdict(self):
         for oks, wanted in (([], "open"), ([False], "open"), ([False, True, False], "fail"), ([True, False, True, True], "open"), ([True, False, True, True, True], "pass"), ([True] * 4, "pass")):

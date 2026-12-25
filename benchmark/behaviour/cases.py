@@ -4,7 +4,8 @@ import json
 import os
 
 FOLDER = os.environ.get("BEHAVIOUR_CASES") or os.path.dirname(os.path.realpath(__file__)) + "/cases"
-NAMES = ("course-small", "course-large", "check-root", "check-again", "explain-number", "explain-law", "course-question", "course-silent", "course-messy")
+NAMES = ("course-small", "course-large", "check-root", "check-again", "explain-number", "explain-law", "course-question", "course-silent", "course-messy",
+         "practise-topic", "practise-days", "practise-start")
 if os.environ.get("BEHAVIOUR_CASES"):
     NAMES = tuple(sorted(n for n in os.listdir(FOLDER) if os.path.isfile("%s/%s/case.json" % (FOLDER, n))))
 FIELDS = {  # what a check of this kind needs besides id, kind and then
@@ -13,6 +14,7 @@ FIELDS = {  # what a check of this kind needs besides id, kind and then
     "code": ("answer", "must", "must_not"),
     "judged": ("answer", "question", "options", "want"),
     "numbers": ("answer", "want"),
+    "one_of": ("answer", "want"),
     "words": ("answer", "want"),
     "repeat": ("max",),
     "calculations": ("answer",),
@@ -37,14 +39,22 @@ def load(name):
             raise ValueError("%s: %s exists twice" % (name, c["id"]))
         if not 1 <= c.get("answer", 1) <= len(case["messages"]):
             raise ValueError("%s: %s asks for answer %s of %d" % (name, c["id"], c["answer"], len(case["messages"])))
+    for number in case.get("new_day", ()):
+        if number not in range(2, len(case["messages"]) + 1):
+            raise ValueError("%s: no new day before message %r" % (name, number))
     return {**case, "name": name, "folder": folder}
+
+
+def _library(case):
+    """The course library, or the course a few cases have to themselves."""
+    return "%s/%s" % (FOLDER, "_library" if case["library"] is True else case["library"]) if case.get("library") else None
 
 
 def states(case, number):
     """Folders that are copied into the working folder before this message. Several cases can share the course library."""
     folders = [case["folder"] + ("/files" if number == 1 else "/files-%d" % number)]
     if number == 1 and case.get("library"):
-        folders.insert(0, FOLDER + "/_library")
+        folders.insert(0, _library(case))
     return [f for f in folders if os.path.isdir(f)]
 
 
@@ -57,8 +67,10 @@ def digest(name, plugin=None):
     """Changes with every message, file and, if given, with the plugin. Checks do not count, saved answers can be evaluated again."""
     case = load(name)
     h = hashlib.sha256(json.dumps(case["messages"], ensure_ascii=False).encode())
+    if case.get("new_day"):
+        h.update(b"\0new day" + json.dumps(case["new_day"]).encode())
     tops = [("files", case["folder"] + "/files"), ("files-2", case["folder"] + "/files-2"), ("plugin", plugin or "")]
-    for label, top in tops + ([("library", FOLDER + "/_library")] if case.get("library") else []):
+    for label, top in tops + ([("library", _library(case))] if case.get("library") else []):
         for root, folders, files in os.walk(top):
             folders[:] = sorted(set(folders) - {"tests", "__pycache__"})
             for n in sorted(set(files) - {".DS_Store"}):

@@ -235,6 +235,10 @@ def evaluate(case, answers, files, form):
         elif kind == "numbers":
             known = score.numbers_in(text)
             why = ", ".join("no %g" % w for w in c["want"] if not any(abs(abs(w) - abs(x)) < 1e-6 for x in known))  # 4−2,50 looks like a negative number
+        elif kind == "one_of":  # the user did not say which task, but it should be one of these
+            known = score.numbers_in(text)  # one after the other, single small numbers are in every text
+            there = lambda task: any(all(abs(abs(w) - abs(x)) < 1e-6 for w, x in zip(task, known[i:])) for i in range(len(known) - len(task) + 1))
+            why = "" if any(there(task) for task in c["want"]) else "none of %d known tasks" % len(c["want"])
         elif kind == "words":
             why = ", ".join("no %s" % w for w in c["want"] if not re.search(w, text, re.I))
         elif kind == "repeat":

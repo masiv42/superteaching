@@ -1,0 +1,132 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 9 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/Contents 10 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/PageMode /UseNone /Pages 8 0 R /Type /Catalog
+>>
+endobj
+7 0 obj
+<<
+/Author (anonymous) /CreationDate (D:20000101000000+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (untitled) /Trapped /False
+>>
+endobj
+8 0 obj
+<<
+/Count 2 /Kids [ 4 0 R 5 0 R ] /Type /Pages
+>>
+endobj
+9 0 obj
+<<
+/Length 1602
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 17 Tf 20.4 TL ET
+BT 1 0 0 1 60 751.8898 Tm (Statistik 1, Klausur 2025) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 60 711.0898 Tm (90 Minuten, 90 Punkte. Hilfsmittel: Taschenrechner, Formelsammlung.) Tj T* ET
+BT 1 0 0 1 60 687.0898 Tm  T* ET
+BT 1 0 0 1 60 663.0898 Tm (Aufgabe 1: Lage und Streuung \(15 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 639.0898 Tm (Ausf\344lle pro Woche: 0, 2, 3, 3, 7.) Tj T* ET
+BT 1 0 0 1 60 615.0898 Tm (a\) Bestimmen Sie Mittelwert und Median. \(5 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 591.0898 Tm (b\) Berechnen Sie Varianz und Standardabweichung. \(10 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 567.0898 Tm  T* ET
+BT 1 0 0 1 60 543.0898 Tm (Aufgabe 2: Regression \(15 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 519.0898 Tm (x: 1, 3, 5 und y: 20, 14, 11.) Tj T* ET
+BT 1 0 0 1 60 495.0898 Tm (a\) Bestimmen Sie die Regressionsgerade. \(12 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 471.0898 Tm (b\) Welcher Wert ergibt sich f\374r x = 10? \(3 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 447.0898 Tm  T* ET
+BT 1 0 0 1 60 423.0898 Tm (Aufgabe 3: Satz von Bayes \(20 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 399.0898 Tm (Eine Klinik testet auf eine Krankheit.) Tj T* ET
+BT 1 0 0 1 60 375.0898 Tm (Der Test ist bei 80 % der Kranken und bei 10 % der Gesunden positiv. 5 % der) Tj T* ET
+BT 1 0 0 1 60 357.0898 Tm (Untersuchten sind krank.) Tj T* ET
+BT 1 0 0 1 60 333.0898 Tm (a\) Zeichnen Sie den Baum. \(8 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 309.0898 Tm (b\) Der Test schl\344gt an. Wie wahrscheinlich liegt der Fall wirklich vor? \(12 Punkte\)) Tj T* ET
+BT 1 0 0 1 528.6036 40 Tm (1) Tj T* ET
+ 
+endstream
+endobj
+10 0 obj
+<<
+/Length 1032
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 17 Tf 20.4 TL ET
+BT 1 0 0 1 60 751.8898 Tm (Klausur 2025, Seite 2) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 60 711.0898 Tm (Aufgabe 4: Konfidenzintervall und Stichprobenumfang \(40 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 687.0898 Tm (400 Fahrg\344ste warten im Mittel 7,5 Minuten, die Standardabweichung betr\344gt 3) Tj T* ET
+BT 1 0 0 1 60 669.0898 Tm (Minuten.) Tj T* ET
+BT 1 0 0 1 60 645.0898 Tm (a\) Berechnen Sie den Standardfehler. \(8 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 621.0898 Tm (b\) Bestimmen Sie das 95-%-Konfidenzintervall. \(14 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 597.0898 Tm (c\) Das Intervall soll h\366chstens 0,2 Minuten nach oben und unten reichen. Wie gro\337) Tj T* ET
+BT 1 0 0 1 60 579.0898 Tm (muss die Stichprobe sein? \(12 Punkte\)) Tj T* ET
+BT 1 0 0 1 60 555.0898 Tm (d\) Was \344ndert sich am Intervall, wenn die Stichprobe viermal so gro\337 ist? Begr\374nden) Tj T* ET
+BT 1 0 0 1 60 537.0898 Tm (Sie. \(6 Punkte\)) Tj T* ET
+BT 1 0 0 1 528.6036 40 Tm (2) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000524 00000 n 
+0000000728 00000 n 
+0000000796 00000 n 
+0000001057 00000 n 
+0000001122 00000 n 
+0000002775 00000 n 
+trailer
+<<
+/ID 
+[<1c178198fbdfa51b25995d89d4102043><1c178198fbdfa51b25995d89d4102043>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 7 0 R
+/Root 6 0 R
+/Size 11
+>>
+startxref
+3859
+%%EOF

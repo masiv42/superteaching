@@ -13,6 +13,7 @@ A check needs 4 of 5 runs. It is settled after two failures or four passes. The 
 """
 import argparse
 import concurrent.futures as cf
+import datetime
 import fcntl
 import json
 import os
@@ -97,6 +98,7 @@ def talk(case, setup, model):
     work = base + "/unterlagen"
     result = {"status": "ok", "error": "", "answers": [], "files": {}, "skills": [], "tools": [], "denied": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
     given, names, session, inputs, elsewhere, start = {}, [], None, [], {}, time.time()
+    day, before = datetime.date.today(), 0  # what earlier conversations of this case have cost
     try:
         os.mkdir(work)
         env = runner.environment(base)
@@ -109,6 +111,10 @@ def talk(case, setup, model):
                 shutil.copytree(state, work, dirs_exist_ok=True, copy_function=shutil.copy)  # with today's date, otherwise a corrected file may count as unchanged
                 given.update(_texts(state))
                 names += [os.path.relpath(os.path.join(root, n), state) for root, _, files in os.walk(state) for n in files]
+            if case.get("new_day"):  # a new conversation in the same folder, and the trainer's calendar is one day further
+                if number in case["new_day"]:
+                    session, day, before = None, day + datetime.timedelta(1), result["cost_usd"]
+                env["STUDY_TODAY"] = str(day)
             events, error = _send(message, session, options, work, env)
             end = next((e for e in reversed(events) if e.get("type") == "result"), {})
             said = []
@@ -125,7 +131,7 @@ def talk(case, setup, model):
                             elsewhere[os.path.basename(path)] = c["input"].get("content", "")
             result["denied"] += [_call(d["tool_name"], d.get("tool_input") or {}, work) for d in end.get("permission_denials") or ()]
             result["models"] = sorted(end.get("modelUsage") or result["models"])
-            result["cost_usd"] = max(result["cost_usd"], end.get("total_cost_usd") or 0)  # a resumed conversation reports its whole cost, not the last message
+            result["cost_usd"] = max(result["cost_usd"], before + (end.get("total_cost_usd") or 0))  # a resumed conversation reports its whole cost, not the last message
             if end.get("subtype") != "success" or end.get("is_error"):
                 text = str(end.get("result") or "")
                 result["status"] = "limit" if runner.LIMIT.search(text[:300]) else "failed"

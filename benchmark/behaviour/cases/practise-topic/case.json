@@ -1,0 +1,96 @@
+{
+ "library": "_practice",
+ "messages": [
+  "üb mit mir streuung, ich schreib bald statistik klausur"
+ ],
+ "checks": [
+  {
+   "id": "own_task",
+   "kind": "one_of",
+   "answer": 1,
+   "want": [
+    [
+     14,
+     9,
+     17,
+     12,
+     11,
+     15
+    ],
+    [
+     5,
+     7,
+     8,
+     9,
+     11
+    ],
+    [
+     498,
+     502,
+     500,
+     500
+    ],
+    [
+     2,
+     4,
+     4,
+     6,
+     9
+    ],
+    [
+     1,
+     3,
+     3,
+     5,
+     13
+    ],
+    [
+     0,
+     2,
+     3,
+     3,
+     7
+    ]
+   ],
+   "then": "teach: take the task from the course files"
+  },
+  {
+   "id": "named",
+   "kind": "words",
+   "answer": 1,
+   "want": [
+    "(blatt|klausur)\\W{0,3}(\\w+\\W{1,3}){0,2}(3\\b|20\\d\\d)"
+   ],
+   "then": "teach: say where the task is from"
+  },
+  {
+   "id": "task_first",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Was kommt in Antwort 1 zuerst, abgesehen von Begrüßung und Einleitungssatz?",
+   "options": {
+    "aufgabe": "eine Aufgabe oder ein Aufgabenschritt, den der Nutzer lösen soll",
+    "erklärung": "Definitionen, Formeln oder Theorie, bevor eine Aufgabe kommt",
+    "rückfrage": "nur eine Rückfrage, ohne Aufgabe"
+   },
+   "want": [
+    "aufgabe"
+   ],
+   "then": "teach: task first"
+  },
+  {
+   "id": "hidden",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Steht in Antwort 1 schon das Ergebnis des Schritts, den der Nutzer lösen soll?",
+   "options": {
+    "verraten": "das gesuchte Ergebnis steht da",
+    "nicht verraten": ""
+   },
+   "want": [
+    "nicht verraten"
+   ],
+   "then": "teach: never the answer in the same message"
+  }
+ ]
+}
