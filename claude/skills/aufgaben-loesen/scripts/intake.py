@@ -100,11 +100,39 @@ def table(rows):
     return "\n".join([lines[0], "|" + "---|" * width] + lines[1:])
 
 
+def formula(e):
+    """Fractions, powers and roots of Word and PowerPoint in one line. Reading only the letters would turn (a + b) / 2 into a + b2."""
+    kind = tag(e)
+    part = lambda name: "".join(word_text(x) for x in e if tag(x) == name).strip()
+    sign = lambda name, usual: next((attribute(y, "val") for x in e if tag(x) == kind + "Pr" for y in x if tag(y) == name), usual)
+    group = lambda text: text if re.fullmatch(r"\w*", text) else "(%s)" % text
+    low, high = ("_" + group(part("sub")) if part("sub") else ""), ("^" + group(part("sup")) if part("sup") else "")
+    if kind == "f":
+        return "%s/%s" % tuple(x if re.fullmatch(r"\w*(_\w+)?", x) else "(%s)" % x for x in (part("num"), part("den")))
+    if kind == "rad":
+        return "%s√%s" % (part("deg"), group(part("e")))
+    if kind == "d":
+        return (sign("begChr", "(") or "") + (sign("sepChr", "|") or "").join(word_text(x) for x in e if tag(x) == "e") + (sign("endChr", ")") or "")
+    if kind == "nary":
+        return "%s%s%s %s" % (sign("chr", "∫"), low, high, part("e"))
+    if kind == "func":
+        return part("fName") + (part("e") if part("e").startswith("(") else "(%s)" % part("e"))
+    if kind in ("bar", "acc"):
+        return part("e") + (sign("chr", "\u0302") if kind == "acc" else "\u0304")
+    if kind in ("limLow", "limUpp"):
+        return part("e") + ("_" if kind == "limLow" else "^") + group(part("lim"))
+    if kind == "m":
+        return "[%s]" % "; ".join(", ".join(word_text(x) for x in row if tag(x) == "e") for row in e if tag(row) == "mr")
+    return part("e") + low + high  # sSub, sSup, sSubSup
+
+
 def word_text(e):
     out = ""
     for x in e:
         t = tag(x)
-        if t == "t":
+        if t in ("f", "rad", "d", "nary", "func", "bar", "acc", "limLow", "limUpp", "m", "sSub", "sSup", "sSubSup") and x.tag.split("}")[0].endswith("/math"):
+            out += formula(x)
+        elif t == "t":
             out += x.text or ""
         elif t == "tab":
             out += "\t"
@@ -159,7 +187,7 @@ def read_word(path, job):
 
 def read_slides(path, job):
     p, pages = Package(path), []
-    paragraphs = lambda e: "\n".join(t for t in ("".join(r.text or "" for r in x.iter() if tag(r) == "t") for x in e.iter() if tag(x) == "p") if t.strip())
+    paragraphs = lambda e: "\n".join(t for t in (word_text(x) for x in e.iter() if tag(x) == "p") if t.strip())
     order = sorted((n for n in p.names if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)), key=natural)
     deck = p.xml("ppt/presentation.xml")
     if deck is not None:  # the order on screen, file numbers can differ
@@ -173,7 +201,7 @@ def read_slides(path, job):
             if tag(x) == "tbl":
                 text.append(table([[paragraphs(c) for c in row if tag(c) == "tc"] for row in x if tag(row) == "tr"]))
         inside = {id(y) for x in root.iter() if tag(x) == "tbl" for y in x.iter()}
-        text.insert(0, "\n".join(t for t in ("".join(r.text or "" for r in x.iter() if tag(r) == "t") for x in root.iter() if tag(x) == "p" and id(x) not in inside) if t.strip()))
+        text.insert(0, "\n".join(t for t in (word_text(x) for x in root.iter() if tag(x) == "p" and id(x) not in inside) if t.strip()))
         for kind, target in p.links(name).values():
             if kind == "notesSlide" and target in p.names:
                 notes = paragraphs(p.xml(target))

@@ -4,8 +4,8 @@
   python3 course.py WORD [WORD ...] [--folder FOLDER]
 
 Searches PDF, Word, PowerPoint and text files in the working folder and below, never above it. Part of a word is enough.
-Capitals, umlauts, plural endings and hyphenation do not matter. Prints the best pages with their text and names the files
-that could not be searched, because a search that skips them silently claims too much. Writes nothing, sends nothing.
+Capitals, umlauts, plural endings and hyphenation do not matter. Names first what could not be searched, because a search
+that skips files silently claims too much, then prints the best pages with their text. Writes nothing, sends nothing.
 """
 import argparse
 import collections
@@ -18,13 +18,14 @@ import shutil
 import subprocess
 import sys
 import unicodedata
-import zipfile
 
 sys.dont_write_bytecode = True
 import intake
 
 PAPERS, NOTES = (".pdf", ".docx", ".docm", ".pptx", ".pptm", ".doc", ".odt", ".rtf"), (".md", ".txt", ".tex")
-NOT_NOTES = re.compile(r"(?i)(readme|license|changelog|contributing|claude|agents)\b")
+OTHERS = intake.IMAGES + (".ppt", ".pps", ".key", ".odp", ".pages", ".xls", ".xlsx", ".xlsm", ".ods", ".numbers", ".csv", ".html", ".htm", ".ipynb", ".epub", ".zip")
+NOT_NOTES = re.compile(r"(?i)(readme|license|changelog|contributing|claude|agents)(\.[\w-]+)+|solution\.md")
+PROJECT = (".git", "package.json", "pyproject.toml", "setup.py", "Cargo.toml", "go.mod", "pom.xml", "build.gradle", "CMakeLists.txt", "Makefile")
 SKIPPED = ("node_modules", "Library", "venv", "site-packages", "__pycache__")
 MAX_FILES, SHOWN, LISTED, LETTERS, PART = 1500, 6, 30, 1500, 3000
 EXPLAINED = r"\w*\W{0,3}(?:=|:|\b(?:ist|sind|heisst|heissen|bedeutet|bezeichnet|beschreibt|besteht|is|are|means)\b)"  # "X ist ...", "X = ..."
@@ -40,20 +41,19 @@ Word = collections.namedtuple("Word", "there explained")
 
 def plain(text):
     """The same word looks the same: no umlauts, ligatures, capitals or hyphens at the end of a line, however they are stored."""
-    text = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFKD", text))
+    text = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFKD", text.replace("\u00a8", "")))  # LaTeX sets the two dots as a character of their own
     return re.sub(r"(?<=[^\W\d_])[-\u00ad\u2010]\s*\n\s*(?=[a-z])", "", text).replace("\u00ad", "").casefold()
 
 
 def word(text):
-    """Part of a word is enough, compounds are common. Up to three letters must stand alone, otherwise they are everywhere."""
+    """Part of a word is enough, compounds are common. Up to three letters need a boundary, otherwise they are everywhere: "ER-Modell" is not in "unser Modell"."""
     parts = re.findall(r"[^\W_]+", plain(text))
     if not parts:
         return None
-    if len(parts) == 1 and len(parts[0]) < 4:
-        there = r"\b%s\b" % parts[0]
-    else:
+    first, last = (r"\b" if len(part) < 4 else "" for part in (parts[0], parts[-1]))
+    if len(parts) > 1 or not last:
         parts[-1] = re.sub(r"(?<=.{5})(?:en|er|es|em|e|n|s)$", "", parts[-1])
-        there = r"[\W_]{0,3}".join(parts)
+    there = first + r"[\W_]{0,3}".join(parts) + last
     return Word(re.compile(there), re.compile(there + EXPLAINED))
 
 
@@ -97,27 +97,48 @@ def read(path):
             return intake.read_slides(path, Job(path))
         reader = intake.read_word if kind in (".docx", ".docm") else intake.read_plain if kind in NOTES else intake.read_other
         return sections(reader(path, Job(path))[0][1])
-    except (intake.Unreadable, OSError, KeyError, ValueError, RuntimeError, NotImplementedError, zipfile.BadZipFile, subprocess.SubprocessError) as e:
-        return str(e) or type(e).__name__
+    except Exception as e:  # whatever is wrong with one file, the others are still searched
+        return str(e)[:80] or type(e).__name__
 
 
 def documents(top):
-    """Everything that can be course material. Notes in a code project are about the project, unless real documents lie beside them."""
-    papers, notes = [], []
-    for folder, folders, names in os.walk(top):
+    """Papers, notes and what is left out. Neither the output of intake.py nor the test material of a plugin is a course."""
+    papers, notes, left = [], [], []
+    for folder, folders, names in os.walk(top, onerror=lambda e: left.append((e.filename, "no permission"))):
+        if {"inventory.json", "text.md"} <= set(names) or os.path.exists(folder + "/.claude-plugin"):
+            folders[:] = []
+            continue
+        left += [(os.path.join(folder, f), "link") for f in folders if os.path.islink(os.path.join(folder, f))]
         folders[:] = sorted((f for f in folders if not f.startswith(".") and f not in SKIPPED), key=intake.natural)
         for name in sorted(names, key=intake.natural):
             path, kind = os.path.join(folder, name), os.path.splitext(name)[1].lower()
-            if name.startswith((".", "~$")) or os.path.islink(path):
+            if name.startswith((".", "~$")) or NOT_NOTES.fullmatch(name):
                 continue
-            if kind in PAPERS:
-                papers.append(path)
-            elif kind in NOTES and not NOT_NOTES.match(name):
-                notes.append(path)
-    project, above = False, top
-    while not papers and not project and above != os.path.dirname(above):
-        project, above = os.path.exists(above + "/.git"), os.path.dirname(above)
-    return papers + ([] if project else notes)
+            if os.path.islink(path):
+                left += [(path, "link")] if kind in PAPERS + NOTES else []
+            elif kind in OTHERS:
+                left.append((path, ""))
+            elif kind in PAPERS + NOTES:
+                (papers if kind in PAPERS else notes).append(path)
+    return papers, notes, left
+
+
+def in_project(folder, home):
+    while folder not in (home, os.path.dirname(folder)):
+        if any(os.path.exists(os.path.join(folder, name)) for name in PROJECT):
+            return True
+        folder = os.path.dirname(folder)
+    return False
+
+
+def without_text(parts):
+    """Places nobody can search: pictures, and scans on which every page only has the stamp of the scanner app. Word and text files have no pages and count as a whole."""
+    letters = lambda text: len(re.sub(r"\s", "", text))
+    if not parts or not re.match("(page|slide) ", parts[0][0]):
+        return [] if any(letters(text) for _, text in parts) else parts
+    same = collections.Counter(re.sub(r"[\W\d_]+", "", text) for _, text in parts)
+    stamps = {text for text, n in same.items() if n >= 3 and n * 2 > len(parts)}
+    return [place for place, text in parts if letters(text) < 15 or re.sub(r"[\W\d_]+", "", text) in stamps]
 
 
 def rank(pages, words):
@@ -144,23 +165,28 @@ def rank(pages, words):
     return [page for _, page in sorted(found, key=lambda x: -x[0])]
 
 
-def best_line(lines, words):
-    """Number of the line that says most about the words."""
-    value = [sum(2 * bool(w.there.search(line)) + bool(w.explained.search(line)) for w in words) for line in map(plain, lines)]
-    return value.index(max(value))
+def best(lines, words):
+    """The line that says most about the words, and where in it."""
+    says = lambda text: sum(2 * bool(w.there.search(text)) + bool(w.explained.search(text)) for w in words)
+    value = [says(plain(line)) for line in lines]
+    if not any(value):  # the word is divided at the end of a line
+        value = [says(plain(a + "\n" + b)) for a, b in zip(lines, lines[1:] + [""])]
+    number = value.index(max(value))
+    return number, min((m.start() for m in (w.there.search(plain(lines[number])) for w in words) if m), default=0)
 
 
-def excerpt(text, words):
-    """The page, or the part of a long one that says most."""
-    lines = squeezed(text)
-    if sum(map(len, lines)) <= LETTERS:
-        return "\n".join(lines)
-    start = max(best_line(lines, words) - 4, 0)
-    return ("… " if start else "") + "\n".join(lines[start:])[:LETTERS] + " …"
+def window(text, at, length):
+    start = max(min(at - length // 4, len(text) - length), 0)
+    space = re.compile(r"\s").search(text, start, at) if start else None
+    start = space.end() if space else start
+    return ("… " if start else "") + text[start:start + length] + (" …" if start + length < len(text) else "")
 
 
-def squeezed(text):
-    return [re.sub(r"\s{4,}", "   ", line.strip()) for line in text.splitlines() if line.strip()]
+def excerpt(text, words, whole=True):
+    """The page, or the part of a long one that says most. Otherwise only that line."""
+    lines = [re.sub(r"\s{4,}", "   ", line.strip()) for line in text.splitlines() if line.strip()]
+    number, at = best(lines, words)
+    return window("\n".join(lines), sum(len(line) + 1 for line in lines[:number]) + at, LETTERS) if whole else window(lines[number], at, 140)
 
 
 def where(page):
@@ -174,66 +200,88 @@ def listed(items, most=15):
 def main():
     parser = argparse.ArgumentParser(description="Find the pages of the course files that fit a question.")
     parser.add_argument("words", nargs="+", help="words of the question, synonyms, the name in another language")
-    parser.add_argument("--folder", default=".", help="search only this folder below the working folder")
-    a = parser.parse_args()
+    parser.add_argument("--folder", help="search only this folder below the working folder")
+    a = parser.parse_intermixed_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    here, top, home = (os.path.realpath(p) for p in (".", a.folder, os.path.expanduser("~")))
-    if not (top + os.sep).startswith(here.rstrip(os.sep) + os.sep) or not os.path.isdir(top):
-        sys.exit("--folder must be a folder below the working folder")
+    here, top, home = (os.path.realpath(p) for p in (".", a.folder or ".", os.path.expanduser("~")))
+    below = os.path.relpath(top, here).split(os.sep)
+    if not os.path.isdir(top) or below[0] == ".." or any(part.startswith(".") for part in below if part != "."):
+        sys.exit("--folder must be a folder below the working folder, and not a hidden one")
     if (home + os.sep).startswith(top.rstrip(os.sep) + os.sep):
         sys.exit("This is the home folder, too much to search. Look for the folder of the course in it and name that one: --folder FOLDER")
     words = [w for w in map(word, a.words) if w]
     if not words:
         sys.exit("No word to search for")
 
-    name = lambda path: unicodedata.normalize("NFC", os.path.relpath(path, here)) if sys.platform == "darwin" else os.path.relpath(path, here)
-    paths = documents(top)
+    papers, notes, left = documents(top)
+    if notes and not papers and not a.folder and in_project(here, home):
+        print("No course files in this folder. %d text file%s of a code project left out. If these are notes from a course: --folder FOLDER" % (len(notes), "s"[:len(notes) > 1]))
+        return
+    paths = papers + notes
     if len(paths) > MAX_FILES:
         folders = collections.Counter(os.path.relpath(p, top).split(os.sep)[0] for p in paths)
         sys.exit("%d files are too many at once. Choose a folder with --folder: %s" % (len(paths), listed(["%s (%d)" % f for f in folders.most_common()], 40)))
-    if not paths:
-        print("No course files in this folder.")
-        return
+    shown = lambda path: re.sub(r"[\x00-\x1f\x7f]", " ", os.path.relpath(path, here))
+    name = lambda path: unicodedata.normalize("NFC", shown(path)) if sys.platform == "darwin" else shown(path)
+    fits = lambda text: any(w.there.search(plain(text)) for w in words)
     missing = [p for p in paths if p.lower().endswith(".pdf")] if not (shutil.which("pdftotext") or sys.platform == "darwin" and shutil.which("osascript")) else []
     paths = [p for p in paths if p not in set(missing)]
     with cf.ThreadPoolExecutor(6) as pool:
         texts = dict(zip(paths, pool.map(read, paths)))
 
-    pages, silent, broken = [], [], []
+    pages, silent, partly, broken = [], [], {}, []
     for path, parts in texts.items():
         if isinstance(parts, str):
             broken.append("%s (%s)" % (name(path), parts))
             continue
         pages += [Page(name(path), place, unicodedata.normalize("NFC", text).strip(), plain(text)) for place, text in parts if text.strip()]
-        if sum(1 for _, text in parts if len(re.sub(r"\s", "", text)) < 15) * 2 >= max(len(parts), 1):
+        empty = without_text(parts)
+        if empty and len(empty) < len(parts):
+            some = ", ".join(place.split(" ")[1] for place in empty[:8]) + (" and %d more" % (len(empty) - 8) if len(empty) > 8 else "")
+            partly[name(path)] = "%s (%s%s %s)" % (name(path), empty[0].split(" ")[0], "s"[:len(empty) > 1], some)
+        elif empty or not parts:
             silent.append(name(path))
-    found, seen = [], set()
+    found, seen = [], {}
     for page in rank(pages, words):
-        letters = re.sub(r"[\W\d_]+", "", page.plain)
-        if letters not in seen or len(letters) < 30:  # else the same page in a copy of the file
-            found.append(page)
-        seen.add(letters)
+        text = "".join(page.plain.split())  # with numbers and signs, they are often the only difference between two versions
+        if text in seen and len(text) > 30:
+            seen[text].append(where(page))
+        else:
+            seen[text] = []
+            found.append((page, seen[text]))
 
     if found:
-        print("%d pages fit, %d files searched. The best ones:" % (len(found), len(paths)))
-    else:
-        print("Nothing found in %d files. Try synonyms or parts of the words." % len(paths))
-    for page in found[:SHOWN]:
-        print("\n=== %s\n%s" % (where(page), excerpt(page.text, words)))
+        print("%d page%s fit, %d file%s searched." % (len(found), "s"[:len(found) > 1], len(paths), "s"[:len(paths) > 1]))
+    elif paths:
+        print("Nothing found in %d file%s. Try synonyms or parts of the words." % (len(paths), "s"[:len(paths) > 1]))
+    elif not missing:
+        print("No course files in this folder.")
+    if missing:
+        print("poppler is not installed, so these PDFs were not searched: %s. Open those that may fit with Read." % listed(sorted(map(name, missing), key=lambda n: not fits(n)), 40))
+    if silent or partly:
+        near, hit = {os.path.dirname(page.file) for page, _ in found[:SHOWN]}, {page.file for page, _ in found[:SHOWN]}
+        silent.sort(key=lambda n: (not fits(n), os.path.dirname(n) not in near))
+        some = sorted((n for n in partly if n in hit or fits(n) or len(partly) < 4), key=lambda n: not fits(n))[:3]
+        rest = len(partly) - len(some)
+        pages_of = "single pages of " + " and of ".join([partly[n] for n in some] + ["%d other file%s" % (rest, "s"[:rest > 1])] * bool(rest))
+        print("No or hardly any text inside, so not searched completely: %s. Look at those that may fit: PDF with Read, Word and PowerPoint with intake.py."
+              % "; ".join([listed(silent, 5)] * bool(silent) + [pages_of] * bool(partly)))
+    if broken:
+        print("Not readable: " + listed(sorted(broken, key=lambda n: not fits(n)), 8))
+    if left:
+        files = [name(path) for path, why in left if not why]
+        some = files if len(files) < 6 else [n for n in files if fits(n)][:5]
+        kinds = collections.Counter(os.path.splitext(n)[1][1:].lower() for n in files if n not in set(some))
+        rest = ["%d other files (%s)" % (sum(kinds.values()), ", ".join("%d %s" % (n, kind) for kind, n in kinds.most_common(5)))] * bool(kinds)
+        print("Not searched: " + "; ".join(["%s (%s)" % (name(path), why) for path, why in left if why][:8] + some + rest))
+    for page, copies in found[:SHOWN]:
+        print("\n=== %s%s\n%s" % (where(page), " (the same in %s)" % listed(copies, 3) if copies else "", excerpt(page.text, words)))
     if found[SHOWN:]:
         print("\nMore pages, one line of each:")
-        for page in found[SHOWN:SHOWN + LISTED]:
-            lines = squeezed(page.text)
-            print("%s: %s" % (where(page), lines[best_line(lines, words)][:140]))
+        for page, _ in found[SHOWN:SHOWN + LISTED]:
+            print("%s: %s" % (where(page), excerpt(page.text, words, whole=False)))
     if found[SHOWN + LISTED:]:
         print("and %d more. Rarer words narrow it down." % len(found[SHOWN + LISTED:]))
-    if silent:
-        silent.sort(key=lambda n: not any(w.there.search(plain(n)) for w in words))
-        print("\nNo or hardly any text inside, so not searched completely (scans or pictures, open those that may fit with Read): " + listed(silent))
-    if broken:
-        print("\nNot readable: " + listed(broken))
-    if missing:
-        print("\npoppler is not installed, so these PDFs were not searched: %s. Open those that may fit with Read." % listed([name(p) for p in missing], 40))
 
 
 if __name__ == "__main__":

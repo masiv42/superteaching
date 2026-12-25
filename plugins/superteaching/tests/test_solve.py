@@ -129,6 +129,22 @@ class Intake(Base):
         self.assertRegex(text, "slide 2.*hidden")
         self.assertIn("slide 2", out)  # the picture is listed with its slide
 
+    def test_formulas_keep_their_structure(self):
+        """Without fractions and brackets (AW + RW) / 2 becomes AW + RW2, a different rule."""
+        t = lambda text: "<m:r><m:t>%s</m:t></m:r>" % text
+        part = lambda name, inside: "<m:%s>%s</m:%s>" % (name, inside, name)
+        brackets = lambda inside: part("d", part("dPr", "") + part("e", inside))
+        power = lambda base, top: part("sSup", part("e", base) + part("sup", top))
+        interest = t("Z=") + part("f", part("fPr", "") + part("num", t("AW+RW")) + part("den", t("2"))) + t("·i")
+        value = t("K=") + part("nary", '<m:naryPr><m:chr m:val="∑"/></m:naryPr>' + part("sub", t("t=1")) + part("sup", t("n")) + part("e", part("f", part("num", part("sSub", part("e", t("C")) + part("sub", t("t")))) + part("den", power(brackets(t("1+i")), t("t"))))))
+        root = part("rad", part("deg", "") + part("e", t("x+1"))) + part("func", part("fName", t("ln")) + part("e", brackets(t("y")))) + part("bar", part("e", t("z")))
+        pack(self.t + "/a.docx", {"word/document.xml": '<w:document %s><w:body>%s</w:body></w:document>' % (W, "".join("<w:p><m:oMath>%s</m:oMath></w:p>" % f for f in (interest, value, root)))})
+        slide = '<p:sld %s xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Zinsen: </a:t></a:r><m:oMathPara><m:oMath>%s</m:oMath></m:oMathPara></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>' % (P, interest)
+        pack(self.t + "/b.pptx", {"ppt/slides/slide1.xml": slide})
+        text = self.intake(self.t + "/a.docx", self.t + "/b.pptx")[1]
+        for wanted in ("Z=(AW+RW)/2·i", "K=∑_(t=1)^n C_t/((1+i)^t)", "√(x+1)ln(y)z\u0304", "Zinsen: Z=(AW+RW)/2·i"):
+            self.assertIn(wanted, text)
+
     def test_excel(self):
         rows = '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row><row r="2" hidden="1"><c r="A2" t="inlineStr"><is><t>12,50</t></is></c><c r="B2"><f>A2*2</f><v>25</v></c></row><row r="3"><c r="B3" t="e"><v>#DIV/0!</v></c></row>'
         pack(self.t + "/a.xlsx", {"xl/workbook.xml": '<workbook %s><sheets><sheet name="Daten" sheetId="1" r:id="rId1"/><sheet name="Geheim" sheetId="2" state="hidden" r:id="rId2"/></sheets></workbook>' % S,

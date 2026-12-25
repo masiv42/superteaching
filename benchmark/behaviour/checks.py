@@ -37,11 +37,25 @@ def overlap(first, second):
     return sum(x in known for x in new) / len(new) if new else 0.0
 
 
-def names_source(text, stem, page=None):
-    """File name and page or slide, in either order and close together. Without a page any number counts."""
+PLACE = r"\b(?:S\.|Seiten?|Folien?|pp?\.|pages?|slides?)\s*(\d+(?:\s*(?:,|und|and|bis|to|&|[-–])\s*\d+)*)\b"
+
+
+def _numbers(places):
+    """3, 4 und 7 or 3–5: every page that is meant."""
+    found = set()
+    for first, last in re.findall(r"(\d+)(?:\s*(?:bis|to|[-–])\s*(\d+))?", places):
+        found.update(range(int(first), min(int(last or first), int(first) + 50) + 1))
+    return found
+
+
+def names_source(text, stem, page=None, folder=None):
+    """File name and page or slide, in either order and close together. Without a page any number counts. With a folder it has to stand beside the file."""
     text, stem = (re.sub(r"[*_`]", "", t) for t in (text, stem))
-    file, place = r"%s(?:e?s)?\b" % re.escape(stem), r"\b(?:S\.|Seite|Folie|p\.|page|slide)\s*%s\b" % (page or r"\d+")  # Vorlesungsskript, eures Skripts
-    return bool(re.search("%s.{0,200}?%s|%s.{0,200}?%s" % (file, place, place, file), text, re.I | re.S))
+    files = [m.span() for m in re.finditer(r"%s(?:e?s)?\b" % re.escape(stem), text, re.I)]  # Vorlesungsskript, eures Skripts
+    if folder:
+        files = [(a, b) for a, b in files if re.search(r"\b%s\b" % re.escape(folder), text[max(a - 40, 0):b + 40])]
+    places = [m.span() for m in re.finditer(PLACE, text, re.I) if page is None or page in _numbers(m[1])]
+    return any(0 <= c - b <= 200 or 0 <= a - d <= 200 for a, b in files for c, d in places)
 
 
 READABLE = [(re.compile(a), b) for a, b in (  # Markdown, LaTeX and words for operators
@@ -225,10 +239,12 @@ def evaluate(case, answers, files, form):
             why = "" if share == 1 else info
         elif kind == "source":
             text = _text(answers, {n: t for n, t in files.items() if not n.endswith(".txt")}, c["answer"])  # a dump of the notes names every page
-            why = "" if names_source(text, c["file"], c["page"]) else "%s and page %d are not named together" % (c["file"], c["page"])
+            why = "" if names_source(text, c["file"], c["page"], c.get("folder")) else "%s and page %d are not named together" % (c["file"], c["page"])
         elif kind == "no_source":
             stems = sorted({os.path.splitext(os.path.basename(n))[0] for n in cases.files(case)})
-            why = ", ".join("names a page of %s" % s for s in stems if names_source(text, s))
+            sentences = re.split(r"[.!?]\s|\n", text)  # "steht nicht in folien-05.pdf" names a file without using it
+            named = lambda s: any(re.search(re.escape(s) + r"\.(?:pdf|docx|pptx|md)", x) and not re.search(r"\b(?:nichts?|kein\w*|nothing|not?)\b", x, re.I) for x in sentences)
+            why = ", ".join("names %s" % s for s in stems if names_source(text, s) or named(s))
         elif kind == "code":
             blocks = re.findall(r"```[^\n]*\n(.*?)```", text, re.S) + [t for n, t in files.items() if n.endswith((".java", ".py", ".sql"))]
             blocks = [score.without_literals(b) for b in blocks]

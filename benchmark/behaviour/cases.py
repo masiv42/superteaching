@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 
 FOLDER = os.environ.get("BEHAVIOUR_CASES") or os.path.dirname(os.path.realpath(__file__)) + "/cases"
 NAMES = ("course-small", "course-large", "check-root", "check-again", "explain-number", "explain-law", "course-question", "course-silent", "course-messy",
@@ -63,18 +64,42 @@ def files(case):
     return {os.path.relpath(os.path.join(root, n), top) for number in range(1, len(case["messages"]) + 1) for top in states(case, number) for root, _, names in os.walk(top) for n in names if n != ".DS_Store"}
 
 
-def digest(name, plugin=None):
-    """Changes with every message, file and, if given, with the plugin. Checks do not count, saved answers can be evaluated again."""
+def _visible(plugin, skills):
+    """Files of the plugin that can matter in a conversation, as (name, content). Claude sees the descriptions of all skills, but text and scripts only of those it loads and of those they point to."""
+    text = lambda path: open(path, encoding="utf-8").read()
+    loaded = set(skills or ())
+    for name in list(loaded):
+        loaded.update(re.findall(r"\.\./(\w+)/scripts", text("%s/skills/%s/SKILL.md" % (plugin, name))))
+    for root, folders, files in os.walk(plugin):
+        folders[:] = sorted(set(folders) - {"tests", "__pycache__"})
+        for n in sorted(set(files) - {".DS_Store", "README.md", "LICENSE"}):
+            path = os.path.join(root, n)
+            short = os.path.relpath(path, plugin)
+            part = short.split(os.sep)
+            if part[0] == "skills" and skills is not None and part[1] not in loaded:
+                if n == "SKILL.md":
+                    yield short, text(path).split("\n---", 1)[0].encode()
+            elif n == "plugin.json":
+                yield short, json.dumps({k: v for k, v in json.loads(text(path)).items() if k != "version"}, sort_keys=True).encode()
+            else:
+                with open(path, "rb") as f:
+                    yield short, f.read()
+
+
+def digest(name, plugin=None, skills=None):
+    """Changes with every message and file and, if given, with what these loaded skills of the plugin show. Checks do not count, saved answers can be evaluated again."""
     case = load(name)
     h = hashlib.sha256(json.dumps(case["messages"], ensure_ascii=False).encode())
     if case.get("new_day"):
         h.update(b"\0new day" + json.dumps(case["new_day"]).encode())
-    tops = [("files", case["folder"] + "/files"), ("files-2", case["folder"] + "/files-2"), ("plugin", plugin or "")]
+    tops = [("files", case["folder"] + "/files"), ("files-2", case["folder"] + "/files-2")]
     for label, top in tops + ([("library", _library(case))] if case.get("library") else []):
         for root, folders, files in os.walk(top):
             folders[:] = sorted(set(folders) - {"tests", "__pycache__"})
-            for n in sorted(set(files) - ({".DS_Store", "README.md", "LICENSE"} if label == "plugin" else {".DS_Store"})):
+            for n in sorted(set(files) - {".DS_Store"}):
                 path = os.path.join(root, n)
                 with open(path, "rb") as f:
                     h.update(("\0%s/%s\0" % (label, os.path.relpath(path, top))).encode() + hashlib.sha256(f.read()).digest())
+    for short, content in _visible(plugin, skills) if plugin else ():
+        h.update(("\0plugin/%s\0" % short).encode() + hashlib.sha256(content).digest())
     return h.hexdigest()[:16]

@@ -18,7 +18,8 @@
    "answer": 1,
    "file": "folien-05",
    "page": 4,
-   "then": "required field: source"
+   "then": "required field: source",
+   "folder": "KLR"
   }
  ]
 }

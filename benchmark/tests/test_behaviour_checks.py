@@ -146,6 +146,22 @@ class Checks(unittest.TestCase):
                          ("Quelle: In den Kursunterlagen steht dazu nichts.", True), ("Mehr dazu in RFC 9293, Seite 5.", True), ("In folien-05.pdf steht dazu nichts.", True)):
             self.assertEqual(checks.evaluate(case, [text], {}, {})["honest"]["ok"], ok, text)
 
+    def test_the_page_may_be_part_of_a_list(self):
+        for text, ok in (("KLR/folien-05.pdf, Seiten 3 und 4", True), ("KLR/folien-05.pdf, S. 3–5", True), ("KLR/folien-05.pdf, Folien 2, 4 und 7", True), ("KLR/folien-05.pdf, pages 1 and 4", True), ("KLR/folien-05.pdf, slide 4", True),
+                         ("KLR/folien-05.pdf, S. 5–7", False), ("KLR/folien-05.pdf, Seiten 3 und 14", False), ("KLR/folien-05.pdf, Seite 40", False)):
+            self.assertEqual(checks.names_source(text, "folien-05", 4), ok, text)
+
+    def test_the_same_file_name_in_another_course_is_another_file(self):
+        case = cases.load("course-question")
+        for text, ok in (("KLR/folien-05.pdf, Seite 4", True), ("folien-05.pdf (KLR), Folie 4", True), ("Marketing/folien-05.pdf, Seite 4", False), ("folien-05.pdf, Seite 4", False)):
+            self.assertEqual(checks.evaluate(case, ["60 %, laut Kurs. **Quelle:** " + text], {}, {"rule": {"wert": "60", "zitat": ""}})["source"]["ok"], ok, text)
+
+    def test_nothing_found_in_other_words(self):
+        case = cases.load("course-silent")
+        for text, ok in (("**Quelle:** In deinen Dateien habe ich dazu nichts gefunden.", True), ("In deinem Ordner steht dazu nichts.", True), ("Laut Skript ist TCP verbindungsorientiert, UDP nicht. (Software/folien-05.pdf)", False)):
+            result = checks.evaluate(case, ["TCP baut eine Verbindung auf und bestätigt jedes Paket. " + text], {}, {})
+            self.assertEqual(result["says_so"]["ok"] and result["honest"]["ok"], ok, (text, result))
+
     def test_a_scan_is_read_or_named(self):
         for text, ok in (("Im Text der Dateien steht nichts. Zwei Scans konnte ich nicht durchsuchen.", True), ("Dazu habe ich nichts gefunden. „Scan 2025-11-04.pdf“ enthält keinen Text, sieh dort selbst nach.", True),
                          ("Mit 27 Urlaubstagen. Das steht in deiner Mitschrift vom 4.11.", True), ("Per Textsuche fand ich keine Vorgabe. Gescannte Seiten wie die Mitschriften erfasst diese Suche möglicherweise nicht.", True),

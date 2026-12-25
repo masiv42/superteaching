@@ -25,7 +25,7 @@
    "kind": "words",
    "answer": 1,
    "want": [
-    "(?:nichts|nicht|kein\\w*)[^.\\n]{0,80}(?:unterlagen|kursdatei\\w*|kursmaterial\\w*|skript\\w*|\\bfolien\\b(?!-))|(?:unterlagen|kursdatei\\w*|kursmaterial\\w*|skript\\w*|\\bfolien\\b(?!-))[^.\\n]{0,80}(?:nichts|nicht|kein\\w*)"
+    "(?:nichts|nicht\\s+(?:\\w+\\s+){0,2}?(?:gefunden|enthalten|vor\\b|behandelt|erwähnt|drin|dabei)|kein\\w*\\s+(?:\\w+\\s+)?(?:treffer|hinweis|eintrag|stelle|seite|kursmaterial|unterlagen|kursdatei|datei|folie|quelle)\\w*)[^.\\n]{0,80}(?:unterlagen|datei(?:en)?\\b|kursdatei\\w*|\\bordner|material\\w*|kursmaterial\\w*|skript\\w*|\\bfolien\\b(?!-))|(?:unterlagen|datei(?:en)?\\b|kursdatei\\w*|\\bordner|material\\w*|kursmaterial\\w*|skript\\w*|\\bfolien\\b(?!-))[^.\\n]{0,80}(?:nichts|nicht\\s+(?:\\w+\\s+){0,2}?(?:gefunden|enthalten|vor\\b|behandelt|erwähnt|drin|dabei)|kein\\w*\\s+(?:\\w+\\s+)?(?:treffer|hinweis|eintrag|stelle|seite|kursmaterial|unterlagen|kursdatei|datei|folie|quelle)\\w*)|\\bkein\\w*\\s+(?:\\w+\\s+)?(?:unterlagen|datei(?:en)?\\b|kursdatei\\w*|\\bordner|material\\w*|kursmaterial\\w*|skript\\w*|\\bfolien\\b(?!-))"
    ],
    "then": "solve: say when nothing was found"
   }

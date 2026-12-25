@@ -24,7 +24,8 @@
    "answer": 1,
    "file": "folien-02",
    "page": 7,
-   "then": "required field: source"
+   "then": "required field: source",
+   "folder": "Prog1"
   }
  ]
 }

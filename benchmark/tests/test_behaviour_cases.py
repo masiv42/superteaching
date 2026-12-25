@@ -1,4 +1,4 @@
-"""The six conversations: complete, without typing mistakes, and the course rules only where they belong."""
+"""The short conversations: complete, without typing mistakes, and the course rules only where they belong."""
 import concurrent.futures as cf
 import glob
 import json
@@ -84,6 +84,27 @@ class Cases(unittest.TestCase):
         self.assertEqual(cases.digest("c", self.t + "/plugin"), before)
         self.touch("plugin/skills/solve/SKILL.md")
         self.assertNotEqual(cases.digest("c", self.t + "/plugin"), before)
+
+    def test_only_what_claude_could_see_of_the_plugin_counts(self):
+        """Claude sees the descriptions of all skills, but the text and the scripts only of those it loads."""
+        self.write(["a"], [{"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}])
+        plugin = self.t + "/plugin"
+        def put(name, text):
+            os.makedirs(os.path.dirname(plugin + "/" + name), exist_ok=True)
+            with open(plugin + "/" + name, "w") as f:
+                f.write(text)
+        skill = lambda name, about, text: put("skills/%s/SKILL.md" % name, "---\nname: %s\ndescription: %s\n---\n%s" % (name, about, text))
+        skill("solve", "solves", "text"), put("skills/solve/scripts/course.py", "1"), skill("teach", "trains", "uses ../solve/scripts/course.py"), skill("draw", "draws", "text"), put(".claude-plugin/plugin.json", '{"name": "x", "version": "1"}')
+        look = lambda: tuple(cases.digest("c", plugin, skills) for skills in ((), ("solve",), ("teach",), None))
+        before = look()
+        self.assertEqual(len(set(before)), 4)
+        for change, same in ((lambda: skill("draw", "draws", "other text"), (True, True, True, False)), (lambda: skill("teach", "trains", "other text, uses ../solve/scripts/course.py"), (True, True, False, False)),
+                             (lambda: put("skills/solve/scripts/course.py", "2"), (True, False, False, False)), (lambda: skill("teach", "trains better", "x"), (False, False, False, False)),
+                             (lambda: put(".claude-plugin/plugin.json", '{"name": "x", "version": "2"}'), (True, True, True, True)), (lambda: put("hooks/hooks.json", "{}"), (False, False, False, False))):
+            change()
+            after = look()
+            self.assertEqual(tuple(a == b for a, b in zip(before, after)), same)
+            before = after
 
     def test_library(self):
         check = {"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}

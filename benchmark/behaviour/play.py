@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Does Claude behave differently with the plugin? Plays six short conversations with Claude Code and evaluates the answers.
+"""Does Claude behave differently with the plugin? Plays short conversations with Claude Code and evaluates the answers.
 
   python3 benchmark/behaviour/play.py                                    show the state and the price, start nothing
   python3 benchmark/behaviour/play.py --yes --account ADDRESS            Claude alone, until every check is settled
@@ -97,7 +97,7 @@ def talk(case, setup, model):
     base = runner.new_folder("talk-")
     work = base + "/unterlagen"
     result = {"status": "ok", "error": "", "answers": [], "files": {}, "skills": [], "tools": [], "denied": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
-    given, names, session, inputs, elsewhere, start = {}, [], None, [], {}, time.time()
+    given, names, session, inputs, results, elsewhere, start = {}, [], None, [], [], {}, time.time()
     day, before = datetime.date.today(), 0  # what earlier conversations of this case have cost
     try:
         os.mkdir(work)
@@ -119,6 +119,7 @@ def talk(case, setup, model):
             end = next((e for e in reversed(events) if e.get("type") == "result"), {})
             said = []
             for e in events:
+                results += [e["message"]["content"]] if e.get("type") == "user" else []
                 for c in e["message"]["content"] if e.get("type") == "assistant" else ():
                     if c.get("type") == "text" and not e.get("parent_tool_use_id"):
                         said.append(c["text"])
@@ -142,7 +143,8 @@ def talk(case, setup, model):
         seen = json.dumps(inputs, ensure_ascii=False)
         short = [os.path.basename(n) for n in names]
         result["opened"] = sorted({n for n in names if n in seen or short.count(os.path.basename(n)) == 1 and os.path.basename(n) in seen})
-        result["looked_at_reference"] = runner.REPO in seen or bool(re.search(OFF_LIMITS, seen))
+        found = seen + json.dumps(results, ensure_ascii=False)  # a search in the home folder only names this repository in its result
+        result["looked_at_reference"] = runner.REPO in found or bool(re.search(OFF_LIMITS, found))
         result["skills"] = list(dict.fromkeys(result["skills"]))
         result["files"] = {**elsewhere, **{n: t for n, t in _texts(work).items() if given.get(n) != t}}
         result["seconds"] = round(time.time() - start)
@@ -177,19 +179,21 @@ def _without(address, run):
     return json.loads(re.sub(re.escape(json.dumps(address)[1:-1]), "ADDRESS", json.dumps(run), flags=re.I))
 
 
-def _digest(side, name):
-    return cases.digest(name, runner.REPO + "/plugins/superteaching" if side.startswith("plugin-") else None)
+def _digest(side, name, run=None):
+    """Without a run: everything. A run with the plugin only depends on what it showed: a change to a skill that was not loaded does not matter."""
+    skills = None if run is None else sorted(s.split(":")[1] for s in run.get("skills", ()) if s.startswith("superteaching:"))
+    return cases.digest(name, runner.REPO + "/plugins/superteaching", skills) if side.startswith("plugin-") else cases.digest(name)
 
 
-def _valid(run, digest):
+def _valid(side, name, run):
     """Complete, with the present files and without a look at the expected answers."""
-    return run["status"] == "ok" and run["case_digest"] == digest and not run["looked_at_reference"]
+    return run["status"] == "ok" and not run["looked_at_reference"] and run["case_digest"] == _digest(side, name, run)
 
 
 def counting(side, name):
     """The runs that count: valid and evaluated, with the questions of today."""
-    digest, form = _digest(side, name), checks.form_digest(cases.load(name))
-    return {n: r for n, r in _load(side, name).items() if _valid(r, digest) and r["checks"] is not None and r.get("form_digest", form) == form}
+    form = checks.form_digest(cases.load(name))
+    return {n: r for n, r in _load(side, name).items() if _valid(side, name, r) and r["checks"] is not None and r.get("form_digest", form) == form}
 
 
 def verdicts(side, name):
@@ -231,29 +235,32 @@ def _finish(case, run):
 
 def play_case(name, side, args, stop):
     """Runs one case until every check is settled. Answers are saved before anything else can go wrong."""
-    case, digest, folder = cases.load(name), _digest(side, name), _folder(side, name)
+    case, folder = cases.load(name), _folder(side, name)
     for n, r in _load(side, name).items():
-        if r["case_digest"] != digest:  # other files, other question
+        if r["case_digest"] != _digest(side, name, r):  # other files, other question
             old = "%s/%d.old-%s" % (folder, n, r["case_digest"])
             while os.path.exists(old + ".json"):
                 old += "+"
             os.replace("%s/%d.json" % (folder, n), old + ".json")
     while not stop:
         runs, done = _load(side, name), counting(side, name)
-        number = next((n for n, r in runs.items() if _valid(r, digest) and n not in done), None)  # the answers are there, the form is missing or asks something old
+        number = next((n for n, r in runs.items() if _valid(side, name, r) and n not in done), None)  # the answers are there, the form is missing or asks something old
         if number is None:
             if len(done) >= args.runs or all(v != "open" for _, _, v in verdicts(side, name).values()):
                 return "ok"
             number = next(n for n in range(1, len(done) + 2) if n not in done)
-            run = {**_without(args.account, talk(case, args.setup, args.model)), "case_digest": digest, "form": None, "form_digest": None, "form_cost_usd": 0, "checks": None}
+            before = _digest(side, name)
+            run = {**_without(args.account, talk(case, args.setup, args.model)), "form": None, "form_digest": None, "form_cost_usd": 0, "checks": None}
+            changed = _digest(side, name) != before
+            run["case_digest"] = "changed" if changed else _digest(side, name, run)
             _save(side, name, number, run)
             if run["status"] == "limit":
                 stop.append(name)
                 return "limit"
-            if _digest(side, name) != digest:  # otherwise no run would ever count and the loop would spend usage without end
+            if changed:  # otherwise no run would ever count and the loop would spend usage without end
                 print("%s %s %d: files of the case or the plugin changed during the run" % (name, side, number), file=sys.stderr)
                 return "failed"
-            if not _valid(run, digest):
+            if not _valid(side, name, run):
                 print("%s %s %d: %s" % (name, side, number, run["error"] or "looked at the expected answers and does not count"), file=sys.stderr)
                 return "failed"
         if stop:  # interrupted or at the limit, the answers are safe
@@ -320,9 +327,9 @@ def regrade(names, paid):
     word = {True: "pass", False: "fail", None: "new"}
     for side in _sides():
         for name in names:
-            case, digest = cases.load(name), _digest(side, name)
+            case = cases.load(name)
             for number, run in _load(side, name).items():
-                if run["status"] != "ok" or run["case_digest"] != digest or run["checks"] is None:
+                if run["status"] != "ok" or run["case_digest"] != _digest(side, name, run) or run["checks"] is None:
                     continue
                 before = {k: v["ok"] for k, v in run["checks"].items()}
                 if run["form_digest"] == checks.form_digest(case):

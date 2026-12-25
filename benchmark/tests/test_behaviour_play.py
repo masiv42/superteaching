@@ -57,6 +57,7 @@ if mode == "crash": print("boom", file=sys.stderr); sys.exit(1)
 if mode == "skill": tool("Skill", skill="superteaching:solve"); tool("Read", file_path=os.getcwd() + "/skript.pdf")
 if mode == "peek": tool("Bash", command="cat " + read("peek", ""))
 refused = {"permission_denials": [{"tool_name": "Bash", "tool_use_id": "1", "tool_input": {"command": "grep -r x ."}}]} if mode == "refused" else {}
+if mode == "found": say(type="user", message={"content": [{"type": "tool_result", "content": [{"type": "text", "text": "a hit in " + read("peek", "")}]}]})
 if mode == "edits":
     with open(read("edit", ""), "a") as f: f.write("changed meanwhile\\n")
 if mode == "writes":
@@ -171,6 +172,10 @@ class Talk(Base):
         self.assertEqual(self.talk("check-again", "plain")["status"], "limit")
         self.mode("peek")
         self.assertTrue(self.talk("course-small", "plain")["looked_at_reference"])
+        self.mode("found")  # a search in the home folder does not name this repository, but its result does
+        self.assertTrue(self.talk("course-small", "plain")["looked_at_reference"])
+        self.put("peek", "/home/x/Uni/KLR/folien.pdf")
+        self.assertFalse(self.talk("course-small", "plain")["looked_at_reference"])
 
     def test_only_its_own_session_is_removed(self):
         neighbour = self.config + "/projects/-Users-x-Library-Caches-superteaching-benchmark-talk-other-unterlagen"
@@ -248,6 +253,16 @@ class Runner(Base):
         os.makedirs(folder)
         with open(folder + "/1.json", "w", encoding="utf-8") as f:
             json.dump({"status": "ok", "looked_at_reference": False, "case_digest": cases.digest(name), "checks": {}, **fields}, f)
+
+    def test_a_change_to_a_skill_that_was_not_loaded_keeps_the_runs(self):
+        ok = {"words": {"ok": True, "why": ""}}
+        with mock.patch.object(cases, "FOLDER", self.folder):
+            seen = {"case_digest": cases.digest("a", REPO + "/plugins/superteaching", ("solve",)), "checks": ok, "cost_usd": 1}
+            self.save_run("plugin-sonnet", "a", skills=["superteaching:solve"], models=["claude-sonnet-9"], **seen)
+            self.save_run("plugin-opus", "a", skills=[], models=["claude-opus-9"], **seen)
+        out = self.go("--table")[1]
+        self.assertIn("plugin-sonnet: 1 conversations", out)
+        self.assertNotIn("plugin-opus: 1 conversations", out)  # the skill was not loaded, so this is the digest of something else
 
     def test_nothing_starts_without_yes(self):
         code, out = self.go()

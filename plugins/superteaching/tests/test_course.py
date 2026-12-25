@@ -29,6 +29,7 @@ class Course(unittest.TestCase):
         return path
 
     def pack(self, name, parts):
+        os.makedirs(os.path.dirname(os.path.join(self.t, name)), exist_ok=True)
         with zipfile.ZipFile(os.path.join(self.t, name), "w") as z:
             for part, text in parts.items():
                 z.writestr(part, text)
@@ -40,7 +41,11 @@ class Course(unittest.TestCase):
         return r.stdout + r.stderr
 
     def places(self, out):
-        return re.findall(r"(?m)^=== (.*)$", out)
+        return re.findall(r"(?m)^=== (.*?)(?: \(the same in .*\))?$", out)
+
+    def slides(self, name, *texts):
+        slide = "<p:sld %s><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>%s</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>"
+        self.pack(name, {"ppt/slides/slide%d.xml" % n: slide % (P, text) for n, text in enumerate(texts, 1)})
 
     # finds what is there
 
@@ -62,12 +67,18 @@ class Course(unittest.TestCase):
         self.file("b.md", "Der Deckungs-\nbeitrag ist positiv, der Gewinn\u00adanteil auch.")
         self.file("c.md", "Eine De\ufb01nition der Begriffe")
         self.file("d.md", "ALLE ZUSCHLÄGE UND DER BREAK EVEN")
-        for word, name in (("Überstunde", "a.md"), ("überstunden", "a.md"), ("Deckungsbeitrag", "b.md"), ("Gewinnanteile", "b.md"), ("definition", "c.md"), ("Zuschlag", "d.md"), ("break-even", "d.md"), ("Break even", "d.md")):
+        self.file("e.md", "Der Lohn und die L\u00a8ohne, wie LaTeX Umlaute setzt: Lagerbest\u00a8ande")
+        for word, name in (("Lagerbestände", "e.md"), ("Überstunde", "a.md"), ("überstunden", "a.md"), ("Deckungsbeitrag", "b.md"), ("Gewinnanteile", "b.md"), ("definition", "c.md"), ("Zuschlag", "d.md"), ("break-even", "d.md"), ("Break even", "d.md")):
             self.assertEqual(self.places(self.search(word)), [name], word)
 
     def test_short_words_stand_alone(self):
         self.file("a.md", "Feedback nach der Übung"), self.file("b.md", "Der DB ist der Deckungsbeitrag.")
         self.assertEqual(self.places(self.search("db")), ["b.md"])
+
+    def test_short_parts_keep_their_boundary(self):
+        self.file("a.md", "Das ist unser Modell. Wer das nicht testet, merkt es einmal zu spät."), self.file("b.md", "Das ER-Modell"), self.file("c.md", "Der t-Test"), self.file("d.md", "Eine n:m-Beziehung")
+        for word, name in (("ER-Modell", "b.md"), ("t-Test", "c.md"), ("n:m", "d.md")):
+            self.assertEqual(self.places(self.search(word)), [name], word)
 
     def test_rare_words_count_more(self):
         for n in range(30):
@@ -100,6 +111,19 @@ class Course(unittest.TestCase):
         out = self.search("Kapitalwert")
         self.assertIn("Der Kapitalwert steht hier.", out)
         self.assertLess(len(out), 3000)
+        self.assertRegex(out, r"(?m)^… (Zeile|\d+|ohne|Belang)\b")  # does not begin in the middle of a word
+
+    def test_the_word_is_in_what_is_shown(self):
+        """In Word and Markdown a paragraph is one line, and a word can be divided at the end of a line."""
+        filler = "Allgemeines zum Lager und zu seinen Regalen. " * 20
+        self.file("a.md", "\n\n".join([filler] * 3 + [filler + "Der Meldebestand hat drei Tage Puffer."]))
+        self.file("b.md", "\n".join(["Noch eine Zeile über Regale %s" % ("x" * n) for n in range(80)] + ["Hier steht der Kapital-", "wert mit Vorzeichen."]))
+        self.assertIn("drei Tage Puffer", self.search("Meldebestand"))
+        self.assertIn("wert mit Vorzeichen", self.search("Kapitalwert"))
+        for n in range(8):
+            self.file("%d.md" % n, "Ein langer Absatz %s. " % ("y" * n) + filler + "Danach kommt der Rohertrag.")
+        out = self.search("Rohertrag")
+        self.assertEqual(len(re.findall(r"(?m)^\d\.md: .*Rohertrag", out)), 2, out)
 
     def test_output_stays_small(self):
         for n in range(60):
@@ -119,6 +143,14 @@ class Course(unittest.TestCase):
         out = self.search("Kapitalwert")
         self.assertEqual(len(self.places(out)), 1)
         self.assertEqual(out.count("Summe aller Barwerte"), 1)
+        self.assertRegex(out, r"=== .*\(the same in .*Folien.*\.md.*Folien.*\.md\)")
+
+    def test_pages_that_differ_in_a_number_or_a_sign_are_two_pages(self):
+        for folder, rate, sign in (("WS24", 20, "+"), ("WS25", 25, "-")):
+            self.file(folder + "/folien.md", "Für Nachtarbeit rechnen wir in allen Aufgaben mit %d %% Zuschlag." % rate)
+            self.file(folder + "/formel.md", "Der Deckungsbeitrag je Stück ist in diesem Kurs immer p %s kv" % sign)
+        self.assertEqual(self.places(self.search("Nachtarbeit")), ["WS24/folien.md", "WS25/folien.md"])
+        self.assertEqual(self.places(self.search("Deckungsbeitrag")), ["WS24/formel.md", "WS25/formel.md"])
 
     # does not claim more than it searched
 
@@ -128,11 +160,71 @@ class Course(unittest.TestCase):
         self.assertRegex(out, r"Nothing.*2 files")
         self.assertEqual(self.places(out), [])
 
+    @unittest.skipUnless(shutil.which("pdfunite"), "needs poppler")
+    def test_single_pages_without_text_are_named(self):
+        subprocess.run(["pdfunite", os.path.join(CASES, "_library/KLR/folien-05.pdf"), os.path.join(CASES, "course-messy/files/Personal & Löhne/Mitschriften/Scan 2025-11-04.pdf"), self.t + "/Skript.pdf"], check=True)
+        out = self.search("Urlaub")
+        self.assertRegex(out, r"text inside.*Skript\.pdf \(page \d+\)")
+        self.assertRegex(out, "Nothing found")
+
+    def test_the_stamp_of_a_scanner_app_is_not_text(self):
+        self.slides("Mitschrift.pptx", *["Gescannt mit CamScanner"] * 5), self.slides("Folien.pptx", "Zinsen sind der Preis für Geld", "Die Tilgung zahlt zurück", "Rate = Zins + Tilgung")
+        out = self.search("Zinsen")
+        self.assertRegex(out, r"text inside.*Mitschrift\.pptx")
+        self.assertNotRegex(out, r"text inside.*Folien\.pptx")
+
+    def test_warnings_come_before_the_pages(self):
+        """The output is often cut after a few lines."""
+        self.file("a.md", "Kosten"), self.slides("leer.pptx", "", ""), self.file("kaputt.docx", "kein Word"), self.file("Tafelbild.heic", "")
+        out = self.search("Kosten")
+        for warning in ("text inside", "Not readable", "Tafelbild"):
+            self.assertLess(out.index(warning), out.index("==="), out)
+
+    def test_warnings_stay_short_and_the_nearest_come_first(self):
+        for n in range(30):
+            self.slides("Recht/Scan %02d.pptx" % n, "", ""), self.file("Recht/bild %02d.png" % n, ""), self.file("Recht/code %02d.zip" % n, "")
+            self.slides("Recht/Folien %02d.pptx" % n, "Der Vertrag und seine Folgen", "", "Noch eine Seite über Verträge %s" % ("x" * n))
+        self.slides("KLR/Tafel.pptx", "", ""), self.slides("KLR/Folien.pptx", "Die Kosten im Betrieb und ihre Arten", ""), self.file("KLR/Kosten.xlsx", "")
+        out = self.search("Kosten").split("===")[0]
+        self.assertLess(len(out), 1100, out)
+        self.assertRegex(out, r"completely: KLR/Tafel\.pptx; .* and 26 more")
+        self.assertRegex(out, r"single pages of KLR/Folien\.pptx \(slide 2\) and of 30 other files")
+        self.assertRegex(out, r"Not searched: KLR/Kosten\.xlsx; 60 other files \(30 png, 30 zip\)")
+
+    def test_files_of_other_kinds_links_and_locked_folders_are_named(self):
+        for name in ("Vorlesung.ppt", "Tafelbild.heic", "Formeln.xlsx", "gesperrt/a.md", "woanders/b.md"):
+            self.file("kurs/" * (name != "woanders/b.md") + name, "Zinsen")
+        os.symlink(self.t + "/woanders", self.t + "/kurs/KLR"), os.chmod(self.t + "/kurs/gesperrt", 0)
+        self.addCleanup(os.chmod, self.t + "/kurs/gesperrt", 0o700)
+        out = self.search("Zinsen", cwd=self.t + "/kurs")
+        for name in ("Vorlesung.ppt", "Tafelbild.heic", "Formeln.xlsx", "KLR", "gesperrt"):
+            self.assertRegex(out, "Not searched.*" + name)
+        self.assertEqual(self.places(out), [])
+
+    def test_a_headline_does_not_make_a_note_a_scan(self):
+        self.file("a.md", "# Woche 4\n\nDer Kapitalwert ist die Summe aller Barwerte.\n")
+        self.assertNotIn("text inside", self.search("Kapitalwert"))
+
     def test_no_course_files(self):
-        self.assertIn("No course files", self.search("Kosten"))
-        self.file("README.md", "Kosten"), self.file("docs/usage.md", "Kosten"), self.file("src/app.py", "Kosten = 1"), self.file("node_modules/x/a.pdf", "Kosten"), self.file(".git/config", "")
-        self.assertIn("No course files", self.search("Kosten"))
-        self.assertIn("No course files", self.search("Kosten", cwd=self.t + "/docs"))
+        self.assertEqual(self.search("Kosten").strip(), "No course files in this folder.")
+        self.file("README.md", "Kosten"), self.file("CLAUDE.local.md", "Kosten"), self.file("docs/usage.md", "Kosten"), self.file("src/app.py", "Kosten = 1"), self.file("node_modules/x/a.pdf", "Kosten"), self.file("logo.png", "")
+        for marker in (".git/config", "package.json"):
+            path = self.file(marker, "{}")
+            for folder in (self.t, self.t + "/docs"):
+                out = self.search("Kosten", cwd=folder)
+                self.assertRegex(out, r"^No course files.*1 text file.*--folder")
+                self.assertNotIn("logo.png", out)
+            self.assertEqual(self.places(self.search("Kosten", "--folder", "docs")), ["docs/usage.md"])  # notes that are kept with git
+            os.remove(path), shutil.rmtree(self.t + "/.git", True)
+
+    def test_the_test_material_of_a_plugin_is_not_a_course(self):
+        self.file("a.md", "Kosten"), self.file("superteaching/.claude-plugin/marketplace.json", "{}"), self.slides("Folien.pptx", "Erlöse")
+        self.slides("superteaching/cases/KLR.pptx", "Kosten")
+        self.assertEqual(self.places(self.search("Kosten")), ["a.md"])
+
+    def test_own_results_are_not_course_files(self):
+        self.file("solution.md", "Kosten = 5"), self.file("out/text.md", "Kosten = 6"), self.file("out/inventory.json", "{}"), self.file("a.md", "Kosten"), self.file("Claude Shannon.md", "Kosten der Übertragung")
+        self.assertEqual(sorted(self.places(self.search("Kosten"))), ["Claude Shannon.md", "a.md"])
 
     def test_notes_in_a_repository_count_beside_real_documents(self):
         self.file(".git/config", ""), self.file("notizen.md", "Kosten")
@@ -143,7 +235,7 @@ class Course(unittest.TestCase):
         self.file("privat/steuer.md", "Kosten 2024"), self.file("kurs/a.md", "Kosten"), self.file("kurs/.versteckt/b.md", "Kosten")
         os.symlink(self.t + "/privat", self.t + "/kurs/link"), os.symlink(self.t + "/privat/steuer.md", self.t + "/kurs/steuer.md")
         self.assertEqual(self.places(self.search("Kosten", cwd=self.t + "/kurs")), ["a.md"])
-        for folder in ("..", "../privat", "link", self.t + "/privat"):
+        for folder in ("..", "../privat", "link", ".versteckt", self.t + "/privat"):
             self.assertNotIn("2024", self.search("Kosten", "--folder", folder, cwd=self.t + "/kurs", code=1), folder)
 
     def test_home_folder_needs_a_course(self):
@@ -166,11 +258,27 @@ class Course(unittest.TestCase):
         self.assertEqual(self.places(out), ["a.md"])
         self.assertRegex(out, r"Not readable.*kaputt.*kaputt")
 
+    def test_a_damaged_office_file_does_not_stop_the_search(self):
+        with zipfile.ZipFile(self.t + "/kaputt.docx", "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", "<w:document>%s</w:document>" % "".join(map(str, range(5000))))
+        with open(self.t + "/kaputt.docx", "r+b") as f:
+            f.seek(200), f.write(b"\xff" * 300)
+        self.file("a.md", "Kosten")
+        out = self.search("Kosten")
+        self.assertEqual(self.places(out), ["a.md"])
+        self.assertRegex(out, r"Not readable.*kaputt\.docx")
+
+    def test_words_and_folder_in_any_order(self):
+        self.file("KLR/a.md", "Kosten und Zinsen"), self.file("Recht/b.md", "Kosten")
+        self.assertEqual(self.places(self.search("Kosten", "--folder", "KLR", "Zinsen")), ["KLR/a.md"])
+
     def test_without_poppler(self):
         shutil.copy(os.path.join(CASES, "_library/KLR/folien-05.pdf"), self.t), self.file("a.md", "Kosten")
         out = self.search("Kosten", PATH="")
         self.assertEqual(self.places(out), ["a.md"])
         self.assertRegex(out, r"(?s)poppler.*folien-05\.pdf.*Read")
+        os.remove(self.t + "/a.md")
+        self.assertNotIn("0 files", self.search("Kosten", PATH=""))
 
     @unittest.skipUnless(sys.platform == "darwin", "needs macOS")
     def test_a_mac_reads_pdf_without_poppler(self):
