@@ -1,0 +1,53 @@
+# superteaching
+
+A study plugin for Claude. It answers the way **your course** does it, names the page, and remembers what you got wrong.
+
+Open Claude in the folder with your lecture notes, exercise sheets and past papers, and write as usual.
+
+## Three things to try
+
+**1. Ask something from the course**
+
+> what's the variance of 5, 7, 8, 9 and 11?
+
+Claude searches your course files first. If your lecturer divides by n, you get the result with n, and the file and page where it says so. If the files say nothing about it, Claude says that too.
+
+**2. Send a sheet, a photo or your own solution**
+
+> solve sheet-3.pdf
+
+> check my solution, photo.jpg
+
+It reads photos, scans, PDF, Word, PowerPoint and Excel, lists every part with its marks, solves all of them and recalculates the numbers. For your own solution it names the first mistake, not only the wrong result.
+
+**3. Practise, and come back tomorrow**
+
+> let's practise sheet 3
+
+> what should I study today?
+
+You get one task at a time from your own sheets and past papers. Every mistake is remembered. The next day Claude starts with it, and then takes the new topic that brings the most marks in your past papers. `show me my progress` makes a page to look at or print.
+
+## What it runs on your computer
+
+Four Python scripts, only the standard library, readable in `skills/*/scripts`. They have no network access of their own and install nothing.
+
+| Script | What it does |
+|---|---|
+| `course.py` | searches the course files in the folder you work in and below, writes nothing |
+| `intake.py` | reads the files you name and writes text and images of the pages into a new folder |
+| `check.py` | compares a written solution with the list of parts and recalculates numbers |
+| `progress.py` | the study memory: one file, `study-progress.json`, in your home folder or your course folder |
+
+They use what is there: `pdftotext` and other poppler tools, on macOS also `osascript`, `textutil`, `sips` and `swiftc`. With `swiftc` a small program for reading text in photos is built once from `vision.swift` and kept in `~/Library/Caches/superteaching`.
+
+The study memory holds subjects, topics, results, dates and a short note about your last mistake. Read it, change it or delete it whenever you like. This plugin sends it nowhere. What you write to Claude is handled as in any other conversation with Claude.
+
+## Limits
+
+- Answers can be wrong. The page is named so that you can look it up.
+- Scans without text cannot be searched, Claude names them and opens them one by one.
+- PDF search needs nothing extra on macOS, elsewhere it needs `poppler`. Reading text in photos works best on macOS. Not tested on Windows.
+- It does not help during a running exam where AI is not allowed, and it does not hide the use of AI in graded work.
+
+Questions and problems: [github.com/masiv42/superteaching/issues](https://github.com/masiv42/superteaching/issues). MIT License. Not affiliated with Anthropic.
