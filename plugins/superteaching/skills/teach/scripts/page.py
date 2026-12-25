@@ -9,10 +9,10 @@ import math
 WORDS = {
     "en": {"title": "What sticks", "marks": "marks", "topics": "topics", "until": "%s until the exam on %s", "none": "no exam date yet", "day": ("day", "days"),
            "sticks": "sticks", "shaky": "shaky", "open": "not started", "legend": ("One box is one mark.", "One box is one topic."), "right": "%d of 3 days right", "next": "back on %s", "now": "due now",
-           "margin": "Last mistake", "topic": "Topic", "state": "State", "empty": "Nothing recorded yet.", "from": "As of %s. A topic sticks when it was right without help on three different days.", "date": "%d %b"},
+           "margin": "Mistakes", "topic": "Topic", "state": "State", "empty": "Nothing recorded yet.", "from": "As of %s. A topic sticks when it was right without help on three different days.", "date": "%d %b"},
     "de": {"title": "Was sitzt", "marks": "Punkte", "topics": "Themen", "until": "%s bis zur Klausur am %s", "none": "noch kein Klausurtermin", "day": ("Tag", "Tage"),
            "sticks": "sitzt", "shaky": "wackelt", "open": "noch nicht angefangen", "legend": ("Ein Kästchen ist ein Punkt.", "Ein Kästchen ist ein Thema."), "right": "an %d von 3 Tagen richtig", "next": "wieder am %s", "now": "jetzt dran",
-           "margin": "Letzter Fehler", "topic": "Thema", "state": "Stand", "empty": "Noch nichts gemerkt.", "from": "Stand %s. Ein Thema sitzt, wenn es an drei verschiedenen Tagen ohne Hilfe richtig war.", "date": "%d.%m."},
+           "margin": "Fehler", "topic": "Thema", "state": "Stand", "empty": "Noch nichts gemerkt.", "from": "Stand %s. Ein Thema sitzt, wenn es an drei verschiedenen Tagen ohne Hilfe richtig war.", "date": "%d.%m."},
 }
 
 STYLE = """
@@ -39,6 +39,7 @@ tbody th{width:25%;font-size:18px;line-height:1.3}
 .state span{display:block;color:var(--soft)}
 .margin{width:24%;border-left:1px solid var(--red);padding:14px 0 14px 16px;color:var(--red);font-size:16px;line-height:1.35}
 thead .margin{color:var(--red);padding-top:10px;padding-bottom:6px}
+.margin p{margin:0 0 6px}
 .boxes{display:grid;grid-template-columns:repeat(20,14px);padding:4px 1px 1px 0}
 i{width:15px;height:15px;border:1px solid var(--line);margin:0 -1px -1px 0;display:block}
 i.sticks{background:var(--ink);box-shadow:inset 0 0 0 1.5px var(--paper)}
@@ -52,25 +53,26 @@ footer{margin-top:56px;color:var(--soft);font-size:15px}
 
 
 def render(subjects, today, lang="en"):
-    """subjects: [(name, {"topics": ..., "exam": ...})], nearest exam first."""
+    """subjects: [(name, exam date or None, [{"name", "marks", "state", "days", "due", "mistakes"}])], nearest exam first."""
     w, e = WORDS[lang], html.escape
     date = lambda text: dt.date.fromisoformat(text).strftime(w["date"]).lstrip("0")
-    state = lambda t: "sticks" if t["days"] >= 3 else "shaky" if t["log"] else "open"
+    look = {"sticks": "sticks", "shaky": "shaky", "not started": "open"}
     parts = []
-    for name, subject in subjects:
-        topics = sorted(subject["topics"].items(), key=lambda x: (-x[1].get("marks", 0), x[0]))
-        whole = sum(t.get("marks", 0) for _, t in topics)
-        size = lambda t: t.get("marks", 0) if whole else 1
-        left = (dt.date.fromisoformat(subject["exam"]) - today).days if subject.get("exam") else None
+    for name, exam, topics in subjects:
+        topics = sorted(topics, key=lambda t: (-t["marks"], t["name"]))
+        whole = sum(t["marks"] for t in topics)
+        size = lambda t: t["marks"] if whole else 1
+        left = (dt.date.fromisoformat(exam) - today).days if exam else None
         rows = []
-        for topic, t in topics:
-            when = "%s%s" % (w["right"] % min(3, t["days"]), ", " + (w["now"] if t["due"] <= str(today) else w["next"] % date(t["due"])) if t.get("due") else "") if t["log"] else ""
+        for t in topics:
+            css = look[t["state"]]
+            when = "" if css == "open" else w["right"] % t["days"] + (", " + (w["now"] if t["due"] <= str(today) else w["next"] % date(t["due"])) if t["due"] else "")
             rows.append('<tr><th scope="row">%s</th><td><div class="boxes">%s</div></td><td class="state">%s%s</td><td class="margin">%s</td></tr>' % (
-                e(topic), '<i class="%s"></i>' % state(t) * math.ceil(size(t)), w[state(t)], " <span>%s</span>" % when if when else "", e(t.get("note", "")) if state(t) == "shaky" else ""))
+                e(t["name"]), '<i class="%s"></i>' % css * math.ceil(size(t)), w[css], " <span>%s</span>" % when if when else "", "".join("<p>%s</p>" % e(m) for m in t["mistakes"]) if css == "shaky" else ""))
         parts.append('<section><header><h2>%s</h2><p class="score">%g<span>/%g</span><small>%s</small></p><p class="until">%s</p></header><table><thead><tr><th>%s</th><th>%s</th><th>%s</th><th class="margin">%s</th></tr></thead><tbody>%s</tbody></table></section>' % (
-            e(name), sum(size(t) for _, t in topics if state(t) == "sticks"), whole or len(topics), w["marks"] if whole else w["topics"],
-            w["none"] if left is None else w["until"] % ("%d %s" % (left, w["day"][left != 1]), date(subject["exam"])), w["topic"], (w["marks"] if whole else w["topics"]).capitalize(), w["state"], w["margin"], "\n".join(rows)))
-    marked = any(t.get("marks") for _, s in subjects for t in s["topics"].values())
+            e(name), sum(size(t) for t in topics if t["state"] == "sticks"), whole or len(topics), w["marks"] if whole else w["topics"],
+            w["none"] if left is None else w["until"] % ("%d %s" % (left, w["day"][left != 1]), date(exam)), w["topic"], (w["marks"] if whole else w["topics"]).capitalize(), w["state"], w["margin"], "\n".join(rows)))
+    marked = any(t["marks"] for _, _, topics in subjects for t in topics)
     legend = '<p class="legend"><span>%s</span>%s</p>' % (w["legend"][not marked], "".join('<span><i class="%s" aria-hidden="true"></i>%s</span>' % (c, w[c]) for c in ("sticks", "shaky", "open")))
     return '<!doctype html>\n<html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><style>%s</style></head>\n<body><main><h1>%s</h1>%s\n%s\n<footer>%s</footer></main></body></html>\n' % (
         lang, w["title"], STYLE, w["title"], legend, "\n".join(parts) or "<section><p>%s</p></section>" % w["empty"], w["from"] % date(str(today)))

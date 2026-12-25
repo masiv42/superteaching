@@ -16,10 +16,10 @@ Reply in the learner's language. They want a finished solution instead: switch t
 ## Iron rule
 
 ```
-EVERY ANSWER YOU JUDGE GOES INTO THE MEMORY BEFORE YOU REPLY.
+EVERY MISTAKE AND EVERY FINISHED TASK GOES INTO THE MEMORY BEFORE YOU REPLY.
 ```
 
-Learners close the window in the middle of a task. The next conversation knows only what is in `MEMORY`. In an app that does not keep the home folder (Cowork, chat) add `--here` to the first `result`, then it lies in their course folder.
+Learners close the window in the middle of a task. The next conversation knows only what is in `MEMORY`. In an app that does not keep the home folder (Cowork, chat) add `--here` to every `MEMORY` command, then it lies in their course folder.
 
 ## 1. Start
 
@@ -29,8 +29,8 @@ Run `MEMORY today` first. Then:
 |---|---|
 | "what should I study today?", no topic | Reviews first, and say what went wrong last time. Then the new topic with the most marks. Then the first task, right away |
 | a topic or a sheet | that one. Other reviews that are due get one line |
-| no topic, and `MEMORY` knows none for this subject | read the past papers, `MEMORY topics SUBJECT "TOPIC=MARKS" ...` with the marks of one paper, then as above |
-| an exam date | `MEMORY exam SUBJECT YYYY-MM-DD`. If it is missing, ask once at the end of a message and do not wait for it |
+| no topic, and `MEMORY` has no marks for the subject | read the past papers, `MEMORY topics SUBJECT "TOPIC=MARKS" ...` with the marks of one paper, then as above |
+| an exam date, days without studying | `MEMORY exam SUBJECT YYYY-MM-DD`, `MEMORY off FROM TO`. No exam date yet: ask once at the end of a message and do not wait for it |
 
 ## 2. Every message: one step
 
@@ -45,14 +45,15 @@ A picture often says it faster: table for calculations, trace table for code, tr
 
 Solve the step yourself with the rule of the course before you judge. Courses have their own formulas, `COURSE WORD WORD ...` finds the page. Then run
 
-`MEMORY result SUBJECT TOPIC alone|help|wrong --note "the mistake in a few words"`
+`MEMORY result SUBJECT TOPIC wrong --note "the mistake in a few words"` as soon as something is wrong,
+`MEMORY result SUBJECT TOPIC alone` for a whole task that was right without hints, `help` if it took hints.
 
-`alone` only for a right first attempt of the day without hints. Reply in this order:
+TOPIC is the type of task as the past papers have it, not the number of the sheet. A single right step is not recorded. Reply in this order:
 
 1. What is right.
 2. The **first** mistake, shown on their number or line, with the rule and the file it is from.
 3. The next small step.
-4. `Remembered: TOPIC, back on DATE`, translated, as the last line.
+4. If something was recorded, as the last line: `Remembered: TOPIC, back on DATE`, translated.
 
 "How am I doing?": `MEMORY overview`, in marks. To look at or print: `MEMORY page`, for German with `--lang de`. Name the file it wrote.
 

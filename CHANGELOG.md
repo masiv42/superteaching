@@ -9,7 +9,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - PDF files are searched on macOS without installing anything. On other systems this needs `poppler`.
 
 **It remembers what you got wrong**
-- Every answer you give while practising is recorded at once, without an exam date and without any preparation. Until now a mistake was lost when you closed the window in the middle of a topic.
+- Mistakes and finished tasks are recorded at once while you practise, without an exam date and without any preparation. Until now a mistake was lost when you closed the window in the middle of a topic.
 - `what should I study today?` starts with the mistakes that are due, then takes the new topic with the most marks in your past papers.
 - `show me my progress` makes a page to look at or print. One box is one exam mark.
 - The memory can lie in your course folder, for apps that do not keep the home folder.

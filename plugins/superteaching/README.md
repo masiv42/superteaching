@@ -26,22 +26,22 @@ It reads photos, scans, PDF, Word, PowerPoint and Excel, lists every part with i
 
 > what should I study today?
 
-You get one task at a time from your own sheets and past papers. Every mistake is remembered. The next day Claude starts with it, and then takes the new topic that brings the most marks in your past papers. `show me my progress` makes a page to look at or print.
+You get one task at a time from your own sheets and past papers. Your mistakes are written down. The next day Claude starts with them, and then takes the new topic that brings the most marks in your past papers. `show me my progress` makes a page to look at or print.
 
 ## What it runs on your computer
 
-Four Python scripts, only the standard library, readable in `skills/*/scripts`. They have no network access of their own and install nothing.
+Python scripts that use only the standard library, readable in `skills/*/scripts`. They do not use the network and install no packages.
 
 | Script | What it does |
 |---|---|
 | `course.py` | searches the course files in the folder you work in and below, writes nothing |
 | `intake.py` | reads the files you name and writes text and images of the pages into a new folder |
 | `check.py` | compares a written solution with the list of parts and recalculates numbers |
-| `progress.py` | the study memory: one file, `study-progress.json`, in your home folder or your course folder |
+| `progress.py`, `page.py` | the study memory: `study-progress.json` in your home folder or your course folder, and beside it `study-progress.html` when you ask for the page |
 
-They use what is there: `pdftotext` and other poppler tools, on macOS also `osascript`, `textutil`, `sips` and `swiftc`. With `swiftc` a small program for reading text in photos is built once from `vision.swift` and kept in `~/Library/Caches/superteaching`.
+They call programs that are already there: `pdftotext` and other poppler tools, `tesseract`, on macOS also `osascript`, `textutil`, `sips` and `swiftc`. With `swiftc` a small program for reading text in photos is built once from `vision.swift` and kept in `~/Library/Caches/superteaching`.
 
-The study memory holds subjects, topics, results, dates and a short note about your last mistake. Read it, change it or delete it whenever you like. This plugin sends it nowhere. What you write to Claude is handled as in any other conversation with Claude.
+The study memory holds subjects, topics, results, dates and short notes about your mistakes. Read it, change it or delete it whenever you like. This plugin sends it nowhere. What you write to Claude is handled as in any other conversation with Claude.
 
 ## Limits
 

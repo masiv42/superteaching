@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, python: "3.9", poppler: true }
+          - { os: ubuntu-24.04, python: "3.9", poppler: true } # the Python that macOS brings along, not available for newer Ubuntu
           - { os: ubuntu-latest, python: "3.14", poppler: true }
           - { os: macos-latest, python: "3.14", poppler: true }
           - { os: macos-latest, python: "3.14", poppler: false } # most people: PDF files are read with what macOS brings along
