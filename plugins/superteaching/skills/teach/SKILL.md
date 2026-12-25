@@ -19,7 +19,7 @@ Reply in the learner's language. They want a finished solution instead: switch t
 EVERY ANSWER YOU JUDGE GOES INTO THE MEMORY BEFORE YOU REPLY.
 ```
 
-Learners close the window in the middle of a task. The next conversation knows only what is in `MEMORY`.
+Learners close the window in the middle of a task. The next conversation knows only what is in `MEMORY`. In an app that does not keep the home folder (Cowork, chat) add `--here` to the first `result`, then it lies in their course folder.
 
 ## 1. Start
 

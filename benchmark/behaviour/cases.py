@@ -73,7 +73,7 @@ def digest(name, plugin=None):
     for label, top in tops + ([("library", _library(case))] if case.get("library") else []):
         for root, folders, files in os.walk(top):
             folders[:] = sorted(set(folders) - {"tests", "__pycache__"})
-            for n in sorted(set(files) - {".DS_Store"}):
+            for n in sorted(set(files) - ({".DS_Store", "README.md", "LICENSE"} if label == "plugin" else {".DS_Store"})):
                 path = os.path.join(root, n)
                 with open(path, "rb") as f:
                     h.update(("\0%s/%s\0" % (label, os.path.relpath(path, top))).encode() + hashlib.sha256(f.read()).digest())

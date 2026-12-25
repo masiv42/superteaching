@@ -71,6 +71,37 @@ class WithoutPreparation(Base):
         self.assertFalse(os.path.exists(self.file))
 
 
+class Place(unittest.TestCase):
+    """Usually the home folder. Some apps throw that away after each conversation, then the memory lies in the course folder."""
+
+    def setUp(self):
+        self.folder = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.folder, True)
+        os.makedirs(self.folder + "/home/uni/stats")
+
+    def run_(self, *args, at="home/uni"):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("STUDY_")}
+        r = subprocess.run([sys.executable, SCRIPT, *args], cwd="%s/%s" % (self.folder, at), capture_output=True, text=True, env={**env, "HOME": self.folder + "/home", "USERPROFILE": self.folder + "/home"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def files(self):
+        return sorted(os.path.relpath(os.path.join(root, n), self.folder) for root, _, names in os.walk(self.folder) for n in names)
+
+    def test_home_folder(self):
+        self.run_("result", "Stats", "Variance", "wrong")
+        self.assertEqual(self.files(), ["home/study-progress.json"])
+
+    def test_course_folder(self):
+        self.run_("result", "Stats", "Variance", "wrong", "--here")
+        self.assertEqual(self.files(), ["home/uni/study-progress.json"])
+        self.assertIn("Variance", self.run_("overview", at="home/uni/stats"), "found again from a folder below")
+        self.run_("result", "Stats", "Bayes", "help", "--new", at="home/uni/stats")
+        self.run_("page", at="home/uni/stats")
+        self.assertEqual(self.files(), ["home/uni/study-progress.html", "home/uni/study-progress.json"])
+        self.assertIn("Memory: %s/home/uni/study-progress.json" % self.folder, self.run_("today"))
+
+
 class Marks(Base):
     """What the past papers ask, with the marks of one paper."""
 

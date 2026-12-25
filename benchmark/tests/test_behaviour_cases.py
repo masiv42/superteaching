@@ -80,7 +80,7 @@ class Cases(unittest.TestCase):
             self.assertNotIn(cases.digest("c"), seen)
             seen.append(cases.digest("c"))
         before = cases.digest("c", self.t + "/plugin")
-        self.touch("plugin/tests/test_x.py")
+        self.touch("plugin/tests/test_x.py"), self.touch("plugin/README.md"), self.touch("plugin/LICENSE")  # Claude never sees them
         self.assertEqual(cases.digest("c", self.t + "/plugin"), before)
         self.touch("plugin/skills/solve/SKILL.md")
         self.assertNotEqual(cases.digest("c", self.t + "/plugin"), before)

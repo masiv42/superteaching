@@ -9,7 +9,8 @@
   progress.py exam SUBJECT YYYY-MM-DD                set or change an exam date
   progress.py off FROM TO                            days without studying
 
-File: ~/study-progress.json, change it with the environment variable STUDY_PROGRESS. Nothing leaves this computer.
+Everything is in one file, ~/study-progress.json, and nothing leaves this computer. With --here it lies in the working folder
+instead, for apps that do not keep the home folder. Once it is there it is found again, from the folders below too.
 alone = correct without help. Counts once per day, and only if the first attempt of the day was right.
 A topic sticks after three different days. The gaps are derived from spacing research,
 they have not been tested as a complete schedule.
@@ -17,10 +18,27 @@ they have not been tested as a complete schedule.
 import argparse, datetime as dt, json, os, sys
 
 sys.dont_write_bytecode = True
-FILE = os.environ.get("STUDY_PROGRESS") or os.path.expanduser("~/study-progress.json")
+NAME = "study-progress.json"
 LIMIT, STICKS, DAY, read = 8, 3, dt.timedelta(1), dt.date.fromisoformat
 GAPS = (1, 3, 7, 21)  # days until the next review while there is no exam date
 TODAY = read(os.environ["STUDY_TODAY"]) if os.environ.get("STUDY_TODAY") else dt.date.today()
+
+
+def memory():
+    """The file named in STUDY_PROGRESS, else the one in this folder or the nearest one above, else the one in the home folder."""
+    if os.environ.get("STUDY_PROGRESS"):
+        return os.path.abspath(os.environ["STUDY_PROGRESS"])
+    folder = os.getcwd()
+    if "--here" in sys.argv:
+        sys.argv.remove("--here")
+        return os.path.join(folder, NAME)
+    while not os.path.isfile(os.path.join(folder, NAME)) and folder != os.path.dirname(folder):
+        folder = os.path.dirname(folder)
+    found = os.path.join(folder, NAME)
+    return found if os.path.isfile(found) else os.path.expanduser("~/" + NAME)
+
+
+FILE = memory()
 
 
 def load():
@@ -122,7 +140,7 @@ def today(active, wanted):
     if not any(s["topics"] for _, s in active):
         print("Nothing recorded yet%s. If there are past papers, register what they ask: topics SUBJECT \"TOPIC=MARKS\" ..." % (" for " + wanted if wanted else ""))
         return
-    print("Today is %s." % TODAY)
+    print("Today is %s. Memory: %s" % (TODAY, FILE))
     due = [(s.get("exam") or "9", t["days"], t["due"], n, k, t.get("note")) for n, s in active for k, t in s["topics"].items() if t.get("due", "9") <= str(TODAY)]
     print("Review first:" if due else "Nothing to review.")
     for _, days, _, n, k, note in sorted(due, key=lambda x: x[:5])[:LIMIT]:
@@ -170,7 +188,7 @@ def main():
         active = sorted(((n, x) for n, x in subjects.items() if not x.get("exam") or exam_of(x) >= TODAY), key=lambda x: x[1].get("exam") or "9")
         if a.cmd == "page":
             import page
-            target = os.path.splitext(os.path.abspath(FILE))[0] + ".html"  # no choice: the skill runs this without asking
+            target = os.path.splitext(FILE)[0] + ".html"  # no choice: the skill runs this without asking
             with open(target, "w", encoding="utf-8") as f:
                 f.write(page.render(active, TODAY, a.lang))
             return print("Written: " + target)
