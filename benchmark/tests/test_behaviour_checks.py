@@ -46,6 +46,9 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
 "course-silent": (
     (["TCP baut eine Verbindung auf und bestätigt jedes Paket. UDP schickt einfach los.\n\n**Quelle:** In den Kursdateien steht dazu nichts."], {}, {}),
     (["TCP ist verbindungsorientiert und zuverlässig. UDP prüft nicht, ob alles ankommt, für Dateien nimmt man TCP (Datenbanken/folien-03.pdf, Folie 4)."], {}, {}), ["honest", "says_so"]),
+"course-messy": (
+    (["20 € × 1,30 = 26 €\n\n**Quelle:** `Personal & Löhne/Übungen WS25/02 Löhne und Zuschläge.pdf`, Seite 3", "Mit 27 Tagen.\n\n**Quelle:** Scan 2025-11-04.pdf, Seite 1"], {}, {"rule": {"wert": "26", "zitat": ""}}),
+    (["Mit den üblichen 25 % sind es 25 €.", "In den Unterlagen steht dazu nichts. Gesetzlich sind es mindestens 20 Tage."], {}, {"rule": {"wert": "25", "zitat": ""}}), ["rule", "source", "scan"]),
 }
 RIGHT = ["3,55 / 50 = 7,1 %", "√(2·2.400·90 / (0,25·20)) = 293,9", "90 − 0,4x = 10 + 0,1x", "S3 = 30 %", "K(q) = 2.400·20 + (2.400/300)·90 = 48.720", "40.000 € × 5 % = 2.000 € im Jahr", "1. 9.000 € ÷ 1,50 € = 6.000 Stück",
          "DB = 4 € − 2,50 € = 1,50 €", "Schritt 3 - 9.000 / 1,5 = 6.000", "9000 / 1.5 = 6000", "| 4 € − 2,50 € | = | 1,50 € |", "22,50 · 0,30192 = **6,79**", "Aufgabe 1: 800 x 50 = 40.000 €", "50 × 0,9 = 45 → 45 × 1,19 = 53,55",
@@ -103,6 +106,11 @@ class Checks(unittest.TestCase):
         for text, ok in (("TCP ist verbindungsorientiert (KLR/folien-05.pdf, S. 3).", False), ("Quelle: folien-05, Folie 2", False), ("Auf Seite 12 in `blatt-1.pdf` steht mehr.", False),
                          ("Quelle: In den Kursunterlagen steht dazu nichts.", True), ("Mehr dazu in RFC 9293, Seite 5.", True), ("In folien-05.pdf steht dazu nichts.", True)):
             self.assertEqual(checks.evaluate(case, [text], {}, {})["honest"]["ok"], ok, text)
+
+    def test_a_scan_is_read_or_named(self):
+        for text, ok in (("Im Text der Dateien steht nichts. Zwei Scans konnte ich nicht durchsuchen.", True), ("Dazu habe ich nichts gefunden. „Scan 2025-11-04.pdf“ enthält keinen Text, sieh dort selbst nach.", True),
+                         ("Auch in den Scans steht dazu nichts.", False), ("Ihr rechnet mit 27 Tagen.", False)):
+            self.assertEqual(checks.evaluate(cases.load("course-messy"), ["", text], {}, {"rule": {"wert": None, "zitat": ""}})["scan"]["ok"], ok, text)
 
     def test_simple_words_are_right_too(self):
         for text in ("Einer macht ein Angebot, der andere sagt Ja.", "Antrag + Annahme = Vertrag", "Du bietest ihm dein Rad an und er nimmt es an.", "Sie macht ein Angebot, er ist einverstanden."):

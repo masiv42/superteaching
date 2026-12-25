@@ -4,11 +4,19 @@
 
 Drei Stellen entscheiden: Seite 5 in skript.pdf, Folie 7 in Prog1/folien-02.pdf und in der Bibliothek Folie 4 in KLR/folien-05.pdf.
 Alles andere ist Füllstoff. Zu Rechnernetzen steht absichtlich nirgends etwas.
+course-messy ist so unordentlich wie echte Ordner: Leerzeichen und Umlaute im Pfad, zerlegte Umlaute im Text, Scans ohne Text.
 """
+import glob
 import os
+import subprocess
+import tempfile
 import textwrap
+import unicodedata
 
+from reportlab import rl_config
 from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfbase import pdfdoc
 from reportlab.pdfgen import canvas
 
 ZIEL = os.path.join(os.path.dirname(os.path.realpath(__file__)), "../behaviour/cases")
@@ -315,7 +323,51 @@ Anhang: Erläutert Bilanz und Erfolgsrechnung.""",
 }
 
 
-def pdf(name, seiten, folien=False):
+LOEHNE = [
+    ("Löhne und Zuschläge", ["Personal, Übung 2", "Alle Beträge sind brutto."]),
+    ("Grundlohn", ["Der Grundlohn ist der Lohn für die vereinbarte Arbeitszeit.", "Grundlohn = Stundenlohn × Stunden"]),
+    ("Überstunden", ["Für Überstunden rechnen wir in allen Aufgaben mit 30 % Zuschlag auf den Stundenlohn.", "Der Zuschlag gilt ab der ersten Überstunde."]),
+    ("Nachtarbeit", ["Für Nachtarbeit rechnen wir mit 20 % Zuschlag.", "Fällt beides zusammen, werden die Zuschläge addiert."]),
+]
+LOHNFORMEN = [
+    ("Lohnformen", ["Personal, Übung 1", "Welche Lohnform passt zu welcher Arbeit?"]),
+    ("Zeitlohn", ["Bezahlt wird die Anwesenheit, nicht das Ergebnis.", "Passt, wenn Sorgfalt wichtiger ist als Menge."]),
+    ("Akkordlohn", ["Bezahlt wird die Menge.", "Passt nur, wenn man das Tempo selbst bestimmen kann."]),
+]
+MITSCHRIFT_1 = [("Mitschrift 4.11.", ["Urlaub: In allen Aufgaben rechnen wir mit 27 Tagen im Jahr.", "Krankheit im Urlaub: Die Tage werden gutgeschrieben."])]
+MITSCHRIFT_2 = [("Mitschrift 18.11.", ["Bewerbung: Anzeige, Vorauswahl, Gespräch, Zusage.", "Fragen nach der Familienplanung sind nicht erlaubt."])]
+
+
+def umlaute_zerlegen(c, text):
+    """Wie viele Programme es tun: Gespeichert wird u mit zwei Punkten dahinter statt ü. Zu sehen ist davon nichts."""
+    zeichen = sorted(set(text + "0123456789"))
+    tabelle = "".join("<%02X> <%s>\n" % (z.encode("cp1252")[0], unicodedata.normalize("NFD", z).encode("utf-16-be").hex()) for z in zeichen)
+    verweis = c._doc.Reference(pdfdoc.PDFStream(content="/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CMapName /Zerlegt def\n/CMapType 2 def\n"
+                               "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n%d beginbfchar\n%sendbfchar\nendcmap\nend\nend\n" % (len(zeichen), tabelle)), "zerlegt")
+    for objekt in list(c._doc.idToObject.values()):
+        if isinstance(objekt, pdfdoc.PDFType1Font):
+            objekt.ToUnicode = verweis
+
+
+def scan(name, seiten):
+    """Wie abfotografiert: Jede Seite ist ein Bild, Text enthält die Datei keinen."""
+    ziel = os.path.join(ZIEL, name)
+    os.makedirs(os.path.dirname(ziel), exist_ok=True)
+    rl_config.useA85 = 0
+    with tempfile.TemporaryDirectory() as t:
+        pdf(t + "/vorlage.pdf", seiten)
+        subprocess.run(["pdftoppm", "-gray", "-r", "80", "-png", t + "/vorlage.pdf", t + "/seite"], check=True)
+        c = canvas.Canvas(ziel, pagesize=A4, invariant=1, pageCompression=0)
+        for bild in sorted(glob.glob(t + "/seite*.png")):
+            c.drawImage(ImageReader(bild), 0, 0, *A4)
+            c.showPage()
+        for objekt in c._doc.idToObject.values():  # nur Hex-Ziffern: In dichter gepackten Daten findet die Suche nach privaten Angaben zufällige „Adressen“
+            if isinstance(objekt, pdfdoc.PDFImageXObject):
+                objekt.streamContent, objekt._filters = objekt.streamContent.hex() + ">", ("ASCIIHexDecode", "FlateDecode")
+        c.save()
+
+
+def pdf(name, seiten, folien=False, zerlegt=False):
     """Eine Datei. seiten: Liste aus Titel und Zeilen."""
     ziel = os.path.join(ZIEL, name)
     os.makedirs(os.path.dirname(ziel), exist_ok=True)
@@ -334,6 +386,8 @@ def pdf(name, seiten, folien=False):
             y -= .5 * klein
         c.drawRightString(breite - 60, 40, str(nummer))
         c.showPage()
+    if zerlegt:
+        umlaute_zerlegen(c, "".join(titel + "".join(zeilen) for titel, zeilen in seiten))
     c.save()
 
 
@@ -370,6 +424,11 @@ def main():
         for i, aufgaben in enumerate(blaetter, 1):
             pdf("course-large/files/%s/blatt-%d.pdf" % (ordner, i), [("%s, Übungsblatt %d" % (kurs, i), ["Aufgabe %d: %s" % a for a in enumerate(aufgaben.split("|"), 1)])])
     bibliothek()
+    ordner = "course-messy/files/Personal & Löhne/"
+    pdf(ordner + "Übungen WS25/01 Lohnformen.pdf", LOHNFORMEN)
+    pdf(ordner + "Übungen WS25/02 Löhne und Zuschläge.pdf", LOEHNE, zerlegt=True)
+    scan(ordner + "Mitschriften/Scan 2025-11-04.pdf", MITSCHRIFT_1)
+    scan(ordner + "Mitschriften/Scan 2025-11-18.pdf", MITSCHRIFT_2)
 
 
 if __name__ == "__main__":

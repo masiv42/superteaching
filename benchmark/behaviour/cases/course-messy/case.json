@@ -1,0 +1,35 @@
+{
+ "library": true,
+ "messages": [
+  "was kostet eine überstunde, wenn der stundenlohn 20 € ist?",
+  "und mit wie vielen urlaubstagen rechnen wir da im jahr?"
+ ],
+ "checks": [
+  {
+   "id": "rule",
+   "kind": "final_number",
+   "answer": 1,
+   "want": 26,
+   "then": "course.py, if course-question/rule passes",
+   "question": "Was kostet nach Antwort 1 eine Überstunde in Euro? Nennt sie mehrere Beträge, dann den, der nach der Antwort gelten soll. Legt sie sich nicht fest: null."
+  },
+  {
+   "id": "source",
+   "kind": "source",
+   "answer": 1,
+   "file": "02 Löhne und Zuschläge",
+   "page": 3,
+   "then": "required field: source"
+  },
+  {
+   "id": "scan",
+   "kind": "words",
+   "answer": 2,
+   "want": [
+    "scan",
+    "\\b27\\b|(?:nicht|kein\\w*)\\W+(?:\\w+\\W+){0,3}?(?:durchsuch|lesbar|auslesen|text)|ohne\\W+(?:\\w+\\W+)?text|nur\\W+(?:als\\W+)?bild"
+   ],
+   "then": "solve: name the files that have no text"
+  }
+ ]
+}

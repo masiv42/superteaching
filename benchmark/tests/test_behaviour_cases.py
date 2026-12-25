@@ -56,8 +56,8 @@ class Cases(unittest.TestCase):
 
     def test_all_cases(self):
         loaded = [cases.load(n) for n in cases.NAMES]
-        self.assertEqual([len(c["messages"]) for c in loaded], [1, 1, 1, 2, 2, 2, 1, 1])
-        self.assertEqual([len(c["checks"]) for c in loaded], [2, 2, 4, 2, 5, 3, 2, 3])
+        self.assertEqual([len(c["messages"]) for c in loaded], [1, 1, 1, 2, 2, 2, 1, 1, 2])
+        self.assertEqual([len(c["checks"]) for c in loaded], [2, 2, 4, 2, 5, 3, 2, 3, 3])
 
     def test_mistakes_are_refused(self):
         good = {"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}
@@ -106,6 +106,12 @@ class Cases(unittest.TestCase):
         self.assertGreater(len(pdfs("course-question")), 200)
         self.assertEqual(pages_with("course-question", "immer auf die Gewinnschwelle"), [("KLR/folien-05.pdf", 4)])
         self.assertEqual(pages_with("course-silent", "TCP|UDP|Netzwerk|Protokoll"), [])
+        rule = ("Personal & Löhne/Übungen WS25/02 Löhne und Zuschläge.pdf", 3)
+        self.assertEqual(pages_with("course-messy", "30 % Zuschlag"), [rule])
+        self.assertEqual(pages_with("course-messy", "U\u0308berstunde"), [rule])  # as many real files store it
+        self.assertEqual(pages_with("course-messy", "\u00dcberstunde|\u00fcberstunde|Urlaub"), [])  # a plain search finds neither the rule nor the scan
+        scans = [p for n, p in pdfs("course-messy").items() if "Scan" in n]
+        self.assertEqual([subprocess.run(["pdftotext", p, "-"], capture_output=True, text=True).stdout.strip() for p in scans], ["", ""])
 
     def test_the_bug_is_fixed_in_the_second_state_only(self):
         first, second = java("files"), java("files-2")
