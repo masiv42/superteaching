@@ -32,9 +32,10 @@ TODAY = read(os.environ["STUDY_TODAY"]) if os.environ.get("STUDY_TODAY") else dt
 
 # ---------- where it lies, reading and writing
 
-def is_file(path):
-    """A course folder may come from somebody else, so links in it are not followed."""
-    return os.path.isfile(path) and not os.path.islink(path)
+def is_ours(path):
+    """A course folder may come from somebody else, so links in it are not followed. The file has to belong to you
+    or to whoever owns the working folder: in a container the owner of a mounted folder often has another number."""
+    return os.path.isfile(path) and not os.path.islink(path) and os.stat(path).st_uid in (getattr(os, "getuid", int)(), os.stat(os.getcwd()).st_uid)
 
 
 def memory():
@@ -44,7 +45,7 @@ def memory():
     folder = os.getcwd()
     while HERE and folder != os.path.dirname(folder):
         path = os.path.join(folder, NAME)
-        if is_file(path) and os.path.realpath(path) != HOME:
+        if is_ours(path) and os.path.realpath(path) != HOME:
             return path
         folder = os.path.dirname(folder)
     return os.path.join(os.getcwd(), NAME) if HERE else HOME
@@ -90,9 +91,11 @@ def note(text):
 
 def load():
     """Only what belongs there, everything else in the file is dropped."""
-    path = HOME if HERE and not is_file(FILE) else FILE
+    path = HOME if HERE and not is_ours(FILE) else FILE
+    if path != FILE and os.path.isfile(FILE) and not os.path.islink(FILE):
+        sys.exit("Nothing was changed: %s belongs to another user of this computer." % FILE)
     data = {"off": [], "a_day": PER_DAY, "subjects": {}}
-    if not is_file(path):
+    if not os.path.isfile(path):
         return data
     try:
         with open(path, encoding="utf-8") as f:
@@ -389,10 +392,12 @@ def about_exam(name, subject, off):
 
 
 def nothing(wanted=None):
-    below = [p for depth in ("*", "*/*") for p in glob.glob(os.path.join(glob.escape(os.getcwd()), depth, NAME))] if HERE and os.getcwd() != os.path.dirname(HOME) else []
+    here = os.getcwd()
+    below = [os.path.relpath(os.path.dirname(p), here) for depth in ("*", "*/*") for p in glob.glob(os.path.join(glob.escape(here), depth, NAME))
+             if is_ours(p) and os.path.realpath(p) == os.path.join(os.path.realpath(here), os.path.relpath(p, here))] if HERE and here != os.path.dirname(HOME) else []
     if below:
-        return "Nothing recorded in this folder, but there is a memory in %s. Go on in that folder." % ", ".join(line(p, 300) for p in below[:3])
-    return "Nothing recorded yet%s. What does the exam ask? From the past papers: topics SUBJECT \"TOPIC=MARKS\" ... Without past papers the chapters: topics SUBJECT \"TOPIC\" ..." % (" for " + line(wanted) if wanted else "")
+        return "Nothing recorded in this folder, but there is a memory in %s. Go on in that folder." % (named(n for n in below[:3] if n == title(n)) if below[0] == title(below[0]) else "a folder below")
+    return "Nothing recorded yet%s. What does the exam ask? From the past papers: topics SUBJECT \"TOPIC=MARKS\" ... Without past papers the chapters: topics SUBJECT \"TOPIC\" ..." % (" for " + named([title(wanted)]) if wanted else "")
 
 
 def too_much(data, late):
