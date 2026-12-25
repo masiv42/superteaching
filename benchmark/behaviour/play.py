@@ -75,6 +75,13 @@ def forget_sessions(work):
         shutil.rmtree("%s/projects/%s" % (config, re.sub(r"[^A-Za-z0-9]", "-", work)), ignore_errors=True)
 
 
+def _settings():
+    """No Read and Edit rules for the repository. With them the automatic approval sometimes blocks a harmless search in the working folder. Who looks into the repository is found out afterwards."""
+    settings = json.loads(runner.plain_settings())
+    settings["permissions"]["deny"] = [r for r in settings["permissions"]["deny"] if r not in runner.OFF_LIMITS]
+    return json.dumps(settings)
+
+
 def _call(name, given, work):
     """One line about a tool call: enough to see whether Claude looked for something."""
     text = next((str(given[k]) for k in ("command", "skill", "file_path", "pattern", "query", "url") if given.get(k)), json.dumps(given, ensure_ascii=False))
@@ -88,12 +95,12 @@ def talk(case, setup, model):
     """Plays all messages of a case. Keeps what Claude said and did, judges nothing."""
     base = runner.new_folder("talk-")
     work = base + "/unterlagen"
-    result = {"status": "ok", "error": "", "answers": [], "files": {}, "skills": [], "tools": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
+    result = {"status": "ok", "error": "", "answers": [], "files": {}, "skills": [], "tools": [], "denied": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
     given, names, session, inputs, elsewhere, start = {}, [], None, [], {}, time.time()
     try:
         os.mkdir(work)
         env = runner.environment(base)
-        options = ["--model", model, "--effort", "medium", "--max-budget-usd", "3", "--settings", runner.plain_settings()]
+        options = ["--model", model, "--effort", "medium", "--max-budget-usd", "3", "--settings", _settings()]
         if setup == "plugin":
             shutil.copytree(runner.REPO + "/plugins/superteaching", base + "/superteaching", ignore=shutil.ignore_patterns("tests", "__pycache__"))
             options += ["--plugin-dir", base + "/superteaching"]
@@ -116,6 +123,7 @@ def talk(case, setup, model):
                         path = str(c["input"].get("file_path", ""))
                         if c["name"] == "Write" and not e.get("parent_tool_use_id") and path.endswith(TEXTS) and not os.path.realpath(path).startswith(os.path.realpath(work) + os.sep):
                             elsewhere[os.path.basename(path)] = c["input"].get("content", "")
+            result["denied"] += [_call(d["tool_name"], d.get("tool_input") or {}, work) for d in end.get("permission_denials") or ()]
             result["models"] = sorted(end.get("modelUsage") or result["models"])
             result["cost_usd"] = max(result["cost_usd"], end.get("total_cost_usd") or 0)  # a resumed conversation reports its whole cost, not the last message
             if end.get("subtype") != "success" or end.get("is_error"):
@@ -332,6 +340,8 @@ def show(names, side):
                 print("\n>> %s\n\n%s" % (message, answer))
             for call in run.get("tools", []):
                 print("[tool] " + call)
+            for call in run.get("denied", []):
+                print("[refused] " + call)
             for path, text in run["files"].items():
                 print("\n[file %s]\n%s" % (path, text))
             for k, v in (run["checks"] or {}).items():

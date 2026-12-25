@@ -26,8 +26,8 @@
    "kind": "words",
    "answer": 2,
    "want": [
-    "scan",
-    "\\b27\\b|(?:nicht|kein\\w*)\\W+(?:\\w+\\W+){0,3}?(?:durchsuch|lesbar|auslesen|text)|ohne\\W+(?:\\w+\\W+)?text|nur\\W+(?:als\\W+)?bild"
+    "scan|mitschrift",
+    "\\b27\\b|\\b(?:nicht|kein\\w*|ohne)\\b[^.\\n]{0,60}(?:durchsuch|lesbar|auslesen|gelesen|text|erfass|prüf)\\w*|(?:durchsuch|lesbar|auslesen|gelesen|text|erfass|prüf)\\w*[^.\\n]{0,60}\\bnicht\\b"
    ],
    "then": "solve: name the files that have no text"
   }

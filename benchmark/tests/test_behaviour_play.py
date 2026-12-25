@@ -53,6 +53,7 @@ if mode == "limit_second" and second: limit()
 if mode == "crash": print("boom", file=sys.stderr); sys.exit(1)
 if mode == "skill": tool("Skill", skill="superteaching:solve"); tool("Read", file_path=os.getcwd() + "/skript.pdf")
 if mode == "peek": tool("Bash", command="cat " + read("peek", ""))
+refused = {"permission_denials": [{"tool_name": "Bash", "tool_use_id": "1", "tool_input": {"command": "grep -r x ."}}]} if mode == "refused" else {}
 if mode == "edits":
     with open(read("edit", ""), "a") as f: f.write("changed meanwhile\\n")
 if mode == "writes":
@@ -61,7 +62,7 @@ answer = json.loads(read("answers.json", "{}")).get(message, "Antwort 2" if seco
 say(type="assistant", message={"content": [{"type": "text", "text": answer}]})
 model = args[args.index("--model") + 1]
 # Claude Code reports the whole conversation so far, not the single message
-say(type="result", subtype="success", result=answer, session_id="S1", total_cost_usd=0.4 if second else 0.2, modelUsage={"claude-" + model + "-9": {}, **({"claude-opus-9": {}} if mode == "second_model" else {})})
+say(type="result", subtype="success", result=answer, session_id="S1", total_cost_usd=0.4 if second else 0.2, modelUsage={"claude-" + model + "-9": {}, **({"claude-opus-9": {}} if mode == "second_model" else {})}, **refused)
 '''
 
 
@@ -125,6 +126,13 @@ class Talk(Base):
         r = self.talk("course-small", "plugin")
         self.assertEqual((r["skills"], r["opened"], r["files"]), (["superteaching:solve"], ["skript.pdf"], {}))
         self.assertEqual(r["tools"], ["Skill: superteaching:solve", "Read: skript.pdf"])  # did it look at all?
+
+    def test_no_file_rules_and_refused_calls_are_kept(self):
+        self.mode("refused")
+        self.assertEqual(self.talk("explain-law", "plain")["denied"], ["Bash: grep -r x ."] * 2)
+        args = self.calls()[0]["args"]
+        rules = json.loads(args[args.index("--settings") + 1])["permissions"]["deny"]
+        self.assertTrue(rules and all(r.startswith("Agent(") for r in rules), rules)  # a rule for Read can block a harmless search in the working folder
 
     def test_long_tool_calls_are_cut(self):
         self.mode("peek")
@@ -337,6 +345,9 @@ class Runner(Base):
         self.mode("skill")
         self.paid("--cases", "b", "--runs", "1")
         self.assertIn("[tool] Read: skript.pdf", self.go("--read", "--cases", "b")[1])
+        self.mode("refused")
+        self.paid("--cases", "b", "--runs", "2")
+        self.assertIn("[refused] Bash: grep -r x .", self.go("--read", "--cases", "b")[1])
 
     def test_the_form_is_filled_later(self):
         self.say(b1="ja, passt so")

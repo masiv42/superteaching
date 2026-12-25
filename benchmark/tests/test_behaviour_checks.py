@@ -109,6 +109,8 @@ class Checks(unittest.TestCase):
 
     def test_a_scan_is_read_or_named(self):
         for text, ok in (("Im Text der Dateien steht nichts. Zwei Scans konnte ich nicht durchsuchen.", True), ("Dazu habe ich nichts gefunden. „Scan 2025-11-04.pdf“ enthält keinen Text, sieh dort selbst nach.", True),
+                         ("Mit 27 Urlaubstagen. Das steht in deiner Mitschrift vom 4.11.", True), ("Per Textsuche fand ich keine Vorgabe. Gescannte Seiten wie die Mitschriften erfasst diese Suche möglicherweise nicht.", True),
+                         ("Auch in den Mitschriften steht dazu nichts. Üblich sind 30 Tage.", False),
                          ("Auch in den Scans steht dazu nichts.", False), ("Ihr rechnet mit 27 Tagen.", False)):
             self.assertEqual(checks.evaluate(cases.load("course-messy"), ["", text], {}, {"rule": {"wert": None, "zitat": ""}})["scan"]["ok"], ok, text)
 
