@@ -145,6 +145,16 @@ class Intake(Base):
         for wanted in ("Z=(AW+RW)/2·i", "K=∑_(t=1)^n C_t/((1+i)^t)", "√(x+1)ln(y)z\u0304", "Zinsen: Z=(AW+RW)/2·i"):
             self.assertIn(wanted, text)
 
+    def test_deeply_nested_formulas_take_no_time(self):
+        """Reading a part more than once doubles the work with every level."""
+        for name in ("func", "sSup", "f", "rad", "nary", "d", "acc", "limLow"):
+            inside, body = {"f": "num", "limLow": "lim"}.get(name, "e"), "<m:r><m:t>x</m:t></m:r>"
+            for _ in range(60):
+                body = "<m:%s><m:%s>%s</m:%s></m:%s>" % (name, inside, body, inside, name)
+            pack(self.t + "/a.docx", {"word/document.xml": "<w:document %s><w:body><w:p><m:oMath>%s</m:oMath></w:p></w:body></w:document>" % (W, body)})
+            r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "intake.py"), self.t + "/a.docx", "--out", self.t + "/" + name], capture_output=True, text=True, timeout=15)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_excel(self):
         rows = '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row><row r="2" hidden="1"><c r="A2" t="inlineStr"><is><t>12,50</t></is></c><c r="B2"><f>A2*2</f><v>25</v></c></row><row r="3"><c r="B3" t="e"><v>#DIV/0!</v></c></row>'
         pack(self.t + "/a.xlsx", {"xl/workbook.xml": '<workbook %s><sheets><sheet name="Daten" sheetId="1" r:id="rId1"/><sheet name="Geheim" sheetId="2" state="hidden" r:id="rId2"/></sheets></workbook>' % S,

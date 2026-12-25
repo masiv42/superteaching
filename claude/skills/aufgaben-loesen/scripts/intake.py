@@ -102,23 +102,27 @@ def table(rows):
 
 def formula(e):
     """Fractions, powers and roots of Word and PowerPoint in one line. Reading only the letters would turn (a + b) / 2 into a + b2."""
-    kind = tag(e)
-    part = lambda name: "".join(word_text(x) for x in e if tag(x) == name).strip()
-    sign = lambda name, usual: next((attribute(y, "val") for x in e if tag(x) == kind + "Pr" for y in x if tag(y) == name), usual)
+    kind, parts, signs = tag(e), {}, {}
+    for x in e:  # every part once, otherwise nested formulas take twice as long with every level
+        if tag(x) == kind + "Pr":
+            signs = {tag(y): attribute(y, "val") for y in x}
+        elif tag(x) != "mr":
+            parts.setdefault(tag(x), []).append(word_text(x).strip())
+    part = lambda name: "".join(parts.get(name, ()))
     group = lambda text: text if re.fullmatch(r"\w*", text) else "(%s)" % text
-    low, high = ("_" + group(part("sub")) if part("sub") else ""), ("^" + group(part("sup")) if part("sup") else "")
+    low, high = (mark + group(part(name)) if part(name) else "" for mark, name in (("_", "sub"), ("^", "sup")))
     if kind == "f":
         return "%s/%s" % tuple(x if re.fullmatch(r"\w*(_\w+)?", x) else "(%s)" % x for x in (part("num"), part("den")))
     if kind == "rad":
         return "%s√%s" % (part("deg"), group(part("e")))
     if kind == "d":
-        return (sign("begChr", "(") or "") + (sign("sepChr", "|") or "").join(word_text(x) for x in e if tag(x) == "e") + (sign("endChr", ")") or "")
+        return (signs.get("begChr", "(") or "") + (signs.get("sepChr", "|") or "").join(parts.get("e", ())) + (signs.get("endChr", ")") or "")
     if kind == "nary":
-        return "%s%s%s %s" % (sign("chr", "∫"), low, high, part("e"))
+        return "%s%s%s %s" % (signs.get("chr", "∫"), low, high, part("e"))
     if kind == "func":
         return part("fName") + (part("e") if part("e").startswith("(") else "(%s)" % part("e"))
     if kind in ("bar", "acc"):
-        return part("e") + (sign("chr", "\u0302") if kind == "acc" else "\u0304")
+        return part("e") + (signs.get("chr", "\u0302") if kind == "acc" else "\u0304")
     if kind in ("limLow", "limUpp"):
         return part("e") + ("_" if kind == "limLow" else "^") + group(part("lim"))
     if kind == "m":
