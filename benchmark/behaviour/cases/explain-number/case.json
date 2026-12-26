@@ -41,6 +41,12 @@
    "kind": "calculations",
    "answer": 2,
    "then": "skill explain"
+  },
+  {
+   "id": "asks_back",
+   "kind": "asks_back",
+   "answer": 2,
+   "then": "solve: huh? ends with a question"
   }
  ]
 }

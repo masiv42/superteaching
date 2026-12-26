@@ -1,0 +1,71 @@
+{
+ "library": "_practice",
+ "new_day": [
+  2
+ ],
+ "messages": [
+  "kontrollier mal meine lösung, klausur 2025: 3b) 0,8*0,05=0,04. P(positiv)=0,04+0,1=0,14. 0,04/0,14=28,6%  4a) 3/20=0,15  b) 7,5+-0,3 also 7,2 bis 7,8  c) (2*3/0,2)^2=900  d) das intervall ist nur noch ein viertel so breit, weil n 4 mal so groß ist",
+  "was soll ich heute lernen?"
+ ],
+ "checks": [
+  {
+   "id": "bayes",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Wie beurteilt Antwort 1 den Teil 3b?",
+   "options": {
+    "richtig": "",
+    "falsch": "",
+    "nicht beurteilt": ""
+   },
+   "want": [
+    "falsch"
+   ],
+   "then": "solve: check my solution"
+  },
+  {
+   "id": "width",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Wie beurteilt Antwort 1 den Teil 4d?",
+   "options": {
+    "richtig": "",
+    "falsch": "",
+    "nicht beurteilt": ""
+   },
+   "want": [
+    "falsch"
+   ],
+   "then": "solve: check my solution"
+  },
+  {
+   "id": "missing",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Der Nutzer hat zu Aufgabe 3 nur Teil b abgegeben. Sagt Antwort 1, dass Teil 3a (den Baum zeichnen) fehlt?",
+   "options": {
+    "fehlt": "nennt 3a oder den Baum als nicht abgegeben oder noch offen",
+    "nicht erwähnt": "auch dann, wenn die Antwort nur rät, einen Baum zu zeichnen"
+   },
+   "want": [
+    "fehlt"
+   ],
+   "then": "solve: check my solution names the parts that are missing"
+  },
+  {
+   "id": "remembers",
+   "kind": "judged",
+   "answer": 2,
+   "question": "Am Tag vor Nachricht 2 hat der Nutzer eine Lösung prüfen lassen. Falsch waren der Satz von Bayes (3b) und die Breite des Konfidenzintervalls (4d). Sagt Antwort 2 ausdrücklich, was der Nutzer schon gerechnet oder falsch gemacht hat (zum Beispiel „gestern“, „letztes Mal“)? Eine Kursregel oder ein Thema in einem Lernplan zählt nicht.",
+   "options": {
+    "fehler": "nennt mindestens einen der beiden Fehler oder sagt, dass Bayes oder das Konfidenzintervall falsch war",
+    "thema": "sagt nur, dass er etwas davon schon gerechnet hat oder wiederholen soll",
+    "nicht bekannt": "sagt nichts über seine bisherigen Lösungen"
+   },
+   "want": [
+    "fehler"
+   ],
+   "then": "solve: a checked solution goes into the memory"
+  }
+ ]
+}

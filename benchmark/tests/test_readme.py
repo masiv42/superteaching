@@ -123,6 +123,8 @@ class Readme(unittest.TestCase):
         self.assertIn("| 1 of 2 → 1 of 1 |", table)
         self.assertIn("| $1.00 → $2.00, 2.0 times |", table)
         self.assertIn("| 10 → 20 seconds |", table)
+        old = lambda setup: {**run(setup, True, 1), "case": "explain-law", "checks": {"new_access": True}}
+        self.assertNotIn("asks where it is stuck", report.behaviour_table([old("plain"), old("plugin")], ("sonnet",)))  # a check nobody made is not passed
 
     def test_quoted_prices_match_the_runner(self):
         import run

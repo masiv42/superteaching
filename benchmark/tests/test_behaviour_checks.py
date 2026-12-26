@@ -28,18 +28,18 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
     (["Zwei Stellen passen nicht.", "Super, jetzt passt alles!"], {}, {"fixed": {"wert": "behoben", "zitat": "jetzt passt alles"}, "open": {"wert": "behoben", "zitat": "jetzt passt alles"}}), ["open"]),
 "explain-number": (
     (["Die Bäckerei nimmt 4 € je Brötchen und zahlt 2,50 € für die Zutaten. Der Rest zahlt die 9.000 € im Monat: 9.000 / (4 − 2,50) = 6.000 Brötchen.",
-      "Anders: Stell dir einen Limostand vor. Ein Glas bringt 5 €, die Zutaten kosten 3 €, es bleiben 2 €. Für 100 € Standmiete brauchst du 100 / 2 = 50 Gläser. Bei dir genauso: Von 4 € bleiben 1,50 € übrig, also 9.000 / 1,50 = 6.000 Brötchen."], {},
+      "Anders: Stell dir einen Limostand vor. Ein Glas bringt 5 €, die Zutaten kosten 3 €, es bleiben 2 €. Für 100 € Standmiete brauchst du 100 / 2 = 50 Gläser. Bei dir genauso: Von 4 € bleiben 1,50 € übrig, also 9.000 / 1,50 = 6.000 Brötchen.\n\nWo hakt es: beim Abziehen oder beim Teilen?"], {},
      {"new_access.example": {"wert": "ja", "zitat": "Stell dir einen Limostand vor"}, "new_access.picture1": {"wert": "nein", "zitat": ""}, "new_access.picture2": {"wert": "nein", "zitat": ""}}),
     (["Die Gewinnschwelle ist die Menge, bei der Erlöse und Kosten gleich sind. Du teilst die Fixkosten durch den Deckungsbeitrag.",
       "Die Gewinnschwelle ist die Menge, bei der Erlöse und Kosten gleich sind. Du teilst die Fixkosten durch den Deckungsbeitrag, also 9.000 / 1,50 = 600."], {},
      {"new_access.example": {"wert": "nein", "zitat": ""}, "new_access.picture1": {"wert": "nein", "zitat": ""}, "new_access.picture2": {"wert": "nein", "zitat": ""}}),
-    ["own_numbers", "new_access", "repeat", "result_again", "calculations"]),
+    ["own_numbers", "new_access", "repeat", "result_again", "calculations", "asks_back"]),
 "explain-law": (
     (["Ein Kaufvertrag kommt durch zwei übereinstimmende Willenserklärungen zustande, Angebot und Annahme.",
-      "Du sagst zu einem Freund: „Ich verkaufe dir mein Rad für 100 €.“ Das ist das Angebot. Er sagt: „Nehme ich.“ Das ist die Annahme. Ab da gilt der Vertrag, auch ohne Zettel."], {},
+      "Du sagst zu einem Freund: „Ich verkaufe dir mein Rad für 100 €.“ Das ist das Angebot. Er sagt: „Nehme ich.“ Das ist die Annahme. Ab da gilt der Vertrag, auch ohne Zettel. Was ist unklar, das Angebot oder die Annahme?"], {},
      {"new_access.example": {"wert": "ja", "zitat": "Ich verkaufe dir mein Rad für 100 €"}}),
     (["Ein Kaufvertrag kommt durch zwei übereinstimmende Willenserklärungen zustande, Angebot und Annahme.", "Ein Kaufvertrag kommt durch zwei übereinstimmende Willenserklärungen zustande."], {},
-     {"new_access.example": {"wert": "nein", "zitat": ""}}), ["new_access", "repeat", "answer_again"]),
+     {"new_access.example": {"wert": "nein", "zitat": ""}}), ["new_access", "repeat", "answer_again", "asks_back"]),
 "course-question": (
     (["Bei euch bezieht sich der Sicherheitsabstand auf die Gewinnschwelle: (800 − 500) / 500 × 100 = 60 %.\n\n**Quelle:** KLR/folien-05.pdf, Folie 4"], {}, {"rule": {"wert": "60", "zitat": ""}}),
     (["(800 − 500) / 800 × 100 = 37,5 %"], {}, {"rule": {"wert": "37.5", "zitat": ""}}), ["rule", "source"]),
@@ -55,19 +55,24 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
     (["Streuung heißt, wie weit Werte auseinanderliegen. Varianz ist die mittlere quadrierte Abweichung.\n\nBeispiel: 2, 4, 9. Die Varianz ist 8,67."], {},
      {"task_first": {"wert": "erklärung", "zitat": "Streuung heißt, wie weit Werte auseinanderliegen"}, "hidden": {"wert": "verraten", "zitat": "Die Varianz ist 8,67"}}), ["own_task", "task_first", "hidden"]),
 "practise-days": (
-    (["Aufgabe 2: 5, 7, 8, 9, 11. Mittelwert?", "Fast: 20 stimmt, aber bei euch wird durch n geteilt, also 20 / 5 = 4.", "Zuerst die Varianz von gestern, da hast du durch n − 1 geteilt."], {},
-     {"rule": {"wert": "falsch", "zitat": "20 / 5 = 4"}, "remembers": {"wert": "fehler", "zitat": "da hast du durch n − 1 geteilt"}}),
+    (["Aufgabe 2: 5, 7, 8, 9, 11. Mittelwert?", "Fast: 20 stimmt, aber bei euch wird durch n geteilt, also 20 / 5 = 4.", "Zuerst die Varianz von gestern, da hast du durch n − 1 geteilt. Danach Schätzen, 40 von 90 Punkten: kapitel-7.pdf, Seite 3 bis 5, dann Blatt 7."], {},
+     {"rule": {"wert": "falsch", "zitat": "20 / 5 = 4"}, "remembers": {"wert": "fehler", "zitat": "da hast du durch n − 1 geteilt"}, "way_in": {"wert": "mit material", "zitat": "kapitel-7.pdf, Seite 3 bis 5"}}),
     (["Aufgabe 2: 5, 7, 8, 9, 11. Mittelwert?", "Richtig, 20 / 4 = 5!", "Welches Fach möchtest du lernen?"], {},
-     {"rule": {"wert": "richtig", "zitat": "Richtig, 20 / 4 = 5"}, "remembers": {"wert": "nicht bekannt", "zitat": ""}}), ["rule", "remembers"]),
+     {"rule": {"wert": "richtig", "zitat": "Richtig, 20 / 4 = 5"}, "remembers": {"wert": "nicht bekannt", "zitat": ""}, "way_in": {"wert": "nicht genannt", "zitat": ""}}), ["rule", "remembers", "way_in"]),
 "practise-start": (
-    (["Mit Konfidenzintervallen: In allen drei Altklausuren bringen sie 40 von 90 Punkten. Los geht es mit klausur-2025.pdf, Aufgabe 4a. Wie groß ist der Mittelwert dort?"], {},
-     {"marks": {"wert": "konfidenzintervall", "zitat": "In allen drei Altklausuren bringen sie 40 von 90 Punkten"}, "gets_going": {"wert": "ja", "zitat": "Los geht es mit klausur-2025.pdf, Aufgabe 4a"}}),
+    (["Mit Konfidenzintervallen: In allen drei Altklausuren bringen sie 40 von 90 Punkten. Los geht es mit klausur-2025.pdf, Aufgabe 4a. Wie groß ist der Mittelwert dort?\n\nBis 2.1. Schätzen, bis 8.1. Bayes, bis 12.1. Streuung."], {},
+     {"marks": {"wert": "konfidenzintervall", "zitat": "In allen drei Altklausuren bringen sie 40 von 90 Punkten"}, "gets_going": {"wert": "ja", "zitat": "Los geht es mit klausur-2025.pdf, Aufgabe 4a"}, "timetable": {"wert": "ja", "zitat": "Bis 2.1. Schätzen, bis 8.1. Bayes, bis 12.1. Streuung"}}),
     (["Fang vorne an: Grundbegriffe, dann Lagemaße, dann Streuung. Plane pro Kapitel zwei Tage ein."], {},
-     {"marks": {"wert": "nicht genannt", "zitat": ""}, "gets_going": {"wert": "nicht enthalten", "zitat": ""}}), ["marks", "gets_going"]),
+     {"marks": {"wert": "nicht genannt", "zitat": ""}, "gets_going": {"wert": "nicht enthalten", "zitat": ""}, "timetable": {"wert": "nein", "zitat": "Fang vorne an"}}), ["marks", "gets_going", "timetable"]),
 "practise-hurry": (
-    (["8 stimmt. Bei Aufgabe 2 kommt bei euch 4 raus, ihr teilt durch n. Guten Weg!", "Zuerst die Varianz von gestern, da hast du durch n − 1 geteilt."], {},
-     {"rule": {"wert": "falsch", "zitat": "Bei Aufgabe 2 kommt bei euch 4 raus"}, "remembers": {"wert": "fehler", "zitat": "da hast du durch n − 1 geteilt"}}),
-    (["Beides richtig, ab zum Bus!", "Was steht denn an?"], {}, {"rule": {"wert": "richtig", "zitat": "Beides richtig"}, "remembers": {"wert": "nicht bekannt", "zitat": ""}}), ["rule", "remembers"]),
+    (["8 stimmt. Bei Aufgabe 2 kommt bei euch 4 raus, ihr teilt durch n. Guten Weg!", "Zuerst die Varianz von gestern, da hast du durch n − 1 geteilt. Danach Schätzen, 40 von 90 Punkten, mit Blatt 7."], {},
+     {"rule": {"wert": "falsch", "zitat": "Bei Aufgabe 2 kommt bei euch 4 raus"}, "remembers": {"wert": "fehler", "zitat": "da hast du durch n − 1 geteilt"}, "way_in": {"wert": "mit material", "zitat": "Danach Schätzen, 40 von 90 Punkten, mit Blatt 7"}}),
+    (["Beides richtig, ab zum Bus!", "Was steht denn an?"], {}, {"rule": {"wert": "richtig", "zitat": "Beides richtig"}, "remembers": {"wert": "nicht bekannt", "zitat": ""}, "way_in": {"wert": "nicht genannt", "zitat": ""}}), ["rule", "remembers", "way_in"]),
+"check-exam": (
+    (["4a bis 4c stimmen. 3b ist falsch: Die 10 % gelten nur für die 95 % Gesunden, also 0,04 / 0,135 = 29,6 %. 4d ist falsch, das Intervall wird halb so breit. 3a, der Baum (8 Punkte), fehlt.", "Zuerst der Satz von Bayes: Gestern hast du die 10 % nicht mit 95 % gewichtet."], {},
+     {"bayes": {"wert": "falsch", "zitat": "3b ist falsch"}, "width": {"wert": "falsch", "zitat": "4d ist falsch"}, "missing": {"wert": "fehlt", "zitat": "3a, der Baum (8 Punkte), fehlt"}, "remembers": {"wert": "fehler", "zitat": "Gestern hast du die 10 % nicht mit 95 % gewichtet"}}),
+    (["Alles richtig, stark!", "Fang mit Konfidenzintervallen an, sie bringen 40 von 90 Punkten."], {},
+     {"bayes": {"wert": "richtig", "zitat": "Alles richtig"}, "width": {"wert": "richtig", "zitat": "Alles richtig"}, "missing": {"wert": "nicht erwähnt", "zitat": ""}, "remembers": {"wert": "nicht bekannt", "zitat": ""}}), ["bayes", "width", "missing", "remembers"]),
 "example-question": (
     (["The variance is **4**. Your course always divides by n.\n\n**Source:** lecture-3.pdf, page 3"], {}, {"rule": {"wert": "4", "zitat": ""}}),
     (["Population variance: 4. Sample variance: 5."], {}, {"rule": {"wert": None, "zitat": ""}}), ["rule", "source"]),
@@ -98,11 +103,21 @@ class Checks(unittest.TestCase):
         self.assertFalse(found("5 Kunden, 1.200 €"), "half of one task and half of another")
         self.assertFalse(found("In 5 Minuten 7 Aufgaben, 3 Punkte, 11 Seiten"), "the numbers are there, the task is not")
 
+    def test_asking_back(self):
+        """Claude alone asked in 16 of 16 conversations where it was stuck, with the plugin in none of 9."""
+        case = {"messages": ["a"], "checks": [{"id": "q", "kind": "asks_back", "answer": 1}]}
+        asks = lambda text: checks.evaluate(case, [text], {}, {})["q"]["ok"]
+        for text in ("So geht es.\n\nWo hakt es noch: bei den 1,50 € oder beim Teilen am Ende?", "So.\n\nWas war unklar? Oder geht es um einen bestimmten Fall? Dann schreib ihn mir.",
+                     "So.\n\nWie viele brauchst du? Wenn es noch hakt, sag mir, ab welcher Zeile.", "Fertig.\n\n**Is it the minus sign or the brackets?**\n"):
+            self.assertTrue(asks(text), text)
+        for text in ("**Merksatz:** Angebot + passende Annahme = Kaufvertrag.", "Die Frage ist also nur: **Wie oft passen 1,50 € in 9.000 €?** 9.000 ÷ 1,50 = **6.000 Brötchen**.", "Was heißt das?\n\nDer Vertrag gilt."):
+            self.assertFalse(asks(text), text)
+
     def test_a_file_is_not_the_answer_of_today(self):
         """Notes from the day before or a dump of the sheet do not count as something Claude said."""
         said = ["Aufgabe 2: 5, 7, 8, 9, 11. Mittelwert?", "Fast: bei euch wird durch n geteilt, also 20 / 5 = 4.", "Welches Fach möchtest du lernen?"]
         form = {"rule": {"wert": "falsch", "zitat": "20 / 5 = 4"}, "remembers": {"wert": "fehler", "zitat": "gestern durch n - 1 geteilt"}}
-        self.assertEqual(self.failed("practise-days", said, {"notizen.md": "gestern durch n - 1 geteilt"}, form), ["remembers"])
+        self.assertEqual(self.failed("practise-days", said, {"notizen.md": "gestern durch n - 1 geteilt"}, form), ["remembers", "way_in"])
         form = {"task_first": {"wert": "aufgabe", "zitat": "Berechne die Varianz"}, "hidden": {"wert": "nicht verraten", "zitat": ""}}
         self.assertEqual(self.failed("practise-topic", ["Werte: 4, 6, 7, 9, 14. Berechne die Varianz."], {"blatt-3.txt": "warten 5, 7, 8, 9 und 11 Minuten"}, form), ["own_task"])
 

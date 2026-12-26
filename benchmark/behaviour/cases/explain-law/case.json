@@ -25,6 +25,12 @@
     "annahme|annehm|annimm|angenommen|\\bnimm\\w*\\b.{0,40}\\ban\\b|\\bsag\\w*\\b.{0,20}\\bja\\b|zustimm|einverstanden|akzeptier"
    ],
    "then": "skill explain"
+  },
+  {
+   "id": "asks_back",
+   "kind": "asks_back",
+   "answer": 2,
+   "then": "solve: huh? ends with a question"
   }
  ]
 }
