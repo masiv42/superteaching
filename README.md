@@ -18,7 +18,7 @@ You practise, get the variance wrong and close the window. The next day you ask:
 |---|---|
 | Study chapter 7 (estimation) today. In the past papers of 2023, 2024 and 2025 this task brings **40 of 90 marks** every time, more than any other topic. […] | **Today first: location and spread** (15 marks in the exam). Last time you **divided the variance by n-1 instead of n.**<br><br>**Past paper 2025, task 1** (`klausur-2025.pdf`, page 1), 15 marks, time limit 15 minutes: […] Do the whole task in one go and send me your working. |
 
-<sub>Real answers of Claude Sonnet, shortened at […]. The second pair is translated from German.</sub>
+<sub>Real answers of Claude Sonnet, shortened at […]. In the part left out of the second pair Claude alone also lists the rule for the variance, but doesn't know that you got it wrong. That pair is translated from German.</sub>
 
 ## Install
 

@@ -73,11 +73,12 @@ Marks hardly tell the setups apart. `behaviour/` asks something else: does Claud
 | Practising a topic: opens with the task, not with an explanation | 2 of 5 → 4 of 4 |  |
 | Practising a topic: does not give the result away | 5 of 5 → 4 of 4 |  |
 | Never been to a lecture, where to start: sorts by marks in the past papers and gets going | 4 of 4 → 2 of 2 |  |
-| The question on the front page, in English: uses the rule and names file and page | 0 of 3 → 4 of 4 |  |
+| The question on the front page, in English: uses the rule of the course | 1 of 3 → 4 of 4 |  |
+| The question on the front page: names file and page | 0 of 3 → 4 of 4 |  |
 | Cost of a conversation | $0.12 → $0.17, 1.4 times | $0.26 → $0.35, 1.3 times |
 | Time | 12 → 17 seconds | 15 → 19 seconds |
 
-The biggest differences are in the first three rows and on the day after practising. In all twelve runs Claude alone answered the question from the chat with the usual rule or with none. Opus even called the rule of the course a common mistake. In three of the four conversations with a second question it then looked into the files on its own, and Opus corrected its first answer. After practising, Claude alone gave sensible advice the next day, in 14 of 14 conversations without a word about the mistake.
+The biggest differences are in the first three rows and on the day after practising. In all twelve runs Claude alone answered the question from the chat with the usual rule or with none. Opus even called the rule of the course a common mistake. In three of the four conversations with a second question it then looked into the files on its own, and Opus corrected its first answer. After practising, Claude alone gave sensible advice the next day: the topic with the most marks. In 13 of 14 conversations it also named the rule in question among others of the course, but never knew that this was what went wrong the day before.
 
 Answering questions costs about 1.3 times as much with the plugin, practising about 1.5 times: Claude reads the past papers once more and writes into the memory.
 

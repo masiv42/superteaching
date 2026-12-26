@@ -92,7 +92,8 @@ BEHAVIOUR = (  # what a reader sees, cases, checks (none: all)
     ("Practising a topic: opens with the task, not with an explanation", ("practise-topic",), ("task_first",)),
     ("Practising a topic: does not give the result away", ("practise-topic",), ("hidden",)),
     ("Never been to a lecture, where to start: sorts by marks in the past papers and gets going", ("practise-start",), ()),
-    ("The question on the front page, in English: uses the rule and names file and page", ("example-question",), ()),
+    ("The question on the front page, in English: uses the rule of the course", ("example-question",), ("rule",)),
+    ("The question on the front page: names file and page", ("example-question",), ("source",)),
 )
 
 

@@ -18,7 +18,7 @@ Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varia
 |---|---|
 | Die Varianz ist **4**, wenn diese fünf Zahlen die Grundgesamtheit sind, oder **5**, wenn sie eine Stichprobe sind. | Die Varianz ist **4**. […] Dein Kurs teilt immer durch n, auch bei Stichproben. Die Formel mit n − 1 ergäbe 5, aber laut Vorlesung sollst du sie nicht benutzen, auch nicht in der Klausur.<br><br>**Quelle:** lecture-3.pdf, Seite 3 |
 
-<sub>Echte Antworten von Claude Sonnet, gekürzt bei […]. Das zweite Paar ist aus dem Englischen übersetzt.</sub>
+<sub>Echte Antworten von Claude Sonnet, gekürzt bei […]. Im ausgelassenen Teil des ersten Paars nennt Claude allein auch die Regel zur Varianz, weiß aber nicht, dass du sie falsch hattest. Das zweite Paar ist aus dem Englischen übersetzt.</sub>
 
 ## Installieren
 
