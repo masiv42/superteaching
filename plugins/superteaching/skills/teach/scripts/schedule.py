@@ -9,7 +9,8 @@ every x, at most x * per_day missing days have their latest day within the next 
 
 The gaps (about 10 %, then 30 % of the time left, a last round before the exam) are derived from spacing research, the
 order of preference is a rule of thumb. Neither has been tested on learners. topics: [{"id", "subject", "share" of its
-exam, "exam": date or None, "log": [(date, "alone" | "help" | "wrong")]}] in the order of the course.
+exam, "exam": date or None, "log": [(date, "alone" | "help" | "wrong")], "basic": 1, 2, ... if the other topics of the
+subject build on it}] in the order of the course.
 """
 import datetime as dt
 from bisect import bisect_left
@@ -176,6 +177,21 @@ def prepare(topics, on, per_day, off):
     return study, goal, len(goal) < len(work), last_rounds(topics, per_day, off)
 
 
+def untouched(topics):
+    """{id: (subject, place)} of the topics nobody has looked at yet. Basics have the first places, all others share the last."""
+    return {t["id"]: (t["subject"], t.get("basic") or 1000) for t in topics if not t["log"]}
+
+
+def after_basics(ids, new):
+    """The same order, but no new topic stands before the basics it waits for."""
+    out = []
+    for i in ids:
+        if i in new:
+            out += sorted((b for b in ids if b in new and b not in out and new[b][0] == new[i][0] and new[b][1] < new[i][1]), key=lambda b: new[b][1])
+        out += [i] * (i not in out)
+    return out
+
+
 def agenda(topics, on, per_day, plan):
     """(what to do on this day, what else would be worth doing, latest day of each topic), most useful first."""
     study, goal, short, rounds = plan
@@ -191,7 +207,12 @@ def agenda(topics, on, per_day, plan):
     if fresh and (per_day > 1 or on.toordinal() % 2) and wishes.index(fresh) >= per_day:
         wishes.remove(fresh)  # however much is waiting to be repeated, one place a day goes to something new
         wishes.insert(per_day - 1, fresh)
-    order, today = wishes + sorted((i for i in latest if not ranks[i]), key=latest.get), []
+    order, today, new = wishes + sorted((i for i in latest if not ranks[i]), key=latest.get), [], untouched(topics)
+
+    def first(i):
+        """A new topic waits for the basics of its subject: the first of them that is still open takes its place."""
+        waits_for = [b for b in new if i in new and new[b][0] == new[i][0] and new[b][1] < new[i][1] and b not in today]
+        return min(waits_for, key=lambda b: new[b][1], default=i)
     for places in range(per_day, 0, -1):
         def pressing(n):
             """Topics that help with the first stretch of days where at least n missing days cannot wait."""
@@ -199,12 +220,12 @@ def agenda(topics, on, per_day, plan):
             return [i for i in order if latest.get(i, limit + 1) <= limit and i not in today]
         tomorrow = [i for i in wishes if ranks[i][0] < 0 and standing(logs[i])[0] < STICKS and i not in today]
         calm = [i for i in wishes if i not in today and (logs[i] or sum(not logs[x] for x in today) < starting)]
-        pick = (tomorrow or pressing(places) or calm or pressing(1))[:1]
+        pick = [first(i) for i in (tomorrow or pressing(places) or calm or pressing(1))[:1]]
         if not pick:
             break
         today += pick
         urgent = [n - (latest.get(pick[0], x + 1) <= x) for x, n in enumerate(urgent, 1)]
-    return [i for i in order if i in today], [i for i in wishes if i not in today], latest
+    return after_basics([i for i in order if i in today], new), after_basics([i for i in wishes if i not in today], new), latest
 
 
 def rest_of_today(topics, today, per_day, off):

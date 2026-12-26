@@ -949,6 +949,83 @@ class Day(Base):
         self.assertEqual(self.topic("Sale of goods", "Law")["log"][0][1], "wrong")
 
 
+class Basics(Base):
+    """In a course the plugin had never seen, the plan sold a machine before it had been depreciated: new topics came by marks only."""
+
+    def course(self, *more, today="2026-12-26"):
+        return self.run_("topics", "Books", "Balance=7", "Entries=13", "Taxes=19", "Assets=34", "Accruals=17", *more, today=today)
+
+    def first_days(self, *args, today="2026-12-26"):
+        """The new topics in the order in which the plan starts them."""
+        return re.findall(r'"Books": "([^"]+)" \(new\)', self.run_("plan", *args, today=today))
+
+    def test_what_the_others_build_on_comes_first(self):
+        self.course(), self.run_("exam", "Books", "2027-01-22", today="2026-12-26")
+        self.assertEqual(self.first_days(), ["Assets", "Taxes", "Accruals", "Entries", "Balance"])
+        said = self.course("--basics", "Entries")
+        self.assertIn('Start with "Entries" (13 marks)', said)
+        self.assertEqual(self.first_days(), ["Entries", "Assets", "Taxes", "Accruals", "Balance"])
+        today = self.run_("today", today="2026-12-26")
+        self.assertIn('  1. "Books": "Entries" (13 marks) | new, the others build on it\n', today)
+        self.assertEqual(self.order(today="2026-12-26")[:2], ["Entries", "Assets"], "with more time today it goes on with the most marks")
+
+    def test_several_basics_in_the_order_of_learning(self):
+        self.course("--basics", "Balance", "Entries"), self.run_("exam", "Books", "2027-01-22", today="2026-12-26")
+        self.assertEqual(self.first_days()[:3], ["Balance", "Entries", "Assets"])
+        self.run_("result", "Books", "Balance", "help", today="2026-12-26")
+        self.assertEqual(self.first_days(today="2026-12-27")[:2], ["Entries", "Assets"])
+        self.run_("result", "Books", "Entries", "alone", today="2026-12-27")
+        self.assertEqual(self.first_days(today="2026-12-28")[0], "Assets")
+
+    def test_today_and_the_plan_agree_day_by_day(self):
+        """Who follows the list every day starts the topics in the order the plan had shown."""
+        self.course("--basics", "Balance", "Entries"), self.run_("exam", "Books", "2027-01-22", today="2026-12-26")
+        shown, started = self.first_days(), []
+        for n in range(8):
+            day = str(dt.date(2026, 12, 26) + dt.timedelta(n))
+            for line in self.run_("today", today=day).split("(that is enough")[0].splitlines():
+                m = re.match(r'  \d+\. "Books": "([^"]+)"(.*)', line)
+                if m:
+                    started += [m[1]] * ("| new" in line)
+                    self.run_("result", "Books", m[1], "help" if "| new" in line else "alone", today=day)
+        self.assertEqual(started, shown)
+
+    def test_short_of_time_both_start_on_one_day(self):
+        self.course("--basics", "Entries"), self.run_("exam", "Books", "2026-12-31", today="2026-12-26")
+        self.assertEqual(self.order(today="2026-12-26")[:2], ["Entries", "Assets"])
+
+    def test_no_topic_ever_starts_before_its_basics(self):
+        import importlib.util, random
+        spec = importlib.util.spec_from_file_location("schedule", os.path.join(os.path.dirname(SCRIPT), "schedule.py"))
+        plan, day, dice = importlib.util.module_from_spec(spec), dt.timedelta(1), random.Random(5)
+        spec.loader.exec_module(plan)
+        for _ in range(60):
+            topics, on = [], dt.date(2027, 1, 4)
+            for subject in range(dice.randint(1, 3)):
+                exam, size = dice.choice((None, on + dice.randint(3, 30) * day)), dice.randint(2, 8)
+                basics = dice.sample(range(size), dice.randint(0, min(3, size - 1)))
+                topics += [{"id": (subject, i), "subject": subject, "share": dice.choice((5, 10, 20, 40)) / 100, "exam": exam, "log": [], "basic": basics.index(i) + 1 if i in basics else None} for i in range(size)]
+            days = [ids for _, ids in plan.forecast(topics, on, dice.randint(1, 4), set())[0]]
+            order = list(dict.fromkeys(i for ids in days for i in ids))
+            for t in topics:
+                for b in topics:
+                    if t["id"] in order and b["subject"] == t["subject"] and b["basic"] and b["basic"] < (t["basic"] or 100):
+                        self.assertIn(b["id"], order[:order.index(t["id"])])
+
+    def test_only_for_topics_that_are_there(self):
+        said = self.run_("topics", "Books", "Assets=34", "Entries=13", "--basics", "Bookings", ok=False, today="2026-12-26")
+        self.assertIn('"Bookings"', said)
+        self.assertFalse(os.path.exists(self.file), "nothing was changed")
+
+    def test_other_subjects_are_left_alone(self):
+        self.course("--basics", "Entries"), self.run_("topics", "Law", "Sale=40", "Lease=10", "--new-subject", today="2026-12-26")
+        self.assertEqual(self.order(today="2026-12-26")[0], "Sale")  # 80 % of its exam
+        self.course()
+        self.assertIn("the others build on it", self.run_("today", "--subject", "Books", today="2026-12-26"), "registering the marks again keeps it")
+        self.run_("merge", "Books", "Balance", "Entries", today="2026-12-26")
+        self.assertIn("the others build on it", self.run_("today", "--subject", "Books", today="2026-12-26"))
+
+
 class Edges(Base):
     """What two more reviews of the new core found."""
 

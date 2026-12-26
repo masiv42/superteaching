@@ -27,7 +27,7 @@ Only in Cowork, which throws the home folder away: `--here` at the end of every 
 
 ## 1. Start
 
-Run `MEMORY today` first. It says what to do in which order, how much is enough for today, and whether time is short. Nothing registered for the subject: read the past papers, then `MEMORY topics SUBJECT 'TOPIC=MARKS' ...` with the marks per paper, the average in whole marks. No past papers: the chapters, `'TOPIC'` only. Then:
+Run `MEMORY today` first. It says what to do in which order, how much is enough for today, and whether time is short. Nothing registered for the subject: read the past papers, then `MEMORY topics SUBJECT 'TOPIC=MARKS' ...`, one TOPIC for each task of the paper, not for its parts, with the marks per paper, the average in whole marks. No past papers: the chapters, `'TOPIC'` only. They start from zero, never been to a lecture or next to nothing done: name what the other topics build on, in the order of learning, with `--basics 'TOPIC' ...` at the end. Otherwise most marks come first. Then:
 
 | They say | You do |
 |---|---|

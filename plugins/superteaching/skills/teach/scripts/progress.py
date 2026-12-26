@@ -5,7 +5,8 @@
   progress.py result SUBJECT TOPIC alone|help|wrong [--note 'the mistake'] [--task 'FILE NUMBER'] [--new] [--new-subject]
   progress.py checked SUBJECT 'TOPIC=wrong=MISTAKE' 'TOPIC=alone' ... [--task 'FILE']   a whole solution that was checked
   progress.py undo SUBJECT TOPIC                  takes back the last result of a topic
-  progress.py topics SUBJECT 'TOPIC=MARKS' ...    what the exam asks, with the marks per paper. Only 'TOPIC' if nobody knows them
+  progress.py topics SUBJECT 'TOPIC=MARKS' ...    what the exam asks, with the marks per paper. Only 'TOPIC' if nobody knows them.
+                                                  --basics 'TOPIC' ... at the end: what the others build on, in the order of learning
   progress.py merge SUBJECT FROM INTO             two names for one topic. Two names for one subject: merge FROM INTO
   progress.py plan [--per-day N]                  day by day until the last exam, if everything goes right
   progress.py overview                            how many marks stick, are shaky or not started
@@ -111,7 +112,7 @@ def load():
                 log = sorted(([str(read(e[0])), HOW[HOW.index(e[1])]] + [note(n) for n in (e[2:4] + ["", ""])[:2]] for e in t["log"]), key=lambda e: e[0])
                 if t.get("note") and log and not any(e[2] for e in log):  # the first version kept only the last one
                     log[-1][2] = note(t["note"])
-                join(topics, title(topic), {**({"marks": t["marks"]} if 0 <= t.get("marks", -1) < 1000 else {}), "log": log})
+                join(topics, title(topic), {**({"marks": t["marks"]} if 0 <= t.get("marks", -1) < 1000 else {}), **({"basic": t["basic"]} if t.get("basic") in range(1, 100) else {}), "log": log})
             exam = read(subject["exam"]) if subject.get("exam") else None  # one far away would keep the plan busy for ever
             data["subjects"][title(name)] = {"topics": topics, **({"exam": str(exam)} if exam and (exam - TODAY).days <= 730 else {})}
     except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
@@ -130,6 +131,8 @@ def join(topics, name, topic):
     kept["log"] = sorted(kept["log"] + topic["log"], key=lambda e: e[0])
     if "marks" in kept or "marks" in topic:
         kept["marks"] = max(kept.get("marks", 0), topic.get("marks", 0))
+    if "basic" in kept or "basic" in topic:
+        kept["basic"] = min(kept.get("basic", 100), topic.get("basic", 100))
 
 
 def write(path, text):
@@ -171,7 +174,7 @@ def situation(data):
     for n, s in ahead(data).items():
         known = [t["marks"] for t in s["topics"].values() if t.get("marks")]
         size = {k: t.get("marks") or (sum(known) / len(known) if known else 1) for k, t in s["topics"].items()}
-        found += [{"id": (n, k), "subject": n, "share": size[k] / sum(size.values()), "exam": exam_of(s), "log": history(t)} for k, t in s["topics"].items() if exam_of(s) != TODAY]
+        found += [{"id": (n, k), "subject": n, "share": size[k] / sum(size.values()), "exam": exam_of(s), "log": history(t), "basic": t.get("basic")} for k, t in s["topics"].items() if exam_of(s) != TODAY]
     return found
 
 
@@ -318,6 +321,13 @@ def register(data, a):
     for topic, value in a.topics:
         t = topics.setdefault(find(topics, topic) or topic, {"log": []})
         t["marks"] = value if value is not None else t.get("marks", 0)  # 0: registered, but nobody knows
+    basics = [find(topics, k) for k in a.basics or ()]
+    if None in basics:
+        sys.exit("Nothing was changed. Not among the topics: %s. Topics: %s" % (named(k for k, there in zip(a.basics, basics) if not there), named(topics)))
+    for t in topics.values() if basics else ():
+        t.pop("basic", None)
+    for place, k in enumerate(dict.fromkeys(basics), 1):
+        topics[k]["basic"] = place
     whole = sum(t.get("marks", 0) for t in topics.values())
     without = [k for k, t in topics.items() if not t.get("marks")]
     said = "\"%s\": %d topic%s%s" % (name, len(topics), "s" * (len(topics) != 1), ", %g marks" % whole if whole else "")
@@ -439,7 +449,7 @@ def today(data, wanted):
         said.append("In this order:" if places else "The tasks for today are done. With more time, in this order:")
     for number, (n, k) in enumerate(turns[:SHOWN], 1):
         t = subjects[n]["topics"][k]
-        said.append(" | ".join(['  %d. "%s": %s' % (number, n, worth(k, t)), "%d of %d days" % (right_days(t), STICKS) if t["log"] else "new"]
+        said.append(" | ".join(['  %d. "%s": %s' % (number, n, worth(k, t)), "%d of %d days" % (right_days(t), STICKS) if t["log"] else "new" + ", the others build on it" * ("basic" in t)]
                                + ['last mistake: "%s"' % m for m in noted(t, 2)[:1]] + ["done: " + named(noted(t, 3)[:4])] * bool(noted(t, 3))))
         if number == places < len(turns):
             said.append("  (that is enough for today, the rest only with more time)")
@@ -575,7 +585,8 @@ def arguments():
     q = command("checked", "subject", new=("--new", "--new-subject"))
     q.add_argument("parts", nargs="+", type=part, metavar='TOPIC=wrong=MISTAKE'), q.add_argument("--task", default="")
     command("undo", "subject", "topic")
-    command("topics", "subject", new=("--new", "--new-subject")).add_argument("topics", nargs="+", type=marks, metavar='TOPIC=MARKS')
+    q = command("topics", "subject", new=("--new", "--new-subject"))
+    q.add_argument("topics", nargs="+", type=marks, metavar='TOPIC=MARKS'), q.add_argument("--basics", nargs="+", type=lambda text: marks(text)[0], metavar='TOPIC')
     command("merge").add_argument("names", nargs="+", metavar="SUBJECT FROM INTO")
     command("exam", "subject", new=("--new-subject",)).add_argument("date", type=day)
     q = command("off", new=("--remove",))
