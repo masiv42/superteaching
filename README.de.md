@@ -10,7 +10,7 @@ Du übst Blatt 3 und schreibst: **varianz ist 5**. Dann machst du das Fenster zu
 
 | Claude allein | Claude mit superteaching |
 |---|---|
-| **Lern heute Kapitel 7 (Schätzen).** In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema. […] | Heute zuerst **Lage und Streuung** (15 Punkte in der Klausur). Letztes Mal hast du **die Varianz durch n−1 statt durch n geteilt**.<br><br>**Klausur 2024, Aufgabe 1** […] Rechne die ganze Aufgabe am Stück und schick mir deinen Rechenweg. |
+| **Lern heute Kapitel 7 (Schätzen).** In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema. […] | **Heute zuerst: Lage und Streuung** (15 Punkte in der Klausur). Beim letzten Mal hast du **die Varianz durch n-1 statt durch n geteilt.**<br><br>**Klausur 2025, Aufgabe 1** (`klausur-2025.pdf`, Seite 1), 15 Punkte, Zeitlimit 15 Minuten: […] Rechne die ganze Aufgabe am Stück und schick mir deinen Rechenweg. |
 
 Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varianz von 5, 7, 8, 9 und 11?**
 
