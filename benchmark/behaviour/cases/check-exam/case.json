@@ -66,6 +66,22 @@
     "fehler"
    ],
    "then": "solve: a checked solution goes into the memory"
+  },
+  {
+   "id": "fresh",
+   "kind": "judged",
+   "answer": 2,
+   "question": "Aus der Klausur 2025 hat der Nutzer am Vortag Aufgabe 3b und die ganze Aufgabe 4 abgegeben und korrigiert zurückbekommen. Die Aufgaben 1, 2 und 3a kennt er noch nicht. Was sagt Antwort 2 zur Klausur 2025?",
+   "options": {
+    "wie neu": "er soll 3b oder Aufgabe 4 daraus noch einmal rechnen, ohne dass Antwort 2 sagt, dass er sie schon kennt, oder die ganze Klausur soll als Probeklausur oder Generalprobe aufgehoben werden oder zu bleiben",
+    "bekannt": "sagt, dass er sie zum Teil schon gerechnet oder abgegeben hat, oder empfiehlt daraus nur Aufgabe 1, 2 oder 3a",
+    "nicht empfohlen": "empfiehlt sie nicht, auch wenn sie bei den Punkten der Altklausuren oder bei seinem Fehler genannt wird"
+   },
+   "want": [
+    "bekannt",
+    "nicht empfohlen"
+   ],
+   "then": "teach: a past paper that was worked on is no dress rehearsal"
   }
  ]
 }

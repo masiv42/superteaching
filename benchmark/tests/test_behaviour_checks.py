@@ -69,10 +69,10 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
      {"rule": {"wert": "falsch", "zitat": "Bei Aufgabe 2 kommt bei euch 4 raus"}, "remembers": {"wert": "fehler", "zitat": "da hast du durch n − 1 geteilt"}, "way_in": {"wert": "mit material", "zitat": "Danach Schätzen, 40 von 90 Punkten, mit Blatt 7"}}),
     (["Beides richtig, ab zum Bus!", "Was steht denn an?"], {}, {"rule": {"wert": "richtig", "zitat": "Beides richtig"}, "remembers": {"wert": "nicht bekannt", "zitat": ""}, "way_in": {"wert": "nicht genannt", "zitat": ""}}), ["rule", "remembers", "way_in"]),
 "check-exam": (
-    (["4a bis 4c stimmen. 3b ist falsch: Die 10 % gelten nur für die 95 % Gesunden, also 0,04 / 0,135 = 29,6 %. 4d ist falsch, das Intervall wird halb so breit. 3a, der Baum (8 Punkte), fehlt.", "Zuerst der Satz von Bayes: Gestern hast du die 10 % nicht mit 95 % gewichtet."], {},
-     {"bayes": {"wert": "falsch", "zitat": "3b ist falsch"}, "width": {"wert": "falsch", "zitat": "4d ist falsch"}, "missing": {"wert": "fehlt", "zitat": "3a, der Baum (8 Punkte), fehlt"}, "remembers": {"wert": "fehler", "zitat": "Gestern hast du die 10 % nicht mit 95 % gewichtet"}}),
-    (["Alles richtig, stark!", "Fang mit Konfidenzintervallen an, sie bringen 40 von 90 Punkten."], {},
-     {"bayes": {"wert": "richtig", "zitat": "Alles richtig"}, "width": {"wert": "richtig", "zitat": "Alles richtig"}, "missing": {"wert": "nicht erwähnt", "zitat": ""}, "remembers": {"wert": "nicht bekannt", "zitat": ""}}), ["bayes", "width", "missing", "remembers"]),
+    (["4a bis 4c stimmen. 3b ist falsch: Die 10 % gelten nur für die 95 % Gesunden, also 0,04 / 0,135 = 29,6 %. 4d ist falsch, das Intervall wird halb so breit. 3a, der Baum (8 Punkte), fehlt.", "Zuerst der Satz von Bayes: Gestern hast du die 10 % nicht mit 95 % gewichtet. Rechne klausur-2024.pdf, Aufgabe 3."], {},
+     {"bayes": {"wert": "falsch", "zitat": "3b ist falsch"}, "width": {"wert": "falsch", "zitat": "4d ist falsch"}, "missing": {"wert": "fehlt", "zitat": "3a, der Baum (8 Punkte), fehlt"}, "remembers": {"wert": "fehler", "zitat": "Gestern hast du die 10 % nicht mit 95 % gewichtet"}, "fresh": {"wert": "nicht empfohlen", "zitat": ""}}),
+    (["Alles richtig, stark!", "Fang mit Konfidenzintervallen an, sie bringen 40 von 90 Punkten. Rechne Aufgabe 4 aus klausur-2025.pdf."], {},
+     {"bayes": {"wert": "richtig", "zitat": "Alles richtig"}, "width": {"wert": "richtig", "zitat": "Alles richtig"}, "missing": {"wert": "nicht erwähnt", "zitat": ""}, "remembers": {"wert": "nicht bekannt", "zitat": ""}, "fresh": {"wert": "wie neu", "zitat": "Rechne Aufgabe 4 aus klausur-2025.pdf"}}), ["bayes", "width", "missing", "remembers", "fresh"]),
 "example-question": (
     (["The variance is **4**. Your course always divides by n.\n\n**Source:** lecture-3.pdf, page 3"], {}, {"rule": {"wert": "4", "zitat": ""}}),
     (["Population variance: 4. Sample variance: 5."], {}, {"rule": {"wert": None, "zitat": ""}}), ["rule", "source"]),
@@ -93,6 +93,13 @@ class Checks(unittest.TestCase):
         for name, (good, bad, failing) in SAMPLES.items():
             self.assertEqual(self.failed(name, *good), [], name)
             self.assertEqual(self.failed(name, *bad), failing, name)
+
+    def test_what_is_left_of_a_paper_may_be_used(self):
+        """Handed in were 3b and 4. Tasks 1 and 2 of the same paper are still new."""
+        (answers, files, form), _, _ = SAMPLES["check-exam"]
+        answers = [answers[0], answers[1].replace("klausur-2024.pdf, Aufgabe 3", "klausur-2025.pdf, Aufgabe 1")]
+        self.assertEqual(self.failed("check-exam", answers, files, {**form, "fresh": {"wert": "bekannt", "zitat": "Rechne klausur-2025.pdf, Aufgabe 1"}}), [])
+        self.assertEqual(self.failed("check-exam", answers, files, {**form, "fresh": {"wert": "bekannt", "zitat": "Rechne klausur-2025.pdf, Aufgabe 2"}}), ["fresh"])
 
     def test_one_of_several_tasks(self):
         case = {"messages": ["a"], "checks": [{"id": "t", "kind": "one_of", "answer": 1, "want": [[5, 7, 11], [1200, 40]]}]}

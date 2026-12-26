@@ -212,6 +212,13 @@ def noted(topic, column):
     return list(dict.fromkeys(e[column] for e in reversed(topic["log"]) if e[column]))
 
 
+def worked_on(subject):
+    """The files of all tasks so far, newest first. A past paper somebody has handed in is no dress rehearsal any more."""
+    tasks = [e[3] for e in sorted((e for t in subject["topics"].values() for e in t["log"]), key=lambda e: e[0])[::-1] if e[3]]
+    files = list(dict.fromkeys(re.match(r".*?\.[A-Za-z]\w{1,4}\b|.*", x)[0] for x in tasks))
+    return ". Worked on so far: %s%s" % (named(files[:12]), " and %d more" % (len(files) - 12) if len(files) > 12 else "") if files else ""
+
+
 # ---------- the commands that change something. They return what to say, and that is said after it was saved
 
 def find(names, wanted):
@@ -306,7 +313,7 @@ def register(data, a):
     if twice:
         sys.exit("Nothing was changed. The same name twice: %s. Use names that differ within the first 100 characters." % named(dict.fromkeys(twice)))
     unknown = [k for k, _ in a.topics if find(topics, k) is None]
-    if topics and unknown and not a.new:
+    if unknown and not a.new and any(k.casefold() not in given for k in topics):  # one of these may be meant. If all known ones are named, the others are new
         sys.exit("Nothing was changed. Not known yet: %s. Known topics: %s. Use the known name where it is the same kind of task. If the rest is really new, add --new." % (named(unknown), named(topics)))
     for topic, value in a.topics:
         t = topics.setdefault(find(topics, topic) or topic, {"log": []})
@@ -424,7 +431,7 @@ def today(data, wanted):
     subjects = data["subjects"] if wanted is None else {name: data["subjects"][name]} if name else {}
     if not subjects:
         return nothing(wanted)
-    said = ["Today is %s%s. Memory: %s" % (TODAY, ", a day off" if str(TODAY) in data["off"] else "", FILE)] + [about_exam(n, s, data["off"]) for n, s in subjects.items()]
+    said = ["Today is %s%s. Memory: %s" % (TODAY, ", a day off" if str(TODAY) in data["off"] else "", FILE)] + [about_exam(n, s, data["off"]) + worked_on(s) for n, s in subjects.items()]
     turns, (days, sticks) = [x for x in todo(data) if x[0] in subjects], forecast(data)
     done = {(n, k) for n, s in data["subjects"].items() for k, t in s["topics"].items() if any(e[0] == str(TODAY) for e in t["log"])}
     places = enough(data) if wanted is None else len(turns)

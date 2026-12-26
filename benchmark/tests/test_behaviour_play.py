@@ -55,6 +55,10 @@ if mode == "slow": time.sleep(1.5)
 if mode == "limit_second" and second: limit()
 if mode == "crash": print("boom", file=sys.stderr); sys.exit(1)
 if mode == "skill": tool("Skill", skill="superteaching:solve"); tool("Read", file_path=os.getcwd() + "/skript.pdf")
+if mode == "answer_first":
+    say(type="assistant", message={"content": [{"type": "text", "text": "Es sind 1.200 €."}]}); tool("Bash", command="ls"); say(type="result", subtype="success", result="", session_id="S1", total_cost_usd=0.2, modelUsage={}); sys.exit()
+if mode == "status":
+    for text in ("Ich sehe kurz nach.", "Das ist die halbe Antwort.\\n\\nMit zwei Absätzen."): say(type="assistant", message={"content": [{"type": "text", "text": text}]}); tool("Bash", command="ls")
 if mode == "peek": tool("Bash", command="cat " + read("peek", ""))
 refused = {"permission_denials": [{"tool_name": "Bash", "tool_use_id": "1", "tool_input": {"command": "grep -r x ."}}]} if mode == "refused" else {}
 if mode == "found": say(type="user", message={"content": [{"type": "tool_result", "content": [{"type": "text", "text": "a hit in " + read("peek", "")}]}]})
@@ -113,6 +117,16 @@ class Talk(Base):
         self.assertIn("return summe / werte.length;", first["files"]["Statistik.java"])
         self.assertIn("return (double) summe / werte.length;", second["files"]["Statistik.java"])
         self.assertGreater(second["dates"]["Statistik.java"], first["started"])  # with the old date Claude Code may call the file unchanged
+
+    def test_a_status_line_is_not_part_of_the_answer(self):
+        """In longer turns Claude Code itself asks: "say in a few words what you're doing, then continue"."""
+        self.mode("status")
+        r = self.talk("course-small", "plain")
+        self.assertEqual(r["answers"], ["Das ist die halbe Antwort.\n\nMit zwei Absätzen.\n\nAntwort 1"])
+        self.assertEqual(r["status_lines"], ["Ich sehe kurz nach."])
+        self.mode("answer_first")
+        r = self.talk("course-small", "plain")
+        self.assertEqual((r["answers"], r["status_lines"]), (["Es sind 1.200 €."], []))
 
     def test_the_next_day_is_a_new_conversation(self):
         """What it still knows then does not come from the conversation. The trainer's calendar moves on, the real date does not."""

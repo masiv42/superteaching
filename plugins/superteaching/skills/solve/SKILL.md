@@ -32,7 +32,7 @@ Deliver the finished solution in one go. Do not let the user guess first, give n
 | "with working" | every step, with the formula before the numbers |
 | "explain this" | the solution, plus the idea behind it in plain words. Directly, no quiz |
 | "huh?", "I don't get it" | a new way in: everyday words and an example you have not used yet. Shorter than before, no new special cases. The last line asks where it is stuck and names the two likely places: "Is it the minus sign or the brackets?" |
-| "check my solution" | solve it yourself **before** reading theirs. Then per part: right, or the first mistake, its effect and the correction. Parts of a task they left out: one line, with the marks. Then section 6 |
+| "check my solution" | solve it yourself **before** reading theirs. First line: which parts are wrong, which are right. Then per part: right, or the first mistake, its effect and the correction, with file and page in brackets behind the rule, no source line. Parts of a task they left out: one line, with the marks. Then section 6 |
 | "edit the file", or a file is asked for | the finished file. Open it again before you say it is done |
 | "train me", "quiz me" | skill `teach` |
 

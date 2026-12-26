@@ -920,6 +920,26 @@ class Day(Base):
         self.assertIn("Went wrong today", self.run_("today", today="2027-01-05"))
         self.assertIn('last mistake: "0.1 not weighted', self.run_("today", today="2027-01-06"))
 
+    def test_the_rest_of_the_paper_is_registered_in_one_go(self):
+        """A checked solution had left two of four topics. Registering the whole paper was refused, every time, until it was tried again with --new."""
+        self.run_("checked", "Stats", "Bayes=wrong=x", "Intervals=alone", "--task", "exam-2025.pdf")
+        self.assertIn("4 topics, 90 marks", self.run_("topics", "Stats", "Spread=15", "Lines=15", "Bayes=20", "Intervals=40"))
+        self.assertIn("Known topics", self.run_("topics", "Stats", "Spread=15", "Bayesian theorem=20", ok=False), "Bayes is known and was not named, so this may be the same")
+
+    def test_what_was_worked_on_is_named(self):
+        """Somebody had the exam 2025 checked and was told the next day to keep it closed for the dress rehearsal."""
+        self.course(), self.run_("checked", "Stats", "Bayes=alone", "Intervals=alone", "--task", "klausur-2025.pdf", today="2027-01-03")
+        self.run_("result", "Stats", "Spread", "wrong", "--task", "past exams/exam 2024.pdf 2.1a", today="2027-01-04"), self.run_("result", "Stats", "Spread", "help", "--task", "past exams/exam 2024.pdf 2b", today="2027-01-04")
+        self.run_("result", "Law", "Sale of goods", "alone", "--task", "case 3 on the board", "--new-subject", today="2027-01-04")
+        said = self.run_("today", today="2027-01-05")
+        self.assertIn('"Stats": no exam date yet. Worked on so far: "past exams/exam 2024.pdf", "klausur-2025.pdf"\n', said)
+        self.assertIn('"Law": no exam date yet. Worked on so far: "case 3 on the board"\n', said)
+        for n in range(20):
+            self.run_("result", "Stats", "Spread", "help", "--task", "sheet-%d.pdf 1" % n, today="2027-01-05")
+        self.assertIn('"sheet-8.pdf" and 10 more\n', self.run_("today", today="2027-01-06"))
+        self.run_("topics", "Physics", "Force=10", "--new-subject", today="2027-01-06")
+        self.assertIn('"Physics": no exam date yet\n', self.run_("today", today="2027-01-06"))
+
     def test_nothing_is_recorded_when_one_name_is_wrong(self):
         self.course()
         self.assertIn("Known topics", self.run_("checked", "Stats", "Spread=alone", "Bayesian=wrong=x", ok=False, today="2027-01-05"))

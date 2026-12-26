@@ -57,7 +57,7 @@ class Cases(unittest.TestCase):
     def test_all_cases(self):
         loaded = [cases.load(n) for n in cases.NAMES]
         self.assertEqual([len(c["messages"]) for c in loaded], [1, 1, 1, 2, 2, 2, 1, 1, 2, 1, 3, 1, 2, 1, 2])
-        self.assertEqual([len(c["checks"]) for c in loaded], [2, 2, 4, 2, 6, 4, 2, 3, 3, 3, 3, 3, 3, 2, 4])
+        self.assertEqual([len(c["checks"]) for c in loaded], [2, 2, 4, 2, 6, 4, 2, 3, 3, 3, 3, 3, 3, 2, 5])
 
     def test_mistakes_are_refused(self):
         good = {"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}

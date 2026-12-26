@@ -108,7 +108,7 @@ def talk(case, setup, model):
     """Plays all messages of a case. Keeps what Claude said and did, judges nothing."""
     base = runner.new_folder("talk-")
     work = base + "/unterlagen"
-    result = {"status": "ok", "error": "", "answers": [], "files": {}, "skills": [], "tools": [], "denied": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
+    result = {"status": "ok", "error": "", "answers": [], "status_lines": [], "files": {}, "skills": [], "tools": [], "denied": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
     given, names, session, inputs, results, elsewhere, start = {}, [], None, [], [], {}, time.time()
     day, before = datetime.date.today(), 0  # what earlier conversations of this case have cost
     try:
@@ -132,13 +132,15 @@ def talk(case, setup, model):
                 env["STUDY_TODAY"] = str(day)
             events, error = _send(message, session, options, work, env)
             end = next((e for e in reversed(events) if e.get("type") == "result"), {})
-            said = []
+            said, lines = [], []
             for e in events:
                 results += [e["message"]["content"]] if e.get("type") == "user" else []
                 for c in e["message"]["content"] if e.get("type") == "assistant" else ():
                     if c.get("type") == "text" and not e.get("parent_tool_use_id"):
                         said.append(c["text"])
                     elif c.get("type") == "tool_use":
+                        if said and "\n" not in said[-1].strip() and len(said[-1]) < 200:  # one line, then more work: Claude Code asks for a sign of life in longer turns
+                            lines.append(said.pop())
                         inputs.append(c["input"])
                         result["tools"] += [_call(c["name"], c["input"], work)] if len(result["tools"]) < 200 else []
                         result["skills"] += [c["input"].get("skill", "")] if c["name"] == "Skill" else []
@@ -153,7 +155,8 @@ def talk(case, setup, model):
                 result["status"] = "limit" if runner.LIMIT.search(text[:300]) else "failed"
                 result["error"] = next((line.strip()[:300] for line in (text + "\n" + error).splitlines() if line.strip()), end.get("subtype") or "no answer")
                 break
-            result["answers"].append("\n\n".join(said) or str(end.get("result", "")))
+            result["answers"].append("\n\n".join(said or lines) or str(end.get("result", "")))
+            result["status_lines"] += lines if said else []
             session = end.get("session_id")
         seen = json.dumps(inputs, ensure_ascii=False)
         short = [os.path.basename(n) for n in names]

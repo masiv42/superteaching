@@ -41,7 +41,7 @@ class Course(unittest.TestCase):
         return r.stdout + r.stderr
 
     def places(self, out):
-        return re.findall(r"(?m)^=== (.*?)(?: \(the same in .*\))?$", out)
+        return re.findall(r"(?m)^=== (.*?)(?: of \d+)?(?: \(the same in .*\))?$", out)
 
     def slides(self, name, *texts):
         slide = "<p:sld %s><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>%s</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>"
@@ -115,6 +115,14 @@ class Course(unittest.TestCase):
         self.pack("Folien.pptx", {"ppt/slides/slide1.xml": slide % (P, "Begrüßung"), "ppt/slides/slide2.xml": slide % (P, "Losgröße nach Andler")})
         self.assertEqual(self.places(self.search("Meldebestand")), ['Skript.docx, "Bestellpunkt"'])
         self.assertEqual(self.places(self.search("Losgröße")), ["Folien.pptx, slide 2"])
+
+    def test_it_says_how_long_the_chapter_is(self):
+        """A plan sent people to pages 4 and 5 of a chapter with five pages. What they needed first was on page 3."""
+        self.slides("kapitel-7.pptx", "Schätzen", "Standardfehler", "Konfidenzintervall")
+        self.file("notes.md", "# Konfidenzintervall\nMittelwert ± z × Standardfehler")
+        out = self.search("Konfidenzintervall")
+        self.assertIn("=== kapitel-7.pptx, slide 3 of 3\n", out)
+        self.assertIn('=== notes.md, "Konfidenzintervall"\n', out)
 
     def test_long_text_is_cut_around_the_words(self):
         self.file("lang.md", "\n".join("Zeile %d ohne Belang" % n for n in range(4000)) + "\nDer Kapitalwert steht hier.\n" + "\n".join("Zeile %d" % n for n in range(4000)))

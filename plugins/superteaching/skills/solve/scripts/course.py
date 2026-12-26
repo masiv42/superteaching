@@ -278,8 +278,9 @@ def main():
         kinds = collections.Counter(os.path.splitext(n)[1][1:].lower() for n in files if n not in set(some))
         rest = ["%d other files (%s)" % (sum(kinds.values()), ", ".join("%d %s" % (n, kind) for kind, n in kinds.most_common(5)))] * bool(kinds)
         print("Not searched: " + "; ".join(["%s (%s)" % (name(path), why) for path, why in left if why][:8] + some + rest))
+    length = {name(path): len(parts) for path, parts in texts.items() if parts and not isinstance(parts, str) and re.fullmatch(r"(page|slide) \d+", parts[-1][0])}
     for page, copies in found[:SHOWN]:
-        print("\n=== %s%s\n%s" % (where(page), " (the same in %s)" % listed(copies, 3) if copies else "", excerpt(page.text, words)))
+        print("\n=== %s%s%s\n%s" % (where(page), " of %d" % length[page.file] if page.file in length else "", " (the same in %s)" % listed(copies, 3) if copies else "", excerpt(page.text, words)))
     if found[SHOWN:]:
         print("\nMore pages, one line of each:")
         for page, _ in found[SHOWN:SHOWN + LISTED]:
