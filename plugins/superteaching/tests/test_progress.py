@@ -663,7 +663,7 @@ class Plan(Base):
         days = dict(re.findall(r"(?m)^  \w{3} (\d{4}-\d\d-\d\d): (.*)$", said))
         self.assertNotIn("2026-12-25", days, "a day off")
         self.assertEqual(max(len(re.findall(r'": "', tasks)) for tasks in days.values()), 2)
-        self.assertEqual(days["2026-12-24"].count("(new)"), 2)
+        self.assertEqual(days["2026-12-24"].count("(new)"), 1, "new topics are spread while there is time")
         for name in ("Bayes", "Variance", "Tests", "Contract", "Tort"):
             self.assertEqual(said.count('"%s" (new)' % name), 1)
             self.assertGreater(said.count('"%s"' % name), 2, "it comes back")
@@ -865,20 +865,40 @@ class Day(Base):
         self.run_("topics", "Stats", "Spread=15", "Intervals=40", "Bayes=20", "Lines=15", today=today)
 
     def test_it_says_how_much_is_enough(self):
-        self.course()
+        self.course(), self.run_("result", "Stats", "Spread", "wrong", today="2027-01-04"), self.run_("result", "Stats", "Lines", "wrong", today="2027-01-04")
         lines = self.run_("today", today="2027-01-05").splitlines()
         cut = next(i for i, line in enumerate(lines) if "enough for today" in line)
-        self.assertTrue(lines[cut - 1].startswith("  3. "), lines)
+        self.assertTrue(lines[cut - 1].startswith("  3. "), lines)  # two to repeat, one new
         self.assertTrue(lines[cut + 1].startswith("  4. "), lines)
+        for name in ("Intervals", "Bayes"):
+            self.run_("result", "Stats", name, "help", today="2027-01-04")
         self.run_("plan", "--per-day", "6", today="2027-01-05")
         self.assertNotIn("enough for today", self.run_("today", today="2027-01-05"), "everything fits")
 
+    def new_ones(self, *args, today="2027-01-05"):
+        """How many topics start on each day of the plan."""
+        return [line.count("(new)") for line in self.run_("plan", *args, today=today).splitlines() if re.match(r"  \w{3} \d", line)]
+
+    def test_new_topics_are_spread_while_there_is_time(self):
+        """The first plan put three new topics with 75 marks into the first day of somebody who had never been to a lecture."""
+        self.course(), self.run_("exam", "Stats", "2027-01-30", today="2027-01-05")
+        self.assertEqual(self.new_ones()[:4], [1, 1, 1, 1])
+        self.assertNotIn("Time is short", self.run_("plan", today="2027-01-05"))
+        lines = self.run_("today", today="2027-01-05").splitlines()
+        self.assertTrue(lines[next(i for i, line in enumerate(lines) if "enough for today" in line) - 1].startswith("  1. "), lines)
+
+    def test_many_topics_start_faster(self):
+        for n in range(9):
+            self.run_("topics", "S%d" % n, *["T%d=20" % i for i in range(5)], "--new-subject", today="2027-01-04"), self.run_("exam", "S%d" % n, str(dt.date(2027, 1, 20) + dt.timedelta(2 * n)), today="2027-01-04")
+        self.assertGreaterEqual(self.new_ones("--per-day", "6", today="2027-01-04")[0], 3)
+
     def test_what_is_done_counts(self):
-        self.course(), self.run_("result", "Stats", "Intervals", "help", today="2027-01-05")
+        self.course(), self.run_("result", "Stats", "Spread", "wrong", today="2027-01-04"), self.run_("result", "Stats", "Lines", "wrong", today="2027-01-04")
+        self.run_("result", "Stats", "Spread", "alone", today="2027-01-05")
         lines = self.run_("today", today="2027-01-05").splitlines()
         self.assertTrue(lines[next(i for i, line in enumerate(lines) if "enough for today" in line) - 1].startswith("  2. "), lines)
-        self.run_("result", "Stats", "Bayes", "help", today="2027-01-05"), self.run_("result", "Stats", "Lines", "help", today="2027-01-05")
-        self.assertIn("The 3 tasks for today are done", self.run_("today", today="2027-01-05"))
+        self.run_("result", "Stats", "Intervals", "help", today="2027-01-05"), self.run_("result", "Stats", "Lines", "help", today="2027-01-05")
+        self.assertIn("The tasks for today are done", self.run_("today", today="2027-01-05"))
 
     def test_a_mistake_of_today_is_not_forgotten(self):
         """Asked again an hour later, the plan did not mention it, and it looked as if everything was lost."""

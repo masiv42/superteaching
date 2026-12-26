@@ -161,6 +161,13 @@ def alive(topics, on):
     return [t for t in topics if t["exam"] is None or t["exam"] > on]
 
 
+def starts(topics, on, study, per_day):
+    """How many new topics a day are enough. All of them have begun by half of the time that is left before their exam, the
+    second half is for repeating and for what goes wrong. One new topic is an hour, so not more than needed on one day."""
+    left = sorted(bisect_left(study, t["exam"] or on + 28 * DAY) - bisect_left(study, on) for t in topics if not t["log"])
+    return min(per_day, max([1] + [-(-2 * n // max(days, 1)) for n, days in enumerate(left, 1)]))
+
+
 def prepare(topics, on, per_day, off):
     """What stays the same for a whole plan: study days, topics to finish, is time short?, last rounds."""
     study = study_days(topics, on, off)
@@ -172,6 +179,7 @@ def prepare(topics, on, per_day, off):
 def agenda(topics, on, per_day, plan):
     """(what to do on this day, what else would be worth doing, latest day of each topic), most useful first."""
     study, goal, short, rounds = plan
+    starting = per_day if short else starts(topics, on, study, per_day)
     work = [job for job in jobs(topics, on, study) if job[3] in goal]
     urgent, exams, logs = pressure(work, per_day), {t["id"]: t["exam"] for t in topics}, {t["id"]: t["log"] for t in topics}
     # The next latest day of each topic. A final day more than FRESH days before the exam would not count.
@@ -190,7 +198,8 @@ def agenda(topics, on, per_day, plan):
             limit = next((x for x, owed in enumerate(urgent, 1) if owed >= n), 0)
             return [i for i in order if latest.get(i, limit + 1) <= limit and i not in today]
         tomorrow = [i for i in wishes if ranks[i][0] < 0 and standing(logs[i])[0] < STICKS and i not in today]
-        pick = (tomorrow or pressing(places) or [i for i in wishes if i not in today] or pressing(1))[:1]
+        calm = [i for i in wishes if i not in today and (logs[i] or sum(not logs[x] for x in today) < starting)]
+        pick = (tomorrow or pressing(places) or calm or pressing(1))[:1]
         if not pick:
             break
         today += pick

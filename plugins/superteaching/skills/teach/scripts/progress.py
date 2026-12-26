@@ -185,6 +185,11 @@ def todo(data):
     return schedule.todo(situation(data), TODAY, data["a_day"], {read(d) for d in data["off"]} - {TODAY})
 
 
+def enough(data):
+    """How many of todo are enough for today."""
+    return len(schedule.rest_of_today(situation(data), TODAY, data["a_day"], {read(d) for d in data["off"]} - {TODAY})[0])
+
+
 def next_days(data):
     """(subject, topic) -> the next day it comes up in the plan. Today, if it went wrong today and no other day is left."""
     found = {(n, k): TODAY for n, k in todo(data) if any(e[0] == str(TODAY) for e in data["subjects"][n]["topics"][k]["log"])}
@@ -422,9 +427,9 @@ def today(data, wanted):
     said = ["Today is %s%s. Memory: %s" % (TODAY, ", a day off" if str(TODAY) in data["off"] else "", FILE)] + [about_exam(n, s, data["off"]) for n, s in subjects.items()]
     turns, (days, sticks) = [x for x in todo(data) if x[0] in subjects], forecast(data)
     done = {(n, k) for n, s in data["subjects"].items() for k, t in s["topics"].items() if any(e[0] == str(TODAY) for e in t["log"])}
-    places = data["a_day"] - len(done) if wanted is None else len(turns)
+    places = enough(data) if wanted is None else len(turns)
     if turns:
-        said.append("In this order:" if places > 0 else "The %d tasks for today are done. With more time, in this order:" % data["a_day"])
+        said.append("In this order:" if places else "The tasks for today are done. With more time, in this order:")
     for number, (n, k) in enumerate(turns[:SHOWN], 1):
         t = subjects[n]["topics"][k]
         said.append(" | ".join(['  %d. "%s": %s' % (number, n, worth(k, t)), "%d of %d days" % (right_days(t), STICKS) if t["log"] else "new"]
