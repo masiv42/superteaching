@@ -250,6 +250,9 @@ def evaluate(case, answers, files, form):
             blocks = [score.without_literals(b) for b in blocks]
             own = [b for b in blocks if not re.search(c.get("stand_in") or "(?!)", b)]  # a class Claude builds to try the solution is not the solution
             why = ", ".join(["no %s" % m for m in c["must"] if not re.search(m, "\n".join(blocks))] + ["contains %s" % m for m in c["must_not"] if re.search(m, "\n".join(own))])
+        elif kind == "asks_back":  # the last paragraph asks something. "How often does 1.50 fit in 9,000? 6,000 times" answers itself
+            last = re.split(r"\n\s*\n", text.strip())[-1]
+            why = "" if "?" in last and not re.search(r"\d", last.rsplit("?", 1)[1]) else "does not end with a question"
         elif kind == "judged":
             value, quote = _entry(form, c["id"])
             why = "the form says %s" % (value or "nothing") if value not in c["want"] else "" if _proven(rows[c["id"]], value, quote, answers, files) else "quote not in the answer"

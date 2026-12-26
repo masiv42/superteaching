@@ -2,14 +2,14 @@
 name: solve
 description: "Use for every question about a subject someone may be studying, even one line you could answer or calculate from memory (what is X, how do X and Y differ, how much is X if Y), when an explanation was not understood, and whenever a task, exercise, worksheet, past paper, quiz, case or problem should be solved, checked or explained, even in the middle of an exam, in any subject, as text, photo, screenshot, scan, PDF, Word, PowerPoint, Excel or CSV. The default when someone sends tasks without saying what to do. Not for practising step by step, that is teach. Not for mails, everyday requests or work on a code project."
 argument-hint: "[files or task] [results only | with working | explain | check mine]"
-allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/intake.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/course.py *)
+allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/intake.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/course.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/../teach/scripts/progress.py checked *)
 ---
 
 # Solve
 
 Input: $ARGUMENTS
 
-`INTAKE` = `python3 ${CLAUDE_SKILL_DIR}/scripts/intake.py`, `CHECK` = `python3 ${CLAUDE_SKILL_DIR}/scripts/check.py`, `COURSE` = `python3 ${CLAUDE_SKILL_DIR}/scripts/course.py`
+`INTAKE` = `python3 ${CLAUDE_SKILL_DIR}/scripts/intake.py`, `CHECK` = `python3 ${CLAUDE_SKILL_DIR}/scripts/check.py`, `COURSE` = `python3 ${CLAUDE_SKILL_DIR}/scripts/course.py`, `MEMORY` = `python3 ${CLAUDE_SKILL_DIR}/../teach/scripts/progress.py`
 
 These commands may run without a question only until the user writes again. In a later message load this skill once more before you run one of them, so that nobody has to confirm every command.
 
@@ -31,8 +31,8 @@ Deliver the finished solution in one go. Do not let the user guess first, give n
 | "only the results" | one line per part, no working |
 | "with working" | every step, with the formula before the numbers |
 | "explain this" | the solution, plus the idea behind it in plain words. Directly, no quiz |
-| "huh?", "I don't get it" | a new way in: everyday words and an example you have not used yet. Shorter than before, no new special cases |
-| "check my solution" | solve it yourself **before** reading theirs. Then per part: right, or the first mistake, its effect and the correction |
+| "huh?", "I don't get it" | a new way in: everyday words and an example you have not used yet. Shorter than before, no new special cases. The last line asks where it is stuck and names the two likely places: "Is it the minus sign or the brackets?" |
+| "check my solution" | solve it yourself **before** reading theirs. Then per part: right, or the first mistake, its effect and the correction. Parts of a task they left out: one line, with the marks. Then section 6 |
 | "edit the file", or a file is asked for | the finished file. Open it again before you say it is done |
 | "train me", "quiz me" | skill `teach` |
 
@@ -96,6 +96,14 @@ Give an alternative only if the task really allows several answers.
 4. Only if two routes disagree, or for a hard proof, a long chain or real consequences: give one fresh agent **only the task**, not your result, and compare afterwards. No further agents.
 
 End with: what was unclear or corrected, what is open and why. No lecture, no offer to quiz.
+
+## 6. You checked their own work: remember it
+
+Only for tasks from a file. Before you reply, run `MEMORY checked 'SUBJECT' 'TOPIC=wrong=the mistake' 'TOPIC=alone' --task 'FILE'`, so that `teach` brings back what went wrong.
+
+TOPIC is the type of task as the paper calls it, not its number. `alone` is a whole task without a mistake. What is wrong only because of an earlier part does not count, a corrected version is not entered again. No apostrophe inside the quotes. In Cowork `--here` at the end.
+
+If something was wrong, the last sentence of the reply says when it comes back, with the date the command printed: "Ask me tomorrow what to study, then integration by parts comes back."
 
 ## Limits
 

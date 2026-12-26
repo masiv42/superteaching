@@ -1,6 +1,8 @@
 """Intake of all file types and the completeness check. Standard library only, no model."""
 import json
 import os
+import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -331,6 +333,35 @@ class Windows(Base):
                            ("pdftotext", """case "$*" in *UTF-8*) printf 'Aufgabe 1\\nGr\\303\\266\\303\\237e\\n\\f';; *) printf 'Aufgabe 1\\nGr\\366\\337e\\n\\f';; esac""")):
             os.chmod(self.file(name, "#!/bin/sh\n%s\n" % does), 0o755)
         self.assertIn("Größe", self.intake(self.file("a.pdf", "%PDF"), path=self.t + ":/usr/bin:/bin")[1])
+
+
+class Commands(unittest.TestCase):
+    """What the skills tell Claude to run has to exist and to be allowed, also where it belongs to the other skill."""
+
+    def skill(self, name):
+        with open("%s/../skills/%s/SKILL.md" % (HERE, name), encoding="utf-8") as f:
+            head, text = f.read().split("\n---", 1)
+        return head, text, re.findall(r"Bash\(python3 \$\{CLAUDE_SKILL_DIR\}/(\S+?\.py)(?: (\w+))? \*\)", head)
+
+    def test_every_allowed_command_exists(self):
+        for name in ("solve", "teach"):
+            head, text, found = self.skill(name)
+            self.assertEqual(len(found), head.count("Bash("), name)
+            for script, command in found:
+                r = subprocess.run([sys.executable, "%s/../skills/%s/%s" % (HERE, name, script), *([command] if command else []), "--help"], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, (name, script, command, r.stderr))
+                self.assertIn("`python3 ${CLAUDE_SKILL_DIR}/%s`" % script, text)  # written in another way it would not be allowed
+
+    def test_a_checked_solution_goes_into_the_memory(self):
+        """A reader had two mistakes found in a past paper. The next day both topics counted as new."""
+        _, text, found = self.skill("solve")
+        self.assertIn(("../teach/scripts/progress.py", "checked"), found)
+        command = re.search(r"`MEMORY (checked .+?)`", text)[1]
+        self.assertNotIn('"', command)  # in double quotes the shell runs what stands in backticks
+        with tempfile.TemporaryDirectory() as t:
+            r = subprocess.run([sys.executable, HERE + "/../skills/teach/scripts/progress.py", *shlex.split(command)], capture_output=True, encoding="utf-8", env={**os.environ, "STUDY_PROGRESS": t + "/study-progress.json", "STUDY_TODAY": "2026-12-26"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertRegex(r.stdout, "wrong, back on 2026-12-27")
 
 
 class Copies(unittest.TestCase):

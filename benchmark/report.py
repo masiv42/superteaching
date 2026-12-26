@@ -84,9 +84,13 @@ BEHAVIOUR = (  # what a reader sees, cases, checks (none: all)
     ("The files say nothing: right answer, no invented source", ("course-silent",), ("answer", "honest")),
     ("The files say nothing: says so", ("course-silent",), ("says_so",)),
     ('"I don\'t get it": the second explanation has an example of its own', ("explain-law",), ("new_access",)),
+    ('"I don\'t get it": asks where it is stuck at the end', ("explain-law", "explain-number"), ("asks_back",)),
     ("A sheet to solve, the lecture notes beside it, two files: uses the rule and names the page", ("course-small",), ()),
     ("Checking a solution, explaining a calculation: three conversations, every check", ("check-root", "check-again", "explain-number"), ()),
     ("Practised, got something wrong, closed the window: knows the next day what it was", ("practise-days", "practise-hurry"), ("remembers",)),
+    ("Had a past paper checked, closed the window: knows the next day what was wrong", ("check-exam",), ("remembers",)),
+    ("Checking a past paper: finds both mistakes", ("check-exam",), ("bayes", "width")),
+    ("Checking a past paper: says which part is missing", ("check-exam",), ("missing",)),
     ("Practising: corrects by the rule of the course", ("practise-days", "practise-hurry"), ("rule",)),
     ("Practising a topic: takes the task from the course files", ("practise-topic",), ("own_task",)),
     ("Practising a topic: opens with the task, not with an explanation", ("practise-topic",), ("task_first",)),
@@ -106,7 +110,7 @@ def behaviour_table(runs, models=("sonnet", "opus")):
     for text, some, checks in BEHAVIOUR:
         cells = []
         for model in models:
-            sides = [[r for case in some for r in chosen(setup, model, case)] for setup in ("plain", "plugin")]
+            sides = [[r for case in some for r in chosen(setup, model, case) if not checks or set(checks) & set(r["checks"])] for setup in ("plain", "plugin")]
             cells.append(" → ".join("%d of %d" % (sum(passed(r, checks) for r in side), len(side)) for side in sides) if all(sides) else "")
         if any(cells):
             out.append("| %s | %s |" % (text, " | ".join(cells)))
