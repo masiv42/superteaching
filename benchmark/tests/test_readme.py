@@ -22,7 +22,7 @@ def read(name):
 class Readme(unittest.TestCase):
     def test_claim_leads(self):
         self.assertIn("Your exam wants the one from lecture 3.", "\n".join(read("README.md").splitlines()[:4]))
-        self.assertIn("Deine Klausur will die aus Kapitel 3.", "\n".join(read("README.de.md").splitlines()[:4]))
+        self.assertIn("Deine Klausur will die aus Vorlesung 3.", "\n".join(read("README.de.md").splitlines()[:4]))
         self.assertNotRegex(read("README.md").lower(), r"(every|any) exam for you")
         self.assertNotRegex(read("README.de.md").lower(), r"jede klausur")
 

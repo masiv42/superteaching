@@ -1,6 +1,6 @@
 # superteaching
 
-**Claude kennt die Antwort aus dem Lehrbuch. Deine Klausur will die aus Kapitel 3.**
+**Claude kennt die Antwort aus dem Lehrbuch. Deine Klausur will die aus Vorlesung 3.**
 
 Ein Lern-Plugin für Claude. Es schaut in deine Kursunterlagen, bevor es antwortet, nennt die Seite und weiß morgen noch, was du heute falsch gemacht hast.
 
