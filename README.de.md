@@ -45,7 +45,7 @@ Das Plugin startet kleine Python-Skripte auf deinem Rechner. Beim ersten Mal fra
 | „üb mit mir Blatt 3“ | eine Aufgabe nach der anderen, Rückmeldung nach jedem Schritt, jeder Fehler wird gemerkt |
 | „was soll ich heute lernen?“ | zuerst Fehler und fällige Wiederholungen, dann etwas Neues, die meisten Klausurpunkte zuerst |
 | „gib mir eine Probeklausur“ | eine ganze Altklausur auf Zeit, bewertet wie in der Klausur, jeder Fehler mit Regel und Seite |
-| „mach mir einen Lernplan bis zum 22. Januar“ | Tag für Tag, nach jedem Ergebnis neu berechnet. Wird die Zeit knapp, kommt erst jede Klausur auf 60 %, dann mehr, und es steht da, was noch sitzen kann |
+| „mach mir einen Lernplan bis zum 22. Januar“ | Tag für Tag, nach jedem Ergebnis neu berechnet. Wird die Zeit knapp, plant es in allen Klausuren zuerst 60 %, dann mehr, und sagt, was noch sitzen kann |
 | „wie stehe ich?“ | wie viele Klausurpunkte sitzen, wackeln oder offen sind, auf Wunsch als Seite wie unten, auch auf Deutsch |
 
 <picture>
@@ -61,11 +61,11 @@ Dieselben Gespräche, derselbe Ordner, einmal Claude allein und einmal mit Plugi
 |---|---:|---:|
 | Nimmt die Regel deines Kurses und nennt Datei und Seite, in Ordnern mit 30 bis 254 Dateien | 0 von 12 | 24 von 24 |
 | Sagt es, wenn deine Unterlagen nichts dazu enthalten | 0 von 8 | 8 von 8 |
-| Weiß am nächsten Tag, was du falsch gemacht hast | 0 von 6 | 8 von 8 |
+| Weiß am nächsten Tag, was du falsch gemacht hast | 0 von 14 | 16 von 16 |
 | Punkte in drei ganzen Klausuren | 180 von 180 | 180 von 180 |
-| Kosten eines Gesprächs, Listenpreis | 0,10 $ | 0,13 $ |
+| Kosten eines Gesprächs, Listenpreis | 0,12 $ | 0,17 $ |
 
-Die ersten beiden Zeilen sind Claude Sonnet und Opus zusammen, die anderen Sonnet. Die Klausurläufe stammen aus einer früheren Fassung. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin.
+Die ersten drei Zeilen sind Claude Sonnet und Opus zusammen, die anderen Sonnet. Die Klausurläufe stammen aus einer früheren Fassung. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin.
 
 Claude allein bekam keinen Hinweis, in die Dateien zu sehen. Mit dem richtigen Satz im Prompt kann es vieles davon auch, das Plugin spart dir diesen Satz. Und liegen nur Blatt und Skript im Ordner, findet es die Regel meistens selbst (8 von 9).
 

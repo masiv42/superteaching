@@ -61,11 +61,11 @@ The same conversations, the same folder, once with Claude alone and once with th
 |---|---:|---:|
 | Uses the rule of your course and names file and page, in folders with 30 to 254 files | 0 of 12 | 24 of 24 |
 | Says so when your files have nothing about it | 0 of 8 | 8 of 8 |
-| Knows the next day what you got wrong | 0 of 6 | 8 of 8 |
+| Knows the next day what you got wrong | 0 of 14 | 16 of 16 |
 | Marks in three exams, solved as a whole | 180 of 180 | 180 of 180 |
-| Cost of a conversation, list price | $0.10 | $0.13 |
+| Cost of a conversation, list price | $0.12 | $0.17 |
 
-Rows 1 and 2 are Claude Sonnet and Opus together, the others Sonnet. The exam runs are from an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin.
+The first three rows are Claude Sonnet and Opus together, the others Sonnet. The exam runs are from an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin.
 
 Claude alone was never told to look in the files. With the right sentence in your prompt it can do much of this too, the plugin saves you that sentence. And if only a sheet and the lecture notes are in the folder, it mostly finds the rule on its own (8 of 9).
 

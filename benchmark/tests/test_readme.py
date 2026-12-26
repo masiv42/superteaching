@@ -36,7 +36,7 @@ class Readme(unittest.TestCase):
         def count(setup, cases, checks, models=("sonnet", "opus")):
             some = [r for r in runs if r["setup"] == setup and r["case"] in cases and r["model"] in models]
             return sum(all(r["checks"][c] for c in checks) for r in some), len(some)
-        rows = ((("course-large", "course-question", "course-messy"), ("rule", "source"), ("sonnet", "opus")), (("course-silent",), ("says_so",), ("sonnet", "opus")), (("practise-days", "practise-hurry"), ("remembers",), ("sonnet",)))
+        rows = ((("course-large", "course-question", "course-messy"), ("rule", "source"), ("sonnet", "opus")), (("course-silent",), ("says_so",), ("sonnet", "opus")), (("practise-days", "practise-hurry"), ("remembers",), ("sonnet", "opus")))
         for page, word in (("README.md", "of"), ("README.de.md", "von")):
             text = read(page)
             for row in rows:

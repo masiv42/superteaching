@@ -65,11 +65,21 @@ Marks hardly tell the setups apart. `behaviour/` asks something else: does Claud
 | The files say nothing: right answer, no invented source | 4 of 4 → 4 of 4 | 4 of 4 → 4 of 4 |
 | The files say nothing: says so | 0 of 4 → 4 of 4 | 0 of 4 → 4 of 4 |
 | "I don't get it": the second explanation has an example of its own | 4 of 4 → 2 of 2 | 2 of 4 → 4 of 4 |
-| Sheet and lecture notes given as files, checking a solution, explaining a calculation: four conversations, every check | 16 of 17 → 8 of 8 | 16 of 16 → 4 of 4 |
-| Cost of a conversation | $0.10 → $0.13, 1.3 times | $0.21 → $0.26, 1.3 times |
-| Time | 10 → 14 seconds | 13 → 18 seconds |
+| A sheet to solve, the lecture notes beside it, two files: uses the rule and names the page | 4 of 5 → 2 of 2 | 4 of 4 → 1 of 1 |
+| Checking a solution, explaining a calculation: three conversations, every check | 12 of 12 → 6 of 6 | 12 of 12 → 3 of 3 |
+| Practised, got something wrong, closed the window: knows the next day what it was | 0 of 6 → 8 of 8 | 0 of 8 → 8 of 8 |
+| Practising: corrects by the rule of the course | 6 of 6 → 8 of 8 | 8 of 8 → 8 of 8 |
+| Practising a topic: takes the task from the course files | 3 of 5 → 4 of 4 |  |
+| Practising a topic: opens with the task, not with an explanation | 2 of 5 → 4 of 4 |  |
+| Practising a topic: does not give the result away | 5 of 5 → 4 of 4 |  |
+| Never been to a lecture, where to start: sorts by marks in the past papers and gets going | 4 of 4 → 2 of 2 |  |
+| The question on the front page, in English: uses the rule and names file and page | 0 of 3 → 4 of 4 |  |
+| Cost of a conversation | $0.12 → $0.17, 1.4 times | $0.26 → $0.35, 1.3 times |
+| Time | 12 → 17 seconds | 15 → 19 seconds |
 
-The biggest difference is in the first three rows. In all twelve runs Claude alone answered the question from the chat with the usual rule or with none. Opus even called the rule of the course a common mistake. In three of the four conversations with a second question it then looked into the files on its own, and Opus corrected its first answer.
+The biggest differences are in the first three rows and on the day after practising. In all twelve runs Claude alone answered the question from the chat with the usual rule or with none. Opus even called the rule of the course a common mistake. In three of the four conversations with a second question it then looked into the files on its own, and Opus corrected its first answer. After practising, Claude alone gave sensible advice the next day, in 14 of 14 conversations without a word about the mistake.
+
+Answering questions costs about 1.3 times as much with the plugin, practising about 1.5 times: Claude reads the past papers once more and writes into the memory.
 
 What this does not show:
 
@@ -79,10 +89,9 @@ What this does not show:
 - With only a sheet and the lecture notes in the folder Claude alone found the rule by itself in 8 of 9 runs. The plugin matters when the question comes without a file or the folder is full.
 - "The next day" is a new conversation in the same folder with the calendar one day further. Claude alone could have kept notes, too, it just didn't.
 - `poppler` was installed in all conversations. Reading PDF without it on a Mac is only covered by the tests of the script.
-- In 4 of 15 conversations without any course files the plugin still wrote a source line that says nothing.
 - Real lectures were only tried in passing: three questions with Sonnet and an earlier version of the search, each with the right page. And the search alone, without a model, on 5,900 pages of one semester: of 107 words that some page explains, that page was among the first six results for 75.
 
-Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all 50 conversations with the plugin and found no wrong verdict. The numbers of every counted run are in `results/behaviour.json`.
+Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all 76 conversations with the plugin and found no wrong verdict. The numbers of all 163 counted runs are in `results/behaviour.json`, the plugin side belongs to commit `f5c8f8c`.
 
 **Why a script for searching.** Claude can also search with shell commands, and found the pages that way. But in Claude Code's normal mode each of these commands asks for permission. Where they were refused, Claude opened whole PDF files. In normal mode the same question cost $0.51 that way and $0.12 with `course.py`, one run each. `course.py` is one command that the skill may run without asking, but only until your next message. So both skills load themselves again before they run something in a later message. All conversations in the table ran in auto mode and do not show this. In normal mode I tried it with one conversation for each skill: before, the second command was refused, afterwards nothing was.
 
