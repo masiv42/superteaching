@@ -79,9 +79,9 @@ Claude allein bekam keinen Hinweis, in die Dateien zu sehen. Reichen dir die ers
 Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den Kursdateien in diesem Ordner nach, rechne nach der Regel des Kurses und nenne Datei und Seite. Steht dort nichts dazu, sag es.
 ```
 
-Damit war Claude Sonnet in denselben Gesprächen genauso gut wie das Plugin: 16 von 16. Mit einem weiteren Satz, „Wenn ich übe: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.“, wusste es den Fehler am nächsten Tag in 5 von 6 Gesprächen.
+Damit war Claude Sonnet in denselben Gesprächen genauso gut wie das Plugin: 16 von 16. Mit einem weiteren Satz, „Wenn ich übe oder eine Lösung prüfen lasse: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.“, wusste es den Fehler am nächsten Tag in 5 von 6 Gesprächen.
 
-Was das Plugin dazutut: Du schreibst und pflegst nichts davon, in keinem Ordner. Den Lernplan rechnet ein Programm über alle deine Klausuren aus, und es sagt, was nicht mehr passt. In einem Rechenbeispiel mit vier Klausuren in zwei Wochen brachte er etwas mehr als der von Claude allein, 57 gegen 55 % der Punkte. Geprüfte Lösungen landen im selben Gedächtnis. Und eine Seite zeigt dir, wie viele Punkte schon sitzen.
+Was das Plugin dazutut: Du schreibst und pflegst nichts davon, in keinem Ordner. Den Lernplan rechnet ein Programm über alle deine Klausuren aus, und es sagt, was nicht mehr passt. Geprüfte Lösungen landen im selben Gedächtnis. Und eine Seite zeigt dir, wie viele Punkte schon sitzen.
 
 ## In einer Minute ausprobieren
 

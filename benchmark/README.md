@@ -104,7 +104,7 @@ What if you simply tell Claude? The same conversations with Claude Sonnet and a 
 
 So for this you don't need a plugin. Without `poppler` Claude alone wrote itself a small program to read the PDF files, or opened them one by one. Nearly all of the difference in cost comes from one of the four conversations, two runs each.
 
-A third sentence made it keep its own notes: "When I practise: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first." It knew the mistake the next day in 5 of 6 conversations and gave a good plan in 6 of 6, for $0.23 each.
+A third sentence made it keep its own notes: "When I practise or have a solution checked: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first." It knew the mistake the next day in 5 of 6 conversations and gave a good plan in 6 of 6, for $0.23 each.
 
 ### Is the answer good, not only right?
 

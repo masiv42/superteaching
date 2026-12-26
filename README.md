@@ -79,9 +79,9 @@ Claude alone was never told to look in the files. If the first two rows are all 
 When I ask something about one of my subjects: look in the course files in this folder first, calculate by the rule of the course, and name the file and page. If they say nothing about it, tell me.
 ```
 
-With that, Claude Sonnet did as well as the plugin in the same conversations: 16 of 16. With one more sentence, "when I practise, write every mistake with the date into mistakes.md, and read it first when I ask what to study", it knew the mistake the next day in 5 of 6.
+With that, Claude Sonnet did as well as the plugin in the same conversations: 16 of 16. With one more sentence, "when I practise or have a solution checked, write every mistake with the date into mistakes.md, and read it first when I ask what to study", it knew the mistake the next day in 5 of 6.
 
-What the plugin adds: you don't write or look after any of this, in any folder. The study plan is worked out by a program over all your exams, and it says what won't fit. In a calculation with four exams in two weeks it brought a little more than the plan of Claude alone, 57 against 55 % of the marks. Checked solutions go into the same memory. And there is a page that shows how many marks stick.
+What the plugin adds: you don't write or look after any of this, in any folder. The study plan is worked out by a program over all your exams, and it says what won't fit. Checked solutions go into the same memory. And there is a page that shows how many marks stick.
 
 ## Try it in a minute
 
