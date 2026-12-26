@@ -34,6 +34,36 @@ jobs:
       - run: python3 -m unittest discover -s benchmark/tests
       - run: python3 -m unittest discover -s tests
 
+  windows: # a first look, it does not stop a release until it has been green once
+    name: windows-latest, Git Bash
+    runs-on: windows-latest
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13" # 3.15 writes UTF-8 by default and would hide mistakes with umlauts
+      - name: what is there
+        run: python3 --version; command -v pdftotext && pdftotext -v || echo "no pdftotext"
+      - name: the hint speaks up in a course folder
+        if: ${{ !cancelled() }}
+        run: cd examples/statistics-course && /bin/sh "$GITHUB_WORKSPACE/plugins/superteaching/hooks/hint" | grep superteaching:solve
+      - name: the search finds the page
+        if: ${{ !cancelled() }}
+        run: cd examples/statistics-course && python3 ../../plugins/superteaching/skills/solve/scripts/course.py variance | grep "lecture-3.pdf, page 3"
+      - name: the memory writes and reads
+        if: ${{ !cancelled() }}
+        run: |
+          export STUDY_PROGRESS="$RUNNER_TEMP/study-progress.json"
+          memory="python3 plugins/superteaching/skills/teach/scripts/progress.py"
+          $memory result Statistik 'Größe und Streuung' wrong --note 'durch n − 1 geteilt' --new-subject
+          $memory today | grep 'Größe und Streuung'
+      - if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s plugins/superteaching/tests
+
   plugin:
     runs-on: ubuntu-latest
     steps:

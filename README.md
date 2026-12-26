@@ -28,7 +28,7 @@ In [Claude Code](https://claude.com/claude-code) (2.1.275 or later, needs a paid
 /plugin install superteaching --marketplace masiv42/superteaching
 ```
 
-Open Claude in the folder with your lecture notes, exercise sheets and past papers. That's all. You need Python 3.9 or newer. On a new Mac the first `python3` offers to install Apple's command line tools, accept that once.
+Open Claude in the folder with your lecture notes, exercise sheets and past papers. That's all. You need Python 3.9 or newer. On a new Mac the first `python3` offers to install Apple's command line tools, accept that once. On Windows, which I haven't tested yet, you also need [Git for Windows](https://git-scm.com/downloads/win), and `python3 --version` has to answer in its Git Bash. Python's [installer for Windows](https://docs.python.org/3/using/windows.html) brings that command along.
 
 The plugin runs small Python scripts on your computer. The first time, Claude Code asks whether it may use a skill. Choose **Yes, and don't ask again**, after that you can study in peace. In auto mode (Shift+Tab) it doesn't ask at all.
 

@@ -29,7 +29,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 
 **Known gaps**
 - In the home folder the hint at the start stays silent. With very many skills installed, start Claude in the course folder.
-- Not tested on Windows, where the command is often `python` instead of `python3`.
+- Not tested on Windows. There it needs Git for Windows and a `python3` that answers in Git Bash, older Python installers only bring `python`. The tests on GitHub now include a first run on Windows.
 - Tested in Claude Code. In the Claude app and in Cowork it can be added too, but it has not been measured there.
 
 ## 0.3.0 (2026-12-24)

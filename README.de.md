@@ -28,7 +28,7 @@ In [Claude Code](https://claude.com/claude-code) (ab 2.1.275, braucht einen beza
 /plugin install superteaching --marketplace masiv42/superteaching
 ```
 
-Dann Claude in dem Ordner öffnen, in dem Skripte, Übungsblätter und Altklausuren liegen. Mehr ist nicht nötig. Voraussetzung ist Python 3.9 oder neuer. Auf einem neuen Mac bietet der erste Aufruf von `python3` an, Apples Befehlszeilen-Werkzeuge zu installieren, das einmal bestätigen. Das Plugin ist auf Englisch geschrieben und antwortet in deiner Sprache.
+Dann Claude in dem Ordner öffnen, in dem Skripte, Übungsblätter und Altklausuren liegen. Mehr ist nicht nötig. Voraussetzung ist Python 3.9 oder neuer. Auf einem neuen Mac bietet der erste Aufruf von `python3` an, Apples Befehlszeilen-Werkzeuge zu installieren, das einmal bestätigen. Unter Windows, das ich noch nicht getestet habe, brauchst du zusätzlich [Git for Windows](https://git-scm.com/downloads/win), und in dessen Git Bash muss `python3 --version` antworten. Pythons [Installationsprogramm für Windows](https://docs.python.org/3/using/windows.html) bringt den Befehl mit. Das Plugin ist auf Englisch geschrieben und antwortet in deiner Sprache.
 
 Das Plugin startet kleine Python-Skripte auf deinem Rechner. Beim ersten Mal fragt Claude Code, ob es einen Skill benutzen darf. Wähle **Yes, and don't ask again**, danach kannst du in Ruhe lernen. Im Auto-Modus (Umschalt+Tab) fragt es gar nicht.
 
