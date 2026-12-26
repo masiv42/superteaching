@@ -19,10 +19,10 @@ class Hint(unittest.TestCase):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             open(path, "w").close()
 
-    def hint(self, at=None, path="/usr/bin:/bin"):
+    def hint(self, at=None, path="/usr/bin:/bin", plugin=PLUGIN):
         with open(PLUGIN + "/hooks/hooks.json") as f:
             command = json.load(f)["hooks"]["SessionStart"][0]["hooks"][0]["command"]
-        r = subprocess.run(["/bin/sh", "-c", command], cwd=at or self.folder, env={"HOME": self.home, "PATH": path, "CLAUDE_PLUGIN_ROOT": PLUGIN}, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20)
+        r = subprocess.run(["/bin/sh", "-c", command], cwd=at or self.folder, env={"HOME": self.home, "PATH": path, "CLAUDE_PLUGIN_ROOT": plugin}, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20)
         self.assertEqual((r.returncode, r.stderr), (0, ""))
         return r.stdout
 
@@ -56,6 +56,12 @@ class Hint(unittest.TestCase):
         self.assertLess(time.time() - start, 2)
         self.put("sheet.pdf")
         self.assertIn("superteaching", self.hint(path=""))
+
+    def test_a_plugin_folder_with_spaces(self):
+        other = self.home + "/Application Support/it's here"
+        shutil.copytree(PLUGIN + "/hooks", other + "/hooks")
+        self.put("sheet.pdf")
+        self.assertIn("superteaching", self.hint(plugin=other))
 
     def test_the_skills_it_names_exist(self):
         self.put("sheet.pdf")
