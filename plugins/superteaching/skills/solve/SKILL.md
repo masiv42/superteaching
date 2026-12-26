@@ -11,6 +11,8 @@ Input: $ARGUMENTS
 
 `INTAKE` = `python3 ${CLAUDE_SKILL_DIR}/scripts/intake.py`, `CHECK` = `python3 ${CLAUDE_SKILL_DIR}/scripts/check.py`, `COURSE` = `python3 ${CLAUDE_SKILL_DIR}/scripts/course.py`
 
+These commands may run without a question only until the user writes again. In a later message load this skill once more before you run one of them, so that nobody has to confirm every command.
+
 Reply in the language of the task or the user.
 
 ## Iron rule
@@ -84,7 +86,7 @@ Give an alternative only if the task really allows several answers.
 - Use tools for every calculation with more than one step. Do not round in between.
 - Up to six parts: answer in the chat. More, or if a file is wanted: write `solution.md` (or the format asked for) next to the task, one heading per part with the original number (`## 1a`), and put a table with all results in the chat.
 - Per part: approach, working, **Result** with unit. Reasons as long as the points justify.
-- Course files searched: `**Source:** FILE, page N` after the result, in German `**Quelle:** FILE, Seite N`, on a sheet for each part. At most three pages, only ones you have read and used, for files without pages the heading. Nothing found: `**Source:** nothing found in the course files`, and what could not be searched.
+- Course files searched: `**Source:** FILE, page N` after the result, in German `**Quelle:** FILE, Seite N`, on a sheet for each part. At most three pages, only ones you have read and used, for files without pages the heading. Nothing found: `**Source:** nothing found in the course files`, and what could not be searched. No course files in the folder, or only the sheet and the user's own work: no such line, not even to say so.
 
 ## 5. Check, then deliver
 
