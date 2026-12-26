@@ -117,6 +117,7 @@ def talk(case, setup, model):
         options = ["--model", model, "--effort", "medium", "--max-budget-usd", "3", "--settings", _settings()]
         if setup == "sentences":
             runner.write(work + "/CLAUDE.md", SENTENCES)
+            given["CLAUDE.md"] = SENTENCES  # not something Claude wrote
         if setup == "plugin":
             shutil.copytree(runner.REPO + "/plugins/superteaching", base + "/superteaching", ignore=shutil.ignore_patterns("tests", "__pycache__"))
             options += ["--plugin-dir", base + "/superteaching"]

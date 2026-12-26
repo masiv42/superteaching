@@ -135,6 +135,7 @@ class Talk(Base):
         self.assertEqual({c["files"].get("CLAUDE.md") for c in calls[:3]}, {play.SENTENCES})
         self.assertNotIn("CLAUDE.md", calls[3]["files"])
         self.assertNotIn("--plugin-dir", " ".join(sum((c["args"] for c in calls), [])))
+        self.assertEqual(self.talk("course-small", "sentences")["files"], {})  # otherwise the three sentences count as part of the answer
         mine, plain = (play._digest(side + "-sonnet", "course-small") for side in ("sentences", "plain"))
         self.assertNotEqual(mine, plain)
         with mock.patch.object(play, "SENTENCES", "other words"):
