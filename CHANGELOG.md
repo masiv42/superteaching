@@ -6,6 +6,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 
 **It answers like your course**
 - Claude searches your course files before it answers a question about your subject and names the file and page. If the files say nothing about it, it says so.
+- Outside auto mode Claude Code asks once for each skill, not for every command.
 - It also comes in when many other plugins are installed. Claude Code then lists new skills only by name, so a short hint at the start of a session names them, only in folders with course files.
 - PDF files are searched on macOS without installing anything. On other systems this needs `poppler`.
 - `I don't get it` brings a new way in with an example of its own instead of the same explanation in longer.
@@ -30,7 +31,6 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - In the home folder the hint at the start stays silent. With very many skills installed, start Claude in the course folder.
 - Not tested on Windows, where the command is often `python` instead of `python3`.
 - Tested in Claude Code. In the Claude app and in Cowork it can be added too, but it has not been measured there.
-- Outside auto mode a second question about your subject in the same conversation asks for permission to search again.
 
 ## 0.3.0 (2026-12-24)
 

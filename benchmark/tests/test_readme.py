@@ -45,6 +45,22 @@ class Readme(unittest.TestCase):
         self.assertIn("| $%s | $%s |" % money.groups(), read("README.md"))
         self.assertIn("| %s $ | %s $ |" % tuple(x.replace(".", ",") for x in money.groups()), read("README.de.md"))
 
+    def test_quoted_answers_are_real(self):
+        """Each quoted answer stands word for word in one single run. The answers themselves are only on the computer that measured."""
+        plain = lambda text: re.sub(r"[*`>\s]+", " ", text).strip()
+        for page, case in (("README.md", "example-question"), ("README.de.md", "practise-days")):
+            row = read(page).split("|---|---|\n", 1)[1].splitlines()[0].strip("| ").split(" | ")
+            for side, cell in zip(("plain-sonnet", "plugin-sonnet"), row):
+                folder = "%s/runs/behaviour/%s/%s" % (ROOT, side, case)
+                if not os.path.isdir(folder):
+                    self.skipTest("the answers are not on this computer")
+                answers = []
+                for name in sorted(n for n in os.listdir(folder) if re.fullmatch(r"\d+\.json", n)):
+                    with open("%s/%s" % (folder, name), encoding="utf-8") as f:
+                        answers.append(plain("\n".join(json.load(f)["answers"])))
+                parts = [plain(p) for p in re.split(r"\[…\]|<br><br>", cell) if plain(p)]
+                self.assertTrue(any(all(p in a for p in parts) for a in answers), (page, side, parts))
+
     def test_numbers_come_from_the_data(self):
         sonnet, haiku = [[ROWS[m, a] for a in "ABC"] for m in ("sonnet", "haiku")]
         factor = lambda arm: "%.1f" % (ROWS["sonnet", arm]["cost_mean"] / ROWS["sonnet", "A"]["cost_mean"])

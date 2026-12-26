@@ -10,13 +10,13 @@ Du übst Blatt 3 und schreibst: **varianz ist 5**. Dann machst du das Fenster zu
 
 | Claude allein | Claude mit superteaching |
 |---|---|
-| Lern heute Kapitel 7 (Schätzen). In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema. […] | **Heute zuerst: Lage und Streuung** (15 Punkte). Beim letzten Mal hast du die Varianz durch n − 1 statt durch n geteilt. […]<br><br>**Dein erster Schritt:** Wie groß ist der Mittelwert? |
+| **Lern heute Kapitel 7 (Schätzen).** In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema. […] | Heute zuerst **Lage und Streuung** (15 Punkte in der Klausur). Letztes Mal hast du **die Varianz durch n−1 statt durch n geteilt**.<br><br>**Klausur 2024, Aufgabe 1** […] Rechne die ganze Aufgabe am Stück und schick mir deinen Rechenweg. |
 
 Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varianz von 5, 7, 8, 9 und 11?**
 
 | Claude allein | Claude mit superteaching |
 |---|---|
-| Die Varianz ist **4**, wenn diese fünf Zahlen die Grundgesamtheit sind, oder **5**, wenn sie eine Stichprobe sind. | Die Varianz ist **4**, geteilt durch n, wie in deinem Kurs. […] Dein Kurs benutzt die Formel mit n − 1 nicht, auch nicht bei Stichproben (sie ergäbe 5).<br><br>**Quelle:** lecture-3.pdf, Seite 3 |
+| Die Varianz ist **4**, wenn diese fünf Zahlen die Grundgesamtheit sind, oder **5**, wenn sie eine Stichprobe sind. | Die Varianz ist **4**. […] Dein Kurs teilt immer durch n, auch bei Stichproben. Die Formel mit n − 1 ergäbe 5, aber laut Vorlesung sollst du sie nicht benutzen, auch nicht in der Klausur.<br><br>**Quelle:** lecture-3.pdf, Seite 3 |
 
 <sub>Echte Antworten von Claude Sonnet, gekürzt bei […]. Das zweite Paar ist aus dem Englischen übersetzt.</sub>
 
@@ -30,7 +30,7 @@ In [Claude Code](https://claude.com/claude-code) (ab 2.1.275, braucht einen beza
 
 Dann Claude in dem Ordner öffnen, in dem Skripte, Übungsblätter und Altklausuren liegen. Mehr ist nicht nötig. Voraussetzung ist Python 3.9 oder neuer. Auf einem neuen Mac bietet der erste Aufruf von `python3` an, Apples Befehlszeilen-Werkzeuge zu installieren, das einmal bestätigen. Das Plugin ist auf Englisch geschrieben und antwortet in deiner Sprache.
 
-Das Plugin startet kleine Python-Skripte auf deinem Rechner. Beim ersten Mal fragt Claude Code, ob es den Skill benutzen darf. Wähle **Yes, and don't ask again**. Bei einer zweiten Fachfrage im selben Gespräch kann es noch einmal nachfragen. Im Auto-Modus (Umschalt+Tab) fragt nichts.
+Das Plugin startet kleine Python-Skripte auf deinem Rechner. Beim ersten Mal fragt Claude Code, ob es einen Skill benutzen darf. Wähle **Yes, and don't ask again**, danach kannst du in Ruhe lernen. Im Auto-Modus (Umschalt+Tab) fragt es gar nicht.
 
 **Ohne Terminal, in der Claude-App:** [Plugins](https://claude.ai/customize/plugins) öffnen, **Add**, **Add marketplace**, `masiv42/superteaching` eintragen. Danach den Ordner mit deinen Kursunterlagen verbinden. Gemessen habe ich nur in Claude Code. Falls in der App etwas anders ist, [schreib mir](https://github.com/masiv42/superteaching/issues).
 
@@ -61,7 +61,7 @@ Dieselben Gespräche, derselbe Ordner, einmal Claude allein und einmal mit Plugi
 |---|---:|---:|
 | Nimmt die Regel deines Kurses und nennt Datei und Seite, in Ordnern mit 30 bis 254 Dateien | 0 von 12 | 24 von 24 |
 | Sagt es, wenn deine Unterlagen nichts dazu enthalten | 0 von 8 | 8 von 8 |
-| Weiß am nächsten Tag, was du falsch gemacht hast | [[OHNE_DE]] | [[MIT_DE]] |
+| Weiß am nächsten Tag, was du falsch gemacht hast | 0 von 6 | 8 von 8 |
 | Punkte in drei ganzen Klausuren | 180 von 180 | 180 von 180 |
 | Kosten eines Gesprächs, Listenpreis | 0,10 $ | 0,13 $ |
 

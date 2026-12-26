@@ -30,7 +30,7 @@ You get one task at a time from your own sheets and past papers. Your mistakes a
 
 ## What it runs on your computer
 
-Python scripts (3.9 or newer) that use only the standard library, readable in `skills/*/scripts`. They do not use the network and install no packages. Claude Code asks the first time, choose "Yes, and don't ask again". A second question about your subject in the same conversation can ask once more, in auto mode nothing asks.
+Python scripts (3.9 or newer) that use only the standard library, readable in `skills/*/scripts`. They do not use the network and install no packages. The first time Claude Code asks whether it may use a skill, choose "Yes, and don't ask again". In auto mode it doesn't ask.
 
 | Script | What it does |
 |---|---|

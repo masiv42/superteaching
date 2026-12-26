@@ -10,13 +10,13 @@ You ask, in the folder with your lecture notes: **what's the variance of 5, 7, 8
 
 | Claude alone | Claude with superteaching |
 |---|---|
-| The variance is **4** if these five numbers are the whole population, or **5** if they're a sample. | The variance is **4**, dividing by n as your course does. […] The course doesn't use the n − 1 formula, even for samples (it would give 5).<br><br>**Source:** lecture-3.pdf, page 3 |
+| The variance is **4** if these five numbers are the whole population, or **5** if they're a sample. | The variance is **4**. […] Your course always divides by n, for samples too. The n − 1 formula would give 5, but the lecture says not to use it, in the exam either.<br><br>**Source:** lecture-3.pdf, page 3 |
 
 You practise, get the variance wrong and close the window. The next day you ask: **what should I study today?**
 
 | Claude alone | Claude with superteaching |
 |---|---|
-| Study chapter 7 (estimation) today. In the past papers of 2023, 2024 and 2025 this task brings **40 of 90 marks** every time, more than any other topic. […] | Today first: **location and spread** (15 marks). Last time you divided by n − 1 instead of n for the variance. […]<br><br>**Your first step:** what is the mean? |
+| Study chapter 7 (estimation) today. In the past papers of 2023, 2024 and 2025 this task brings **40 of 90 marks** every time, more than any other topic. […] | Today first **location and spread** (15 marks in the exam). Last time you **divided the variance by n − 1 instead of n**.<br><br>**Past paper 2024, task 1** […] Do the whole task in one go and send me your working. |
 
 <sub>Real answers of Claude Sonnet, shortened at […]. The second pair is translated from German.</sub>
 
@@ -30,7 +30,7 @@ In [Claude Code](https://claude.com/claude-code) (2.1.275 or later, needs a paid
 
 Open Claude in the folder with your lecture notes, exercise sheets and past papers. That's all. You need Python 3.9 or newer. On a new Mac the first `python3` offers to install Apple's command line tools, accept that once.
 
-The plugin runs small Python scripts on your computer. The first time, Claude Code asks whether it may use the skill. Choose **Yes, and don't ask again**. A second question about your subject in the same conversation can ask once more. In auto mode (Shift+Tab) nothing asks.
+The plugin runs small Python scripts on your computer. The first time, Claude Code asks whether it may use a skill. Choose **Yes, and don't ask again**, after that you can study in peace. In auto mode (Shift+Tab) it doesn't ask at all.
 
 **Without a terminal, in the Claude app:** open [Plugins](https://claude.ai/customize/plugins), then **Add**, **Add marketplace**, and enter `masiv42/superteaching`. Then connect the folder with your course files. I have only measured it in Claude Code. If something is different in the app, [tell me](https://github.com/masiv42/superteaching/issues).
 
@@ -61,7 +61,7 @@ The same conversations, the same folder, once with Claude alone and once with th
 |---|---:|---:|
 | Uses the rule of your course and names file and page, in folders with 30 to 254 files | 0 of 12 | 24 of 24 |
 | Says so when your files have nothing about it | 0 of 8 | 8 of 8 |
-| Knows the next day what you got wrong | [[OHNE]] | [[MIT]] |
+| Knows the next day what you got wrong | 0 of 6 | 8 of 8 |
 | Marks in three exams, solved as a whole | 180 of 180 | 180 of 180 |
 | Cost of a conversation, list price | $0.10 | $0.13 |
 
