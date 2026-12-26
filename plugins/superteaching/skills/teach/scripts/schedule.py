@@ -4,7 +4,7 @@ One idea carries everything. A practice day that is still missing has a latest p
 with 10 study days left must happen by study day 8, 9 and 10. All topics can be finished exactly when, for
 every x, at most x * per_day missing days have their latest day within the next x study days. So we
 
-1. pick the topics worth the most marks that can still all be finished,
+1. pick the topics worth the most marks that can still all be finished, every exam to 60 % before one to 100 %,
 2. each day take what must not wait first, and fill the other places by a plain order of preference (rank).
 
 The gaps (about 10 %, then 30 % of the time left, a last round before the exam) are derived from spacing research, the
@@ -17,6 +17,7 @@ from itertools import accumulate, count
 
 DAY = dt.timedelta(1)
 STICKS = 3        # right days until a topic sticks
+PASS = .6         # passing every exam comes before a perfect mark in one: marks beyond this part of an exam count half
 FRESH = 60        # a topic only counts on exam day if it was practised in the 60 days before
 LONGEST_GAP = 42  # however far the exam is, look at a topic at least this often
 LOADS = 2000      # most ways to fill the days that finishable follows at once; only huge timetables reach this
@@ -49,8 +50,13 @@ def missing(topic):
 
 
 def jobs(topics, on, study):
-    """[(study days left, missing days, share, id)] for all topics with an exam."""
-    return [(bisect_left(study, t["exam"]) - bisect_left(study, on), missing(t), t["share"], t["id"])
+    """[(study days left, missing days, what it is worth, id)] for all topics with an exam."""
+    sure, worth = {}, {}
+    for t in sorted((t for t in topics if t["exam"]), key=lambda t: (missing(t) > 0, -t["share"])):
+        before = sure.get(t["subject"], 0)
+        worth[t["id"]] = t["share"] * (1 if before < PASS else .5)
+        sure[t["subject"]] = before + t["share"]
+    return [(bisect_left(study, t["exam"]) - bisect_left(study, on), missing(t), worth[t["id"]], t["id"])
             for t in topics if t["exam"]]
 
 
@@ -131,7 +137,7 @@ def rank(topic, on, short, last_round):
     right, last, mistake, stuck = standing(topic["log"])
     exam, order = topic["exam"], (topic["exam"] is None, -topic["share"])
     if last is None:
-        return (1 if short else 3,) + order  # short of time, a first look at everything beats a second at some
+        return (2 if short else 3,) + order  # short of time, marks decide between a first look and a repeat
     if stuck:  # again tomorrow, but what never works waits a day longer each time, so it cannot block the rest
         gap = max(1, stuck - 2)
     elif exam:
@@ -140,7 +146,9 @@ def rank(topic, on, short, last_round):
         gap = (3, 7, 21)[right - 1]
     if on >= last + min(gap, LONGEST_GAP) * DAY or exam and last + 2 * DAY < last_round <= on:
         return (-1 if exam == on + DAY else 0 if mistake else 2 if right < 3 else 5,) + order
-    return (4,) + order if short and exam and missing(topic) else None
+    if stuck and last < on:
+        return (6,) + order  # it steps back for others, but does not leave a place empty
+    return (4,) + order if short and exam and right < STICKS else None
 
 
 def study_days(topics, today, off):
@@ -162,7 +170,7 @@ def prepare(topics, on, per_day, off):
 
 
 def agenda(topics, on, per_day, plan):
-    """(what to do on this day, what else would be worth doing), most useful first."""
+    """(what to do on this day, what else would be worth doing, latest day of each topic), most useful first."""
     study, goal, short, rounds = plan
     work = [job for job in jobs(topics, on, study) if job[3] in goal]
     urgent, exams, logs = pressure(work, per_day), {t["id"]: t["exam"] for t in topics}, {t["id"]: t["log"] for t in topics}
@@ -181,12 +189,13 @@ def agenda(topics, on, per_day, plan):
             """Topics that help with the first stretch of days where at least n missing days cannot wait."""
             limit = next((x for x, owed in enumerate(urgent, 1) if owed >= n), 0)
             return [i for i in order if latest.get(i, limit + 1) <= limit and i not in today]
-        pick = (pressing(places) or [i for i in wishes if i not in today] or pressing(1))[:1]
+        tomorrow = [i for i in wishes if ranks[i][0] < 0 and standing(logs[i])[0] < STICKS and i not in today]
+        pick = (tomorrow or pressing(places) or [i for i in wishes if i not in today] or pressing(1))[:1]
         if not pick:
             break
         today += pick
         urgent = [n - (latest.get(pick[0], x + 1) <= x) for x, n in enumerate(urgent, 1)]
-    return [i for i in order if i in today], [i for i in wishes if i not in today]
+    return [i for i in order if i in today], [i for i in wishes if i not in today], latest
 
 
 def rest_of_today(topics, today, per_day, off):
@@ -197,9 +206,13 @@ def rest_of_today(topics, today, per_day, off):
     topics = alive(topics, today)
     morning = [{**t, "log": [entry for entry in t["log"] if entry[0] < today]} for t in topics]
     plan = prepare(morning, today, per_day, off)
-    now, more = agenda(morning, today, per_day, plan)
+    now, more, latest = agenda(morning, today, per_day, plan)
     done = {t["id"]: t["log"][-1][1] for t in topics if t["log"] and t["log"][-1][0] == today}
-    now, places = [i for i in now if i not in done], max(0, per_day - len(done))
+    other, places = [i for i in done if i not in now], max(0, per_day - len(done))
+    now = [i for i in now if i not in done]
+    if other:  # something that was not on the list took a place: what cannot wait keeps its own
+        first = sorted(now, key=lambda i: latest.get(i, len(plan[0]) + 1))[:places]
+        now = [i for i in now if i in first] + [i for i in now if i not in first]
     again = [t["id"] for t in topics if done.get(t["id"]) == "wrong" and t["exam"]
              and bisect_left(plan[0], t["exam"]) == 1]  # wrong today and no study day left before the exam
     return now[:places], again + now[places:] + [i for i in more if i not in done]
@@ -221,6 +234,17 @@ def forecast(topics, today, per_day, off):
             if t["id"] in ids:
                 t["log"].append((on, "alone" if t["log"] else "help"))
     return days, {t["id"] for t in topics if t["exam"] and not missing(t)}
+
+
+def possible(topic, today, off):
+    """Are there enough study days left for this topic, if it had them all to itself?"""
+    return missing(topic) <= len(study_days([topic], today, off))
+
+
+def enough(topics, today, per_day, off):
+    """The smallest number of tasks a day, more than now, with which everything can still stick. None: not even 20."""
+    work = jobs(topics, today, study_days(topics, today, off))
+    return next((n for n in range(per_day + 1, 21) if fits(work, n)), None)
 
 
 def todo(topics, today, per_day, off):

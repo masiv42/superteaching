@@ -43,9 +43,9 @@ Das Plugin startet kleine Python-Skripte auf deinem Rechner. Beim ersten Mal fra
 | „prüf meine Lösung“ | was stimmt, und den ersten Fehler mit seiner Ursache |
 | „erklär mir das“, „hä?“ | die Idee in einfachen Worten, beim zweiten Mal von einer anderen Seite |
 | „üb mit mir Blatt 3“ | eine Aufgabe nach der anderen, Rückmeldung nach jedem Schritt, jeder Fehler wird gemerkt |
-| „was soll ich heute lernen?“ | zuerst die Fehler von gestern, dann neue Themen, die meisten Klausurpunkte zuerst |
+| „was soll ich heute lernen?“ | zuerst Fehler und fällige Wiederholungen, dann etwas Neues, die meisten Klausurpunkte zuerst |
 | „gib mir eine Probeklausur“ | eine ganze Altklausur auf Zeit, bewertet wie in der Klausur, jeder Fehler mit Regel und Seite |
-| „mach mir einen Lernplan bis zum 22. Januar“ | Tag für Tag, nach jedem Ergebnis neu berechnet. Wird die Zeit knapp, steht da, was bis zur Klausur noch sitzen kann |
+| „mach mir einen Lernplan bis zum 22. Januar“ | Tag für Tag, nach jedem Ergebnis neu berechnet. Wird die Zeit knapp, kommt erst jede Klausur auf 60 %, dann mehr, und es steht da, was noch sitzen kann |
 | „wie stehe ich?“ | wie viele Klausurpunkte sitzen, wackeln oder offen sind, auf Wunsch als Seite wie unten, auch auf Deutsch |
 
 <picture>

@@ -43,9 +43,9 @@ The plugin runs small Python scripts on your computer. The first time, Claude Co
 | `check my solution` | what is right, and the first mistake with its cause |
 | `explain that`, `I don't get it` | the idea in plain words, the second time from a different side |
 | `let's practise sheet 3` | one task at a time, feedback after each step, every mistake remembered |
-| `what should I study today?` | yesterday's mistakes first, then new topics, most exam marks first |
+| `what should I study today?` | what you got wrong and what is due for review, then something new, most exam marks first |
 | `give me a mock exam` | a whole past paper against the clock, graded like the exam, every mistake with rule and page |
-| `make me a study plan until 22 January` | day by day, worked out again after every result. When time is short it says what will still stick by the exam |
+| `make me a study plan until 22 January` | day by day, worked out again after every result. When time is short it takes every exam to 60 % before one to 100 %, and says what will still stick |
 | `how am I doing?` | how many exam marks stick, are shaky or not started, on request as the page below |
 
 <picture>

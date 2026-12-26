@@ -15,7 +15,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 **It remembers what you got wrong**
 - Mistakes and finished tasks are recorded at once while you practise, without an exam date and without any preparation. Until now a mistake was lost when you closed the window in the middle of a topic.
 - `what should I study today?` starts with the mistakes that are due and mixes in new topics, by marks in your past papers and by how near each exam is. A task you have already done is replaced by another one of the same kind.
-- `make me a study plan` gives day by day until the last exam and is worked out again after every result. When time is short it says what will still stick by each exam.
+- `make me a study plan` gives day by day until the last exam and is worked out again after every result. When time is short it finishes topics instead of starting all of them, brings every exam to 60 % first, and says what will still stick and how many tasks a day would be enough.
 - `give me a mock exam` takes a whole past paper you have not done, against the clock, and grades it like the exam.
 - `show me my progress` makes a page to look at or print. One box is one exam mark.
 - A result can be taken back, days off can be entered, two exams can move.

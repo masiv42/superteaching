@@ -26,7 +26,7 @@ It reads photos, scans, PDF, Word, PowerPoint and Excel, lists every part with i
 
 > what should I study today?
 
-You get one task at a time from your own sheets and past papers. Your mistakes are written down. The next day Claude starts with them and mixes in new topics, those with the most marks in your past papers first. `make me a study plan until 22 January` gives day by day, `show me my progress` a page to look at or print.
+You get one task at a time from your own sheets and past papers. Your mistakes are written down. The next day Claude starts with them and with what is due for review, and mixes in something new, most marks first. `make me a study plan until 22 January` gives day by day, `show me my progress` a page to look at or print.
 
 ## What it runs on your computer
 
@@ -37,7 +37,7 @@ Python scripts (3.9 or newer) that use only the standard library, readable in `s
 | `course.py` | searches the course files in the folder you work in and below, writes nothing |
 | `intake.py` | reads the files you name and writes text and images of the pages into a new folder |
 | `check.py` | compares a written solution with the list of parts and recalculates numbers |
-| `progress.py`, `page.py` | the study memory: `study-progress.json` in your home folder or your course folder, and beside it `study-progress.html` when you ask for the page |
+| `progress.py`, `schedule.py`, `page.py` | the study memory and the plan: `study-progress.json` in your home folder or your course folder, and beside it `study-progress.html` when you ask for the page |
 
 At the start of a session a small shell script, `hooks/hint`, looks at the names of the files in the folder you work in and two levels below. If there are PDF, Word or PowerPoint files and it is not a code project, it tells Claude in three sentences that these two skills exist. It reads no contents and writes nothing. Without it Claude overlooks a new plugin when many others are installed.
 

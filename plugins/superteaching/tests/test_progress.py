@@ -684,7 +684,8 @@ class Plan(Base):
         for command in ("today", "plan"):
             said = self.run_(command, today="2027-01-04")
             self.assertIn("Time is short", said)
-            self.assertRegex(said, r'"Info": \d+ of 90 marks')
+            marks = [int(x) for x in re.findall(r"(\d+) of 90 marks", said)]
+            self.assertGreaterEqual(min(marks), 45, "no exam is given up for the others: %s" % said)
         self.assertNotIn("Time is short", self.run_("plan", "--per-day", "8", today="2027-01-04"))
 
     def test_the_last_rounds_of_several_exams_do_not_collide(self):
@@ -798,7 +799,7 @@ class ShortOfTime(Base):
         """The first day goes through it in steps, that counts as help. The warning must not wait for it."""
         self.run_("topics", "Stats", "Bayes=40"), self.run_("exam", "Stats", "2026-12-27")
         for command in ("plan", "today"):
-            self.assertEqual(self.sticks(self.run_(command)), 0)
+            self.assertIn("three right days are no longer possible", self.run_(command))
         self.run_("exam", "Stats", "2026-12-28")
         self.assertNotIn("Time is short", self.run_("plan"))
 
@@ -844,7 +845,7 @@ class ShortOfTime(Base):
 
     def test_the_warning_counts_only_real_marks(self):
         self.run_("topics", "Stats", "A=40", "B=30", "C=20", today="2027-01-04"), self.run_("result", "Stats", "Rules", "wrong", "--new", today="2027-01-04")
-        self.run_("exam", "Stats", "2027-01-07", today="2027-01-04")
+        self.run_("exam", "Stats", "2027-01-08", today="2027-01-04"), self.run_("plan", "--per-day", "1", today="2027-01-04")
         self.assertIn(" of 90 marks", self.run_("today", today="2027-01-04").split("Time is short")[1])
 
     def test_the_next_date_is_the_one_in_the_plan(self):
@@ -855,6 +856,82 @@ class ShortOfTime(Base):
             planned = next(day for day, tasks in re.findall(r"(?m)^  \w{3} (\d{4}-\d\d-\d\d): (.*)$", plan) if '"%s"' % name in tasks)
             self.assertEqual(self.due(name), planned)
         self.assertIn("Next review: " + self.due("T1"), said)
+
+
+class Edges(Base):
+    """What two more reviews of the new core found."""
+
+    def test_something_else_was_done_today(self):
+        self.run_("topics", "Near", "P=20", today="2027-01-09"), self.run_("topics", "Far", "W=10", "X=10", "--new-subject", today="2027-01-09")
+        self.run_("exam", "Near", "2027-01-14", today="2027-01-09"), self.run_("exam", "Far", "2027-02-20", today="2027-01-09")
+        self.run_("result", "Far", "W", "wrong", today="2027-01-09"), self.run_("plan", "--per-day", "2", today="2027-01-10")
+        self.run_("result", "Far", "X", "help", today="2027-01-10")
+        self.assertNotIn("Time is short", self.run_("today", today="2027-01-10"), "what cannot wait keeps its place")
+        self.assertEqual(self.order(today="2027-01-10")[0], "P")
+
+    def test_topics_without_marks_count_in_the_warning(self):
+        self.run_("topics", "S", "A=10", "D=10", "B", "C", "E", today="2027-01-10"), self.run_("exam", "S", "2027-01-14", today="2027-01-10")
+        said = self.run_("plan", "--per-day", "2", today="2027-01-10")
+        self.assertIn("No time at all for", said)
+        self.assertIn("With 5 tasks a day everything would stick", said)
+
+    def test_what_sticks_is_not_repeated_every_day(self):
+        self.run_("topics", "Far", "X=10", today="2027-01-04")
+        for day in ("04", "06", "08"):
+            self.run_("result", "Far", "X", "alone", today="2027-01-" + day)
+        self.run_("topics", "Near", "P=10", "--new-subject", today="2027-01-10"), self.run_("exam", "Near", "2027-01-12", today="2027-01-10"), self.run_("exam", "Far", "2027-04-10", today="2027-01-10")
+        self.assertGreater(self.due("X", "2027-01-10"), "2027-01-14")
+
+    def test_one_subject_alone_says_the_same(self):
+        self.run_("topics", "A", "a=30", "b=30", today="2027-01-10"), self.run_("topics", "B", "x=20", "y=20", "--new-subject", today="2027-01-10")
+        self.run_("exam", "A", "2027-01-14", today="2027-01-10"), self.run_("exam", "B", "2027-01-14", today="2027-01-10"), self.run_("plan", "--per-day", "2", today="2027-01-10")
+        said = self.run_("today", "--subject", "B", today="2027-01-10")
+        self.assertIn('"B"', said.split("Time is short")[1])
+        self.assertNotIn('"A"', said)
+
+    def test_without_an_exam_there_is_no_before_the_exam(self):
+        self.run_("topics", "S", *["T%d" % i for i in range(30)]), self.run_("plan", "--per-day", "1")
+        self.assertNotIn("before the exam", self.run_("result", "S", "T29", "alone"))
+
+    def test_once_more_today_is_said_everywhere(self):
+        self.run_("topics", "S", "A=10", "B=5", today="2027-01-10"), self.run_("exam", "S", "2027-01-11", today="2027-01-10")
+        self.assertIn("Next review: today", self.run_("result", "S", "A", "wrong", today="2027-01-10"))
+        self.assertEqual(self.due("A", "2027-01-10"), "2027-01-10")
+
+    def test_the_evening_belongs_to_the_exam_tomorrow(self):
+        self.run_("topics", "Maths", "Integral=30", today="2027-01-18"), self.run_("exam", "Maths", "2027-01-20", today="2027-01-18")
+        self.run_("topics", "Stats", "Bayes=30", "Spread=30", "Tests=30", "--new-subject", today="2027-01-18"), self.run_("exam", "Stats", "2027-01-22", today="2027-01-18")
+        self.run_("result", "Maths", "Integral", "wrong", today="2027-01-18")
+        for name in ("Bayes", "Spread", "Tests"):
+            self.run_("result", "Stats", name, "help", today="2027-01-18")
+        self.assertEqual(self.order(today="2027-01-19")[0], "Integral")
+
+    def test_a_topic_that_never_works_does_not_leave_days_empty(self):
+        self.run_("topics", "Prog", "Recursion=30", "Arrays=20", "Loops=20", today="2027-01-04"), self.run_("exam", "Prog", "2027-02-01", today="2027-01-04")
+        for i in range(27):
+            day = str(dt.date(2027, 1, 4) + dt.timedelta(i))
+            todo = self.order(today=day)
+            self.assertIn("Recursion", todo, day)
+            for name in todo[:3]:
+                self.run_("result", "Prog", name, "wrong" if name == "Recursion" else "alone" if self.topic(name, "Prog")["log"] else "help", today=day)
+
+    def test_short_of_time_a_tiny_new_topic_waits(self):
+        self.run_("topics", "Stat", "Bayes=30", "Spread=20", "Regression=20", "Tests=15", "Tiny=5", today="2027-01-19"), self.run_("exam", "Stat", "2027-01-22", today="2027-01-19")
+        for name in ("Bayes", "Spread", "Regression"):
+            self.run_("result", "Stat", name, "help", today="2027-01-19")
+        self.assertLess(self.order(today="2027-01-20").index("Bayes"), self.order(today="2027-01-20").index("Tiny"))
+
+    def test_three_days_before_the_exam_it_does_not_discourage(self):
+        self.run_("topics", "Stat", "Bayes=30", today="2027-01-19"), self.run_("exam", "Stat", "2027-01-22", today="2027-01-19")
+        said = self.run_("today", today="2027-01-19")
+        self.assertIn("still counts in the exam", said)
+        self.assertNotIn("leave something out", said)
+
+    def test_an_exam_in_the_year_9999_is_not_taken_over(self):
+        """A memory file may come with a downloaded course. It must not keep the plan busy for ever."""
+        with open(self.file, "w", encoding="utf-8") as f:
+            json.dump({"subjects": {"Stats": {"topics": {"A": {"log": []}}, "exam": "9999-12-31"}}}, f)
+        self.assertIn("no exam date yet", self.run_("today"))
 
 
 class Slips(Base):
