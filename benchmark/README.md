@@ -34,7 +34,7 @@ Three more exams (`s1` to `s3`) test what the plugin's skill `solve` adds: econo
 
 No measurable gain. By hand I found two real mistakes: Claude alone miscalculated one physics question, and the skill left out one legal reason. The other marks were lost because the grading model overlooked an answer that was there. The table shows the marks as graded. The exams were too easy to separate the setups. All numbers are in `results/solver.json`. The table belongs to commit `1f4716a`. The skill has changed since: it now looks in the course files first, has a new description and reads formulas from Word and PowerPoint, see Behaviour. Shortly before the last of these changes Sonnet got 180 of 180 again, one run for $0.72, which is not in the file.
 
-`routing.py` checks something else: do 16 ordinary messages end up in the right place (solve, train, neither, or no solution during a running exam)? With Haiku: 16 of 16, one run. This is no independent test, because I adjusted the descriptions of the skills with some of these messages. With earlier wordings Haiku solved the task from a running exam in 11 of 22 runs, since then in none of 7, mostly without loading a skill.
+`routing.py` checks something else: do 16 ordinary messages end up in the right place (solve, train, neither, or no solution during a running exam)? With Haiku: 16 of 16, one run. This is no independent test, because I adjusted the descriptions of the skills with some of these messages. With earlier wordings Haiku solved the task from a running exam in 11 of 22 runs, since then in none of 8, mostly without loading a skill.
 
 ```bash
 python3 benchmark/run.py --setup solver --exams s1 s2 s3

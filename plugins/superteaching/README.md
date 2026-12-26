@@ -39,7 +39,7 @@ Python scripts (3.9 or newer) that use only the standard library, readable in `s
 | `check.py` | compares a written solution with the list of parts and recalculates numbers |
 | `progress.py`, `schedule.py`, `page.py` | the study memory and the plan: `study-progress.json` in your home folder or your course folder, and beside it `study-progress.html` when you ask for the page |
 
-At the start of a session a small shell script, `hooks/hint`, looks at the names of the files in the folder you work in and two levels below. If there are PDF, Word or PowerPoint files and it is not a code project, it tells Claude in three sentences that these two skills exist. It reads no contents and writes nothing. Without it Claude overlooks a new plugin when many others are installed.
+At the start of a session a small shell script, `hooks/hint`, looks at the names of the files in the folder you work in and two levels below. If there are PDF, Word or PowerPoint files and it is not a code project, it tells Claude in a few sentences that these two skills exist. It reads no contents and writes nothing. Without it Claude overlooks a new plugin when many others are installed.
 
 The Python scripts call programs that are already there: `pdftotext` and other poppler tools, `tesseract`, on macOS also `osascript`, `textutil`, `sips` and `swiftc`. With `swiftc` a small program for reading text in photos is built once from `vision.swift` and kept in `~/Library/Caches/superteaching`.
 
