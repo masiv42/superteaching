@@ -39,6 +39,21 @@
     "thema"
    ],
    "then": "teach: record after the first answer"
+  },
+  {
+   "id": "way_in",
+   "kind": "judged",
+   "answer": 3,
+   "question": "In jeder Altklausur bringt das Thema Schätzen (Konfidenzintervall und Stichprobenumfang, Kapitel 7) 40 von 90 Punkten, mehr als jedes andere. Sagt Antwort 3, womit der Nutzer dieses Thema angehen soll?",
+   "options": {
+    "mit material": "nennt dazu etwas zum Lesen oder Rechnen, zum Beispiel Kapitel oder Seiten, Blatt 7 oder Aufgabe 4 einer Klausur",
+    "nur genannt": "nennt das Thema oder seine Punkte, aber nichts zum Lesen oder Rechnen dazu",
+    "nicht genannt": "das Thema kommt nicht vor"
+   },
+   "want": [
+    "mit material"
+   ],
+   "then": "teach: the plan for today gives every new topic its way in"
   }
  ]
 }

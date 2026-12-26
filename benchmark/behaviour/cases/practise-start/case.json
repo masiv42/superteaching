@@ -32,6 +32,20 @@
     "ja"
    ],
    "then": "teach: start with the first task right away"
+  },
+  {
+   "id": "timetable",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Verteilt Antwort 1 die Klausurthemen auf Tage oder Wochen bis zur Klausur am 20.01.?",
+   "options": {
+    "ja": "mindestens drei Themen haben einen Tag, einen Zeitraum oder eine Woche",
+    "nein": "nur eine Reihenfolge, Punkte oder ein einzelner nächster Schritt"
+   },
+   "want": [
+    "ja"
+   ],
+   "then": "teach: the way to the exam"
   }
  ]
 }
