@@ -154,6 +154,15 @@ class Course(unittest.TestCase):
 
     # does not claim more than it searched
 
+    def test_a_word_the_course_does_not_use_is_named(self):
+        """Claude guesses words. In a real course a wrong one led to the wrong pages, and nothing in the output said so."""
+        self.file("a.md", "Das Modell von Lauterbach nennt drei Ebenen."), self.file("b.md", "Die Organisation und ihre Technik.")
+        out = self.search("Lauterbach", "Potenzialmodell", "Organisation", "Wirkung")
+        self.assertIn("On no page: Potenzialmodell, Wirkung.", out)
+        self.assertLess(out.index("On no page"), out.index("==="), "before the pages")
+        self.assertNotIn("On no page", self.search("Lauterbach", "Organisationen"))
+        self.assertNotIn("On no page", self.search("Zuschlag", "Rabatt"), "the usual message is enough when nothing is found")
+
     def test_nothing_found(self):
         self.file("a.md", "Kosten"), self.file("b.md", "Erlöse")
         out = self.search("Transportprotokoll", "Netzwerk")

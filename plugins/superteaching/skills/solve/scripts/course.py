@@ -209,7 +209,8 @@ def main():
         sys.exit("--folder must be a folder below the working folder, and not a hidden one")
     if (home + os.sep).startswith(top.rstrip(os.sep) + os.sep):
         sys.exit("This is the home folder, too much to search. Look for the folder of the course in it and name that one: --folder FOLDER")
-    words = [w for w in map(word, a.words) if w]
+    given = {text: word(text) for text in a.words}
+    words = [w for w in given.values() if w]
     if not words:
         sys.exit("No word to search for")
 
@@ -252,6 +253,9 @@ def main():
 
     if found:
         print("%d page%s fit, %d file%s searched." % (len(found), "s"[:len(found) > 1], len(paths), "s"[:len(paths) > 1]))
+        absent = [text for text, w in given.items() if w and not any(w.there.search(page.plain) for page in pages)]
+        if absent:
+            print("On no page: %s. The course may say it differently, also in another language." % ", ".join(absent))
     elif paths:
         print("Nothing found in %d file%s. Try synonyms or parts of the words." % (len(paths), "s"[:len(paths) > 1]))
     elif not missing:
