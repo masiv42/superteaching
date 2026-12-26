@@ -921,6 +921,14 @@ class Edges(Base):
             self.run_("result", "Stat", name, "help", today="2027-01-19")
         self.assertLess(self.order(today="2027-01-20").index("Bayes"), self.order(today="2027-01-20").index("Tiny"))
 
+    def test_every_exam_to_60_percent_before_one_to_100(self):
+        """Without this rule the plan here takes 100 % of A and 57 % of B, although 60 % of both is possible."""
+        self.run_("topics", "A", "a1=28", "a2=34", "a3=28", today="2027-01-04"), self.run_("exam", "A", "2027-01-19", today="2027-01-04")
+        self.run_("topics", "B", "b1=19", "b2=10", "b3=26", "b4=26", "b5=10", "--new-subject", today="2027-01-04"), self.run_("exam", "B", "2027-01-24", today="2027-01-04")
+        said = self.run_("plan", "--per-day", "1", today="2027-01-04")
+        parts = [int(a) / int(b) for a, b in re.findall(r"(\d+) of (\d+) marks", said)] or [1]
+        self.assertGreaterEqual(min(parts), .6, said)
+
     def test_three_days_before_the_exam_it_does_not_discourage(self):
         self.run_("topics", "Stat", "Bayes=30", today="2027-01-19"), self.run_("exam", "Stat", "2027-01-22", today="2027-01-19")
         said = self.run_("today", today="2027-01-19")
