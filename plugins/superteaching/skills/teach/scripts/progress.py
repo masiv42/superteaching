@@ -3,6 +3,7 @@
 
   progress.py today [--subject S]                 what to do now, in this order
   progress.py result SUBJECT TOPIC alone|help|wrong [--note 'the mistake'] [--task 'FILE NUMBER'] [--new] [--new-subject]
+  progress.py checked SUBJECT 'TOPIC=wrong=MISTAKE' 'TOPIC=alone' ... [--task 'FILE']   a whole solution that was checked
   progress.py undo SUBJECT TOPIC                  takes back the last result of a topic
   progress.py topics SUBJECT 'TOPIC=MARKS' ...    what the exam asks, with the marks per paper. Only 'TOPIC' if nobody knows them
   progress.py merge SUBJECT FROM INTO             two names for one topic. Two names for one subject: merge FROM INTO
@@ -255,6 +256,28 @@ def record(data, a):
     return "\n".join(said)
 
 
+def checked(data, a):
+    """A whole solution somebody had checked: several results at once. Two parts of one topic count as one, a mistake in either stays."""
+    name, subject = subject_for(data, a)
+    topics, names = subject["topics"], []
+    unknown = [k for k, *_ in a.parts if find(topics, k) is None]
+    if topics and unknown and not a.new:
+        sys.exit("Nothing was recorded. Not known yet: %s. Known topics: %s. Use the known name where it is the same kind of task. If it is really new, add --new." % (named(dict.fromkeys(unknown)), named(topics)))
+    for k, how, mistake in a.parts:
+        names.append(find(topics, k) or k)
+        t = topics.setdefault(names[-1], {"log": []})
+        t["log"] = sorted(t["log"] + [[str(TODAY), how, note(mistake), note(a.task)]], key=lambda e: e[0])
+    back, said = next_days(data), ["Remembered%s:" % (" in " + FILE if HERE else "")]
+    for k in dict.fromkeys(names):
+        how = {e[1] for e in topics[k]["log"] if e[0] == str(TODAY)}
+        said.append('  "%s": %s, %s' % (k, "wrong" if "wrong" in how else "with help" if "help" in how else "right", coming(back.get((name, k)))))
+    return "\n".join(said)
+
+
+def coming(due):
+    return "not planned again" if due is None else "once more today" if due <= TODAY else "back on %s" % due
+
+
 def undo(data, a):
     name = find(data["subjects"], a.subject)
     topics = data["subjects"][name]["topics"] if name else {}
@@ -398,18 +421,26 @@ def today(data, wanted):
         return nothing(wanted)
     said = ["Today is %s%s. Memory: %s" % (TODAY, ", a day off" if str(TODAY) in data["off"] else "", FILE)] + [about_exam(n, s, data["off"]) for n, s in subjects.items()]
     turns, (days, sticks) = [x for x in todo(data) if x[0] in subjects], forecast(data)
+    done = {(n, k) for n, s in data["subjects"].items() for k, t in s["topics"].items() if any(e[0] == str(TODAY) for e in t["log"])}
+    places = data["a_day"] - len(done) if wanted is None else len(turns)
     if turns:
-        said.append("In this order:")
+        said.append("In this order:" if places > 0 else "The %d tasks for today are done. With more time, in this order:" % data["a_day"])
     for number, (n, k) in enumerate(turns[:SHOWN], 1):
         t = subjects[n]["topics"][k]
         said.append(" | ".join(['  %d. "%s": %s' % (number, n, worth(k, t)), "%d of %d days" % (right_days(t), STICKS) if t["log"] else "new"]
                                + ['last mistake: "%s"' % m for m in noted(t, 2)[:1]] + ["done: " + named(noted(t, 3)[:4])] * bool(noted(t, 3))))
+        if number == places < len(turns):
+            said.append("  (that is enough for today, the rest only with more time)")
     rest = [subjects[n]["topics"][k].get("marks", 0) for n, k in turns[SHOWN:]]
     if rest:
         said.append("  then %d more%s" % (len(rest), " (%g marks)" % sum(rest) if sum(rest) else ""))
+    for n, k in sorted(done - set(turns)):
+        slips = [e[2] for e in data["subjects"][n]["topics"][k]["log"] if e[0] == str(TODAY) and e[1] == "wrong"]
+        if slips and n in subjects:
+            said.append('Went wrong today: "%s": "%s"%s, %s' % (n, k, ' ("%s")' % slips[-1] if slips[-1] else "", coming(next_days(data).get((n, k)))))
     if not turns and any(t["subject"] in subjects for t in situation(data)):
-        coming = [(on, x) for on, some in days for x in some if on > TODAY and x[0] in subjects]
-        said.append("Nothing is due and nothing is new.%s Good time for a whole past paper against the clock." % (' It goes on with "%s": "%s" on %s.' % (*coming[0][1], coming[0][0]) if coming else ""))
+        ahead_of = [(on, x) for on, some in days for x in some if on > TODAY and x[0] in subjects]
+        said.append("Nothing is due and nothing is new.%s Good time for a whole past paper against the clock." % (' It goes on with "%s": "%s" on %s.' % (*ahead_of[0][1], ahead_of[0][0]) if ahead_of else ""))
     empty = [n for n, s in ahead(data).items() if n in subjects and not any("marks" in t or not t["log"] for t in s["topics"].values())]
     if empty:
         name = shlex.quote(empty[0]) if len(empty) == 1 else "SUBJECT"
@@ -499,6 +530,14 @@ def marks(text):
     return title(topic), int(value) if value is not None and value == int(value) else value
 
 
+def part(text):
+    """"Bayes=wrong=forgot the 95 %" -> ("Bayes", "wrong", "forgot the 95 %")"""
+    m = re.fullmatch(r"(?s)(.+?)=(alone|help|wrong)(?:=(.*))?", text)
+    if not m or not title(m[1]):
+        raise argparse.ArgumentTypeError("write it as 'TOPIC=alone' or 'TOPIC=wrong=MISTAKE', not '%s'" % text)
+    return title(m[1]), m[2], m[3] or ""
+
+
 def tasks_a_day(text):
     if not text.isdigit() or not 0 < int(text) <= 20:
         raise argparse.ArgumentTypeError("write a number from 1 to 20")
@@ -521,6 +560,8 @@ def arguments():
     command("plan").add_argument("--per-day", type=tasks_a_day, metavar="N")
     q = command("result", "subject", "topic", new=("--new", "--new-subject"))
     q.add_argument("how", choices=HOW), q.add_argument("--note", default=""), q.add_argument("--task", default="")
+    q = command("checked", "subject", new=("--new", "--new-subject"))
+    q.add_argument("parts", nargs="+", type=part, metavar='TOPIC=wrong=MISTAKE'), q.add_argument("--task", default="")
     command("undo", "subject", "topic")
     command("topics", "subject", new=("--new", "--new-subject")).add_argument("topics", nargs="+", type=marks, metavar='TOPIC=MARKS')
     command("merge").add_argument("names", nargs="+", metavar="SUBJECT FROM INTO")
@@ -539,7 +580,7 @@ def arguments():
 def main():
     a = arguments()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    change = {"result": record, "undo": undo, "topics": register, "merge": merge, "exam": set_exam, "off": days_off}.get(a.cmd) or (pace if a.cmd == "plan" and a.per_day else None)
+    change = {"result": record, "checked": checked, "undo": undo, "topics": register, "merge": merge, "exam": set_exam, "off": days_off}.get(a.cmd) or (pace if a.cmd == "plan" and a.per_day else None)
     try:
         if change:
             with one_after_the_other():

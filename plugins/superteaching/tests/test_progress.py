@@ -858,6 +858,57 @@ class ShortOfTime(Base):
         self.assertIn("Next review: " + self.due("T1"), said)
 
 
+class Day(Base):
+    """What a plan for today needs. Two readers who did not know the plugin found the plan of Claude alone better."""
+
+    def course(self, today="2027-01-05"):
+        self.run_("topics", "Stats", "Spread=15", "Intervals=40", "Bayes=20", "Lines=15", today=today)
+
+    def test_it_says_how_much_is_enough(self):
+        self.course()
+        lines = self.run_("today", today="2027-01-05").splitlines()
+        cut = next(i for i, line in enumerate(lines) if "enough for today" in line)
+        self.assertTrue(lines[cut - 1].startswith("  3. "), lines)
+        self.assertTrue(lines[cut + 1].startswith("  4. "), lines)
+        self.run_("plan", "--per-day", "6", today="2027-01-05")
+        self.assertNotIn("enough for today", self.run_("today", today="2027-01-05"), "everything fits")
+
+    def test_what_is_done_counts(self):
+        self.course(), self.run_("result", "Stats", "Intervals", "help", today="2027-01-05")
+        lines = self.run_("today", today="2027-01-05").splitlines()
+        self.assertTrue(lines[next(i for i, line in enumerate(lines) if "enough for today" in line) - 1].startswith("  2. "), lines)
+        self.run_("result", "Stats", "Bayes", "help", today="2027-01-05"), self.run_("result", "Stats", "Lines", "help", today="2027-01-05")
+        self.assertIn("The 3 tasks for today are done", self.run_("today", today="2027-01-05"))
+
+    def test_a_mistake_of_today_is_not_forgotten(self):
+        """Asked again an hour later, the plan did not mention it, and it looked as if everything was lost."""
+        self.course(), self.run_("result", "Stats", "Spread", "wrong", "--note", "divided by n - 1", today="2027-01-05")
+        said = self.run_("today", today="2027-01-05")
+        self.assertIn('Went wrong today: "Stats": "Spread" ("divided by n - 1"), back on 2027-01-06', said)
+        self.assertNotIn("Went wrong today", self.run_("today", today="2027-01-06"))
+        self.run_("result", "Stats", "Bayes", "help", today="2027-01-06")
+        self.assertNotIn("Went wrong today", self.run_("today", today="2027-01-06"))
+
+    def test_a_checked_solution_is_recorded_at_once(self):
+        self.course()
+        said = self.run_("checked", "Stats", "Bayes=wrong=0.1 not weighted with 0.95", "Intervals=wrong=a quarter = half", "Spread=alone", "Bayes=alone", "--task", "exam 2025", today="2027-01-05")
+        self.assertIn('"Bayes": wrong, back on 2027-01-06', said)
+        self.assertIn('"Spread": right, back on ', said)
+        self.assertEqual(said.count('"Bayes"'), 1)
+        self.assertEqual(self.topic("Bayes", "Stats")["log"], [["2027-01-05", "wrong", "0.1 not weighted with 0.95", "exam 2025"], ["2027-01-05", "alone", "", "exam 2025"]])
+        self.assertEqual(self.topic("Intervals", "Stats")["log"][0][2], "a quarter = half")
+        self.assertIn("Went wrong today", self.run_("today", today="2027-01-05"))
+        self.assertIn('last mistake: "0.1 not weighted', self.run_("today", today="2027-01-06"))
+
+    def test_nothing_is_recorded_when_one_name_is_wrong(self):
+        self.course()
+        self.assertIn("Known topics", self.run_("checked", "Stats", "Spread=alone", "Bayesian=wrong=x", ok=False, today="2027-01-05"))
+        self.assertEqual(self.topic("Spread", "Stats")["log"], [])
+        self.assertIn("TOPIC=wrong=MISTAKE", self.run_("checked", "Stats", "Spread", ok=False, today="2027-01-05"))
+        self.run_("checked", "Law", "Sale of goods=wrong=no acceptance", "--new-subject", today="2027-01-05")
+        self.assertEqual(self.topic("Sale of goods", "Law")["log"][0][1], "wrong")
+
+
 class Edges(Base):
     """What two more reviews of the new core found."""
 
