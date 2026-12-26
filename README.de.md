@@ -67,6 +67,8 @@ Dieselben Gespräche, derselbe Ordner, einmal Claude allein und einmal mit Plugi
 
 Die ersten drei Zeilen sind Claude Sonnet und Opus zusammen, die anderen Sonnet. Die Klausurläufe stammen aus einer früheren Fassung. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin.
 
+In einem echten Semester ist der Abstand kleiner. Ich habe zwölf Antworten zu Fragen aus meinen eigenen Fächern verglichen, ohne zu wissen, welche von wem ist: 9-mal fand ich superteaching besser, 3-mal Claude allein. Meine Schwelle war 10.
+
 **Was es nicht bringt:** mehr Punkte auf einem Aufgabenblatt. Nicht messbar, denn Claude allein löst Klausuren schon genauso gut: Sonnet 180 von 180 mit und ohne Plugin, Haiku 177,6 mit und 176,8 ohne. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
 
 ## Vielleicht brauchst du es gar nicht
@@ -79,7 +81,7 @@ Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den Kursdateien in 
 
 Damit war Claude Sonnet in denselben Gesprächen genauso gut wie das Plugin: 16 von 16. Mit einem weiteren Satz, „Wenn ich übe: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.“, wusste es den Fehler am nächsten Tag in 5 von 6 Gesprächen.
 
-Was das Plugin dazutut: Du schreibst und pflegst nichts davon, in keinem Ordner. Den Lernplan rechnet ein Programm über alle deine Klausuren aus, statt ihn zu schätzen, und es sagt, was nicht mehr passt. Geprüfte Lösungen landen im selben Gedächtnis. Und eine Seite zeigt dir, wie viele Punkte schon sitzen.
+Was das Plugin dazutut: Du schreibst und pflegst nichts davon, in keinem Ordner. Den Lernplan rechnet ein Programm über alle deine Klausuren aus, und es sagt, was nicht mehr passt. In einem Rechenbeispiel mit vier Klausuren in zwei Wochen brachte er etwas mehr als der von Claude allein, 57 gegen 55 % der Punkte. Geprüfte Lösungen landen im selben Gedächtnis. Und eine Seite zeigt dir, wie viele Punkte schon sitzen.
 
 ## In einer Minute ausprobieren
 

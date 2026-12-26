@@ -88,6 +88,7 @@ BEHAVIOUR = (  # what a reader sees, cases, checks (none: all)
     ("A sheet to solve, the lecture notes beside it, two files: uses the rule and names the page", ("course-small",), ()),
     ("Checking a solution, explaining a calculation: three conversations, every check", ("check-root", "check-again", "explain-number"), ()),
     ("Practised, got something wrong, closed the window: knows the next day what it was", ("practise-days", "practise-hurry"), ("remembers",)),
+    ("The next day: also says how to go about the topic with the most marks", ("practise-days", "practise-hurry"), ("way_in",)),
     ("Had a past paper checked, closed the window: knows the next day what was wrong", ("check-exam",), ("remembers",)),
     ("Checking a past paper: finds both mistakes", ("check-exam",), ("bayes", "width")),
     ("Checking a past paper: says which part is missing", ("check-exam",), ("missing",)),
@@ -95,7 +96,7 @@ BEHAVIOUR = (  # what a reader sees, cases, checks (none: all)
     ("Practising a topic: takes the task from the course files", ("practise-topic",), ("own_task",)),
     ("Practising a topic: opens with the task, not with an explanation", ("practise-topic",), ("task_first",)),
     ("Practising a topic: does not give the result away", ("practise-topic",), ("hidden",)),
-    ("Never been to a lecture, where to start: sorts by marks in the past papers and gets going", ("practise-start",), ()),
+    ("Never been to a lecture, where to start: sorts by marks in the past papers, gives a timetable and a first task", ("practise-start",), ()),
     ("The question on the front page, in English: uses the rule of the course", ("example-question",), ("rule",)),
     ("The question on the front page: names file and page", ("example-question",), ("source",)),
 )

@@ -85,14 +85,59 @@ Answering questions costs about 1.3 times as much with the plugin, practising ab
 What this does not show:
 
 - I wrote both the conversations and the skill. They are short and tidy, real ones are not.
-- Claude alone was never told to look into the files. With the right sentence in the prompt it can do much of this too. The plugin saves you that sentence.
+- Claude alone was never told to look into the files. With two sentences it does, see below.
 - Few runs: a check is settled after two failures or four passes. Where Claude alone had already passed, the plugin ran only once or twice.
 - With only a sheet and the lecture notes in the folder Claude alone found the rule by itself in 8 of 9 runs. The plugin matters when the question comes without a file or the folder is full.
 - "The next day" is a new conversation in the same folder with the calendar one day further. Claude alone could have kept notes, too, it just didn't.
 - `poppler` was installed in all conversations. Reading PDF without it on a Mac is only covered by the tests of the script.
-- Real lectures were only tried in passing: three questions with Sonnet and an earlier version of the search, each with the right page. And the search alone, without a model, on 5,900 pages of one semester: of 107 words that some page explains, that page was among the first six results for 75.
 
 Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all 76 conversations with the plugin and found no wrong verdict. The numbers of all 163 counted runs are in `results/behaviour.json`, the plugin side belongs to commit `f5c8f8c`.
+
+### Two sentences instead of a plugin
+
+What if you simply tell Claude? The same conversations with Claude Sonnet and a `CLAUDE.md` in the folder, in German: "When I ask something about one of my subjects: look in the course files in this folder first, calculate by the rule of the course and name the file and page. If they say nothing about it, tell me."
+
+| Passed runs, Claude Sonnet | two sentences | the plugin |
+|---|---:|---:|
+| The four conversations with a big or untidy folder | 16 of 16, $0.12 each | 16 of 16, $0.13 each |
+| The same on a Mac without `poppler`, compressed PDF files | 8 of 8, $0.24 each | 8 of 8, $0.14 each |
+
+So for this you don't need a plugin. Without `poppler` Claude alone wrote itself a small program to read the PDF files, or opened them one by one.
+
+A third sentence made it keep its own notes: "When I practise: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first." It knew the mistake the next day in 5 of 6 conversations and gave a good plan in 6 of 6, for $0.23 each.
+
+### Is the answer good, not only right?
+
+A passed check says that the mistake was named, not that the answer helps. So two readers compared the saved answers blind: Claude Opus as a student before the exam and as a lecturer, order drawn by lot, nothing about where the answers came from. They are models, take this as a hint.
+
+| Preferred the plugin, both readers together | |
+|---|---:|
+| Questions where the course has a rule of its own | 14 of 14 |
+| Checking, explaining, nothing in the files | 14 of 38, Claude alone 13, no difference 11 |
+| Practising and planning, the version until then | 1 of 22 |
+| The same after the plan for the day was rewritten | 16 of 20 |
+| of these against Claude with the three sentences | 9 of 10 |
+
+The third row was a surprise, because the checks had all been passed: we named the mistake and gave the topic with 40 of 90 marks one line. Since then "what should I study today?" brings a plan with minutes, pages and sheet, and a check looks for exactly that. In the last two rows five answers of the plugin were compared twice each.
+
+### A real semester
+
+Twelve questions to Claude Opus in a copy of my own semester, 134 files with 4,239 pages, with and without an earlier version of the plugin. I chose between the two answers without knowing which was which: 9 times superteaching, 3 times Claude alone. I had set 10 as the bar beforehand, so it was narrowly missed. One person, twelve questions.
+
+The gap is smaller there than in the invented folders. Claude alone looked into the files on its own in 8 of 12 questions and named a slide in 4, with the plugin it was 12 of 12 with file and page. In one of the three that Claude alone won, the plugin had answered from the wrong chapter. The search has been changed because of that.
+
+How good is the search? In 9 of 11 real searches a page that Claude later named was among the first six. Before the change it was 8, and the change was chosen with these searches in view. For single words it was 75 of 107. The numbers differ because Claude asks with four to eight words, and because only pages count here that Claude picked itself. A better page it overlooked does not show.
+
+### Is the study plan any good?
+
+Four exams in two weeks, 19 topics, twelve days of practice behind you, three tasks a day. Claude alone got perfect notes with all dates, marks and results. A program then calculated how many marks each plan would bring, with an invented model of learning and forgetting.
+
+| Mean of 4 plans, somebody of average ability | Claude alone | the plugin |
+|---|---:|---:|
+| Marks in all four exams | 55.4 % | 57.0 % |
+| Marks in the weakest exam | 42.9 % | 47.8 % |
+
+A small lead, but the same one every time, because a program works out the plan. It also says which topics no longer fit, Claude alone did not. The best plan I could find in this model reaches 62 %.
 
 **Why a script for searching.** Claude can also search with shell commands, and found the pages that way. But in Claude Code's normal mode each of these commands asks for permission. Where they were refused, Claude opened whole PDF files. In normal mode the same question cost $0.51 that way and $0.12 with `course.py`, one run each. `course.py` is one command that the skill may run without asking, but only until your next message. So both skills load themselves again before they run something in a later message. All conversations in the table ran in auto mode and do not show this. In normal mode I tried it with one conversation for each skill: before, the second command was refused, afterwards nothing was.
 

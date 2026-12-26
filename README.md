@@ -67,6 +67,8 @@ The same conversations, the same folder, once with Claude alone and once with th
 
 The first three rows are Claude Sonnet and Opus together, the others Sonnet. The exam runs are from an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin.
 
+In a real semester the gap is smaller. I compared twelve answers to questions from my own courses without knowing which was which: 9 times I preferred superteaching, 3 times Claude alone. My bar was 10.
+
 **What it doesn't do:** get more marks out of an exam sheet. Claude alone already solves them just as well. [All runs and how they are checked](benchmark/README.md)
 
 ## You may not need it
@@ -79,7 +81,7 @@ When I ask something about one of my subjects: look in the course files in this 
 
 With that, Claude Sonnet did as well as the plugin in the same conversations: 16 of 16. With one more sentence, "when I practise, write every mistake with the date into mistakes.md, and read it first when I ask what to study", it knew the mistake the next day in 5 of 6.
 
-What the plugin adds: you don't write or look after any of this, in no folder. The study plan is worked out by a program over all your exams, not guessed, and it says what won't fit. Checked solutions go into the same memory. And there is a page that shows how many marks stick.
+What the plugin adds: you don't write or look after any of this, in no folder. The study plan is worked out by a program over all your exams, and it says what won't fit. In a calculation with four exams in two weeks it brought a little more than the plan of Claude alone, 57 against 55 % of the marks. Checked solutions go into the same memory. And there is a page that shows how many marks stick.
 
 ## Try it in a minute
 
