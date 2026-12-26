@@ -128,6 +128,21 @@ class Talk(Base):
         self.mode("second_model_early")
         self.assertIn("claude-opus-9", self.talk("practise-days", "plain")["models"])  # also if it only took part on the first day
 
+    def test_three_sentences_are_the_only_help(self):
+        """The strongest opponent: Claude alone, but somebody wrote three good sentences into the folder."""
+        self.talk("practise-days", "sentences"), self.talk("course-small", "plain")
+        calls = self.calls()
+        self.assertEqual({c["files"].get("CLAUDE.md") for c in calls[:3]}, {play.SENTENCES})
+        self.assertNotIn("CLAUDE.md", calls[3]["files"])
+        self.assertNotIn("--plugin-dir", " ".join(sum((c["args"] for c in calls), [])))
+        mine, plain = (play._digest(side + "-sonnet", "course-small") for side in ("sentences", "plain"))
+        self.assertNotEqual(mine, plain)
+        with mock.patch.object(play, "SENTENCES", "other words"):
+            self.assertNotEqual(play._digest("sentences-sonnet", "course-small"), mine)
+        os.makedirs(self.runs + "/behaviour/sentences-sonnet")
+        with mock.patch.object(play.runner, "RUNS", self.runs):
+            self.assertIn("sentences-sonnet", play._sides())
+
     def test_both_sides_differ_only_in_the_plugin(self):
         self.talk("course-small", "plain"), self.talk("course-small", "plugin")
         plain, plugin = (c["args"] for c in self.calls())

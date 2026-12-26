@@ -123,6 +123,33 @@ def behaviour_table(runs, models=("sonnet", "opus")):
     return "\n".join(out)
 
 
+FRONT = (  # the table on both front pages: cases, checks, English, German
+    (("course-large", "course-question", "course-messy"), ("rule", "source"), "Uses the rule of your course and names file and page, in folders with 30 to 254 files", "Nimmt die Regel deines Kurses und nennt Datei und Seite, in Ordnern mit 30 bis 254 Dateien"),
+    (("course-silent",), ("says_so",), "Says so when your files have nothing about it", "Sagt es, wenn deine Unterlagen nichts dazu enthalten"),
+    (("practise-days", "practise-hurry"), ("remembers",), "You practised: knows the next day what you got wrong", "Du hast geübt: weiß am nächsten Tag, was falsch war"),
+    (("check-exam",), ("remembers",), "You had a solution checked: knows the next day what was wrong", "Du hast eine Lösung prüfen lassen: weiß am nächsten Tag, was falsch war"),
+)
+FRONT_CASES = tuple(c for some, *_ in FRONT for c in some)
+
+
+def front_table(runs, solver, german=False):
+    """Claude Sonnet alone, with three sentences in a file, with the plugin. The same conversations on all three sides."""
+    chosen = lambda setup, case: [r for r in runs if (r["setup"], r["model"], r["case"]) == (setup, "sonnet", case)]
+    sides, of = ("plain", "sentences", "plugin"), "von" if german else "of"
+    missing = ["%s %s" % (s, c) for s in sides for c in FRONT_CASES if not chosen(s, c)]
+    if missing:
+        sys.exit("No runs yet: " + ", ".join(missing))
+    out = ["| Claude Sonnet | %s |" % (" | ".join(("allein", "mit drei Sätzen", "mit superteaching") if german else ("alone", "with three sentences", "with superteaching"))), "|---|---:|---:|---:|"]
+    for some, checks, english, deutsch in FRONT:
+        cells = [[all(r["checks"][k] for k in checks) for c in some for r in chosen(s, c)] for s in sides]
+        out.append("| %s | %s |" % (deutsch if german else english, " | ".join("%d %s %d" % (sum(c), of, len(c)) for c in cells)))
+    exams = ["%g %s %g" % (sum(r["marks"] for r in some), of, sum(r["max"] for r in some)) for some in ([r for r in solver if (r["model"], r["setup"]) == ("sonnet", s)] for s in ("plain", "solver"))]
+    out.append("| %s | %s | %s | %s |" % ("Punkte in drei ganzen Klausuren" if german else "Marks in three exams, solved as a whole", exams[0], "nicht gemessen" if german else "not measured", exams[1]))
+    money = [statistics.mean(statistics.mean(r["cost_usd"] for r in chosen(s, c)) for c in FRONT_CASES) for s in sides]
+    out.append("| %s | %s |" % ("Kosten eines dieser Gespräche, Listenpreis" if german else "Cost of one of these conversations, list price", " | ".join(("%.2f $" % m).replace(".", ",") if german else "$%.2f" % m for m in money)))
+    return "\n".join(out)
+
+
 def bar(x, y, width, color):
     """18 px high, square at the baseline, rounded at the data end."""
     r = min(4, width / 2)

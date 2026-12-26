@@ -67,7 +67,7 @@ Dieselben Gespräche, derselbe Ordner, einmal Claude allein und einmal mit Plugi
 
 Die ersten drei Zeilen sind Claude Sonnet und Opus zusammen, die anderen Sonnet. Die Klausurläufe stammen aus einer früheren Fassung. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin.
 
-In einem echten Semester ist der Abstand kleiner. Ich habe zwölf Antworten zu Fragen aus meinen eigenen Fächern verglichen, ohne zu wissen, welche von wem ist: 9-mal fand ich superteaching besser, 3-mal Claude allein. Meine Schwelle war 10.
+In einem echten Semester (134 Dateien, zwölf Fragen, Claude Opus, eine frühere Fassung) war der Abstand kleiner. Claude allein sah in 8 von 12 Fällen von selbst in die Dateien. Ich habe aus jedem Paar die bessere Antwort gewählt, ohne gesagt zu bekommen, welche von wem ist: 9-mal das Plugin, 3-mal Claude allein. Meine Schwelle war 10. Ganz blind war es nicht: Nur die Antworten mit Plugin enden mit einer Quellenzeile.
 
 **Was es nicht bringt:** mehr Punkte auf einem Aufgabenblatt. Nicht messbar, denn Claude allein löst Klausuren schon genauso gut: Sonnet 180 von 180 mit und ohne Plugin, Haiku 177,6 mit und 176,8 ohne. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
 
@@ -99,7 +99,7 @@ Frag „wie groß ist die Varianz von 5, 7, 8, 9 und 11?“ Zum Vergleich das Pl
 
 Zuerst habe ich ein Team aus 17 Agenten gebaut. Dann habe ich gemessen: Besser als Claude Sonnet allein war es nicht. Auf acht selbst erstellten Klausuren holten alle Varianten 478,6 von 480 Punkten, das Team kostete das 1,8-Fache, mit unabhängiger Zweitlösung das 4,2-Fache. Nur dem kleineren Modell Haiku half die Zweitlösung, von 445 auf 470 Punkte, für das Neunfache an Kosten.
 
-Übrig geblieben ist dieses Plugin: zwei Skills, ein paar kleine Skripte, keine zusätzlichen Agenten. Statt Claude besser lösen zu lassen, ergänzt es, was Claude allein gar nicht tut. Die ganze Geschichte steht auf der [englischen Seite](README.md#why-there-is-no-agent-team-in-here), das Team liegt weiter in `claude/` und hat eine [eigene Anleitung](docs/agentensystem.md).
+Übrig geblieben ist dieses Plugin: zwei Skills, ein paar kleine Skripte, keine zusätzlichen Agenten. Statt Claude besser lösen zu lassen, ergänzt es, was Claude nicht von sich aus tut. Die ganze Geschichte steht auf der [englischen Seite](README.md#why-there-is-no-agent-team-in-here), das Team liegt weiter in `claude/` und hat eine [eigene Anleitung](docs/agentensystem.md).
 
 ## Grenzen
 

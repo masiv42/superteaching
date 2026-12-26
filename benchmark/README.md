@@ -102,7 +102,7 @@ What if you simply tell Claude? The same conversations with Claude Sonnet and a 
 | The four conversations with a big or untidy folder | 16 of 16, $0.12 each | 16 of 16, $0.13 each |
 | The same on a Mac without `poppler`, compressed PDF files | 8 of 8, $0.24 each | 8 of 8, $0.14 each |
 
-So for this you don't need a plugin. Without `poppler` Claude alone wrote itself a small program to read the PDF files, or opened them one by one.
+So for this you don't need a plugin. Without `poppler` Claude alone wrote itself a small program to read the PDF files, or opened them one by one. Nearly all of the difference in cost comes from one of the four conversations, two runs each.
 
 A third sentence made it keep its own notes: "When I practise: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first." It knew the mistake the next day in 5 of 6 conversations and gave a good plan in 6 of 6, for $0.23 each.
 
@@ -122,9 +122,9 @@ The third row was a surprise, because the checks had all been passed: we named t
 
 ### A real semester
 
-Twelve questions to Claude Opus in a copy of my own semester, 134 files with 4,239 pages, with and without an earlier version of the plugin. I chose between the two answers without knowing which was which: 9 times superteaching, 3 times Claude alone. I had set 10 as the bar beforehand, so it was narrowly missed. One person, twelve questions.
+Twelve questions to Claude Opus in a copy of my own semester, 134 files with 4,239 pages, with and without an earlier version of the plugin. I chose between the two answers without being told which was which: 9 times superteaching, 3 times Claude alone. I had set 10 as the bar beforehand, so it was narrowly missed. One person, twelve questions. And it was not quite blind: a line for the source stands under 12 of 12 answers with the plugin and under none of the others.
 
-The gap is smaller there than in the invented folders. Claude alone looked into the files on its own in 8 of 12 questions and named a slide in 4, with the plugin it was 12 of 12 with file and page. In one of the three that Claude alone won, the plugin had answered from the wrong chapter. The search has been changed because of that.
+The gap is smaller there than in the invented folders. Claude alone looked into the files on its own in 8 of 12 questions and named a slide in 4, with the plugin it was 12 of 12 with file and page. Where Claude alone had looked, I chose the plugin 5 to 3, where it had not, 4 to 0. In one of the three that Claude alone won, the plugin had answered from another chapter, the slide that fitted best was far down its list. The search has been changed because of that, but this slide only moved from place 16 to 12. In the other two, Claude alone ended with a question where it was still unclear. The plugin asks that now, too.
 
 How good is the search? In 9 of 11 real searches a page that Claude later named was among the first six. Before the change it was 8, and the change was chosen with these searches in view. For single words it was 75 of 107. The numbers differ because Claude asks with four to eight words, and because only pages count here that Claude picked itself. A better page it overlooked does not show.
 

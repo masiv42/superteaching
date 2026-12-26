@@ -71,5 +71,28 @@ class Report(unittest.TestCase):
         self.assertIn("| Claude Haiku, mean of 3 runs | 445.0 | 440.7 | 469.6 |", out)
 
 
+class FrontPage(unittest.TestCase):
+    """The table people see first. Three columns, the same model, the same conversations."""
+
+    def runs(self, **more):
+        run = lambda case, setup, ok, cost, model="sonnet": {"case": case, "setup": setup, "model": model, "checks": {k: ok for k in ("rule", "source", "says_so", "remembers")}, "cost_usd": cost, "seconds": 1}
+        return [run(case, setup, setup != "plain", cost) for setup, cost in (("plain", .1), ("sentences", .15), ("plugin", .2)) for case in report.FRONT_CASES] + [run("course-large", "plugin", False, 9, "opus")]
+
+    def test_three_columns_of_one_model(self):
+        marks = [{"model": "sonnet", "setup": s, "marks": 60, "max": 60, "round": 1} for s in ("plain", "solver")]
+        text = report.front_table(self.runs(), marks)
+        self.assertIn("| Claude Sonnet | alone | with three sentences | with superteaching |", text)
+        self.assertIn("| 0 of 3 | 3 of 3 | 3 of 3 |", text)  # the run of Opus does not count
+        self.assertIn("| 60 of 60 | not measured | 60 of 60 |", text)
+        self.assertIn("| $0.10 | $0.15 | $0.20 |", text)
+        german = report.front_table(self.runs(), marks, german=True)
+        self.assertIn("| 0 von 3 | 3 von 3 | 3 von 3 |", german)
+        self.assertIn("| 0,10 $ | 0,15 $ | 0,20 $ |", german)
+
+    def test_a_column_without_runs_is_not_hidden(self):
+        with self.assertRaises(SystemExit):
+            report.front_table([r for r in self.runs() if (r["setup"], r["case"]) != ("sentences", "check-exam")], [])
+
+
 if __name__ == "__main__":
     unittest.main()

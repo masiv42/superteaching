@@ -67,7 +67,7 @@ The same conversations, the same folder, once with Claude alone and once with th
 
 The first three rows are Claude Sonnet and Opus together, the others Sonnet. The exam runs are from an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin.
 
-In a real semester the gap is smaller. I compared twelve answers to questions from my own courses without knowing which was which: 9 times I preferred superteaching, 3 times Claude alone. My bar was 10.
+On a real semester (134 files, twelve questions, Claude Opus, an earlier version) the gap was smaller. Claude alone looked into the files on its own in 8 of 12. I picked the better answer of each pair without being told which was which: 9 times the plugin, 3 times Claude alone. My own bar was 10. It was not quite blind: only the plugin's answers end with a line for the source.
 
 **What it doesn't do:** get more marks out of an exam sheet. Claude alone already solves them just as well. [All runs and how they are checked](benchmark/README.md)
 
@@ -81,7 +81,7 @@ When I ask something about one of my subjects: look in the course files in this 
 
 With that, Claude Sonnet did as well as the plugin in the same conversations: 16 of 16. With one more sentence, "when I practise, write every mistake with the date into mistakes.md, and read it first when I ask what to study", it knew the mistake the next day in 5 of 6.
 
-What the plugin adds: you don't write or look after any of this, in no folder. The study plan is worked out by a program over all your exams, and it says what won't fit. In a calculation with four exams in two weeks it brought a little more than the plan of Claude alone, 57 against 55 % of the marks. Checked solutions go into the same memory. And there is a page that shows how many marks stick.
+What the plugin adds: you don't write or look after any of this, in any folder. The study plan is worked out by a program over all your exams, and it says what won't fit. In a calculation with four exams in two weeks it brought a little more than the plan of Claude alone, 57 against 55 % of the marks. Checked solutions go into the same memory. And there is a page that shows how many marks stick.
 
 ## Try it in a minute
 
@@ -108,7 +108,7 @@ I first built a team of 17 agents. Then I benchmarked it, and it didn't beat pla
 - **It helped the smaller model.** Haiku went from 445 to 470 with the second solution, at 9 times the cost. Without it the team was no help: 441.
 - **The benchmark was harder to get right than the agents.** Early runs looked perfect because my settings let Opus advise Sonnet without my noticing. My first grading had bugs that cost one setup up to 67 of 480 marks.
 
-What is left of it is this plugin: two skills, a few small scripts, no extra agents. On three more exams it didn't score higher either, not measurably: 180 of 180 with and without it on Sonnet, 177.6 and 176.8 on Haiku. So I stopped trying to make Claude better at solving and looked for what it doesn't do at all. That is what you see at the top.
+What is left of it is this plugin: two skills, a few small scripts, no extra agents. On three more exams it didn't score higher either, not measurably: 180 of 180 with and without it on Sonnet, 177.6 and 176.8 on Haiku. So I stopped trying to make Claude better at solving and looked for what it doesn't do on its own. That is what you see at the top.
 
 If you run your own agent team: measure it against the plain model first, and check which models really took part.
 

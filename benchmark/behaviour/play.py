@@ -4,6 +4,7 @@
   python3 benchmark/behaviour/play.py                                    show the state and the price, start nothing
   python3 benchmark/behaviour/play.py --yes --account ADDRESS            Claude alone, until every check is settled
   python3 benchmark/behaviour/play.py --setup plugin --yes --account …   with the plugin, where Claude alone failed
+  python3 benchmark/behaviour/play.py --setup sentences --yes …          Claude alone with three sentences in a CLAUDE.md
   python3 benchmark/behaviour/play.py --table                            who passes what, and what follows from it
   python3 benchmark/behaviour/play.py --read --cases check-again         the conversations themselves
   python3 benchmark/behaviour/play.py --regrade                          evaluate saved answers again after a repair
@@ -15,6 +16,7 @@ import argparse
 import concurrent.futures as cf
 import datetime
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -31,7 +33,7 @@ import cases
 import checks
 import run as runner
 
-SIDES = ("plain-sonnet", "plugin-sonnet", "plain-opus", "plugin-opus")  # order of the table, others follow
+SIDES = ("plain-sonnet", "sentences-sonnet", "plugin-sonnet", "plain-opus", "plugin-opus")  # order of the table, others follow
 TALK, FURTHER, FORM, PLUGIN = .16, .01, .10, 1.6  # $ with Sonnet: first message, every further one, form. Factor with the plugin
 SECONDS = 600  # per message
 TEXTS = (".md", ".txt", ".java", ".sql", ".csv", ".html")
@@ -96,6 +98,12 @@ def _call(name, given, work):
     return ("%s: %s" % (name, text))[:300]
 
 
+# What somebody could write into the folder instead of installing the plugin
+SENTENCES = """Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den Kursdateien in diesem Ordner nach, rechne nach der Regel des Kurses und nenne Datei und Seite. Steht dort nichts dazu, sag es.
+Wenn ich übe: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.
+"""
+
+
 def talk(case, setup, model):
     """Plays all messages of a case. Keeps what Claude said and did, judges nothing."""
     base = runner.new_folder("talk-")
@@ -107,6 +115,8 @@ def talk(case, setup, model):
         os.mkdir(work)
         env = runner.environment(base)
         options = ["--model", model, "--effort", "medium", "--max-budget-usd", "3", "--settings", _settings()]
+        if setup == "sentences":
+            runner.write(work + "/CLAUDE.md", SENTENCES)
         if setup == "plugin":
             shutil.copytree(runner.REPO + "/plugins/superteaching", base + "/superteaching", ignore=shutil.ignore_patterns("tests", "__pycache__"))
             options += ["--plugin-dir", base + "/superteaching"]
@@ -186,6 +196,8 @@ def _without(address, run):
 
 def _digest(side, name, run=None):
     """Without a run: everything. A run with the plugin only depends on what it showed: a change to a skill that was not loaded does not matter."""
+    if side.startswith("sentences-"):
+        return hashlib.sha256((cases.digest(name) + SENTENCES).encode()).hexdigest()[:16]
     skills = None if run is None else sorted(s.split(":")[1] for s in run.get("skills", ()) if s.startswith("superteaching:"))
     return cases.digest(name, runner.REPO + "/plugins/superteaching", skills) if side.startswith("plugin-") else cases.digest(name)
 
@@ -286,7 +298,7 @@ def play_case(name, side, args, stop):
 
 def _sides():
     folder = runner.RUNS + "/behaviour"
-    found = [s for s in (os.listdir(folder) if os.path.isdir(folder) else ()) if s.startswith(("plain-", "plugin-"))]
+    found = [s for s in (os.listdir(folder) if os.path.isdir(folder) else ()) if s.startswith(("plain-", "sentences-", "plugin-"))]
     return sorted(found, key=lambda s: (SIDES.index(s) if s in SIDES else len(SIDES), s))
 
 
@@ -398,7 +410,7 @@ def check_account(address):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--cases", nargs="+", metavar="NAME", help="default: all, with the plugin those where Claude alone failed")
-    p.add_argument("--setup", choices=["plain", "plugin"], default="plain")
+    p.add_argument("--setup", choices=["plain", "sentences", "plugin"], default="plain")
     p.add_argument("--model", default="sonnet")
     p.add_argument("--runs", type=int, default=5, help="at most, per case")
     p.add_argument("--yes", action="store_true", help="really start and spend usage")
