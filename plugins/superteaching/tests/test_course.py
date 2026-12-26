@@ -86,6 +86,16 @@ class Course(unittest.TestCase):
         self.file("woche 40.md", "Rüstkosten sind Kosten vor dem ersten Stück")
         self.assertEqual(self.places(self.search("Kosten", "Rüstkosten"))[0], "woche 40.md")
 
+    def test_the_rare_word_of_a_long_query_decides(self):
+        """Claude asks with four to eight words. Pages full of the common ones pushed the one page with the rare word to place 16."""
+        for n in range(9):
+            self.file("chapter-%d.md" % n, "Umsatz und Gewinn\nDer Umsatz ist Menge mal Preis. Der Gewinn ist der Umsatz minus Kosten. Teil %d." % n)
+        self.file("terms.md", "Zahlungsbedingungen im Handel\nWer schnell zahlt, zieht den Skontosatz ab, danach gilt der volle Preis. Das senkt die Kosten ein wenig und wird vorher vereinbart.")
+        for n in range(3):
+            self.file("sheet-%d.md" % n, "Aufgabe %d mit Skontosatz: Wie hoch ist die Rechnung, wenn man erst nach drei Wochen zahlt und der Rabatt schon abgezogen ist?" % n)
+        first = self.places(self.search("Skontosatz", "Umsatz", "Gewinn", "Kosten", "Preis"))[:3]
+        self.assertEqual([name for name in first if name.startswith("chapter")], [], "pages with the rare word come first")
+
     def test_the_page_that_explains_the_word_comes_first(self):
         for n in range(10):
             self.file("%02d.md" % n, "In Aufgabe %s berechnen wir den Kapitalwert einer Maschine und vergleichen ihn dann mit dem der teureren Alternative." % chr(65 + n))

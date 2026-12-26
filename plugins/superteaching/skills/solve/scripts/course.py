@@ -151,7 +151,7 @@ def rank(pages, words):
     counts = [[len(w.there.findall(page.plain)) for w in words] for page in pages]
     known = [sum(1 for c in counts if c[i]) for i in range(len(words))]
     mean = sum(len(page.plain) for page in pages) / max(len(pages), 1) or 1
-    weight = [math.log(1 + (len(pages) - n + .5) / (n + .5)) for n in known]
+    weight = [math.log(1 + (len(pages) - n + .5) / (n + .5)) ** 2 for n in known]  # squared: Claude asks with many words, the rare one has to decide
     found = []
     for page, count in zip(pages, counts):
         if any(count):
