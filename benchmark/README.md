@@ -54,7 +54,7 @@ The grader itself is tested: correct sample answers get 60 marks, wrong and empt
 
 ## Behaviour
 
-Marks hardly tell the setups apart. `behaviour/` asks something else: does Claude act differently with the plugin? Short invented conversations in German test three moments. Does it use the rule in the course files and name the page? Does it find the root of a mistake and really look again after "corrected"? Does it change its approach after "I don't get it"?
+Marks hardly tell the setups apart. `behaviour/` asks something else: does Claude act differently with the plugin? Short invented conversations, nearly all in German, test four moments. Does it use the rule in the course files and name the page? Does it find the root of a mistake and really look again after "corrected"? Does it change its approach after "I don't get it"? And after practising: does it still know the next day what went wrong?
 
 | Passed runs, Claude alone → with the plugin | Claude Sonnet | Claude Opus |
 |---|---:|---:|
@@ -76,13 +76,17 @@ What this does not show:
 - I wrote both the conversations and the skill. They are short and tidy, real ones are not.
 - Claude alone was never told to look into the files. With the right sentence in the prompt it can do much of this too. The plugin saves you that sentence.
 - Few runs: a check is settled after two failures or four passes. Where Claude alone had already passed, the plugin ran only once or twice.
+- With only a sheet and the lecture notes in the folder Claude alone found the rule by itself in 8 of 9 runs. The plugin matters when the question comes without a file or the folder is full.
+- "The next day" is a new conversation in the same folder with the calendar one day further. Claude alone could have kept notes, too, it just didn't.
 - `poppler` was installed in all conversations. Reading PDF without it on a Mac is only covered by the tests of the script.
 - In 4 of 15 conversations without any course files the plugin still wrote a source line that says nothing.
 - Real lectures were only tried in passing: three questions with Sonnet and an earlier version of the search, each with the right page. And the search alone, without a model, on 5,900 pages of one semester: of 107 words that some page explains, that page was among the first six results for 75.
 
 Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all 50 conversations with the plugin and found no wrong verdict. The numbers of every counted run are in `results/behaviour.json`.
 
-**Why a script for searching.** Claude can also search with shell commands, and found the pages that way. But in Claude Code's normal mode each of these commands asks for permission. Where they were refused, Claude opened whole PDF files. In normal mode the same question cost $0.51 that way and $0.12 with `course.py`, one run each. `course.py` is one command that the skill may run without asking, but only until your next message. For a later question in the same conversation Claude Code asks again in normal mode. All conversations in the table ran in auto mode, so they do not show this.
+**Why a script for searching.** Claude can also search with shell commands, and found the pages that way. But in Claude Code's normal mode each of these commands asks for permission. Where they were refused, Claude opened whole PDF files. In normal mode the same question cost $0.51 that way and $0.12 with `course.py`, one run each. `course.py` is one command that the skill may run without asking, but only until your next message. So both skills load themselves again before they run something in a later message. All conversations in the table ran in auto mode and do not show this. In normal mode I tried it with one conversation for each skill: before, the second command was refused, afterwards nothing was.
+
+**Why a hint at the start.** When many skills are installed, Claude Code lists some only by name, and those used least [lose their description first](https://code.claude.com/docs/en/skills). A plugin you have just installed is one of them. On my computer with 267 skills Sonnet overlooked superteaching under a fresh name in 2 of 2 conversations. With the three sentences of `hooks/hint` it was used in 3 of 3, a mail and a question about cooking were left alone. In a tidy setup with 60 skills it worked without the hint (1 of 1). Before this was found, all measurements had an advantage: superteaching had been used here so often that its description was always listed.
 
 ```bash
 python3 benchmark/behaviour/play.py

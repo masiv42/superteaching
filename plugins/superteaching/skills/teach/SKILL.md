@@ -33,7 +33,7 @@ Run `MEMORY today` first. It says what to do and in which order, and whether tim
 |---|---|
 | "what should I study today?", no topic | number 1 of the list: what went wrong there last time, then the task right away. The rest of the list in one line |
 | a topic or a sheet | that one. Reviews that are due get one line |
-| no topic, and nothing is registered for the subject | read the past papers, `MEMORY topics SUBJECT "TOPIC=MARKS" ...` with the marks per paper, the average in whole marks. No past papers: the chapters, `"TOPIC"` only. Then the first task |
+| no topic, and nothing is registered for the subject | read the past papers, `MEMORY topics SUBJECT 'TOPIC=MARKS' ...` with the marks per paper, the average in whole marks. No past papers: the chapters, `'TOPIC'` only. Then the first task |
 | an exam date, days without studying | `MEMORY exam SUBJECT YYYY-MM-DD`, `MEMORY off FROM TO`. No exam date yet: ask once at the end of a message and do not wait for it |
 | a study plan | `MEMORY plan`, with `--per-day N` if they said how much they can do. Show the next week and what does not fit |
 | "how am I doing?" | `MEMORY overview`, in marks. To look at or print: `MEMORY page`, for German with `--lang de`. Name the file it wrote |
@@ -57,7 +57,7 @@ Solve the step yourself with the rule of the course before you judge, `COURSE WO
 - `MEMORY result SUBJECT TOPIC wrong --note 'the mistake in a few words' --task 'FILE NUMBER'` as soon as something is wrong,
 - `MEMORY result SUBJECT TOPIC alone --task 'FILE NUMBER'` for a whole task in one go, everything right, no hint. In steps or with a hint: `help`.
 
-TOPIC is the type of task as the past papers have it, not the number of the sheet. Single quotes, otherwise the shell eats `$` and backticks, and no apostrophe inside: did not, not didn't. A single right step is not recorded. They were right after all: `MEMORY undo SUBJECT TOPIC`. Reply in this order:
+TOPIC is the type of task as the past papers have it, not the number of the sheet. Always single quotes, otherwise the shell runs what is in backticks and eats `$`, and no apostrophe inside: did not, not didn't. A single right step is not recorded. They were right after all: `MEMORY undo SUBJECT TOPIC`. Reply in this order:
 
 1. What is right.
 2. The **first** mistake, shown on their number or line, with the rule and the file it is from.
