@@ -3,21 +3,24 @@
   "owner": {
     "name": "masiv42"
   },
-  "description": "Task solver and exam trainer for Claude Code",
+  "description": "Study plugin for Claude: answers like your course, remembers your mistakes",
   "plugins": [
     {
       "name": "superteaching",
       "source": "./plugins/superteaching",
-      "description": "Task solver for any subject: reads photos, scans, PDF, Word, PowerPoint and Excel completely, solves every part, recalculates the numbers. Includes a separate practice-first exam trainer.",
+      "description": "Study plugin that answers by the rules of your own course files and names the page, solves and checks exercise sheets from photos, PDF and Office files, and remembers what you got wrong until the exam.",
       "category": "learning",
       "keywords": [
-        "homework",
-        "solver",
-        "exam",
-        "math",
         "study",
-        "ocr",
-        "tutor"
+        "exam",
+        "homework",
+        "tutor",
+        "lecture-notes",
+        "past-papers",
+        "spaced-repetition",
+        "study-plan",
+        "solver",
+        "ocr"
       ]
     }
   ]

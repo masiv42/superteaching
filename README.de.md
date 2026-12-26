@@ -1,135 +1,103 @@
 # superteaching
 
-> **Ich habe für Claude Code ein Team aus 17 Agenten gebaut. Dann habe ich gemessen. Besser als Claude Sonnet allein war es nicht.**
+**Claude kennt die Antwort aus dem Lehrbuch. Deine Klausur will die aus Kapitel 3.**
 
-**Aufgabenlöser und Lernmodus für Claude Code.** Foto, Scan, PDF, Word, PowerPoint oder Excel in den Ordner legen, „löse komplett“ schreiben. Claude liest alles, löst jede Teilaufgabe, rechnet die Zahlen nach und meldet, was fehlt. Wer lieber selbst üben will, sagt „üb mit mir“.
+Ein Lern-Plugin für Claude. Es schaut in deine Kursunterlagen, bevor es antwortet, nennt die Seite und weiß morgen noch, was du heute falsch gemacht hast.
 
 [English](README.md) · Deutsch
 
-![Demo: ein echtes Lerngespräch, gekürzt](assets/demo.gif)
+Du übst Blatt 3 und schreibst: **varianz ist 5**. Dann machst du das Fenster zu. Am nächsten Tag fragst du: **was soll ich heute lernen?**
 
-Code und Texte sind größtenteils mit Claude Code geschrieben. Privates Projekt, keine Verbindung zu Anthropic.
+| Claude allein | Claude mit superteaching |
+|---|---|
+| Lern heute Kapitel 7 (Schätzen). In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema. […] | **Heute zuerst: Lage und Streuung** (15 Punkte). Beim letzten Mal hast du die Varianz durch n − 1 statt durch n geteilt. […]<br><br>**Dein erster Schritt:** Wie groß ist der Mittelwert? |
 
-## Schnellstart: das Plugin
+Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varianz von 5, 7, 8, 9 und 11?**
 
-Mit einem Befehl in Claude Code, ohne Änderungen an deiner Einrichtung:
+| Claude allein | Claude mit superteaching |
+|---|---|
+| Die Varianz ist **4**, wenn diese fünf Zahlen die Grundgesamtheit sind, oder **5**, wenn sie eine Stichprobe sind. | Die Varianz ist **4**, geteilt durch n, wie in deinem Kurs. […] Dein Kurs benutzt die Formel mit n − 1 nicht, auch nicht bei Stichproben (sie ergäbe 5).<br><br>**Quelle:** lecture-3.pdf, Seite 3 |
+
+<sub>Echte Antworten von Claude Sonnet, gekürzt bei […]. Das zweite Paar ist aus dem Englischen übersetzt.</sub>
+
+## Installieren
+
+In [Claude Code](https://claude.com/claude-code) (ab 2.1.275, braucht einen bezahlten Claude-Tarif):
 
 ```
 /plugin install superteaching --marketplace masiv42/superteaching
 ```
 
+Dann Claude in dem Ordner öffnen, in dem Skripte, Übungsblätter und Altklausuren liegen. Mehr ist nicht nötig. Voraussetzung ist Python 3.9 oder neuer. Auf einem neuen Mac bietet der erste Aufruf von `python3` an, Apples Befehlszeilen-Werkzeuge zu installieren, das einmal bestätigen. Das Plugin ist auf Englisch geschrieben und antwortet in deiner Sprache.
+
+Das Plugin startet kleine Python-Skripte auf deinem Rechner. Beim ersten Mal fragt Claude Code, ob es den Skill benutzen darf. Wähle **Yes, and don't ask again**. Bei einer zweiten Fachfrage im selben Gespräch kann es noch einmal nachfragen. Im Auto-Modus (Umschalt+Tab) fragt nichts.
+
+**Ohne Terminal, in der Claude-App:** [Plugins](https://claude.ai/customize/plugins) öffnen, **Add**, **Add marketplace**, `masiv42/superteaching` eintragen. Danach den Ordner mit deinen Kursunterlagen verbinden. Gemessen habe ich nur in Claude Code. Falls in der App etwas anders ist, [schreib mir](https://github.com/masiv42/superteaching/issues).
+
+## Was du schreiben kannst
+
 | Du schreibst | Du bekommst |
 |---|---|
-| „Löse komplett“ (oder schickst nur die Dateien) | alle Teile mit Rechenweg und Ergebnis |
-| „Nur Ergebnisse“ | eine Zeile je Teil |
-| „Erklär mir das“ | Lösung und Idee in einfachen Worten |
-| „Prüf meine Lösung“ | erst eigene Lösung, dann Vergleich mit dem ersten Fehler je Teil |
-| „Bearbeite die Datei“ | die fertige Datei |
-| „Üb mit mir“, „frag mich ab“ | den Lernmodus, Schritt für Schritt mit Wiederholungsplan |
+| eine Frage zu deinem Fach | die Antwort nach der Regel deines Kurses, mit Datei und Seite |
+| „löse blatt-3.pdf“, oder nur ein Foto | alle Teile gelöst, Zahlen nachgerechnet, Fehlendes und Widersprüche benannt |
+| „prüf meine Lösung“ | was stimmt, und den ersten Fehler mit seiner Ursache |
+| „erklär mir das“, „hä?“ | die Idee in einfachen Worten, beim zweiten Mal von einer anderen Seite |
+| „üb mit mir Blatt 3“ | eine Aufgabe nach der anderen, Rückmeldung nach jedem Schritt, jeder Fehler wird gemerkt |
+| „was soll ich heute lernen?“ | zuerst die Fehler von gestern, dann neue Themen, die meisten Klausurpunkte zuerst |
+| „gib mir eine Probeklausur“ | eine ganze Altklausur auf Zeit, bewertet wie in der Klausur, jeder Fehler mit Regel und Seite |
+| „mach mir einen Lernplan bis zum 22. Januar“ | Tag für Tag, nach jedem Ergebnis neu berechnet. Wird die Zeit knapp, steht da, was bis zur Klausur noch sitzen kann |
+| „wie stehe ich?“ | wie viele Klausurpunkte sitzen, wackeln oder offen sind, auf Wunsch als Seite wie unten, auch auf Deutsch |
 
-Beim Einlesen werden schiefe, dunkle Handyfotos entzerrt und aufgehellt. Danach steht fest, welche Teilaufgaben es gibt, ob die Punkte aufgehen, welche Anlage fehlt und wo auf dem Blatt etwas handschriftlich korrigiert wurde. Das Entzerren und die Texterkennung brauchen macOS mit den Xcode-Werkzeugen, PDF braucht `poppler`. Ohne beides sieht sich Claude die Originale direkt an.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/progress-dark.png">
+  <img src="assets/progress-light.png" alt="Die Fortschrittsseite für eine Statistikklausur: 15 von 90 Punkten sitzen. Jedes Thema ist eine Reihe Kästchen, ein Kästchen je Klausurpunkt, blau sitzt, schraffiert wackelt, leer ist noch nicht angefangen. Die Fehler stehen rot am Rand. Darunter der Plan für die nächsten Tage." width="760">
+</picture>
 
-**Mehr Punkte? Nicht messbar.** Auf drei neuen Klausuren holte Sonnet mit und ohne Löser 180 von 180 Punkten, Haiku 177,6 mit und 176,8 ohne. Das ist Zufall, und der Löser kostet etwa das Anderthalbfache. Du bekommst dafür das Einlesen aller Dateiarten, die Liste der Teilaufgaben und die Kontrolle.
+## Gemessen, nicht versprochen
 
-Das Plugin ist auf Englisch geschrieben, antwortet aber in deiner Sprache. Der Rest dieser Seite beschreibt das große System, das ganz auf Deutsch ist.
+Dieselben Gespräche, derselbe Ordner, einmal Claude allein und einmal mit Plugin.
 
-## Das große System
+| | Claude allein | mit superteaching |
+|---|---:|---:|
+| Nimmt die Regel deines Kurses und nennt Datei und Seite, in Ordnern mit 30 bis 254 Dateien | 0 von 12 | 24 von 24 |
+| Sagt es, wenn deine Unterlagen nichts dazu enthalten | 0 von 8 | 8 von 8 |
+| Weiß am nächsten Tag, was du falsch gemacht hast | [[OHNE_DE]] | [[MIT_DE]] |
+| Punkte in drei ganzen Klausuren | 180 von 180 | 180 von 180 |
+| Kosten eines Gesprächs, Listenpreis | 0,10 $ | 0,13 $ |
 
-17 Agenten, 16 Skills und eine Auftragsakte für große Aufträge: verstehen, planen, ausführen, unabhängig prüfen, korrigieren. Für einzelne Aufgabenblätter genügt das Plugin.
+Die ersten beiden Zeilen sind Claude Sonnet und Opus zusammen, die anderen Sonnet. Die Klausurläufe stammen aus einer früheren Fassung. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin.
 
-- **Große Aufträge abschließen:** Jede Anforderung steht in einer Akte. Erst wenn alle belegt erledigt sind, darf Claude „fertig“ melden.
-- **Blind gegenprüfen:** Ein Agent löst schwere Teile ein zweites Mal. Ein Hook sperrt ihm so lange die Erstlösung.
-- **Agenten nach Schwierigkeit:** Leichte Aufgaben laufen ohne Agenten, das spart Kontingent.
-- **Lernen:** Aufgabe zuerst, Erklärung nur bei Bedarf, Wiederholung nach Plan bis zur Klausur.
+Claude allein bekam keinen Hinweis, in die Dateien zu sehen. Mit dem richtigen Satz im Prompt kann es vieles davon auch, das Plugin spart dir diesen Satz. Und liegen nur Blatt und Skript im Ordner, findet es die Regel meistens selbst (8 von 9).
 
-| Bereich | Skills |
-|---|---|
-| Studium | `aufgaben-loesen` (Standard), `lernmodus`, `exam-mode`, `exam-simulation`, `academic-problem-solving`, `mathematical-reasoning` |
-| Fachlich | `business-analysis`, `excel-execution`, `coding-and-debugging` |
-| Texte und Quellen | `deep-document-analysis`, `research-and-verification`, `writing-and-document-creation` |
-| Ablauf | `universal-task-completion`, `quality-review`, `output-completion`, `refusal-analysis-and-recovery` |
+**Was es nicht bringt:** mehr Punkte auf einem Aufgabenblatt. Nicht messbar, denn Claude allein löst Klausuren schon genauso gut: Sonnet 180 von 180 mit und ohne Plugin, Haiku 177,6 mit und 176,8 ohne. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
 
-| Aufgabe | Agenten |
-|---|---|
-| Verstehen, planen | `intent-analyst`, `solution-strategist`, `prompt-architect`, `domain-router` |
-| Ausführen | `execution-agent`, `full-solution-agent`, `advanced-problem-solver`, `exam-input-agent` |
-| Prüfen | `critical-reviewer`, `independent-verifier`, `completion-auditor` |
-| Verbessern | `refinement-agent`, `answer-optimizer`, `refusal-recovery` |
-| Steuern, testen | `master-orchestrator`, `autonomous-task-completion-controller`, `benchmark-designer` |
+## In einer Minute ausprobieren
 
-## Installieren
-
-Voraussetzung: [Claude Code](https://claude.com/claude-code) und Python 3.9 oder neuer. Entwickelt und getestet auf macOS. Die Texterkennung für Scans braucht macOS mit Xcode-Werkzeugen, PDF-Funktionen brauchen `poppler`. Das System läuft nur in `~/.claude`. Zeigt `CLAUDE_CONFIG_DIR` woandershin, bricht der Installer ab, ohne etwas zu ändern.
+In [examples/](examples/README.md) liegt ein erfundener Statistikkurs auf Englisch. Dort wird die Varianz durch n geteilt, die meisten Lehrbücher teilen durch n − 1.
 
 ```bash
-git clone https://github.com/masiv42/superteaching.git
-cd superteaching
-python3 installieren.py
+git clone --depth 1 https://github.com/masiv42/superteaching.git
+cd superteaching/examples/statistics-course
+claude
 ```
 
-zeigt nur an, was passieren würde. Dann installieren:
+Frag „wie groß ist die Varianz von 5, 7, 8, 9 und 11?“ Zum Vergleich das Plugin mit `claude plugin disable superteaching` ausschalten, in einer neuen Sitzung noch einmal fragen und mit `claude plugin enable superteaching` wieder einschalten.
 
-```bash
-python3 installieren.py --ja --mit-python
-```
+## Warum hier kein Agententeam arbeitet
 
-Gleichnamige Dateien werden vorher nach `~/.claude/backups` gesichert. `CLAUDE.md` und andere Skills, Agenten und Hooks bleiben unverändert. Lies vor der Installation `claude/rules/auftragssystem.md`: Die Regeln gelten danach in jeder Sitzung.
+Zuerst habe ich ein Team aus 17 Agenten gebaut. Dann habe ich gemessen: Besser als Claude Sonnet allein war es nicht. Auf acht selbst erstellten Klausuren holten alle Varianten 478,6 von 480 Punkten, das Team kostete das 1,8-Fache, mit unabhängiger Zweitlösung das 4,2-Fache. Nur dem kleineren Modell Haiku half die Zweitlösung, von 445 auf 470 Punkte, für das Neunfache an Kosten.
 
-## Benutzen
-
-Einfach normal schreiben:
-
-- „Erstelle aus diesen drei Dateien einen vollständigen Bericht mit Excel-Auswertung.“
-- „Löse alle Aufgaben auf diesen Fotos.“
-- „Üb mit mir Deckungsbeitrag.“
-- „Kontrollier meine Übungsklausur.“
-- „… mit kompletter Pipeline“ für mehrere Agenten. Das verbraucht deutlich mehr.
-
-## Bringt das etwas? Ehrliche Messung
-
-Test, Klausuren und alle Ergebnisse zum Nachmachen: [benchmark/](benchmark/README.md) (Englisch).
-
-Acht selbst erstellte Klausuren als Fotos und Scans, 480 Punkte, Prompt nur „Löse komplett.“ (Dezember 2026, Referenzen getrennt):
-
-| Punkte von 480 | ohne Team | mit Team | mit Zweitlösung und Korrekturschleife |
-|---|---:|---:|---:|
-| Claude Sonnet, 1 Durchgang | 478,6 | 478,6 | 478,6 |
-| Kosten Sonnet (Listenpreis) | 1,62 $ | 2,95 $ | 6,75 $ |
-| Claude Haiku, Schnitt aus 3 Durchgängen | 445 | 441 | 470 |
-
-- Mit Sonnet brachte das Team bei diesen Aufgaben **keinen fachlichen Vorteil** und kostete mehr.
-- Mit Haiku war die Variante mit Zweitlösung in allen drei Durchgängen die beste. Eingetragene Korrekturen gab es dabei keine, die Ursache ist also offen.
-- Während der drei Haiku-Durchgänge wurden Teile des Systems verbessert.
-- Nicht gemessen: Opus, echte Klausuren, Lernerfolg, die meisten Agenten einzeln.
-
-Der Nutzen liegt eher in festen Abläufen und Vollständigkeit als in besseren Einzelantworten.
+Übrig geblieben ist dieses Plugin: zwei Skills, ein paar kleine Skripte, keine zusätzlichen Agenten. Statt Claude besser lösen zu lassen, ergänzt es, was Claude allein gar nicht tut. Die ganze Geschichte steht auf der [englischen Seite](README.md#why-there-is-no-agent-team-in-here), das Team liegt weiter in `claude/` und hat eine [eigene Anleitung](docs/agentensystem.md).
 
 ## Grenzen
 
-- Kein Ersatz für eigenes Prüfen. Ergebnisse können falsch sein.
-- Das System hilft nicht bei laufenden Prüfungen, in denen KI verboten ist, und verbirgt KI-Nutzung nicht.
-- Mehrere Agenten verbrauchen viel Kontingent.
-- Die Blindsperre verhindert versehentliches Nachsehen. Sie ist keine Sandbox und kein Sicherheitsschutz.
-- Referenzen für `pruefung.py` können Prüfskripte nennen. Sie laufen nur mit `PRUEFUNG_BEFEHLE=1`. Fremde Referenzen vorher lesen.
-- Abgegebener Java-Code wird beim Bewerten nur in der macOS-Sandbox ausgeführt. Ohne Sandbox startet er nicht. In einem Container lässt sich das mit `PRUEFUNG_OHNE_SANDBOX=1` erlauben.
+- Antworten können falsch sein. Deshalb steht die Seite dabei.
+- Alle Klausuren und Gespräche der Messung sind selbst erstellt, Fotos und Handschrift sind nachgemacht. Es sind wenige Läufe.
+- Ob man damit mehr lernt, hat niemand gemessen. Die Abstände der Wiederholungen sind aus Forschung zum verteilten Lernen abgeleitet, die Reihenfolge der Themen ist eine Faustregel.
+- PDF durchsuchen geht auf dem Mac ohne Zusatzprogramm, sonst mit `poppler`. Fotos entzerren und Text darin lesen klappt am besten auf dem Mac mit den Xcode-Werkzeugen. Windows ist nicht getestet.
+- Wer Claude im Benutzerordner startet und sehr viele Skills installiert hat, bei dem kann das Plugin übersehen werden. Dann im Kursordner starten oder `/superteaching:solve` selbst schreiben.
+- Es hilft nicht bei laufenden Prüfungen, in denen KI verboten ist, und verbirgt KI-Nutzung nicht.
 
-## Tests
+Was gespeichert wird und welche Programme das Plugin aufruft, steht auf der [Seite des Plugins](plugins/superteaching/README.md) (Englisch).
 
-```bash
-python3 ~/.claude/auftragssystem/verwalten.py pruefen
-python3 ~/.claude/auftragssystem/verwalten.py testen
-```
-
-Die Ordner `stresstest/` und `benchmark/` in `~/.claude/auftragssystem/` starten echte Claude-Sitzungen und verbrauchen Kontingent. Sie laufen nur nach ausdrücklicher Angabe des Kontos.
-
-## Entfernen
-
-```bash
-python3 ~/.claude/auftragssystem/verwalten.py deinstallieren --ausfuehren
-```
-
-Verschiebt alles in einen Sicherungsordner und trägt die Hooks aus.
-
-## Lizenz
-
-[MIT](LICENSE)
+Fragen und Beiträge gern auf Deutsch oder Englisch. Code und Texte sind größtenteils mit Claude Code geschrieben. Privates Projekt, keine Verbindung zu Anthropic. [MIT-Lizenz](LICENSE).

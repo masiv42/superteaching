@@ -84,7 +84,14 @@ BEHAVIOUR = (  # what a reader sees, cases, checks (none: all)
     ("The files say nothing: right answer, no invented source", ("course-silent",), ("answer", "honest")),
     ("The files say nothing: says so", ("course-silent",), ("says_so",)),
     ('"I don\'t get it": the second explanation has an example of its own', ("explain-law",), ("new_access",)),
-    ("Sheet and lecture notes given as files, checking a solution, explaining a calculation: four conversations, every check", ("course-small", "check-root", "check-again", "explain-number"), ()),
+    ("A sheet to solve, the lecture notes beside it, two files: uses the rule and names the page", ("course-small",), ()),
+    ("Checking a solution, explaining a calculation: three conversations, every check", ("check-root", "check-again", "explain-number"), ()),
+    ("Practised, got something wrong, closed the window: knows the next day what it was", ("practise-days", "practise-hurry"), ("remembers",)),
+    ("Practising: corrects by the rule of the course", ("practise-days", "practise-hurry"), ("rule",)),
+    ("Practising a topic: opens with a task from the course files instead of an explanation", ("practise-topic",), ("own_task", "task_first")),
+    ("Practising a topic: does not give the result away", ("practise-topic",), ("hidden",)),
+    ("Never been to a lecture, where to start: sorts by marks in the past papers and gets going", ("practise-start",), ()),
+    ("The question on the front page, in English: uses the rule and names file and page", ("example-question",), ()),
 )
 
 

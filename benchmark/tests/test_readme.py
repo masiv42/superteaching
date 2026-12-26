@@ -21,13 +21,29 @@ def read(name):
 
 class Readme(unittest.TestCase):
     def test_claim_leads(self):
-        top = "\n".join(read("README.md").splitlines()[:6])
-        self.assertIn("I built a 17-agent team for Claude Code. Then I benchmarked it. It didn't beat plain Claude Sonnet.", top)
+        self.assertIn("Your exam wants the one from lecture 3.", "\n".join(read("README.md").splitlines()[:4]))
+        self.assertIn("Deine Klausur will die aus Kapitel 3.", "\n".join(read("README.de.md").splitlines()[:4]))
         self.assertNotRegex(read("README.md").lower(), r"(every|any) exam for you")
-
-    def test_german_page_makes_the_same_claim(self):
-        self.assertIn("Besser als Claude Sonnet allein war es nicht.", "\n".join(read("README.de.md").splitlines()[:5]))
         self.assertNotRegex(read("README.de.md").lower(), r"jede klausur")
+
+    def test_the_story_is_still_told(self):
+        self.assertIn("it didn't beat plain Claude Sonnet", read("README.md"))
+        self.assertIn("Besser als Claude Sonnet allein war es nicht.", read("README.de.md"))
+
+    def test_front_page_table_comes_from_the_data(self):
+        with open(os.path.join(ROOT, "results/behaviour.json"), encoding="utf-8") as f:
+            runs = json.load(f)["runs"]
+        def count(setup, cases, checks, models=("sonnet", "opus")):
+            some = [r for r in runs if r["setup"] == setup and r["case"] in cases and r["model"] in models]
+            return sum(all(r["checks"][c] for c in checks) for r in some), len(some)
+        rows = ((("course-large", "course-question", "course-messy"), ("rule", "source"), ("sonnet", "opus")), (("course-silent",), ("says_so",), ("sonnet", "opus")), (("practise-days", "practise-hurry"), ("remembers",), ("sonnet",)))
+        for page, word in (("README.md", "of"), ("README.de.md", "von")):
+            text = read(page)
+            for row in rows:
+                self.assertIn("| %s | %s |" % tuple("%d %s %d" % (a, word, b) for a, b in (count(setup, *row) for setup in ("plain", "plugin"))), text)
+        money = re.search(r"\| Cost of a conversation \| \$([\d.]+) → \$([\d.]+)", report.behaviour_table(runs))
+        self.assertIn("| $%s | $%s |" % money.groups(), read("README.md"))
+        self.assertIn("| %s $ | %s $ |" % tuple(x.replace(".", ",") for x in money.groups()), read("README.de.md"))
 
     def test_numbers_come_from_the_data(self):
         sonnet, haiku = [[ROWS[m, a] for a in "ABC"] for m in ("sonnet", "haiku")]
