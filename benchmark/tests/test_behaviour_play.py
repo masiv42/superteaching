@@ -48,6 +48,9 @@ def limit(): say(type="result", subtype="success", is_error=True, result="You've
 if form:
     sys.stdin.read()
     if mode == "limit_form": limit()
+    if mode == "edits_question":
+        with open(read("edit", ""), encoding="utf-8") as f: text = f.read()
+        with open(read("edit", ""), "w", encoding="utf-8") as f: f.write(text.replace('"question": "', '"question": "really, ', 1))
     if mode == "odd_form": say(structured_output={"something": 1}); sys.exit()
     say(structured_output={"bogen": json.loads(read("form.json", "[]"))}, total_cost_usd=0.05); sys.exit()
 os.makedirs(os.environ["CLAUDE_CONFIG_DIR"] + "/projects/" + re.sub("[^A-Za-z0-9]", "-", os.getcwd()), exist_ok=True)
@@ -395,6 +398,15 @@ class Runner(Base):
         self.mode("edits")
         self.assertEqual(self.paid("--cases", "a", "--runs", "2")[0], 1)
         self.assertLessEqual(len(self.talks()), 2)
+
+    def test_questions_that_change_meanwhile_do_not_cost_forever(self):
+        """It happened: somebody was still working on the questions, and one form was filled 41 times."""
+        self.say(b1="ja, passt so")
+        self.put("edit", self.folder + "/b/case.json")
+        self.mode("edits_question")
+        code, out = self.paid("--cases", "b", "--runs", "1")
+        self.assertEqual((code, len(self.forms())), (1, 1))
+        self.assertIn("the questions changed during the run", out)
 
     def test_a_crash_is_reported(self):
         self.mode("crash")

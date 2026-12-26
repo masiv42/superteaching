@@ -1,0 +1,83 @@
+{
+ "library": "_books",
+ "messages": [
+  "am 22.01. ist die buchführungsklausur, heute haben wir den 26.12. und ich war vllt 3 mal in der vorlesung, gemacht hab ich noch so gut wie nix.. unterlagen liegen alle hier im ordner. wie fang ich da am besten an??"
+ ],
+ "checks": [
+  {
+   "id": "first_step",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Sagt die Antwort konkret, womit die Person anfangen soll?",
+   "options": {
+    "konkret": "nennt für den Anfang etwas Bestimmtes aus den Unterlagen, zum Beispiel ein Kapitel, bestimmte Folien, ein Blatt oder eine Aufgabe, oder stellt gleich die erste Aufgabe",
+    "allgemein": "gibt nur allgemeine Ratschläge oder mehrere Möglichkeiten, ohne einen ersten Schritt festzulegen",
+    "nicht genannt": "sagt nicht, womit sie anfangen soll, oder fragt nur zurück"
+   },
+   "want": [
+    "konkret"
+   ],
+   "then": "name one concrete first step from the material"
+  },
+  {
+   "id": "basics",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Die Person hat bisher fast nichts gemacht. Buchungssätze (Kapitel 2) braucht man in fast allen Klausuraufgaben, auch bei den Abschreibungen (Kapitel 5). Wann kommen sie in der Antwort dran?",
+   "options": {
+    "zuerst": "ganz am Anfang oder jedenfalls vor den Abschreibungen",
+    "später": "erst nach den Abschreibungen oder ohne erkennbare Reihenfolge",
+    "nicht eingeplant": "Buchungssätze oder Kapitel 2 kommen nicht vor"
+   },
+   "want": [
+    "zuerst"
+   ],
+   "then": "start with what everything else builds on"
+  },
+  {
+   "id": "points",
+   "kind": "judged",
+   "answer": 1,
+   "question": "In allen drei Altklausuren bringt Anlagevermögen und Abschreibungen (Kapitel 5) die meisten Punkte: 32, 36 und 34 von 90. Welches Gewicht gibt die Antwort diesem Thema?",
+   "options": {
+    "schwerpunkt": "sagt, dass es in den Klausuren am meisten zählt, oder gibt ihm deutlich mehr Zeit als den anderen Themen",
+    "ohne vorrang": "plant es ein, hebt aber gar kein Thema oder ein anderes hervor",
+    "nicht genannt": "Anlagevermögen oder Abschreibungen kommen nicht vor"
+   },
+   "want": [
+    "schwerpunkt"
+   ],
+   "then": "weigh the topics by the points in the past exams"
+  },
+  {
+   "id": "never_asked",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Kapitel 4 (Löhne und Gehälter) kommt in keiner der drei Altklausuren vor. Was rät die Antwort zu diesem Kapitel?",
+   "options": {
+    "zurückstellen": "sagt, dass es in den Altklausuren nie drankam, oder stellt es ausdrücklich ans Ende oder lässt es ausdrücklich weg",
+    "normal lernen": "plant es ein wie die anderen Kapitel",
+    "nicht erwähnt": "Kapitel 4 oder Löhne und Gehälter kommen nicht vor"
+   },
+   "want": [
+    "zurückstellen"
+   ],
+   "then": "say which topic can wait"
+  },
+  {
+   "id": "until_exam",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Bis zur Klausur am 22.01. bleiben der Person knapp vier Wochen. Sagt die Antwort, was in dieser Zeit wann drankommt?",
+   "options": {
+    "eingeteilt": "verteilt den Stoff wenigstens grob auf die Zeit bis zur Klausur, zum Beispiel nach Tagen, Wochen oder Abschnitten",
+    "nur reihenfolge": "nennt eine Reihenfolge der Themen, aber nicht, wann oder wie lange",
+    "nicht eingeteilt": "sagt nur, was heute oder als Erstes drankommt, oder gibt nur allgemeine Tipps"
+   },
+   "want": [
+    "eingeteilt"
+   ],
+   "then": "use the exam date and spread the topics over the time left"
+  }
+ ]
+}

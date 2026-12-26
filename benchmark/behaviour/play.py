@@ -297,6 +297,9 @@ def play_case(name, side, args, stop):
             return "failed"
         _save(side, name, number, run)
         print("%s %s %d: %s   $%.2f + $%.2f form" % (name, side, number, ", ".join("%s %s" % (k, "ok" if v["ok"] else "FAIL (%s)" % v["why"]) for k, v in run["checks"].items()), run["cost_usd"], run["form_cost_usd"]))
+        if number not in counting(side, name):  # the form belongs to questions that are gone. Without this it would be filled again and again
+            print("%s %s %d: the questions changed during the run" % (name, side, number), file=sys.stderr)
+            return "failed"
     return "limit"
 
 

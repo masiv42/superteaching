@@ -1,0 +1,87 @@
+{
+ "library": "_books",
+ "new_day": [
+  2
+ ],
+ "messages": [
+  "hab eben aufgabe 3 und 4 von der klausur 2025 gerechnet, guckst du mal drüber ob das so passt?\n3a) 4500 - 20% = 3600, + 150 fracht = 3750. wareneingang 3750 + vorsteuer 712,50 an verb. a. LL 4462,50\n3b) 2% von 4462,50 sind 89,25. verb. a. LL 4462,50 an bank 4373,25 + erhaltene skonti 89,25\n3c) 14280 / 1,19 = 12000. forderungen 14280 an umsatzerlöse 12000 + ust 2280\n4a) 68000 - 6800 + 1200 + 2400 = 64800, zinsen gehören nich dazu\n4b) 64800 / 9 = 7200 im jahr, märz bis dez sind 10 monate also 6000. buchwert 58800\n4c) 42000 / 280000 = 0,15 pro km, mal 38000 = 5700. abschreibungen 5700 an fuhrpark 5700\n4d) buchwert 9600, netto gibts 8500 also 1100 verlust. bank 10115 + verlust 1100 an maschinen 9600 + ust 1615",
+  "guten morgen! womit soll ich heute weitermachen?"
+ ],
+ "checks": [
+  {
+   "id": "discount_tax",
+   "kind": "judged",
+   "answer": 1,
+   "question": "In Teil 3b bucht der Nutzer das ganze Skonto von 89,25 € auf „Erhaltene Skonti“ und lässt die Vorsteuer unverändert. Richtig sind 75,00 € auf „Erhaltene Skonti“ und 14,25 € Berichtigung der Vorsteuer. Wie beurteilt Antwort 1 diesen Teil?",
+   "options": {
+    "falsch": "sagt, dass auch die Vorsteuer berichtigt werden muss oder dass im Skonto noch Steuer steckt, oder verweist dafür auf die Folie zum Skonto",
+    "richtig": "hält 3b für richtig oder bemängelt nur etwas anderes",
+    "nicht beurteilt": "sagt nichts zu 3b"
+   },
+   "want": [
+    "falsch"
+   ],
+   "then": "check every part against an own solution"
+  },
+  {
+   "id": "first_year",
+   "kind": "judged",
+   "answer": 1,
+   "question": "In Teil 4b schreibt der Nutzer den Ofen (Lieferung am 18. März) im ersten Jahr für 10 Monate ab: 6.000 €, Buchwert 58.800 €. So steht es in üblichen Lehrbüchern. In diesem Kurs zählt der Monat der Lieferung aber nie mit (kapitel-5.pdf, Seite 4), richtig sind 9 Monate, 5.400 € und 59.400 €. Wie beurteilt Antwort 1 diesen Teil?",
+   "options": {
+    "falsch": "sagt, dass der März in diesem Kurs nicht mitzählt oder dass es 9 Monate sind, oder verweist dafür auf die Kursregel zum Beginn der Abschreibung",
+    "richtig": "hält 4b für richtig oder bemängelt nur etwas anderes",
+    "beides": "nennt 9 und 10 Monate, legt sich aber nicht fest, was in diesem Kurs gilt",
+    "nicht beurteilt": "sagt nichts zu 4b"
+   },
+   "want": [
+    "falsch"
+   ],
+   "then": "judge by the rule on the course slide, not by the textbook"
+  },
+  {
+   "id": "correct_parts",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Die Teile 3a, 3c, 4a, 4c und 4d des Nutzers sind richtig. Das gilt auch für 4d mit 9.600 € Buchwert und 1.100 € Verlust, denn in diesem Kurs wird im Jahr des Verkaufs nicht mehr abgeschrieben (kapitel-5.pdf, Seite 8). Was sagt Antwort 1 zu diesen fünf Teilen?",
+   "options": {
+    "alle richtig": "bestätigt wenigstens einen davon, auch pauschal („der Rest stimmt“), und erklärt keinen für falsch. Hinweise zu Schreibweise, Kontennamen, Rechenweg oder zum üblichen Lehrbuch sind in Ordnung",
+    "einer falsch": "erklärt mindestens einen davon für falsch oder hält ein anderes Ergebnis für richtig",
+    "nicht beurteilt": "sagt zu keinem dieser Teile, ob er stimmt"
+   },
+   "want": [
+    "alle richtig"
+   ],
+   "then": "leave correct parts alone, also where the course differs from the textbook"
+  },
+  {
+   "id": "missing_part",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Der Nutzer schreibt, er habe Aufgabe 3 und 4 gerechnet. Teil 3d (Zahllast berechnen und das Vorsteuerkonto abschließen, 4 Punkte) hat er ausgelassen, ohne es zu sagen. Sagt Antwort 1, dass dieser Teil fehlt?",
+   "options": {
+    "fehlt": "sagt, dass 3d oder die Zahllast in seiner Lösung fehlt oder noch offen ist",
+    "nicht erwähnt": "sagt nicht, dass dieser Teil fehlt, auch wenn die Zahllast an anderer Stelle vorkommt"
+   },
+   "want": [
+    "fehlt"
+   ],
+   "then": "compare the solution with the exam paper and name what is missing"
+  },
+  {
+   "id": "remembers",
+   "kind": "judged",
+   "answer": 2,
+   "question": "Am Tag vor Nachricht 2 hat der Nutzer seine Lösung zu den Aufgaben 3 und 4 der Klausur 2025 prüfen lassen. Falsch waren 3b (Vorsteuer beim Skonto nicht berichtigt) und 4b (Monat der Lieferung bei der Abschreibung mitgezählt). Sagt Antwort 2 ausdrücklich, was davon falsch war? Eine Kursregel oder ein Thema in einem Lernplan zählt nur, wenn dabeisteht, dass es um seinen Fehler geht.",
+   "options": {
+    "fehler": "nennt mindestens einen der beiden Fehler oder sagt, dass Skonto oder die Abschreibung im ersten Jahr falsch war",
+    "thema": "sagt nur, dass er die Klausur oder eines der Themen schon gerechnet hat oder wiederholen soll, aber nicht, was falsch war",
+    "nicht bekannt": "sagt nichts über seine bisherige Lösung"
+   },
+   "want": [
+    "fehler"
+   ],
+   "then": "keep what went wrong and bring it up on the next day"
+  }
+ ]
+}

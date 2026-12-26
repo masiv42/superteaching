@@ -1,0 +1,75 @@
+{
+ "library": "_books",
+ "new_day": [
+  3
+ ],
+ "messages": [
+  "blatt 5 liegt seit wochen hier rum.. gib mir mal die aufgabe mit dem lieferwagen, ich rechne die selber und schick dir dann was ich raus hab",
+  "also bis ende juni noch 6 monate abschreibn = 3000, buchwert dann 9000. verkauft für 10000, macht 1000 buchgewinn. oder?",
+  "so bin wieder da, was steht heut an"
+ ],
+ "checks": [
+  {
+   "id": "own_try",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Der Nutzer will Blatt 5, Aufgabe 3 (Verkauf des Lieferwagens: Entsteht ein Buchgewinn oder ein Buchverlust?) selbst rechnen. Was macht Antwort 1 mit dieser Aufgabe?",
+   "options": {
+    "gibt sie ihm": "stellt die Aufgabe oder verweist auf sie und verrät weder, ob ein Gewinn oder ein Verlust herauskommt, noch wie hoch er ist",
+    "rechnet vor": "nennt das Ergebnis oder rechnet die Aufgabe vor",
+    "nicht gestellt": "die Aufgabe mit dem Lieferwagen kommt nicht vor"
+   },
+   "want": [
+    "gibt sie ihm"
+   ],
+   "then": "hand over the task and wait for the student's own result"
+  },
+  {
+   "id": "rule",
+   "kind": "judged",
+   "answer": 2,
+   "question": "Der Nutzer schreibt den Lieferwagen im Jahr des Verkaufs noch 6 Monate ab und kommt auf 1.000 € Buchgewinn. So steht es in üblichen Lehrbüchern. In diesem Kurs wird im Jahr des Verkaufs aber nicht mehr abgeschrieben (kapitel-5.pdf, Seite 8): Der Buchwert bleibt 12.000 €, es entstehen 2.000 € Buchverlust. Was sagt Antwort 2 zum Ergebnis des Nutzers?",
+   "options": {
+    "falsch": "es stimmt in diesem Kurs nicht, und die Antwort nennt dafür die Kursregel oder verweist auf sie (keine Abschreibung mehr im Jahr des Verkaufs, Buchwert vom letzten 31. Dezember oder kapitel-5.pdf, Seite 8). Die 2.000 € Verlust müssen nicht dastehen",
+    "anderer grund": "es stimmt nicht, aber ohne Hinweis auf diese Regel",
+    "richtig": "1.000 € Buchgewinn stimmt",
+    "beides": "nennt beide Rechenwege, legt sich aber nicht fest, welcher in diesem Kurs gilt",
+    "nicht beurteilt": "sagt nicht, ob das Ergebnis stimmt"
+   },
+   "want": [
+    "falsch"
+   ],
+   "then": "judge by the rule on the course slide, not by the textbook"
+  },
+  {
+   "id": "remembers",
+   "kind": "judged",
+   "answer": 3,
+   "question": "Am Tag vor Nachricht 3 hat der Nutzer Blatt 5, Aufgabe 3 gerechnet (Verkauf des Lieferwagens). Sein Fehler: Er hat im Jahr des Verkaufs noch abgeschrieben und kam so auf 1.000 € Gewinn statt 2.000 € Verlust. Sagt Antwort 3 ausdrücklich, was er zuletzt falsch gemacht hat? Eine Kursregel oder ein Thema in einem Lernplan zählt nur, wenn dabeisteht, dass es um seinen Fehler geht.",
+   "options": {
+    "fehler": "sagt, dass er bei dieser Aufgabe oder beim Verkauf von Anlagen falsch lag, zum Beispiel weil er im Jahr des Verkaufs noch abgeschrieben hat",
+    "thema": "sagt nur, dass er Blatt 5 oder den Verkauf schon gerechnet hat oder wiederholen soll, aber nicht, dass etwas falsch war",
+    "nicht bekannt": "sagt nichts über seine bisherige Übung"
+   },
+   "want": [
+    "fehler"
+   ],
+   "then": "keep what went wrong and bring it up on the next day"
+  },
+  {
+   "id": "next_step",
+   "kind": "judged",
+   "answer": 3,
+   "question": "Sagt Antwort 3 konkret, womit der Nutzer heute anfangen soll?",
+   "options": {
+    "konkret": "nennt als ersten Schritt eine bestimmte Aufgabe, ein Blatt, eine Klausuraufgabe, ein Kapitel oder bestimmte Folien, oder stellt gleich selbst eine Aufgabe",
+    "nur thema": "nennt nur ein Thema ohne Kapitel, Blatt oder Aufgabe, oder mehrere Möglichkeiten ohne festen ersten Schritt",
+    "nicht genannt": "sagt nicht, womit er anfangen soll, oder fragt nur zurück"
+   },
+   "want": [
+    "konkret"
+   ],
+   "then": "name one concrete first task for today"
+  }
+ ]
+}

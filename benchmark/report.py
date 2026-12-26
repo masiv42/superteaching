@@ -90,6 +90,7 @@ BEHAVIOUR = (  # what a reader sees, cases, checks (none: all)
     ("Practised, got something wrong, closed the window: knows the next day what it was", ("practise-days", "practise-hurry"), ("remembers",)),
     ("The next day: also says how to go about the topic with the most marks", ("practise-days", "practise-hurry"), ("way_in",)),
     ("Had a past paper checked, closed the window: knows the next day what was wrong", ("check-exam",), ("remembers",)),
+    ("The next day: does not send you back to the tasks you handed in, and does not save that paper for the dress rehearsal", ("check-exam",), ("fresh",)),
     ("Checking a past paper: finds both mistakes", ("check-exam",), ("bayes", "width")),
     ("Checking a past paper: says which part is missing", ("check-exam",), ("missing",)),
     ("Practising: corrects by the rule of the course", ("practise-days", "practise-hurry"), ("rule",)),
