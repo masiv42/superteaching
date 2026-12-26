@@ -4,15 +4,14 @@ What went wrong stands in red in the margin, as on a graded exam. One file, no n
 """
 import datetime as dt
 import html
-import math
 
 WORDS = {
-    "en": {"title": "What sticks", "marks": "marks", "topics": "topics", "until": "%s until the exam on %s", "none": "no exam date yet", "day": ("day", "days"),
+    "en": {"title": "What sticks", "marks": "marks", "topics": "topics", "until": "%s until the exam on %s", "none": "no exam date yet", "past": "the exam was on %s", "day": ("day", "days"),
            "sticks": "sticks", "shaky": "shaky", "open": "not started", "legend": ("One box is one mark.", "One box is one topic.", "One box is one mark, without marks one topic."),
            "right": "%d of 3 days right", "next": "back on %s", "now": "due now", "unknown": "no marks", "margin": "Mistakes", "topic": "Topic", "state": "State",
            "plan": "The next days", "pace": "%d tasks a day, if everything goes right", "new": "new", "exam": "Exam: %s", "to": " to ", "free": "free, for example for a whole past paper", "week": ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
            "empty": "Nothing recorded yet.", "over": "The exams are over. Everything is kept.", "from": "As of %s. A topic sticks when it was right without help on three different days.", "date": "%d %b"},
-    "de": {"title": "Was sitzt", "marks": "Punkte", "topics": "Themen", "until": "%s bis zur Klausur am %s", "none": "noch kein Klausurtermin", "day": ("Tag", "Tage"),
+    "de": {"title": "Was sitzt", "marks": "Punkte", "topics": "Themen", "until": "%s bis zur Klausur am %s", "none": "noch kein Klausurtermin", "past": "die Klausur war am %s", "day": ("Tag", "Tage"),
            "sticks": "sitzt", "shaky": "wackelt", "open": "noch nicht angefangen", "legend": ("Ein Kästchen ist ein Punkt.", "Ein Kästchen ist ein Thema.", "Ein Kästchen ist ein Punkt, ohne Punkte ein Thema."),
            "right": "an %d von 3 Tagen richtig", "next": "wieder am %s", "now": "jetzt dran", "unknown": "ohne Punkte", "margin": "Fehler", "topic": "Thema", "state": "Stand",
            "plan": "Die nächsten Tage", "pace": "%d Aufgaben am Tag, wenn alles klappt", "new": "neu", "exam": "Klausur: %s", "to": " bis ", "free": "frei, zum Beispiel für eine ganze Altklausur", "week": ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"),
@@ -80,12 +79,12 @@ def render(subjects, today, lang="en", days=(), pace=3, over=False):
         for t in topics:
             css = look[t["state"]]
             when = "" if css == "open" else w["right"] % t["days"] + (", " + (w["now"] if t["due"] <= str(today) else w["next"] % date(read(t["due"]))) if t["due"] else "")
-            boxes = '<td><div class="boxes">%s</div></td>' % ('<i class="%s"></i>' % css * math.ceil(size(t))) if size(t) else '<td class="unknown">%s</td>' % w["unknown"]
+            boxes = '<td><div class="boxes">%s</div></td>' % ('<i class="%s"></i>' % css * max(1, round(size(t)))) if size(t) else '<td class="unknown">%s</td>' % w["unknown"]
             rows.append('<tr><th scope="row">%s</th>%s<td class="state">%s%s</td><td class="margin">%s</td></tr>' % (
                 e(t["name"]), boxes, w[css], " <span>%s</span>" % when if when else "", "".join("<p>%s</p>" % e(m) for m in t["mistakes"]) if css == "shaky" else ""))
         parts.append('<section><header><h2>%s</h2><p class="score">%g<span>/%g</span><small>%s</small></p><p class="until">%s</p></header><table><thead><tr><th>%s</th><th>%s</th><th>%s</th><th class="margin">%s</th></tr></thead><tbody>%s</tbody></table></section>' % (
             e(name), sum(size(t) for t in topics if t["state"] == "sticks"), whole or len(topics), w["marks"] if whole else w["topics"],
-            w["none"] if left is None else w["until"] % ("%d %s" % (left, w["day"][left != 1]), date(read(exam))), w["topic"], (w["marks"] if whole else w["topics"]).capitalize(), w["state"], w["margin"], "\n".join(rows)))
+            w["none"] if left is None else w["past"] % date(read(exam)) if left < 0 else w["until"] % ("%d %s" % (left, w["day"][left != 1]), date(read(exam))), w["topic"], (w["marks"] if whole else w["topics"]).capitalize(), w["state"], w["margin"], "\n".join(rows)))
     if days:
         rows = []
         for first, last, exams, tasks in days[:DAYS]:

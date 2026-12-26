@@ -26,6 +26,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - Tests run on GitHub, on macOS also without `poppler`.
 
 **Known gaps**
+- In the home folder the hint at the start stays silent. With very many skills installed, start Claude in the course folder.
 - Not tested on Windows, where the command is often `python` instead of `python3`.
 - Tested in Claude Code. In the Claude app and in Cowork it can be added too, but it has not been measured there.
 - Outside auto mode a second question about your subject in the same conversation asks for permission to search again.

@@ -15,19 +15,22 @@
 Everything is in one file, ~/study-progress.json, and nothing leaves this computer. With --here it lies in the working folder
 or the nearest one above that has it, for apps that do not keep the home folder. Then every command needs --here.
 
-alone = a whole task right without help. A day counts if nothing went wrong on it, a day with a mistake takes one away, and what
-needed help again no longer sticks. A topic sticks after three such days. Only results are stored, every date is worked out from
-them. The gaps are derived from spacing research, the order is a rule of thumb. Neither has been tested as a schedule.
+alone = a whole task right without help. A day counts if nothing went wrong on it, a day with a mistake takes one away. A topic
+sticks after three such days, until it needs help again or was not touched for two months. Only results are stored, every date is
+worked out from them. The gaps are derived from spacing research, the order is a rule of thumb. Neither has been tested as a schedule.
 """
 import argparse, contextlib, datetime as dt, glob, json, math, os, re, shlex, sys, tempfile, unicodedata
 
 sys.dont_write_bytecode = True
 NAME, HOW, DAY, read = "study-progress.json", ("alone", "help", "wrong"), dt.timedelta(1), dt.date.fromisoformat
-STICKS, SHOWN, PER_DAY = 3, 8, 3  # right days until a topic sticks, topics listed at once, tasks a day unless told otherwise
+STICKS, SHOWN, PER_DAY, FORGOTTEN, AHEAD = 3, 8, 3, 60, 200  # right days until a topic sticks, topics listed at once, tasks a day unless told otherwise, days without practice, days a plan looks ahead
 GAPS, NO_DATE = {1: 3, 2: 7, 3: 21}, 60  # without an exam date: days until the next review by right days, and how far away the exam counts
 SHARE = {1: .10, 2: .30}  # with an exam date: part of the time that was left
-NEED = {"new": 4, 0: 3, 1: 2, 2: 1.5, 3: 1}  # what a task on a topic is worth, new ones and then by right days
-TODAY = read(os.environ["STUDY_TODAY"]) if os.environ.get("STUDY_TODAY") else dt.date.today()
+NEED, MISTAKE = {"new": 4, 0: 3, 1: 2, 2: 1.5, 3: 1}, 30  # what a task on a topic is worth, new ones and then by right days. What went wrong last time goes before the rest of its subject
+try:
+    TODAY = read(os.environ["STUDY_TODAY"]) if os.environ.get("STUDY_TODAY") else dt.date.today()
+except ValueError:
+    sys.exit("STUDY_TODAY: write the date as YYYY-MM-DD")
 
 
 # ---------- where it lies, reading and writing
@@ -81,12 +84,12 @@ def line(text, most=100):
 
 def title(text):
     """The name of a subject or topic. Claude copies names into commands, so nothing in them may mean anything to a shell."""
-    return line(re.sub(r"""["`$\\]""", " ", line(text)))
+    return line(re.sub(r"""["`$\\]""", " ", line(text).replace("'", "\u2019")))
 
 
 def note(text):
     """Printed in quotation marks, so it has none of its own."""
-    return line(text, 200).replace('"', "'")
+    return re.sub("[\"']", "\u2019", line(text, 200))
 
 
 def load():
@@ -108,13 +111,24 @@ def load():
                 log = sorted(([str(read(e[0])), HOW[HOW.index(e[1])]] + [note(n) for n in (e[2:4] + ["", ""])[:2]] for e in t["log"]), key=lambda e: e[0])
                 if t.get("note") and log and not any(e[2] for e in log):  # the first version kept only the last one
                     log[-1][2] = note(t["note"])
-                topics[title(topic)] = {**({"marks": t["marks"]} if 0 <= t.get("marks", -1) < 1000 else {}), "log": log}
+                join(topics, title(topic), {**({"marks": t["marks"]} if 0 <= t.get("marks", -1) < 1000 else {}), "log": log})
             data["subjects"][title(name)] = {"topics": topics, **({"exam": str(read(subject["exam"]))} if subject.get("exam") else {})}
-    except (ValueError, KeyError, TypeError, AttributeError, IndexError):
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
         sys.exit("%s is damaged. Nothing was changed. Repair it or rename it to start again." % path)
     if path != FILE:
         print("Taken over from %s." % path)
     return data
+
+
+def join(topics, name, topic):
+    """Two entries for the same topic become one, nothing is lost."""
+    if name not in topics:
+        topics[name] = topic
+        return
+    kept = topics[name]
+    kept["log"] = sorted(kept["log"] + topic["log"], key=lambda e: e[0])
+    if "marks" in kept or "marks" in topic:
+        kept["marks"] = max(kept.get("marks", 0), topic.get("marks", 0))
 
 
 def write(path, text):
@@ -138,7 +152,7 @@ def right_days(topic):
         by_day.setdefault(entry[0], []).append(entry[1])
     for _, hows in sorted(by_day.items()):
         count = max(0, count - 1) if "wrong" in hows else min(count, STICKS - 1) if "help" in hows else min(STICKS, count + 1)
-    return count
+    return min(count, STICKS - 1) if by_day and (TODAY - read(max(by_day))).days > FORGOTTEN else count
 
 
 def exam_of(subject):
@@ -152,6 +166,20 @@ def ahead(data):
     return {n: s for n, s in data["subjects"].items() if exam_of(s) is None or exam_of(s) >= TODAY}
 
 
+def last_rounds(data):
+    """Subject -> first day of its last round. Fills the study days backwards from the last exam, so that several exams do not need the same ones."""
+    used, start = {}, {}
+    for exam, name in sorted(((exam_of(s), n) for n, s in ahead(data).items() if s.get("exam") and exam_of(s)), reverse=True):
+        day, left = exam, len(data["subjects"][name]["topics"])
+        while left > 0 and (exam - day).days < FORGOTTEN:
+            day -= DAY
+            if str(day) not in data["off"]:
+                take = min(left, data["a_day"] - used.get(day, 0))
+                used[day], left = used.get(day, 0) + take, left - take
+        start[name] = day - DAY  # one to spare
+    return start
+
+
 def review_day(topic, exam, off, last_round):
     """After a mistake the next study day, then after about 10 % and 30 % of the time that was left, finally once more shortly before the exam."""
     last, days = read(topic["log"][-1][0]), right_days(topic)
@@ -161,9 +189,11 @@ def review_day(topic, exam, off, last_round):
     elif exam is None:
         gap = GAPS[days]
     elif days == STICKS:
-        gap = (exam - last).days - last_round
+        gap = (last_round - last).days
         if gap <= 0:  # that was the last round
             return None
+        most = max(GAPS[STICKS], round((exam - last).days * SHARE[2]))
+        gap = gap if gap <= 1.5 * most else most  # an exam in three months: look in between
     else:
         gap = round((exam - last).days * SHARE[days])
     target = last + DAY * max(1, gap)
@@ -177,60 +207,70 @@ def review_day(topic, exam, off, last_round):
     return None if topic["log"][-1][1] == "alone" else last  # a mistake with no day left: once more today
 
 
-def reviews(subject, data):
+def reviews(name, data, rounds):
     """Topic -> day of its next review, None if there is none left before the exam."""
-    stuck = sum(right_days(t) == STICKS for t in subject["topics"].values())
-    last_round = 1 + math.ceil(stuck / data["a_day"])  # early enough for all of them, with a day to spare
-    return {k: review_day(t, exam_of(subject), data["off"], last_round) for k, t in subject["topics"].items() if t["log"]}
+    subject = data["subjects"][name]
+    return {k: review_day(t, exam_of(subject), data["off"], rounds.get(name)) for k, t in subject["topics"].items() if t["log"]}
 
 
 def study_days(exam, on, off):
     return sum(str(on + DAY * i) not in off for i in range((exam - on).days))
 
 
-def order(data, on):
-    """What to do on a day. Reviews and new topics take turns, both sorted by marks, by how shaky they are and by how near the exam is."""
+def order(data, on, rounds):
+    """What to do on a day. Reviews and new topics take turns. What went wrong last time comes first, then marks, how shaky it is and how near the exam is decide."""
     waiting = {False: [], True: []}  # new or not
     for name, s in data["subjects"].items():
         exam = exam_of(s)
-        if exam and exam < on + DAY * (on > TODAY):  # a last look on the day itself is fine, a plan ends the day before
+        if exam and exam <= on:
             continue
         near = max(1, study_days(exam, on, data["off"])) if exam else NO_DATE
-        known = [t["marks"] for t in s["topics"].values() if t.get("marks")]
-        size = {k: t.get("marks") or (sum(known) / len(known) if known else 1) for k, t in s["topics"].items()}  # without marks it counts as an average one
-        back = reviews(s, data)
+        size = sizes(s)
+        back = reviews(name, data, rounds)
         for k, t in s["topics"].items():
             if not t["log"] or back[k] and back[k] <= on:
-                waiting[not t["log"]].append((size[k] / sum(size.values()) * NEED[right_days(t) if t["log"] else "new"] / near, name, k))
+                worth = size[k] / sum(size.values()) * NEED[right_days(t) if t["log"] else "new"] / near
+                wrong = t["log"] and any(e[1] == "wrong" for e in t["log"] if e[0] == t["log"][-1][0])
+                waiting[not t["log"]].append((worth * (MISTAKE if wrong else 1), worth, name, k))
     for some in waiting.values():
         some.sort(key=lambda x: -x[0])  # equal ones stay in the order of the course
     turns, after_review = [], False
     while waiting[False] or waiting[True]:
         old, new = waiting[False], waiting[True]
-        take_new = not old or after_review and bool(new) and 2 * new[0][0] >= old[0][0]  # a small new topic waits behind a big shaky one
-        turns.append(waiting[take_new].pop(0)[1:])
+        take_new = not old or after_review and bool(new) and 2 * new[0][1] >= old[0][1]  # a small new topic waits behind a big shaky one
+        turns.append(waiting[take_new].pop(0)[2:])
         after_review = not take_new
     return turns
 
 
+def sizes(subject):
+    """Topic -> marks. Without marks it counts as an average one."""
+    known = [t["marks"] for t in subject["topics"].values() if t.get("marks")]
+    return {k: t.get("marks") or (sum(known) / len(known) if known else 1) for k, t in subject["topics"].items()}
+
+
 def outlook(data):
-    """If every task goes right: [(study day, [(subject, topic, new)])] until the last exam, and the topics that never get their turn."""
+    """If every task goes right: [(study day, [(subject, topic, new)])] until the last exam, and [(subject, marks that stick by then, all marks, topics never started)]."""
     data = json.loads(json.dumps(data))
-    subjects, limit = data["subjects"], TODAY + DAY * 200
-    exams = {n: exam_of(s) for n, s in ahead(data).items() if s.get("exam")}
-    exams = {n: exam for n, exam in exams.items() if exam and exam <= limit}
-    end = max(exams.values(), default=TODAY + DAY * 14)
+    subjects, rounds = data["subjects"], last_rounds(data)
+    exams = {n: exam_of(s) for n, s in ahead(data).items() if exam_of(s) and exam_of(s) <= TODAY + DAY * AHEAD}
+    far = any(exam_of(s) and n not in exams for n, s in ahead(data).items())
+    end = TODAY + DAY * AHEAD if far else max(exams.values(), default=TODAY + DAY * 14)
     days = []
     for on in (TODAY + DAY * i for i in range((end - TODAY).days + 1)):
         if str(on) in data["off"]:
             continue
         done = sum(any(e[0] == str(on) for e in t["log"]) for s in subjects.values() for t in s["topics"].values())
-        tasks = [(n, k, not subjects[n]["topics"][k]["log"]) for n, k in order(data, on)[:max(0, data["a_day"] - done)]]
+        tasks = [(n, k, not subjects[n]["topics"][k]["log"]) for n, k in order(data, on, rounds)[:max(0, data["a_day"] - done)]]
         for n, k, _ in tasks:
             subjects[n]["topics"][k]["log"].append([str(on), "alone", "", ""])
         if tasks or not done:  # enough for today
             days.append((on, tasks))
-    return days, [(n, k) for n in exams for k, t in subjects[n]["topics"].items() if not t["log"]]
+    result = []
+    for n in exams:
+        size, topics = sizes(subjects[n]), subjects[n]["topics"]
+        result.append((n, sum(size[k] for k in topics if right_days(topics[k]) == STICKS), sum(size.values()), [k for k in topics if not topics[k]["log"]]))
+    return days, result
 
 
 def state(topic):
@@ -280,7 +320,7 @@ def record(data, a):
         sys.exit("Not recorded: \"%s\" is unknown. Known topics: %s. Use the one that fits, or add --new." % (topic, named(topics)))
     t = topics.setdefault(topic, {"log": []})
     t["log"] = sorted(t["log"] + [[str(TODAY), a.how, note(a.note), note(a.task)]], key=lambda e: e[0])
-    due = reviews(subject, data)[topic]
+    due = reviews(name, data, last_rounds(data))[topic]
     said = ["Remembered%s. \"%s\": %s, right without help on %d of %d days. %s" % (
         " in " + FILE if HERE else "", topic, a.how, right_days(t), STICKS, "No review left before the exam" if due is None else "Next review: %s" % ("today" if due <= TODAY else due))]
     if not t.get("marks") and any(x.get("marks") for x in topics.values()):
@@ -317,18 +357,12 @@ def register(data, a):
     whole = sum(t.get("marks", 0) for t in topics.values())
     without = [k for k, t in topics.items() if not t.get("marks")]
     said = "\"%s\": %d topic%s%s" % (name, len(topics), "s" * (len(topics) != 1), ", %g marks" % whole if whole else "")
-    first = next(iter(order(data, TODAY)), ("", ""))
+    first = next(iter(order(data, TODAY, last_rounds(data))), ("", ""))
     if first[0] == name:
         said += ". Start with " + worth(first[1], topics[first[1]])
     if whole and without:
         said += "\nWithout marks: %s. If one is the same kind of task as a topic with marks: merge %s %s \"TOPIC WITH MARKS\"" % (named(without), shlex.quote(name), shlex.quote(without[0]))
     return said
-
-
-def join(kept, gone):
-    kept["log"] = sorted(kept["log"] + gone["log"], key=lambda e: e[0])
-    if "marks" in kept or "marks" in gone:
-        kept["marks"] = max(kept.get("marks", 0), gone.get("marks", 0))
 
 
 def merge(data, a):
@@ -340,17 +374,14 @@ def merge(data, a):
         sys.exit("Nothing was changed. Known %s: %s" % ("topics" if subject else "subjects", named(where)))
     gone, kept = where.pop(old), where[new]
     if subject:
-        join(kept, gone)
+        join(where, new, gone)
         return "\"%s\" is now part of %s" % (old, worth(new, kept))
     for k, t in gone["topics"].items():
-        known = find(kept["topics"], k)
-        if known:
-            join(kept["topics"][known], t)
-        else:
-            kept["topics"][k] = t
-    if gone.get("exam"):
-        kept.setdefault("exam", gone["exam"])
-    return "\"%s\" is now part of \"%s\": %d topics" % (old, new, len(kept["topics"]))
+        join(kept["topics"], find(kept["topics"], k) or k, t)
+    dates = kept.get("exam"), gone.get("exam")
+    if any(dates):
+        kept["exam"] = dates[0] or dates[1]
+    return "\"%s\" is now part of \"%s\": %d topics%s" % (old, new, len(kept["topics"]), ". Exam on %s, the other date %s is gone" % dates if all(dates) and dates[0] != dates[1] else "")
 
 
 def set_exam(data, a):
@@ -400,11 +431,17 @@ def nothing(wanted=None):
     return "Nothing recorded yet%s. What does the exam ask? From the past papers: topics SUBJECT \"TOPIC=MARKS\" ... Without past papers the chapters: topics SUBJECT \"TOPIC\" ..." % (" for " + named([title(wanted)]) if wanted else "")
 
 
-def too_much(data, late):
-    if late:
-        listed = ", ".join('"%s": %s' % (n, worth(k, data["subjects"][n]["topics"][k])) for n, k in late[:5])
-        return ["No time left at %d tasks a day for %s%s. Do more a day (plan --per-day N) or leave them out on purpose." % (data["a_day"], listed, " and %d more" % (len(late) - 5) if len(late) > 5 else "")]
-    return []
+def too_much(data, result, always=True):
+    """What cannot stick any more until the exam, even if everything goes right."""
+    short = [(n, sure, whole, never) for n, sure, whole, never in result if whole and (sure < whole if always else never or 3 * sure < 2 * whole)]
+    if not short:
+        return []
+    said = ["Time is short. At %d tasks a day and if everything goes right, this much sticks by the exam:" % data["a_day"]]
+    for n, sure, whole, never in short:
+        topics = data["subjects"][n]["topics"]
+        said.append('  "%s": %.4g of %.4g %s%s' % (n, sure, whole, "marks" if any(t.get("marks") for t in topics.values()) else "topics",
+                    ". Never started: %s%s" % (", ".join(worth(k, topics[k]) for k in never[:5]), " and %d more" % (len(never) - 5) if len(never) > 5 else "") if never else ""))
+    return said + ["Do more a day (plan --per-day N) or leave something out on purpose."]
 
 
 def today(data, wanted):
@@ -414,8 +451,9 @@ def today(data, wanted):
     subjects = data["subjects"]
     if not subjects:
         return nothing(wanted)
-    said = ["Today is %s. Memory: %s" % (TODAY, FILE)] + [about_exam(n, s, data["off"]) for n, s in subjects.items()]
-    turns = order(data, TODAY)
+    said = ["Today is %s%s. Memory: %s" % (TODAY, ", a day off" if str(TODAY) in data["off"] else "", FILE)] + [about_exam(n, s, data["off"]) for n, s in subjects.items()]
+    rounds = last_rounds(data)
+    turns = order(data, TODAY, rounds)
     if turns:
         said.append("In this order:")
     for number, (n, k) in enumerate(turns[:SHOWN], 1):
@@ -426,18 +464,18 @@ def today(data, wanted):
     if rest:
         said.append("  then %d more%s" % (len(rest), " (%g marks)" % sum(rest) if sum(rest) else ""))
     if not turns and any(s["topics"] for s in ahead(data).values()):
-        coming = sorted((day, n, k) for n, s in ahead(data).items() for k, day in reviews(s, data).items() if day)
+        coming = sorted((day, n, k) for n in ahead(data) for k, day in reviews(n, data, rounds).items() if day and day > TODAY)
         said.append("Nothing is due and nothing is new.%s Good time for a whole past paper against the clock." % (' It goes on with "%s": "%s" on %s.' % (coming[0][1], coming[0][2], coming[0][0]) if coming else ""))
     empty = [n for n, s in ahead(data).items() if not any(t.get("marks") or not t["log"] for t in s["topics"].values())]
     if empty:
         name = shlex.quote(empty[0]) if len(empty) == 1 else "SUBJECT"
         said.append('Nothing new is registered for %s. What do the past papers ask? topics %s "TOPIC=MARKS" ... Without past papers the chapters: topics %s "TOPIC" ...' % (named(empty), name, name))
-    return "\n".join(said + too_much(data, outlook(data)[1]))
+    return "\n".join(said + too_much(data, outlook(data)[1], always=False))
 
 
 def calendar(data):
-    """[(first day, last day, subjects with an exam, [(subject, topic, new)])], free days in a row are one entry. And what never gets its turn."""
-    days, late = outlook(data)
+    """[(first day, last day, subjects with an exam, [(subject, topic, new)])], free days in a row are one entry. And what sticks by the exams."""
+    days, result = outlook(data)
     exams, rows = {}, []
     for n, s in ahead(data).items():
         if exam_of(s):
@@ -449,22 +487,24 @@ def calendar(data):
             rows[-1][1] = on
         else:
             rows.append([on, on, exams.get(on, []), days[on]])
-    return rows, late
+    return rows, result
 
 
 def plan(data):
     if not ahead(data):
         return "\n".join(about_exam(n, s, data["off"]) for n, s in data["subjects"].items()) or nothing()
-    rows, late = calendar(data)
+    rows, result = calendar(data)
     said = ["%d tasks a day, if everything goes right. Worked out again after every result." % data["a_day"]]
     for first, last, exams, tasks in rows:
         items = ['exam "%s"' % n for n in exams] + ['"%s": "%s"%s' % (n, k, " (new)" if new else "") for n, k, new in tasks]
         said.append("  %s: %s" % (" to ".join(d.strftime("%a %Y-%m-%d") for d in dict.fromkeys((first, last))), ", ".join(items) or "free, for example for a whole past paper against the clock"))
-    return "\n".join(said + too_much(data, late))
+    if any(exam_of(s) and exam_of(s) > TODAY + DAY * AHEAD for s in ahead(data).values()):
+        said.append("  Only the next %d days are worked out." % AHEAD)
+    return "\n".join(said + too_much(data, result))
 
 
 def overview(data):
-    said = []
+    said, rounds = [], last_rounds(data)
     for n, s in data["subjects"].items():
         if n not in ahead(data):
             said.append(about_exam(n, s, data["off"]))
@@ -472,10 +512,10 @@ def overview(data):
         groups = {g: [(k, t) for k, t in s["topics"].items() if state(t) == g] for g in ("sticks", "shaky", "not started")}
         total = lambda some: sum(t.get("marks", 0) for _, t in some)
         whole = total(s["topics"].items())
-        count, back = total if whole else len, reviews(s, data)
+        count, back = total if whole else len, reviews(n, data, rounds)
         without = sum(not t.get("marks") for t in s["topics"].values()) if whole else 0
         exam = exam_of(s)
-        said.append('"%s": %s. %g of %g %s stick, %g shaky, %g not started%s' % (n, "exam on %s, %d days left" % (exam, (exam - TODAY).days) if exam else "no exam date yet", count(groups["sticks"]), whole or len(s["topics"]),
+        said.append('"%s": %s. %g of %g %s stick, %g shaky, %g not started%s' % (n, "exam on %s, %d days left" % (exam, (exam - TODAY).days) if exam else "the exam was on " + s["exam"] if s.get("exam") else "no exam date yet", count(groups["sticks"]), whole or len(s["topics"]),
                     "marks" if whole else "topics", count(groups["shaky"]), count(groups["not started"]), ", %d topic%s without marks" % (without, "s" * (without > 1)) if without else ""))
         for g, some in groups.items():
             for k, t in some:
@@ -485,11 +525,11 @@ def overview(data):
 
 def show(data, lang):
     import page
-    view = []
+    view, rounds = [], last_rounds(data)
     for n, s in ahead(data).items():
-        exam, back = exam_of(s), reviews(s, data)
-        view.append((n, exam and str(exam), [{"name": k, "marks": t.get("marks", 0), "state": state(t), "days": right_days(t), "due": back.get(k) and str(back[k]), "mistakes": noted(t, 2)[:3]} for k, t in s["topics"].items()]))
-    target = os.path.splitext(FILE)[0] + ".html"  # no choice: the skill runs this without asking
+        back = reviews(n, data, rounds)
+        view.append((n, s.get("exam"), [{"name": k, "marks": t.get("marks", 0), "state": state(t), "days": right_days(t), "due": back.get(k) and str(back[k]), "mistakes": noted(t, 2)[:3]} for k, t in s["topics"].items()]))
+    target = os.path.splitext(FILE)[0] + ".html" * (1 + FILE.endswith(".html"))  # no choice: the skill runs this without asking
     write(target, page.render(view, TODAY, lang, calendar(data)[0] if view else (), data["a_day"], over=bool(data["subjects"])))
     return "Written: " + target
 
@@ -543,7 +583,13 @@ def arguments():
     command("exam", "subject", new=("--new-subject",)).add_argument("date", type=day)
     q = command("off", new=("--remove",))
     q.add_argument("start", type=day, metavar="FROM"), q.add_argument("end", type=day, metavar="TO")
-    return p.parse_args()
+    given = []
+    for word in sys.argv[1:]:  # argparse takes a note like -1/2 for an option
+        if given and given[-1] in ("--note", "--task", "--subject"):
+            given[-1] += "=" + word
+        else:
+            given.append(word)
+    return p.parse_args(given)
 
 
 def main():

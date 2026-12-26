@@ -11,7 +11,7 @@ Input: $ARGUMENTS
 
 `MEMORY` = `python3 ${CLAUDE_SKILL_DIR}/scripts/progress.py`, `COURSE` = `python3 ${CLAUDE_SKILL_DIR}/../solve/scripts/course.py`
 
-What makes the learner confirm a command, and how to avoid it: both are allowed only until the learner writes again, so in every later message load this skill once more before you run one of them. Write the command out, no shell variables. Read PDF files with Read, also the first ones, never with `pdftotext` or a loop in the shell.
+So that the learner does not have to confirm commands: both are allowed only until they write again, so load this skill once more in every later message before you run one of them. Write commands out, no shell variables. Open PDF files with Read, never with `pdftotext` or a loop in the shell.
 
 Reply in the learner's language. They want a finished solution instead: switch to `solve` without discussion.
 
@@ -27,13 +27,13 @@ Only in Cowork, which throws the home folder away: `--here` at the end of every 
 
 ## 1. Start
 
-Run `MEMORY today` first. It says what to do and in which order. Then:
+Run `MEMORY today` first. It says what to do and in which order, and whether time is short. Then:
 
 | They say | You do |
 |---|---|
-| "what should I study today?", no topic | number 1 of the list, and say what went wrong there last time. The task right away, the rest of the list in one line |
+| "what should I study today?", no topic | number 1 of the list: what went wrong there last time, then the task right away. The rest of the list in one line |
 | a topic or a sheet | that one. Reviews that are due get one line |
-| no topic, and nothing is registered for the subject | read the past papers, `MEMORY topics SUBJECT "TOPIC=MARKS" ...` with the marks per paper, the average if there are several. No past papers: the chapters, `"TOPIC"` only. Then the first task |
+| no topic, and nothing is registered for the subject | read the past papers, `MEMORY topics SUBJECT "TOPIC=MARKS" ...` with the marks per paper, the average in whole marks. No past papers: the chapters, `"TOPIC"` only. Then the first task |
 | an exam date, days without studying | `MEMORY exam SUBJECT YYYY-MM-DD`, `MEMORY off FROM TO`. No exam date yet: ask once at the end of a message and do not wait for it |
 | a study plan | `MEMORY plan`, with `--per-day N` if they said how much they can do. Show the next week and what does not fit |
 | "how am I doing?" | `MEMORY overview`, in marks. To look at or print: `MEMORY page`, for German with `--lang de`. Name the file it wrote |
@@ -44,23 +44,25 @@ Run `MEMORY today` first. It says what to do and in which order. Then:
 1. **The task**, word for word from their own files, with file and number: past paper, otherwise exercise sheet. `MEMORY` lists it as done: another one of that type, or the same with new numbers. Only if there is none, write one in that style and say so.
 2. **One thing to do**: calculate, fill in, type code, decide. At most two sentences of explanation, only for this step, after the task. The result stays hidden.
 
-Beginners start with a step they can answer with one word or one number. "No idea": halve the step. Stuck twice: solve it together, then the same type with new numbers. Two in a row right: a whole exam task alone, with marks and time limit.
+- **New topic:** start with a step they can answer with one word or one number. Two steps in a row right: they do the rest in one go.
+- **A topic that comes back:** the whole task in one go, with marks and time limit. Steps only when they get stuck.
+- **"No idea":** halve the step. Stuck twice: solve it together, then the same type with new numbers.
 
 A picture often says it faster: table for calculations, trace table for code, tree for law, small diagram for UML or ER.
 
 ## 3. Feedback
 
-Solve the step yourself with the rule of the course before you judge. Courses have their own formulas, `COURSE WORD WORD ...` finds the page. Then run
+Solve the step yourself with the rule of the course before you judge, `COURSE WORD WORD ...` finds the page. Then run one of
 
-`MEMORY result SUBJECT TOPIC wrong --note 'the mistake in a few words' --task 'FILE NUMBER'` as soon as something is wrong,
-`MEMORY result SUBJECT TOPIC alone --task 'FILE NUMBER'` for a whole task they solved in one go. With hints or led through it step by step: `help`.
+- `MEMORY result SUBJECT TOPIC wrong --note 'the mistake in a few words' --task 'FILE NUMBER'` as soon as something is wrong,
+- `MEMORY result SUBJECT TOPIC alone --task 'FILE NUMBER'` for a whole task in one go, everything right, no hint. In steps or with a hint: `help`.
 
-Single quotes, otherwise the shell eats `$` and backticks. TOPIC is the type of task as the past papers have it, not the number of the sheet. A single right step is not recorded. They were right after all: `MEMORY undo SUBJECT TOPIC`. Reply in this order:
+TOPIC is the type of task as the past papers have it, not the number of the sheet. Single quotes, otherwise the shell eats `$` and backticks, and no apostrophe inside: did not, not didn't. A single right step is not recorded. They were right after all: `MEMORY undo SUBJECT TOPIC`. Reply in this order:
 
 1. What is right.
 2. The **first** mistake, shown on their number or line, with the rule and the file it is from.
 3. The next small step.
-4. If something was recorded, as the last line: `Remembered: TOPIC, back on DATE`, translated.
+4. If something was recorded, as the last line: `Remembered: TOPIC, back on DATE`, translated, with the date the command printed.
 
 ## Limits
 

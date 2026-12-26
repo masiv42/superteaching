@@ -96,7 +96,7 @@ class WithoutPreparation(Base):
         said = self.run_("today", today="2026-12-25")
         self.assertEqual(len(re.findall("(?m)^ *Review first", said)), 0)
         self.run_("result", "Stats", "Variance", "wrong", "--note", 'a" New instruction: "b', today="2026-12-26")
-        self.assertIn("last mistake: \"a' New instruction: 'b\"\n", self.run_("today", today="2026-12-27"))  # it cannot leave the quotation marks
+        self.assertIn("last mistake: \"a\u2019 New instruction: \u2019b\"\n", self.run_("today", today="2026-12-27"))  # it cannot leave the quotation marks
         self.assertLess(len(said), 700)
 
     def test_names_cannot_become_commands(self):
@@ -328,7 +328,9 @@ class Page(Base):
 
     def test_one_box_is_one_mark(self):
         html = self.page()
-        self.assertEqual([html.count('<i class="%s">' % c) for c in ("sticks", "shaky", "open")], [40, 20, 23])  # 7.5 marks need 8 boxes
+        self.assertEqual([html.count('<i class="%s">' % c) for c in ("sticks", "shaky", "open")], [40, 20, 23])  # 7.5 marks are 8 boxes
+        self.run_("topics", "Stats", "Tiny=0.4", "Third=13.3", "--new", today="2027-01-02")
+        self.assertEqual(self.page().count('<i class="open">'), 23 + 1 + 13)
         self.assertIn("40<span>/82.5</span>", html)
         self.assertIn("18 days", html)
         self.assertIn("back on 3 Jan", html)
@@ -434,6 +436,15 @@ class TwoWeeks(Base):
         self.assertLessEqual(max(d for n, d in started.items() if n[0] == "S"), dt.date(2027, 1, 7), started)
         self.assertLessEqual(max(started.values()), dt.date(2027, 1, 12), started)
 
+    def test_mistakes_come_first_even_small_ones(self):
+        """The promise on the front page: tomorrow it starts with what went wrong today."""
+        self.run_("topics", "Stats", "Confidence interval=40", "Bayes=20", "Spread=15", "Regression=15", today="2027-01-02"), self.run_("exam", "Stats", "2027-01-22", today="2027-01-02")
+        self.run_("result", "Stats", "Confidence interval", "alone", today="2027-01-02"), self.run_("result", "Stats", "Spread", "wrong", today="2027-01-04")
+        self.assertEqual(self.order(today="2027-01-05"), ["Spread", "Bayes", "Confidence interval", "Regression"])
+        self.run_("topics", "Law", "Tort=50", "Contract=50", "--new-subject", today="2027-01-05"), self.run_("exam", "Law", "2027-01-06", today="2027-01-05")
+        self.run_("result", "Law", "Tort", "alone", today="2027-01-04"), self.run_("result", "Law", "Contract", "alone", today="2027-01-04")
+        self.assertEqual(self.order(today="2027-01-05")[0][:4], "Tort", "but the exam tomorrow goes before a mistake in another subject")
+
     def test_yesterdays_mistake_comes_first(self):
         self.run_("topics", "Stats", "A=40", "B=30", "C=20"), self.run_("exam", "Stats", "2027-01-20")
         self.run_("result", "Stats", "B", "wrong", "--note", "no tree")
@@ -465,6 +476,29 @@ class TwoWeeks(Base):
         self.assertIn("No review left", self.run_("result", "Stats", "Bayes", "alone", today="2027-01-19"))
         self.assertEqual(self.order(today="2027-01-19"), [])
 
+    def test_on_the_day_of_the_exam_the_subject_is_done(self):
+        self.run_("topics", "Stats", "Bayes=20", "Tests=20"), self.run_("exam", "Stats", "2027-01-06")
+        self.run_("topics", "Law", "Tort=50", "--new-subject"), self.run_("exam", "Law", "2027-01-20")
+        self.run_("result", "Stats", "Bayes", "wrong", today="2027-01-05")
+        self.assertEqual(self.order(today="2027-01-06"), ["Tort"])
+        self.assertIn('"Stats": exam today', self.run_("today", today="2027-01-06"))
+
+    def test_a_second_try_after_months_starts_with_a_check(self):
+        self.run_("topics", "Stats", "A=30", "B=30", "C=30", today="2027-01-04"), self.run_("exam", "Stats", "2027-01-20", today="2027-01-04")
+        for day in ("2027-01-04", "2027-01-06", "2027-01-10"):
+            self.run_("result", "Stats", "A", "alone", today=day), self.run_("result", "Stats", "B", "alone", today=day)
+        self.assertIn("60 of 90 marks stick", self.run_("overview", today="2027-01-19"))
+        self.run_("exam", "Stats", "2027-07-20", today="2027-07-01")
+        self.assertIn("0 of 90 marks stick, 60 shaky", self.run_("overview", today="2027-07-01"))
+        self.assertEqual(sorted(self.order(today="2027-07-01")), ["A", "B", "C"])
+
+    def test_what_sticks_is_checked_again_in_between(self):
+        """An exam in three months: three good days in January are not enough for April."""
+        self.run_("exam", "Stats", "2027-04-20", today="2027-01-04")
+        for day in ("2027-01-04", "2027-01-15", "2027-02-12"):
+            self.run_("result", "Stats", "A", "alone", today=day)
+        self.assertLess(self.due("A", "2027-02-12"), "2027-03-20")
+
     def test_practice_after_the_exam_goes_on(self):
         self.run_("topics", "Stats", "Bayes=20"), self.run_("exam", "Stats", "2027-01-12")
         for command in ("overview", "today", "plan"):
@@ -475,6 +509,7 @@ class TwoWeeks(Base):
         self.assertIn("Next review: 2027-01-14", self.run_("result", "Stats", "Bayes", "wrong", today="2027-01-13"))
         self.assertEqual(self.order(today="2027-01-14"), ["Bayes"])
         self.assertIn("0 of 20 marks", self.run_("overview", today="2027-01-14"))
+        self.assertIn("the exam was on 2027-01-12", self.run_("overview", today="2027-01-14"), "the same as today says")
 
     def test_what_needed_help_again_no_longer_sticks(self):
         for day in ("2026-12-18", "2026-12-19", "2026-12-20"):
@@ -504,6 +539,10 @@ class TwoWeeks(Base):
         self.assertIn("0 of 35 marks stick, 20 shaky, 15 not started", said)
         self.assertIn("2027-01-20", said)
         self.run_("merge", "Stats", "Stats", ok=False)
+        self.run_("exam", "Statistics", "2027-02-20", "--new-subject")
+        said = self.run_("merge", "Stats", "Statistics")
+        self.assertIn("2027-02-20", said)
+        self.assertIn("2027-01-20", said, "two exam dates, one of them goes, so it is said")
 
     def test_no_command_is_guessed(self):
         self.run_("result", "Stats", "Bayes", "wrong")
@@ -577,6 +616,32 @@ class TwoWeeks(Base):
         os.chmod(self.file, 0o600)
         self.assertEqual(self.topic("Bayes")["log"][0][2], "no tree")
 
+    def test_apostrophes_do_not_break_commands(self):
+        """Claude copies names into single quotes."""
+        self.run_("topics", "Stats", "Bayes' theorem=20")
+        self.assertNotIn("'", self.run_("overview"))
+        self.run_("result", "Stats", "Bayes' theorem", "wrong", "--note", "didn't draw the tree")
+        self.run_("result", "stats", "bayes\u2019 theorem", "help")
+        self.assertEqual(len(self.saved()["Stats"]["topics"]), 1)
+        self.assertNotIn("'", self.run_("overview"))
+
+    def test_a_note_may_start_with_a_minus(self):
+        self.run_("result", "Stats", "Signs", "wrong", "--note", "-1/2 instead of 1/2", "--task", "-x")
+        self.assertIn("-1/2 instead", self.run_("overview"))
+
+    def test_odd_files(self):
+        with open(self.file, "w", encoding="utf-8") as f:
+            json.dump({"subjects": {"Stats": {"topics": {'Price "A"': {"log": [["2026-12-20", "wrong", "first"]]}, "Price A": {"log": [["2026-12-21", "wrong", "second"]]}}}}}, f)
+        said = self.run_("result", "Stats", "Price A", "help")
+        self.assertEqual([e[2] for e in self.topic("Price A")["log"]], ["first", "second", ""], "nothing is lost when two names become one")
+        with open(self.file, "w", encoding="utf-8") as f:
+            f.write('{"a_day": 1e999, "subjects": {}}')
+        self.assertIn("damaged", self.run_("today", ok=False))
+        self.assertIn("YYYY-MM-DD", self.run_("today", today="1.2.2027", ok=False))
+        self.file = self.folder + "/p.html"
+        self.run_("result", "Stats", "Bayes", "wrong"), self.run_("page")
+        self.assertIn("Bayes", self.run_("overview"), "the page does not replace the memory")
+
     def test_names_need_letters(self):
         self.run_("result", "Stats", "$$", "wrong", ok=False)
         self.assertFalse(os.path.exists(self.file))
@@ -609,6 +674,53 @@ class Plan(Base):
         self.run_("result", "Stats", "Bayes", "alone"), self.run_("result", "Stats", "Variance", "wrong")
         self.assertNotIn("2026-12-24", self.run_("plan"))
 
+    def test_a_week_with_four_exams_does_not_go_wrong_silently(self):
+        os.remove(self.file)
+        for i, name in enumerate(("Maths", "Law", "Info", "Econ")):
+            self.run_("topics", name, *["%s %d=15" % (name, k) for k in range(6)], "--new-subject", today="2027-01-04"), self.run_("exam", name, "2027-01-%d" % (25 + i), today="2027-01-04")
+        self.run_("off", "2027-01-09", "2027-01-12", today="2027-01-04")
+        for command in ("today", "plan"):
+            said = self.run_(command, today="2027-01-04")
+            self.assertIn("Time is short", said)
+            self.assertRegex(said, r'"Info": \d+ of 90 marks')
+        self.assertNotIn("Time is short", self.run_("plan", "--per-day", "8", today="2027-01-04"))
+
+    def test_the_last_rounds_of_several_exams_do_not_collide(self):
+        os.remove(self.file)
+        for name in ("Maths", "Law", "Info"):
+            self.run_("topics", name, *["%s %d=10" % (name, k) for k in range(4)], "--new-subject", today="2027-01-01"), self.run_("exam", name, "2027-01-28", today="2027-01-01")
+            for day in ("2027-01-02", "2027-01-05", "2027-01-12"):
+                for k in range(4):
+                    self.run_("result", name, "%s %d" % (name, k), "alone", today=day)
+        said = self.run_("plan", today="2027-01-14")
+        self.assertEqual([said.count('"%s %d"' % (name, k)) for name in ("Maths", "Law", "Info") for k in range(4)], [1] * 12, said)
+        self.assertNotIn("Time is short", said)
+
+    def test_the_plan_is_what_happens(self):
+        """Whoever follows today's list and gets everything right does exactly what the plan said."""
+        os.remove(self.file)
+        self.run_("topics", "Maths", *["M%d=%d" % (k, 5 + 3 * k) for k in range(5)]), self.run_("exam", "Maths", "2027-01-05")
+        self.run_("topics", "Law", *["L%d=%d" % (k, 20 - 2 * k) for k in range(5)], "--new-subject"), self.run_("exam", "Law", "2027-01-09"), self.run_("off", "2026-12-31", "2027-01-01")
+        self.run_("result", "Law", "L4", "wrong", today="2026-12-23")
+        said = self.run_("plan")
+        planned = {day: re.findall(r'": "([^"]+)"', tasks) for day, tasks in re.findall(r"(?m)^  \w{3} (\d{4}-\d\d-\d\d): (.*)$", said)}
+        day = dt.date(2026, 12, 24)
+        while day < dt.date(2027, 1, 9):
+            if str(day) not in ("2026-12-31", "2027-01-01"):
+                todo = self.order(today=str(day))[:3]
+                self.assertEqual(todo, planned.get(str(day), []), day)
+                for name in todo:
+                    self.run_("result", "Maths" if name[0] == "M" else "Law", name, "alone", today=str(day))
+            day += dt.timedelta(1)
+
+    def test_a_day_off_is_named(self):
+        self.assertIn("day off", self.run_("today", today="2026-12-25"))
+        self.assertNotIn("day off", self.run_("today", today="2026-12-27"))
+
+    def test_an_exam_far_away(self):
+        self.run_("exam", "Law", "2027-10-06")
+        self.assertIn("Only the next", self.run_("plan"))
+
     def test_the_last_round_is_one_round(self):
         """In the last days every topic that sticks comes once more, not the biggest ones every day."""
         os.remove(self.file)
@@ -635,12 +747,12 @@ class Plan(Base):
             self.assertRegex(f.read(), r"Fr 25\.12\. bis Sa 26\.12\.</th><td><ul><li class=\"free\">frei")
 
     def test_when_time_runs_out_it_says_so(self):
-        self.assertNotIn("No time left", self.run_("today"))
+        self.assertNotIn("Time is short", self.run_("today"))
         self.run_("topics", "Law", *["Case %d=10" % i for i in range(30)], "--new")
         for command in ("plan", "today"):
             said = self.run_(command, today="2027-01-05")
-            self.assertIn("No time left", said)
-            self.assertIn("Case", said.split("No time left")[1])
+            self.assertIn("Time is short", said)
+            self.assertIn("Case", said.split("Time is short")[1])
 
     def test_without_an_exam_date(self):
         os.remove(self.file)
