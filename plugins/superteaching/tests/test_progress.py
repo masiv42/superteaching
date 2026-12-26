@@ -116,7 +116,7 @@ class WithoutPreparation(Base):
 
     def test_marks_are_asked_for_the_next_day(self):
         self.run_("result", "Stats", "Variance", "wrong")
-        self.assertIn('"Stats": nothing new is registered', self.run_("today", today="2026-12-25"))
+        self.assertIn('Nothing new is registered for "Stats"', self.run_("today", today="2026-12-25"))
         self.assertIn("Variance", self.run_("topics", "Stats", "Location and spread=15", "Bayes=20", ok=False), "it may be the same topic")
         said = self.run_("topics", "Stats", "Location and spread=15", "Bayes=20", "--new")
         self.assertIn("merge", said)
@@ -125,7 +125,7 @@ class WithoutPreparation(Base):
         self.assertEqual(sorted(self.saved()["Stats"]["topics"]), ["Bayes", "Location and spread"])
         said = self.run_("overview", today="2026-12-25")
         self.assertIn("0 of 35 marks stick, 15 shaky, 20 not started", said)
-        self.assertNotIn("nothing new is registered", self.run_("today", today="2026-12-25"))
+        self.assertNotIn("Nothing new is registered", self.run_("today", today="2026-12-25"))
         self.run_("merge", "Stats", "Nothing", "Bayes", ok=False)
 
     def test_nothing_recorded_yet(self):
@@ -516,6 +516,13 @@ class TwoWeeks(Base):
         said = self.run_("today")
         self.assertEqual(self.order(), ["Contract", "Tort"], "in the order of the course")
         self.assertNotIn("past papers", said)
+
+    def test_nine_subjects_without_topics_are_one_line(self):
+        for i in range(9):
+            self.run_("exam", "Subject %d" % i, "2027-01-20", "--new-subject")
+        said = self.run_("today")
+        self.assertEqual(said.count("Nothing new is registered"), 1)
+        self.assertNotIn("Nothing is due", said, "there is nothing yet that could be due")
 
     def test_nothing_to_do_is_not_the_end(self):
         self.run_("topics", "Stats", "Bayes=20"), self.run_("exam", "Stats", "2027-01-20")

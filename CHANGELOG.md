@@ -6,12 +6,17 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 
 **It answers like your course**
 - Claude searches your course files before it answers a question about your subject and names the file and page. If the files say nothing about it, it says so.
+- It also comes in when many other plugins are installed. Claude Code then lists new skills only by name, so a short hint at the start of a session names them, only in folders with course files.
 - PDF files are searched on macOS without installing anything. On other systems this needs `poppler`.
+- `I don't get it` brings a new way in with an example of its own instead of the same explanation in longer.
+- Formulas in Word and PowerPoint files keep their fractions and powers.
 
 **It remembers what you got wrong**
 - Mistakes and finished tasks are recorded at once while you practise, without an exam date and without any preparation. Until now a mistake was lost when you closed the window in the middle of a topic.
-- `what should I study today?` starts with the mistakes that are due, then takes the new topic with the most marks in your past papers.
+- `what should I study today?` starts with the mistakes that are due and mixes in new topics, by marks in your past papers and by how near each exam is. A task you have already done is replaced by another one of the same kind.
+- `make me a study plan` gives day by day until the last exam and says so when the time is no longer enough. It is worked out again after every result.
 - `show me my progress` makes a page to look at or print. One box is one exam mark.
+- A result can be taken back, days off can be entered, two exams can move.
 - The memory can lie in your course folder, for apps that do not keep the home folder.
 - An existing `study-progress.json` keeps working.
 
@@ -22,7 +27,8 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 
 **Known gaps**
 - Not tested on Windows, where the command is often `python` instead of `python3`.
-- Tested in Claude Code. In the Claude app and in Cowork it can be added too, but we have not measured it there.
+- Tested in Claude Code. In the Claude app and in Cowork it can be added too, but it has not been measured there.
+- Outside auto mode a second question about your subject in the same conversation asks for permission to search again.
 
 ## 0.3.0 (2026-12-24)
 

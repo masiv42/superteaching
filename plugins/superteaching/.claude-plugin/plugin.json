@@ -1,7 +1,7 @@
 {
   "name": "superteaching",
-  "version": "0.3.0",
-  "description": "Task solver for any subject: reads photos, scans, PDF, Word, PowerPoint and Excel completely, solves every part, recalculates the numbers. Includes a separate practice-first exam trainer.",
+  "version": "0.4.0",
+  "description": "Study plugin that answers by the rules of your own course files and names the page, solves and checks exercise sheets from photos, PDF and Office files, and remembers what you got wrong until the exam.",
   "author": {
     "name": "masiv42"
   },
@@ -9,12 +9,15 @@
   "repository": "https://github.com/masiv42/superteaching",
   "license": "MIT",
   "keywords": [
-    "homework",
-    "solver",
-    "exam",
-    "math",
     "study",
-    "ocr",
-    "tutor"
+    "exam",
+    "homework",
+    "tutor",
+    "lecture-notes",
+    "past-papers",
+    "spaced-repetition",
+    "study-plan",
+    "solver",
+    "ocr"
   ]
 }

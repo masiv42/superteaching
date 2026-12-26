@@ -11,7 +11,7 @@ Input: $ARGUMENTS
 
 `MEMORY` = `python3 ${CLAUDE_SKILL_DIR}/scripts/progress.py`, `COURSE` = `python3 ${CLAUDE_SKILL_DIR}/../solve/scripts/course.py`
 
-Both may run without asking only until the learner writes again. In every later message load this skill once more before you run one of them, otherwise the learner has to confirm each command. Write the commands out, no shell variables. Open their files with Read, not with shell commands.
+What makes the learner confirm a command, and how to avoid it: both are allowed only until the learner writes again, so in every later message load this skill once more before you run one of them. Write the command out, no shell variables. Read PDF files with Read, also the first ones, never with `pdftotext` or a loop in the shell.
 
 Reply in the learner's language. They want a finished solution instead: switch to `solve` without discussion.
 

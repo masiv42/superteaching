@@ -26,11 +26,11 @@ It reads photos, scans, PDF, Word, PowerPoint and Excel, lists every part with i
 
 > what should I study today?
 
-You get one task at a time from your own sheets and past papers. Your mistakes are written down. The next day Claude starts with them, and then takes the new topic that brings the most marks in your past papers. `show me my progress` makes a page to look at or print.
+You get one task at a time from your own sheets and past papers. Your mistakes are written down. The next day Claude starts with them and mixes in new topics, those with the most marks in your past papers first. `make me a study plan until 22 January` gives day by day, `show me my progress` a page to look at or print.
 
 ## What it runs on your computer
 
-Python scripts that use only the standard library, readable in `skills/*/scripts`. They do not use the network and install no packages.
+Python scripts (3.9 or newer) that use only the standard library, readable in `skills/*/scripts`. They do not use the network and install no packages. Claude Code asks the first time, choose "Yes, and don't ask again". A second question about your subject in the same conversation can ask once more, in auto mode nothing asks.
 
 | Script | What it does |
 |---|---|
@@ -39,14 +39,16 @@ Python scripts that use only the standard library, readable in `skills/*/scripts
 | `check.py` | compares a written solution with the list of parts and recalculates numbers |
 | `progress.py`, `page.py` | the study memory: `study-progress.json` in your home folder or your course folder, and beside it `study-progress.html` when you ask for the page |
 
-They call programs that are already there: `pdftotext` and other poppler tools, `tesseract`, on macOS also `osascript`, `textutil`, `sips` and `swiftc`. With `swiftc` a small program for reading text in photos is built once from `vision.swift` and kept in `~/Library/Caches/superteaching`.
+At the start of a session a small shell script, `hooks/hint`, looks at the names of the files in the folder you work in and two levels below. If there are PDF, Word or PowerPoint files and it is not a code project, it tells Claude in three sentences that these two skills exist. It reads no contents and writes nothing. Without it Claude overlooks a new plugin when many others are installed.
 
-The study memory holds subjects, topics, results, dates and short notes about your mistakes. Read it, change it or delete it whenever you like. This plugin sends it nowhere. What you write to Claude is handled as in any other conversation with Claude.
+The Python scripts call programs that are already there: `pdftotext` and other poppler tools, `tesseract`, on macOS also `osascript`, `textutil`, `sips` and `swiftc`. With `swiftc` a small program for reading text in photos is built once from `vision.swift` and kept in `~/Library/Caches/superteaching`.
+
+The study memory holds subjects, topics, results, dates, which task it was and short notes about your mistakes. Read it, change it or delete it whenever you like. This plugin sends it nowhere. What you write to Claude is handled as in any other conversation with Claude.
 
 ## Limits
 
 - Answers can be wrong. The page is named so that you can look it up.
-- Scans without text cannot be searched, Claude names them and opens them one by one.
+- Scans without text cannot be searched. Claude names them and opens those that may fit.
 - PDF search needs nothing extra on macOS, elsewhere it needs `poppler`. Reading text in photos works best on macOS. Not tested on Windows.
 - It does not help during a running exam where AI is not allowed, and it does not hide the use of AI in graded work.
 

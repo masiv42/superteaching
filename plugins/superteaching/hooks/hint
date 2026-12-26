@@ -1,0 +1,14 @@
+#!/bin/sh
+# At the start of a session: if the folder holds course files, a few words tell Claude that the two skills are there.
+# Claude Code lists skills only by name once many are installed, and a new plugin is the first to lose its description.
+# Looks at file names here and two levels below. Reads no contents, writes nothing, repeats no names.
+PATH="$PATH:/usr/bin:/bin"
+if [ "$PWD" = "$HOME" ] || [ "$PWD" = / ]; then exit 0; fi
+for code in package.json pyproject.toml setup.py Cargo.toml go.mod pom.xml build.gradle composer.json Gemfile CMakeLists.txt Makefile; do
+  if [ -e "$code" ]; then exit 0; fi
+done
+found=$(find . -maxdepth 3 -name '.?*' -prune -o -type f \( -iname '*.pdf' -o -iname '*.pptx' -o -iname '*.docx' \) -print 2>/dev/null | head -n 1)
+if [ -n "$found" ]; then
+  echo "This folder holds documents. If they are from a course: load the skill superteaching:solve before you answer any question about the subject, even one line, and before any task. It answers by the rule of this course and names the page. To practise, to plan studying or to see what sticks: superteaching:teach. Nothing else needs them."
+fi
+exit 0

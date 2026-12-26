@@ -1,0 +1,17 @@
+{
+  "description": "Tells Claude at the start of a session that the two skills are there, only in folders with course files",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hint\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

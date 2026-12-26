@@ -425,12 +425,13 @@ def today(data, wanted):
     rest = [subjects[n]["topics"][k].get("marks", 0) for n, k in turns[SHOWN:]]
     if rest:
         said.append("  then %d more%s" % (len(rest), " (%g marks)" % sum(rest) if sum(rest) else ""))
-    if ahead(data) and not turns:
+    if not turns and any(s["topics"] for s in ahead(data).values()):
         coming = sorted((day, n, k) for n, s in ahead(data).items() for k, day in reviews(s, data).items() if day)
         said.append("Nothing is due and nothing is new.%s Good time for a whole past paper against the clock." % (' It goes on with "%s": "%s" on %s.' % (coming[0][1], coming[0][2], coming[0][0]) if coming else ""))
-    for n, s in ahead(data).items():
-        if not any(t.get("marks") or not t["log"] for t in s["topics"].values()):
-            said.append('"%s": nothing new is registered. What do the past papers ask? topics %s "TOPIC=MARKS" ... Without past papers the chapters: topics %s "TOPIC" ...' % (n, shlex.quote(n), shlex.quote(n)))
+    empty = [n for n, s in ahead(data).items() if not any(t.get("marks") or not t["log"] for t in s["topics"].values())]
+    if empty:
+        name = shlex.quote(empty[0]) if len(empty) == 1 else "SUBJECT"
+        said.append('Nothing new is registered for %s. What do the past papers ask? topics %s "TOPIC=MARKS" ... Without past papers the chapters: topics %s "TOPIC" ...' % (named(empty), name, name))
     return "\n".join(said + too_much(data, outlook(data)[1]))
 
 
