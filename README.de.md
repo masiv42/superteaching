@@ -2,7 +2,7 @@
 
 **Claude kennt die Antwort aus dem Lehrbuch. Deine Klausur will die aus Vorlesung 3.**
 
-Ein Lern-Plugin für Claude. Es schaut in deine Kursunterlagen, bevor es antwortet, nennt die Seite und weiß morgen noch, was du heute falsch gemacht hast.
+Ein Lern-Plugin für Claude. Es antwortet nach deinen Kursunterlagen und nennt die Seite, merkt sich, was du falsch gemacht hast, und sagt dir jeden Tag, was du bis zur Klausur lernen sollst.
 
 [English](README.md) · Deutsch
 
@@ -30,7 +30,7 @@ In [Claude Code](https://claude.com/claude-code) (ab 2.1.275, braucht einen beza
 
 Dann Claude in dem Ordner öffnen, in dem Skripte, Übungsblätter und Altklausuren liegen. Mehr ist nicht nötig. Voraussetzung ist Python 3.9 oder neuer. Auf einem neuen Mac bietet der erste Aufruf von `python3` an, Apples Befehlszeilen-Werkzeuge zu installieren, das einmal bestätigen. Unter Windows, das ich noch nicht getestet habe, brauchst du zusätzlich [Git for Windows](https://git-scm.com/downloads/win), und in dessen Git Bash muss `python3 --version` antworten. Pythons [Installationsprogramm für Windows](https://docs.python.org/3/using/windows.html) bringt den Befehl mit. Das Plugin ist auf Englisch geschrieben und antwortet in deiner Sprache.
 
-Das Plugin startet kleine Python-Skripte auf deinem Rechner. Beim ersten Mal fragt Claude Code, ob es einen Skill benutzen darf. Wähle **Yes, and don't ask again**, danach kannst du in Ruhe lernen. Im Auto-Modus (Umschalt+Tab) fragt es gar nicht.
+Das Plugin startet kleine Python-Skripte auf deinem Rechner. Neuere Versionen von Claude Code starten im Auto-Modus und fragen nicht nach. Fragt deine Version doch, ob sie einen Skill benutzen darf, wähle **Yes, and don't ask again**. Gemerkt wird alles in einer Datei auf deinem Rechner, `study-progress.json`, das Plugin schickt sie nirgendwohin. Beim Start sieht ein kleines Shell-Skript an den Dateinamen nach, ob in deinem Ordner Kursunterlagen liegen.
 
 **Ohne Terminal, in der Claude-App:** [Plugins](https://claude.ai/customize/plugins) öffnen, **Add**, **Add marketplace**, `masiv42/superteaching` eintragen. Danach den Ordner mit deinen Kursunterlagen verbinden. Gemessen habe ich nur in Claude Code. Falls in der App etwas anders ist, [schreib mir](https://github.com/masiv42/superteaching/issues).
 
@@ -40,12 +40,12 @@ Das Plugin startet kleine Python-Skripte auf deinem Rechner. Beim ersten Mal fra
 |---|---|
 | eine Frage zu deinem Fach | die Antwort nach der Regel deines Kurses, mit Datei und Seite |
 | „löse blatt-3.pdf“, oder nur ein Foto | alle Teile gelöst, Zahlen nachgerechnet, Fehlendes und Widersprüche benannt |
-| „prüf meine Lösung“ | was stimmt, und den ersten Fehler mit seiner Ursache |
+| „prüf meine Lösung“ | was stimmt, den ersten Fehler mit seiner Ursache, und er kommt wieder dran, wenn es Zeit ist |
 | „erklär mir das“, „hä?“ | die Idee in einfachen Worten, beim zweiten Mal von einer anderen Seite |
 | „üb mit mir Blatt 3“ | eine Aufgabe nach der anderen, Rückmeldung nach jedem Schritt, jeder Fehler wird gemerkt |
-| „was soll ich heute lernen?“ | zuerst Fehler und fällige Wiederholungen, dann etwas Neues, die meisten Klausurpunkte zuerst |
+| „was soll ich heute lernen?“ | einen Plan für den Tag: zuerst was schiefging, dann das Thema mit den meisten Punkten, mit Minuten, Seiten, Blatt und Altklausur |
 | „gib mir eine Probeklausur“ | eine ganze Altklausur auf Zeit, bewertet wie in der Klausur, jeder Fehler mit Regel und Seite |
-| „mach mir einen Lernplan bis zum 22. Januar“ | Tag für Tag, nach jedem Ergebnis neu berechnet. Wird die Zeit knapp, plant es in allen Klausuren zuerst 60 %, dann mehr, und sagt, was noch sitzen kann |
+| „mach mir einen Lernplan bis zum 22. Januar“ | Tag für Tag, auch für mehrere Klausuren, nach jedem Ergebnis neu berechnet. Ein neues Thema am Tag, solange Zeit ist, die letzte Altklausur als Generalprobe. Wird es knapp, plant es in allen Klausuren zuerst 60 % und sagt, was nicht mehr passt |
 | „wie stehe ich?“ | wie viele Klausurpunkte sitzen, wackeln oder offen sind, auf Wunsch als Seite wie unten, auch auf Deutsch |
 
 <picture>
@@ -67,9 +67,19 @@ Dieselben Gespräche, derselbe Ordner, einmal Claude allein und einmal mit Plugi
 
 Die ersten drei Zeilen sind Claude Sonnet und Opus zusammen, die anderen Sonnet. Die Klausurläufe stammen aus einer früheren Fassung. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin.
 
-Claude allein bekam keinen Hinweis, in die Dateien zu sehen. Mit dem richtigen Satz im Prompt kann es vieles davon auch, das Plugin spart dir diesen Satz. Und liegen nur Blatt und Skript im Ordner, findet es die Regel meistens selbst (8 von 9).
-
 **Was es nicht bringt:** mehr Punkte auf einem Aufgabenblatt. Nicht messbar, denn Claude allein löst Klausuren schon genauso gut: Sonnet 180 von 180 mit und ohne Plugin, Haiku 177,6 mit und 176,8 ohne. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
+
+## Vielleicht brauchst du es gar nicht
+
+Claude allein bekam keinen Hinweis, in die Dateien zu sehen. Reichen dir die ersten beiden Zeilen, schreib das in eine Datei namens `CLAUDE.md` in deinem Kursordner:
+
+```
+Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den Kursdateien in diesem Ordner nach, rechne nach der Regel des Kurses und nenne Datei und Seite. Steht dort nichts dazu, sag es.
+```
+
+Damit war Claude Sonnet in denselben Gesprächen genauso gut wie das Plugin: 16 von 16. Mit einem weiteren Satz, „Wenn ich übe: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.“, wusste es den Fehler am nächsten Tag in 5 von 6 Gesprächen.
+
+Was das Plugin dazutut: Du schreibst und pflegst nichts davon, in keinem Ordner. Den Lernplan rechnet ein Programm über alle deine Klausuren aus, statt ihn zu schätzen, und es sagt, was nicht mehr passt. Geprüfte Lösungen landen im selben Gedächtnis. Und eine Seite zeigt dir, wie viele Punkte schon sitzen.
 
 ## In einer Minute ausprobieren
 

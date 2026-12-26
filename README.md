@@ -2,7 +2,7 @@
 
 **Claude knows the textbook answer. Your exam wants the one from lecture 3.**
 
-A study plugin for Claude. It looks in your course files before it answers, names the page, and remembers what you got wrong yesterday.
+A study plugin for Claude. It answers by your course files and names the page, remembers what you got wrong, and tells you every day what to study until the exam.
 
 English · [Deutsch](README.de.md)
 
@@ -30,7 +30,7 @@ In [Claude Code](https://claude.com/claude-code) (2.1.275 or later, needs a paid
 
 Open Claude in the folder with your lecture notes, exercise sheets and past papers. That's all. You need Python 3.9 or newer. On a new Mac the first `python3` offers to install Apple's command line tools, accept that once. On Windows, which I haven't tested yet, you also need [Git for Windows](https://git-scm.com/downloads/win), and `python3 --version` has to answer in its Git Bash. Python's [installer for Windows](https://docs.python.org/3/using/windows.html) brings that command along.
 
-The plugin runs small Python scripts on your computer. The first time, Claude Code asks whether it may use a skill. Choose **Yes, and don't ask again**, after that you can study in peace. In auto mode (Shift+Tab) it doesn't ask at all.
+The plugin runs small Python scripts on your computer. Newer versions of Claude Code start in auto mode and don't ask. If yours does ask whether it may use a skill, choose **Yes, and don't ask again**. What it remembers is one file on your computer, `study-progress.json`, and the plugin sends it nowhere. At the start of a session a small shell script looks at the file names in your folder, to see whether there are course files.
 
 **Without a terminal, in the Claude app:** open [Plugins](https://claude.ai/customize/plugins), then **Add**, **Add marketplace**, and enter `masiv42/superteaching`. Then connect the folder with your course files. I have only measured it in Claude Code. If something is different in the app, [tell me](https://github.com/masiv42/superteaching/issues).
 
@@ -40,12 +40,12 @@ The plugin runs small Python scripts on your computer. The first time, Claude Co
 |---|---|
 | a question about your subject | the answer by the rule of your course, with file and page |
 | `solve sheet-3.pdf`, or just a photo | every part solved, numbers recalculated, what is missing or contradictory named |
-| `check my solution` | what is right, and the first mistake with its cause |
+| `check my solution` | what is right, the first mistake with its cause, and it comes back when it is due |
 | `explain that`, `I don't get it` | the idea in plain words, the second time from a different side |
 | `let's practise sheet 3` | one task at a time, feedback after each step, every mistake remembered |
-| `what should I study today?` | what you got wrong and what is due for review, then something new, most exam marks first |
+| `what should I study today?` | a plan for the day: first what went wrong, then the topic with the most marks, with minutes, pages, sheet and past paper |
 | `give me a mock exam` | a whole past paper against the clock, graded like the exam, every mistake with rule and page |
-| `make me a study plan until 22 January` | day by day, worked out again after every result. When time is short it plans for 60 % in every exam first, then for more, and says what can still stick |
+| `make me a study plan until 22 January` | day by day, also for several exams, worked out again after every result. One new topic a day while there is time, the last past paper as dress rehearsal. When time is short it plans for 60 % in every exam first and says what won't fit |
 | `how am I doing?` | how many exam marks stick, are shaky or not started, on request as the page below |
 
 <picture>
@@ -67,9 +67,19 @@ The same conversations, the same folder, once with Claude alone and once with th
 
 The first three rows are Claude Sonnet and Opus together, the others Sonnet. The exam runs are from an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin.
 
-Claude alone was never told to look in the files. With the right sentence in your prompt it can do much of this too, the plugin saves you that sentence. And if only a sheet and the lecture notes are in the folder, it mostly finds the rule on its own (8 of 9).
-
 **What it doesn't do:** get more marks out of an exam sheet. Claude alone already solves them just as well. [All runs and how they are checked](benchmark/README.md)
+
+## You may not need it
+
+Claude alone was never told to look in the files. If the first two rows are all you want, put this into a file called `CLAUDE.md` in your course folder:
+
+```
+When I ask something about one of my subjects: look in the course files in this folder first, calculate by the rule of the course, and name the file and page. If they say nothing about it, tell me.
+```
+
+With that, Claude Sonnet did as well as the plugin in the same conversations: 16 of 16. With one more sentence, "when I practise, write every mistake with the date into mistakes.md, and read it first when I ask what to study", it knew the mistake the next day in 5 of 6.
+
+What the plugin adds: you don't write or look after any of this, in no folder. The study plan is worked out by a program over all your exams, not guessed, and it says what won't fit. Checked solutions go into the same memory. And there is a page that shows how many marks stick.
 
 ## Try it in a minute
 
