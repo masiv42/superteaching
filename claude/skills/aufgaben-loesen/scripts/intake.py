@@ -35,7 +35,7 @@ class Unreadable(Exception):
 
 
 def run(cmd, seconds=60):
-    return subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=seconds)
+    return subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", timeout=seconds)
 
 
 def natural(path):
@@ -356,7 +356,7 @@ def read_pdf(path, job):
     if not count:
         raise Unreadable("password protected" if "assword" in r.stderr else "damaged PDF")
     count = int(count[1])
-    texts = (run(["pdftotext", "-layout", path, "-"]).stdout.split("\f") + [""] * count)[:count]
+    texts = (run(["pdftotext", "-layout", "-enc", "UTF-8", path, "-"]).stdout.split("\f") + [""] * count)[:count]
     area = {}
     for line in run(["pdfimages", "-list", path]).stdout.splitlines()[2:]:
         f = line.split()
@@ -574,6 +574,8 @@ def report(jobs, out):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Windows would stop at the first sign its code page does not have
+        stream.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("files", nargs="+")
     p.add_argument("--out")

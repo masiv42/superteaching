@@ -36,6 +36,15 @@ class Hint(unittest.TestCase):
             shutil.rmtree(self.folder), os.mkdir(self.folder), self.put(name)
             self.assertIn("superteaching:solve", self.hint(), name)
 
+    def test_windows_has_another_program_called_find(self):
+        self.put("lecture.pdf")
+        other = self.home + "/System32"
+        os.mkdir(other)
+        with open(other + "/find", "w") as f:
+            f.write("#!/bin/sh\nexit 2\n")
+        os.chmod(other + "/find", 0o755)
+        self.assertIn("superteaching:solve", self.hint(path=other + ":/usr/bin:/bin"))
+
     def test_everywhere_else_it_is_silent(self):
         self.assertEqual(self.hint(), "")
         self.put("notes.txt", "photo.jpg", ".git/manual.pdf", "a/b/c/d/deep.pdf")

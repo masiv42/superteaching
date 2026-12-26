@@ -302,6 +302,37 @@ class Intake(Base):
         self.assertEqual(len(inv["images"]), 3)
 
 
+class Windows(Base):
+    """Windows prints and reads in its own code page unless told otherwise. These tests pretend to be there."""
+
+    def run_script(self, name, *args, path=None):
+        env = {**{k: v for k, v in os.environ.items() if k != "PYTHONUTF8"}, "PYTHONIOENCODING": "cp1252", "LC_ALL": "de_DE.ISO8859-1", **({"PATH": path} if path is not None else {})}
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, name), *args], capture_output=True, env=env, timeout=170)
+        out = (r.stdout + r.stderr).decode("utf-8", "replace")
+        self.assertNotIn("Traceback", out, out[-500:])
+        self.assertNotIn("\ufffd", out, "not written in UTF-8")
+        return r.returncode, out
+
+    def test_signs_of_a_maths_sheet_do_not_stop_it(self):
+        out, text, _ = self.intake(self.file("Blatt √2.txt", "Aufgabe 1\nZeige √16 ≥ 4.\n"), self.file("Größe ≥3.pdf", "damaged"))
+        self.assertIn("√16 ≥ 4", text)
+        self.assertIn("Größe ≥3.pdf", out)
+        self.assertIn("≥", self.run_script("intake.py", self.t + "/≥.txt")[1])
+
+    def test_a_check_may_contain_signs(self):
+        inventory, solution = self.file("inventory.json", '{"parts": [{"id": "1", "points": null, "where": ""}]}'), self.file("solution.md", "## Aufgabe 1\n√16 = 4\n")
+        claims = self.file("claims.json", json.dumps([{"part": "1", "value": "≥ 5", "expr": "2+2"}]))
+        self.assertIn("≥ 5", self.run_script("check.py", inventory, solution, "--claims", claims)[1])
+
+    @unittest.skipIf(os.name == "nt", "the helpers here are shell scripts")
+    def test_the_pdftotext_of_git_for_windows_is_asked_for_utf8(self):
+        """It comes from another project than poppler and writes Latin-1 by itself."""
+        for name, does in (("pdfinfo", "echo 'Pages: 1'"), ("pdftoppm", "exit 0"), ("pdfimages", "exit 0"),
+                           ("pdftotext", """case "$*" in *UTF-8*) printf 'Aufgabe 1\\nGr\\303\\266\\303\\237e\\n\\f';; *) printf 'Aufgabe 1\\nGr\\366\\337e\\n\\f';; esac""")):
+            os.chmod(self.file(name, "#!/bin/sh\n%s\n" % does), 0o755)
+        self.assertIn("Größe", self.intake(self.file("a.pdf", "%PDF"), path=self.t + ":/usr/bin:/bin")[1])
+
+
 class Copies(unittest.TestCase):
     def test_german_system_ships_the_same_scripts(self):
         for name in ("intake.py", "check.py", "vision.swift"):

@@ -156,6 +156,8 @@ def check_claims(claims, found):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Windows would stop at the first sign its code page does not have
+        stream.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("inventory")
     p.add_argument("solution", nargs="?")

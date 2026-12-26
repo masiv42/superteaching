@@ -2,7 +2,7 @@
 # At the start of a session: if the folder holds course files, a few words tell Claude that the two skills are there.
 # Claude Code lists skills only by name once many are installed, and a new plugin is the first to lose its description.
 # Looks at file names here and two levels below. Reads no contents, writes nothing, repeats no names.
-PATH="$PATH:/usr/bin:/bin"
+PATH="/usr/bin:/bin:$PATH" # first, because Windows has another program called find
 if [ "$PWD" = "$HOME" ] || [ "$PWD" = / ]; then exit 0; fi
 for code in package.json pyproject.toml setup.py Cargo.toml go.mod pom.xml build.gradle composer.json Gemfile CMakeLists.txt Makefile; do
   if [ -e "$code" ]; then exit 0; fi
