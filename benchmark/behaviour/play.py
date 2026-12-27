@@ -126,9 +126,9 @@ def talk(case, setup, model):
                 shutil.copytree(state, work, dirs_exist_ok=True, copy_function=shutil.copy)  # with today's date, otherwise a corrected file may count as unchanged
                 given.update(_texts(state))
                 names += [os.path.relpath(os.path.join(root, n), state) for root, _, files in os.walk(state) for n in files]
-            if case.get("new_day"):  # a new conversation in the same folder, and the trainer's calendar is one day further
+            if case.get("new_day"):  # a new conversation in the same folder, and the trainer's calendar goes on: [2] is the next day before message 2, [3, 3, 3] three days before message 3
                 if number in case["new_day"]:
-                    session, day, before = None, day + datetime.timedelta(1), result["cost_usd"]
+                    session, day, before = None, day + datetime.timedelta(case["new_day"].count(number)), result["cost_usd"]
                 env["STUDY_TODAY"] = str(day)
             events, error = _send(message, session, options, work, env)
             end = next((e for e in reversed(events) if e.get("type") == "result"), {})
@@ -239,7 +239,7 @@ def price(name, setup, model):
         own = (PLUGIN if setup == "plugin" else 1) * mean("plain-" + model)
     if own is None and model == "sonnet":
         case = cases.load(name)
-        talks = 1 + len(case.get("new_day", ()))
+        talks = 1 + len(set(case.get("new_day", ())))
         own = (TALK * talks + FURTHER * (len(case["messages"]) - talks)) * (PLUGIN if setup == "plugin" else 1) + (FORM if checks.form_questions(case) else 0)
     return None if own is None else round(own, 3)
 

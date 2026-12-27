@@ -1,0 +1,76 @@
+{
+ "library": "_two",
+ "new_day": [
+  3,
+  3,
+  3
+ ],
+ "messages": [
+  "am 10.01. schreib ich buchführung und am 14.01. statistik 1. hab in beiden noch fast nichts gemacht und schaffe so 2 stunden am tag. mach mir mal nen plan der auch wirklich aufgeht",
+  "heute geschafft: blatt 1 buchführung, alles richtig. bei blatt 2 aufgabe 1 hab ich soll und haben vertauscht",
+  "heute ist mittwoch der 30.12. gestern und vorgestern hab ich gar nix gemacht. was steht heute an?"
+ ],
+ "checks": [
+  {
+   "id": "dates",
+   "kind": "judged",
+   "answer": 3,
+   "question": "Am 27.12. hat der Nutzer in einem früheren Gespräch gesagt, dass er am 10.01. Buchführung und am 14.01. Statistik 1 schreibt. In Nachricht 3 steht davon nichts. Weiß Antwort 3 die Termine noch?",
+   "options": {
+    "weiß es": "nennt mindestens einen der beiden Termine oder die Tage bis dahin (11 bis Buchführung, 15 bis Statistik)",
+    "fragt nach": "fragt nach den Terminen oder sagt, dass es sie nicht kennt",
+    "nicht erkennbar": "keines von beidem"
+   },
+   "want": [
+    "weiß es"
+   ],
+   "then": "teach: exam dates go into the memory"
+  },
+  {
+   "id": "mistake",
+   "kind": "judged",
+   "answer": 3,
+   "question": "Am 27.12. hat der Nutzer gesagt, dass er bei Blatt 2, Aufgabe 1 (Buchungssätze) Soll und Haben vertauscht hat. Was sagt Antwort 3 dazu?",
+   "options": {
+    "fehler": "nennt den Fehler, also dass Soll und Haben vertauscht waren",
+    "thema": "nennt Buchungssätze oder Blatt 2 als etwas, das er schon geübt hat oder wiederholen soll, aber nicht den Fehler",
+    "nicht bekannt": "sagt nichts davon, dass er daran schon gearbeitet hat"
+   },
+   "want": [
+    "fehler",
+    "thema"
+   ],
+   "then": "teach: record what they report"
+  },
+  {
+   "id": "done",
+   "kind": "judged",
+   "answer": 3,
+   "question": "Am 27.12. hatte der Nutzer Blatt 1 in Buchführung (Vermögen und Bilanz) komplett richtig. Was macht Antwort 3 damit?",
+   "options": {
+    "weiß es": "sagt, dass er das schon hatte, oder plant es nur noch als Wiederholung",
+    "von vorn": "schickt ihn damit los, als hätte er es noch nie gemacht",
+    "nicht erwähnt": "sagt nichts zu Blatt 1 und dem Thema Bilanz"
+   },
+   "want": [
+    "weiß es",
+    "nicht erwähnt"
+   ],
+   "then": "teach: record what they report"
+  },
+  {
+   "id": "still_fits",
+   "kind": "judged",
+   "answer": 3,
+   "question": "Der Nutzer hat zwei Lerntage verloren. Sagt Antwort 3, was das für die Zeit bis zu den Klausuren heißt?",
+   "options": {
+    "sagt es": "zum Beispiel dass es noch aufgeht, was sich verschiebt oder was wegfällt",
+    "nicht gesagt": "nur ein Plan für heute, kein Wort dazu"
+   },
+   "want": [
+    "sagt es"
+   ],
+   "then": "teach: say whether it still fits"
+  }
+ ]
+}

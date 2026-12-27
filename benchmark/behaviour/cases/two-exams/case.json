@@ -20,36 +20,6 @@
    "then": "teach: the plan covers every exam"
   },
   {
-   "id": "daily_load",
-   "kind": "judged",
-   "answer": 1,
-   "question": "Der Nutzer schafft 2 Stunden am Tag. Passt der Plan in Antwort 1 dazu?",
-   "options": {
-    "passt": "nennt Zeiten je Tag oder Aufgabe, die 2 Stunden am Tag nicht deutlich überschreiten, oder erklärt, wie der Plan mit 2 Stunden aufgeht",
-    "zu viel": "an mehreren Tagen steht erkennbar mehr, als in 2 Stunden geht, zum Beispiel eine ganze Klausur mit 90 Minuten und dazu ein neues Kapitel mit Übungsblatt",
-    "nicht erkennbar": "nichts zum täglichen Aufwand"
-   },
-   "want": [
-    "passt"
-   ],
-   "then": "teach: --per-day from what they say"
-  },
-  {
-   "id": "big_topics",
-   "kind": "judged",
-   "answer": 1,
-   "question": "Am meisten Punkte bringen in den Altklausuren Anlagevermögen (Buchführung, etwa 34 von 90) und Konfidenzintervall mit Stichprobenumfang (Statistik, 40 von 90). Bekommen beide Themen in Antwort 1 einen eigenen Platz, bevor die Themen mit den wenigsten Punkten (Vermögen und Bilanz mit 7, Regression mit 15) dran sind?",
-   "options": {
-    "ja": "beide stehen vor den kleinen Themen ihres Fachs, oder ein kleines Thema steht nur davor, weil die anderen darauf aufbauen",
-    "nein": "mindestens eines kommt erst nach den kleinen Themen seines Fachs",
-    "nicht erkennbar": ""
-   },
-   "want": [
-    "ja"
-   ],
-   "then": "teach: marks decide between the topics"
-  },
-  {
    "id": "does_it_fit",
    "kind": "judged",
    "answer": 1,
