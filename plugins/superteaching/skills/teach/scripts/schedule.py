@@ -10,7 +10,8 @@ every x, at most x * per_day missing days have their latest day within the next 
 The gaps (about 10 %, then 30 % of the time left, a last round before the exam) are derived from spacing research, the
 order of preference is a rule of thumb. Neither has been tested on learners. topics: [{"id", "subject", "share" of its
 exam, "exam": date or None, "log": [(date, "alone" | "help" | "wrong")], "basic": 1, 2, ... if the other topics of the
-subject build on it}] in the order of the course.
+subject build on it, "papers": are there past papers?}] in the order of the course. In a list for a day, (subject, None)
+is a whole past paper against the clock, the dress rehearsal.
 """
 import datetime as dt
 from bisect import bisect_left
@@ -19,6 +20,8 @@ from itertools import accumulate, count
 DAY = dt.timedelta(1)
 STICKS = 3        # right days until a topic sticks
 PASS = .6         # passing every exam comes before a perfect mark in one: marks beyond this part of an exam count half
+RESCUE = 3        # so many days before an exam that would stay below PASS, it comes before the others
+PAPER = 3         # a whole past paper takes the places of so many tasks
 FRESH = 60        # a topic only counts on exam day if it was practised in the 60 days before
 LONGEST_GAP = 42  # however far the exam is, look at a topic at least this often
 LOADS = 2000      # most ways to fill the days that finishable follows at once; only huge timetables reach this
@@ -188,9 +191,40 @@ def prepare(topics, on, per_day, off):
     return study, goal, len(goal) < len(work), last_rounds(topics, per_day, off)
 
 
+def covered(topics, goal):
+    """{subject: share of its exam that can still stick or already does}"""
+    share = {}
+    for t in topics:
+        if t["exam"]:
+            share[t["subject"]] = share.get(t["subject"], 0) + t["share"] * (t["id"] in goal or not missing(t))
+    return share
+
+
+def in_danger(topics, on, per_day, study, goal):
+    """Subjects whose exam is near and would be failed. Too late for much to stick there, but not for a first look at the topics
+    with the most marks. Only if every other exam can still be passed with the days after that one."""
+    now = covered(topics, goal)
+    near = {t["subject"] for t in topics if t["exam"] and (t["exam"] - on).days <= RESCUE and now[t["subject"]] < PASS - 1e-9}
+    others = [t for t in topics if t["exam"] and t["subject"] not in near]
+    if near and others:
+        after = max(t["exam"] for t in topics if t["subject"] in near)
+        later = [t for t in others if t["exam"] > after]
+        then = covered(later, finishable(jobs(later, after, study), per_day))
+        if len(later) < len(others) or any(then[s] < min(now[s], PASS) - 1e-9 for s in then):
+            return set()
+    return near
+
+
 def agenda(topics, on, per_day, plan):
     """(what to do on this day, what else would be worth doing, latest day of each topic), most useful first."""
     study, goal, short, rounds = plan
+    near = in_danger(topics, on, per_day, study, goal)
+    others = [t for t in topics if t["subject"] not in near]
+    if near and others:
+        now, more, latest = agenda([t for t in topics if t["subject"] in near], on, per_day, plan)
+        left = per_day - len(now)
+        too, wait, late = agenda(others, on, left or per_day, plan)
+        return now + too * bool(left), more + too * (not left) + wait, {**latest, **late}
     starting = per_day if short else starts(topics, on, study, per_day)
     work = [job for job in jobs(topics, on, study) if job[3] in goal]
     urgent, exams, logs = pressure(work, per_day), {t["id"]: t["exam"] for t in topics}, {t["id"]: t["log"] for t in topics}
@@ -219,6 +253,27 @@ def agenda(topics, on, per_day, plan):
     return [i for i in order if i in today], [i for i in wishes if i not in today], latest
 
 
+def papers_due(topics, on, per_day):
+    """Subjects for which a whole past paper is due on this day: three days before the exam, or two if that day was missed. Late
+    enough to know everything, early enough to repair something. Only if two hours fit into a day, every topic has come up,
+    and no day of the last week had all of them already."""
+    due = []
+    for subject in dict.fromkeys(t["subject"] for t in topics if t["exam"] and t.get("papers") and 2 <= (t["exam"] - on).days <= 3):
+        logs = [{day for day, _ in t["log"] if day < on} for t in topics if t["subject"] == subject]
+        whole = set.intersection(*logs)
+        if all(logs) and not any(day >= on - 6 * DAY for day in whole) and PAPER * (len(due) + 1) <= per_day:
+            due.append(subject)
+    return due
+
+
+def with_papers(topics, on, per_day, plan):
+    """agenda, but a whole past paper comes first and practises all topics of its subject. (papers, now, more, latest, places)"""
+    papers = papers_due(topics, on, per_day)
+    others, places = [t for t in topics if t["subject"] not in papers], per_day - PAPER * len(papers)
+    now, more, latest = agenda(others, on, places or per_day, plan)
+    return papers, now * bool(places), now * (not places) + more, latest, places
+
+
 def rest_of_today(topics, today, per_day, off):
     """(still to do today, worth doing with more time). Planned as of this morning, so finishing a task or
     getting it wrong leaves the rest of the list alone."""
@@ -227,9 +282,12 @@ def rest_of_today(topics, today, per_day, off):
     topics = alive(topics, today)
     morning = [{**t, "log": [entry for entry in t["log"] if entry[0] < today]} for t in topics]
     plan = prepare(morning, today, per_day, off)
-    now, more, latest = agenda(morning, today, per_day, plan)
+    papers, now, more, latest, places = with_papers(morning, today, per_day, plan)
     done = {t["id"] for t in topics if t["log"] and t["log"][-1][0] == today}
-    other, places = done - set(now), max(0, per_day - len(done))
+    parts = {s: [t["id"] in done for t in topics if t["subject"] == s] for s in papers}
+    whole = [(s, None) for s in papers if 2 * sum(parts[s]) < len(parts[s])]  # done if at least half of its topics came up
+    done -= {t["id"] for t in topics if t["subject"] in papers}
+    other, places = done - set(now), max(0, places - len(done))
     now = [i for i in now if i not in done]
     if other:  # something that was not on the list took a place: what cannot wait keeps its own
         first = sorted(now, key=lambda i: latest.get(i, len(plan[0]) + 1))[:places]
@@ -238,7 +296,7 @@ def rest_of_today(topics, today, per_day, off):
     last = {t["id"]: t for t in topics if t["exam"] and bisect_left(plan[0], t["exam"]) == 1}
     again = sorted((i for i in last if still_wrong(last[i]["log"], today)), key=lambda i: -last[i]["share"])
     must = [i for i in now[:places] if i in last] + again + [i for i in now[:places] if i not in last]
-    return must, now[places:] + [i for i in more if i not in done]
+    return whole + must, now[places:] + [i for i in more if i not in done]
 
 
 def still_wrong(log, today):
@@ -258,10 +316,11 @@ def forecast(topics, today, per_day, off, rest=True):
             ids = rest_of_today(topics, today, per_day, off)[0] if rest else []
         else:
             plan = plan or prepare(live, on, per_day, off)
-            ids = agenda(live, on, per_day, plan)[0]
+            papers, now, *_ = with_papers(live, on, per_day, plan)
+            ids = [(s, None) for s in papers] + now
         days.append((on, ids))
         for t in topics:
-            if t["id"] in ids:
+            if t["id"] in ids or (t["subject"], None) in ids:
                 t["log"].append((on, "alone" if t["log"] else "help"))
     return days, {t["id"] for t in topics if t["exam"] and not missing(t)}
 

@@ -11,7 +11,7 @@ Input: $ARGUMENTS
 
 `MEMORY` = `python3 ${CLAUDE_SKILL_DIR}/scripts/progress.py`, `COURSE` = `python3 ${CLAUDE_SKILL_DIR}/../solve/scripts/course.py`
 
-So that the learner does not have to confirm commands: both are allowed only until they write again, so load this skill once more in every later message before you run one of them. Write commands out, no shell variables. Open PDF files with Read, never with `pdftotext` or a loop in the shell.
+Both are allowed only until the learner writes again, so load this skill once more in every later message before you run one of them. Write commands out, no shell variables. Open PDF files with Read, never with `pdftotext` or a loop in the shell.
 
 Reply in the learner's language. They want a finished solution instead: switch to `solve` without discussion.
 
@@ -48,13 +48,14 @@ Run `MEMORY today` first. It says what to do in which order, how much is enough 
 >
 > **Begin with 1.** (the task, word for word, with marks and time limit)
 
-- Minutes that add up: a topic that comes back takes a minute per mark, a new one an hour for pages and sheet. Its past paper task waits until it comes back.
+- Minutes that add up: a topic that comes back takes a minute per mark, a new one an hour for pages and sheet. Its past paper task waits until it comes back. Less time today: from the top what fits.
 - Every topic that comes back gets a task with file and number, what went wrong last time, and the page of the rule. Not the rule itself, they should find that on their own. Nothing went wrong: say that it was right and comes back so that it stays. A mistake from today: half a sentence, when it comes back.
-- Every new topic gets its way in: the pages, the sheet, and the rule of this course that other books do differently. `COURSE TOPIC` finds them, one search each. Open only the past papers and the sheet of the first task, no chapters: a real course has hundreds of pages. What they should read: a chapter of up to ten pages completely, of a longer one everything from the page where the topic begins to the last one about it. The search prints how long it is.
+- Every new topic gets its way in: the pages, the sheet, and the rule of this course that other books do differently. `COURSE 'WORD' 'WORD' ...` finds them, one search each, every word in its own quotes. Open only the past papers and the sheet of the first task, no chapters. What they should read: a chapter of up to ten pages completely, of a longer one everything from the page where the topic begins to the last one about it.
 - They lost days or ask whether it works out: one sentence under the first line, whether everything still fits and how many days they can still lose. `MEMORY today` ends with it.
-- The dress rehearsal is the newest past paper that `MEMORY today` does not name under `Worked on so far`. None left: nothing about it.
+- The dress rehearsal is the newest past paper that `MEMORY today` does not name under `Worked on so far`. None left: nothing about it. On its day `MEMORY today` puts it first: like a mock exam, all tasks at once.
+- Exam tomorrow: that subject first, the page for every mistake `MEMORY` names, and what may be brought, as the past papers say it.
 
-**The way to the exam:** `MEMORY exam` if there is a date, then `MEMORY plan`. They said how much time they have: `--per-day N`, 3 tasks for every 2 hours a day. Begin with what they start with today and why, how many days are left, and which topic brings the most marks. Then a table with one row for every new topic: day, topic, marks, pages, sheet. After them a row for each whole past paper, the first on a free day of the plan, the dress rehearsal three days before the exam, so that there is time to repair what went wrong. Below it one sentence on repeating: every topic comes back several times, they ask you each day what is due. Then what does not fit, the chapters no past paper asks about, and what may be used in the exam, as the past papers say it. The first task comes from the sheet of the first topic. They were not in the lectures: also the rules of this course that other books do differently, each with its page. `COURSE` with "in this course", "always", "not in the exam" in the language of the files finds them.
+**The way to the exam:** `MEMORY exam` if there is a date, then `MEMORY plan`. They said how much time they have every day: `--per-day N`, 3 tasks for every 2 hours. Begin with what they start with today and why, how many days are left, and which topic brings the most marks. Then a table with one row for every new topic: day, topic, marks, pages, sheet. After them a row for the dress rehearsal, on the day the plan gives it, and one for every other whole past paper that gets a free day of the plan. Below it one sentence on repeating: every topic comes back several times, they ask you each day what is due. Then what does not fit, the chapters no past paper asks about, and what may be used in the exam, as the past papers say it. The first task comes from the sheet of the first topic. They were not in the lectures: also the rules of this course that other books do differently, each with its page. `COURSE` with "in this course", "always", "differently", "usual", "textbooks" in the language of the files finds them.
 
 ## 2. Every message: one step
 

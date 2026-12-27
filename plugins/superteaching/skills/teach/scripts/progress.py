@@ -28,6 +28,7 @@ import schedule  # what to do on which day, next to this file
 
 NAME, HOW, DAY, read = "study-progress.json", ("alone", "help", "wrong"), dt.timedelta(1), dt.date.fromisoformat
 STICKS, SHOWN, PER_DAY, AHEAD = schedule.STICKS, 8, 3, 200  # right days until a topic sticks, topics listed at once, tasks a day unless told otherwise, days a plan shows
+REHEARSAL = '"%s": dress rehearsal, a whole past paper against the clock'  # for (subject, None) in a list of the schedule
 KINDS = "pdf|docx?|docm|pptx?|pptm|xlsx?|xlsm|csv|md|txt|tex|rtf|odt|odp|html?|jpe?g|png|heic|webp|gif|tiff?|java|py|sql|ipynb|zip"  # how the name of a file ends in what was noted as the task
 try:
     TODAY = read(os.environ["STUDY_TODAY"]) if os.environ.get("STUDY_TODAY") else dt.date.today()
@@ -180,7 +181,7 @@ def situation(data):
     for n, s in ahead(data).items():
         known = [t["marks"] for t in s["topics"].values() if t.get("marks")]
         size = {k: t.get("marks") or (1 if known and t.get("basic") else sum(known) / len(known) if known else 1) for k, t in s["topics"].items()}  # basics no paper asks for are small
-        found += [{"id": (n, k), "subject": n, "share": size[k] / sum(size.values()), "exam": exam_of(s), "log": history(t), "basic": t.get("basic")} for k, t in s["topics"].items() if exam_of(s) != TODAY]
+        found += [{"id": (n, k), "subject": n, "share": size[k] / sum(size.values()), "exam": exam_of(s), "log": history(t), "basic": t.get("basic"), "papers": bool(known)} for k, t in s["topics"].items() if exam_of(s) != TODAY]
     return found
 
 
@@ -201,11 +202,18 @@ def enough(data):
 
 def next_days(data, rest=True):
     """(subject, topic) -> the next day it comes up in the plan. Today, if it went wrong today and no other day is left."""
-    found = {(n, k): TODAY for n, k in todo(data) if any(e[0] == str(TODAY) for e in data["subjects"][n]["topics"][k]["log"])}
+    done = {(n, k) for n, s in data["subjects"].items() for k, t in s["topics"].items() if any(e[0] == str(TODAY) for e in t["log"])}
+    found = {x: TODAY for x in todo(data) if x in done}
     for on, some in forecast(data, rest=rest)[0]:
-        for topic in some:
-            found.setdefault(topic, on)
+        for topic in every(data, some):
+            if on > TODAY or topic not in done:
+                found.setdefault(topic, on)
     return found
+
+
+def every(data, some):
+    """A whole past paper practises all topics of its subject."""
+    return [(n, x) for n, k in some for x in (data["subjects"][n]["topics"] if k is None else [k])]
 
 
 def promised(data):
@@ -436,7 +444,7 @@ def does_it_fit(data, days, sticks, only=None):
     if all(x in sticks for x in topics):
         known = topics and not any(n == only or not only for n in nothing_new(data))  # an exam without topics takes time, too
         return ["Time is enough: at %d tasks a day every topic sticks by its exam, if everything goes right. Days to spare after today: at most %d" % (data["a_day"], schedule.spare(situation(data), TODAY, data["a_day"], off))] * bool(known)
-    touched, said = {x for _, some in days for x in some} | set(todo(data)[:enough(data)]), []  # who asks on a day off has a list for today, too
+    touched, said = set(every(data, [x for _, some in days for x in some] + todo(data)[:enough(data)])), []  # who asks on a day off has a list for today, too
     for n in dict.fromkeys(n for n, k in topics if not only or n == only):
         some = data["subjects"][n]["topics"]
         marked = any(t.get("marks") for t in some.values())
@@ -473,8 +481,8 @@ def today(data, wanted):
         said.append("In this order:" if places else "The tasks for today are done. With more time, in this order:")
     shown = max(SHOWN, places * (wanted is None))
     for number, (n, k) in enumerate(turns[:shown], 1):
-        t = subjects[n]["topics"][k]
-        said.append(" | ".join(['  %d. "%s": %s' % (number, n, worth(k, t)), "%d of %d days" % (right_days(t), STICKS) if t["log"] else "new" + ", the others build on it" * ("basic" in t)]
+        t = subjects[n]["topics"][k] if k else {}
+        said.append("  %d. %s" % (number, REHEARSAL % n) if k is None else " | ".join(['  %d. "%s": %s' % (number, n, worth(k, t)), "%d of %d days" % (right_days(t), STICKS) if t["log"] else "new" + ", the others build on it" * ("basic" in t)]
                                + ['last mistake: "%s"' % m for m in noted(t, 2)[:1]] + ["done: " + named(noted(t, 3))] * bool(noted(t, 3))))
         if number == places < len(turns):
             said.append("  (that is enough for today, the rest only with more time)")
@@ -486,7 +494,7 @@ def today(data, wanted):
         if slips and n in subjects:
             said.append('Went wrong today: "%s": "%s"%s, %s' % (n, k, ' ("%s")' % slips[-1] if slips[-1] else "", coming(promised(data).get((n, k)))))
     if not turns and any(t["subject"] in subjects for t in situation(data)):
-        ahead_of = [(on, x) for on, some in days for x in some if on > TODAY and x[0] in subjects]
+        ahead_of = [(on, x) for on, some in days for x in every(data, some) if on > TODAY and x[0] in subjects]
         said.append("Nothing is due and nothing is new.%s Good time for a whole past paper against the clock." % (' It goes on with "%s": "%s" on %s.' % (*ahead_of[0][1], ahead_of[0][0]) if ahead_of else ""))
     empty = [n for n in nothing_new(data) if n in subjects]
     if empty:
@@ -496,7 +504,7 @@ def today(data, wanted):
 
 
 def calendar(data, days):
-    """[(first day, last day, subjects with an exam, [(subject, topic, new)])], free days in a row are one entry."""
+    """[(first day, last day, subjects with an exam, [(subject, topic, new)])], free days in a row are one entry. No topic: the dress rehearsal."""
     exams, rows, started = {}, [], {(n, k) for n, s in data["subjects"].items() for k, t in s["topics"].items() if t["log"]}
     for n, s in ahead(data).items():
         if exam_of(s):
@@ -504,7 +512,7 @@ def calendar(data, days):
     done = any(e[0] == str(TODAY) for s in data["subjects"].values() for t in s["topics"].values() for e in t["log"])
     days = {**dict.fromkeys(exams, []), **{on: some for on, some in days if some or on != TODAY or not done}}  # enough for today
     for on in sorted(d for d in days if d <= TODAY + DAY * AHEAD):
-        tasks = [(n, k, (n, k) not in started) for n, k in days[on]]
+        tasks = [(n, k, k is not None and (n, k) not in started) for n, k in days[on]]
         started.update(days[on])
         if rows and not tasks and on not in exams and not rows[-1][2] and not rows[-1][3] and rows[-1][1] == on - DAY:
             rows[-1][1] = on
@@ -519,7 +527,7 @@ def plan(data):
     days, sticks = forecast(data)
     said = ["%d tasks a day, if everything goes right. Worked out again after every result." % data["a_day"]]
     for first, last, exams, tasks in calendar(data, days):
-        items = ['exam "%s"' % n for n in exams] + ['"%s": "%s"%s' % (n, k, " (new)" if new else "") for n, k, new in tasks]
+        items = ['exam "%s"' % n for n in exams] + ['"%s": "%s"%s' % (n, k, " (new)" if new else "") if k else REHEARSAL % n for n, k, new in tasks]
         said.append("  %s: %s" % (" to ".join(d.strftime("%a %Y-%m-%d") for d in dict.fromkeys((first, last))), ", ".join(items) or "free, for example for a whole past paper against the clock"))
     if any(exam_of(s) and exam_of(s) > TODAY + DAY * AHEAD for s in ahead(data).values()):
         said.append("  Only the next %d days are shown." % AHEAD)
@@ -542,8 +550,8 @@ def overview(data):
                     "marks" if whole else "topics", count(groups["shaky"]), count(groups["not started"]), ", %d topic%s without marks" % (without, "s" * (without > 1)) if without else ""))
         for g, some in groups.items():
             for k, t in some:
-                said.append("  %s: %s%s%s" % (g, worth(k, t), ", next review %s" % back[n, k] if t["log"] and (n, k) in back else "", ', last mistake: "%s"' % noted(t, 2)[0] if noted(t, 2) and g == "shaky" else ""))
-    return "\n".join(said) or nothing()
+                said.append("  %s: %s%s%s%s" % (g, worth(k, t), ", right on %d of %d days" % (right_days(t), STICKS) if g == "shaky" else "", ", next review %s" % back[n, k] if t["log"] and (n, k) in back else "", ', last mistake: "%s"' % noted(t, 2)[0] if noted(t, 2) and g == "shaky" else ""))
+    return "\n".join(said + does_it_fit(data, *forecast(data))) or nothing()
 
 
 def show(data, lang):

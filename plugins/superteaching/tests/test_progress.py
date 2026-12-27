@@ -454,7 +454,7 @@ class TwoWeeks(Base):
 
     def test_before_the_exam_marks_decide(self):
         self.run_("topics", "Stats", *["%s1=2" % c for c in "ABCDEFGH"], "Contract=40", "Throw=30", today="2027-01-04")
-        self.run_("exam", "Stats", "2027-01-20", today="2027-01-04")
+        self.run_("exam", "Stats", "2027-01-20", today="2027-01-04"), self.run_("plan", "--per-day", "2", today="2027-01-04")  # no time for a whole paper
         for day in ("2027-01-04", "2027-01-07", "2027-01-11"):
             for name in [c + "1" for c in "ABCDEFGH"] + ["Contract", "Throw"]:
                 self.run_("result", "Stats", name, "alone", today=day)
@@ -690,15 +690,16 @@ class Plan(Base):
 
     def test_the_last_rounds_of_several_exams_do_not_collide(self):
         os.remove(self.file)
-        for name in ("Maths", "Law", "Info"):
-            self.run_("topics", name, *["%s %d=10" % (name, k) for k in range(4)], "--new-subject", today="2027-01-01"), self.run_("exam", name, "2027-01-28", today="2027-01-01")
+        for name, exam in (("Maths", "2027-01-28"), ("Law", "2027-01-29"), ("Info", "2027-01-30")):
+            self.run_("topics", name, *["%s %d=10" % (name, k) for k in range(4)], "--new-subject", today="2027-01-01"), self.run_("exam", name, exam, today="2027-01-01")
             for day in ("2027-01-02", "2027-01-05", "2027-01-12"):
                 for k in range(4):
                     self.run_("result", name, "%s %d" % (name, k), "alone", today=day)
         said = self.run_("plan", today="2027-01-14")
         last = said[said.index("2027-01-21"):]
-        times = [last.count('"%s %d"' % (name, k)) for name in ("Maths", "Law", "Info") for k in range(4)]
+        times = [last.count('"%s %d"' % (name, k)) + last.count('"%s": dress rehearsal' % name) for name in ("Maths", "Law", "Info") for k in range(4)]
         self.assertTrue(min(times) == 1 and max(times) <= 2, "in the last week every topic comes once more: %s" % said)
+        self.assertEqual([re.search(r'(\d\d): "%s": dress rehearsal' % name, said)[1] for name in ("Maths", "Law", "Info")], ["25", "26", "27"], "one paper a day, each three days before its exam")
         self.assertNotIn("Time is short", said)
 
     def test_the_plan_is_what_happens(self):
@@ -708,16 +709,20 @@ class Plan(Base):
         self.run_("topics", "Law", *["L%d=%d" % (k, 20 - 2 * k) for k in range(5)], "--new-subject"), self.run_("exam", "Law", "2027-01-09"), self.run_("off", "2026-12-31", "2027-01-01")
         self.run_("result", "Law", "L4", "wrong", today="2026-12-23")
         said = self.run_("plan")
-        planned = {day: re.findall(r'": "([^"]+)"', tasks) for day, tasks in re.findall(r"(?m)^  \w{3} (\d{4}-\d\d-\d\d): (.*)$", said)}
-        day = dt.date(2026, 12, 24)
+        tasks_in = lambda text: [topic or subject for subject, topic in re.findall(r'"([^"]+)": (?:"([^"]+)"|dress rehearsal)', text)]
+        planned = {day: tasks_in(tasks) for day, tasks in re.findall(r"(?m)^  \w{3} (\d{4}-\d\d-\d\d): (.*)$", said)}
+        day, papers = dt.date(2026, 12, 24), 0
         while day < dt.date(2027, 1, 9):
             if str(day) not in ("2026-12-31", "2027-01-01"):
-                todo = self.order(today=str(day))[:3]
+                todo = tasks_in("\n".join(re.findall(r"(?m)^  \d+\. .*$", self.run_("today", today=str(day)))[:3]))
+                if todo[:1] in (["Maths"], ["Law"]):  # the whole paper, that is enough for three tasks
+                    todo, papers = todo[:1], papers + 1
                 self.assertEqual(todo, planned.get(str(day), []), day)
-                for name in todo:
+                for name in [x for y in todo for x in (self.saved()[y]["topics"] if y in ("Maths", "Law") else [y])]:
                     subject = "Maths" if name[0] == "M" else "Law"
                     self.run_("result", subject, name, "alone" if self.saved()[subject]["topics"][name]["log"] else "help", today=str(day))
             day += dt.timedelta(1)
+        self.assertEqual(papers, 2)
 
     def test_a_day_off_is_named(self):
         self.assertIn("day off", self.run_("today", today="2026-12-25"))
@@ -728,15 +733,16 @@ class Plan(Base):
         self.assertIn("Only the next", self.run_("plan"))
 
     def test_the_last_round_is_one_round(self):
-        """In the last days every topic that sticks comes once more, not the biggest ones every day."""
-        os.remove(self.file)
-        self.run_("topics", "Stats", *["T%d=%d" % (i, 20 - i) for i in range(6)]), self.run_("exam", "Stats", "2027-01-20")
-        for day in ("2026-12-24", "2026-12-27", "2027-01-03"):
-            for i in range(6):
-                self.run_("result", "Stats", "T%d" % i, "alone", today=day)
-        said = self.run_("plan", today="2027-01-04")
-        last = said[said.index("2027-01-17"):]
-        self.assertEqual([last.count('"T%d"' % i) for i in range(6)], [1] * 6, said)
+        """In the last days every topic that sticks comes once more, not the biggest ones every day. With past papers that is the dress rehearsal."""
+        for marks in (False, True):
+            os.remove(self.file)
+            self.run_("topics", "Stats", *["T%d" % i + "=%d" % (20 - i) * marks for i in range(6)]), self.run_("exam", "Stats", "2027-01-20")
+            for day in ("2026-12-24", "2026-12-27", "2027-01-03"):
+                for i in range(6):
+                    self.run_("result", "Stats", "T%d" % i, "alone", today=day)
+            said = self.run_("plan", today="2027-01-04")
+            last = said[said.index("2027-01-17"):]
+            self.assertEqual([last.count('"T%d"' % i) + last.count("dress rehearsal") for i in range(6)], [1] * 6, said)
         self.assertIn("No review left", self.run_("result", "Stats", "T0", "alone", today="2027-01-18"))
         self.assertIn("2027-01-19", self.run_("result", "Stats", "T0", "wrong", today="2027-01-18"))
 
@@ -1135,7 +1141,7 @@ class Edges(Base):
         self.run_("topics", "Prog", "Recursion=30", "Arrays=20", "Loops=20", today="2027-01-04"), self.run_("exam", "Prog", "2027-02-01", today="2027-01-04")
         for i in range(27):
             day = str(dt.date(2027, 1, 4) + dt.timedelta(i))
-            todo = self.order(today=day)
+            todo = self.order(today=day) if "dress rehearsal" not in self.run_("today", today=day) else ["Recursion", "Arrays", "Loops"]
             self.assertIn("Recursion", todo, day)
             for name in todo[:3]:
                 self.run_("result", "Prog", name, "wrong" if name == "Recursion" else "alone" if self.topic(name, "Prog")["log"] else "help", today=day)
@@ -1393,6 +1399,77 @@ class SeveralExams(Base):
         said = self.run_("today", today="2026-12-30")
         self.assertIn('  1. "Books": "Entries" (13 marks) | 0 of 3 days | last mistake: "debit and credit swapped"', said)
         self.assertIn("Time is enough: at 3 tasks a day every topic sticks by its exam, if everything goes right.", said, "that is what they want to know after two lost days")
+
+    def test_an_exam_that_would_be_failed_goes_first(self):
+        """Nothing done, exam in three days: it set tasks for the other exam and said that there was no time left for the biggest topic of this one."""
+        self.two()
+        for day in ("2027-01-07", "2027-01-09"):
+            said = self.run_("today", today=day)
+            must = re.findall(r'(?m)^  \d+\. "([^"]+)": "([^"]+)"', said.split("(that is enough")[0])
+            self.assertEqual(must, [("Books", "Assets"), ("Books", "Taxes"), ("Books", "Accruals")], day)
+            self.assertNotRegex(said, r'"Books":[^\n]*No time left for [^\n]*"Assets"')
+
+    def test_who_is_on_schedule_keeps_both_exams(self):
+        self.two()
+        for n in range(11):
+            day = str(dt.date(2026, 12, 27) + dt.timedelta(n))
+            for subject, name in re.findall(r'(?m)^  \d+\. "([^"]+)": "([^"]+)"', self.run_("today", today=day).split("(that is enough")[0]):
+                self.run_("result", subject, name, "alone" if self.topic(name, subject)["log"] else "help", today=day)
+        self.assertIn("Time is enough", self.run_("today", today="2027-01-07"))
+
+    def practised(self, *skip):
+        """Every topic of both exams has come up once or twice."""
+        self.two()
+        for n, (subject, name) in enumerate((s, k) for s, some in self.saved().items() for k in some["topics"] if k not in skip):
+            self.run_("result", subject, name, "help", today="2026-12-%d" % (27 + n % 5)), self.run_("result", subject, name, "alone", today="2027-01-0%d" % (1 + n % 5))
+
+    def test_the_dress_rehearsal_has_its_day(self):
+        """The plan promised it for three days before the exam. On that day nobody mentioned it."""
+        self.practised()
+        self.assertNotIn("dress rehearsal", self.run_("today", today="2027-01-06"))
+        for day in ("2027-01-07", "2027-01-08"):  # who missed the day can still do it on the next one
+            said = self.run_("today", today=day)
+            self.assertIn('  1. "Books": dress rehearsal, a whole past paper against the clock\n  (that is enough', said)
+            self.assertNotRegex(said, r'\d\. "Books": "')
+        self.assertNotIn("dress rehearsal", self.run_("today", today="2027-01-09"), "too late to repair anything")
+        self.run_("plan", "--per-day", "5", today="2027-01-07")
+        self.assertRegex(self.run_("today", today="2027-01-07"), r'1\. "Books": dress rehearsal[^\n]*\n  2\. "Stats": "[^\n]*\n  3\. "Stats": "[^\n]*\n  \(that is enough')
+        self.run_("checked", "Books", "Balance=alone", "Entries=alone", "Taxes=wrong=x", "Assets=alone", "Accruals=alone", "--task", "exam-2025.pdf", today="2027-01-07")
+        for day in ("2027-01-07", "2027-01-08"):
+            self.assertNotIn("dress rehearsal", self.run_("today", today=day), "done")
+
+    def test_a_topic_that_was_right_does_not_come_back_today(self):
+        """The paper of today contains it, so it said that the next review was today."""
+        self.practised()
+        self.assertIn("Next review: 2027-01-", self.run_("result", "Books", "Balance", "alone", today="2027-01-07"))
+
+    def test_no_dress_rehearsal_without_the_topics_or_the_time(self):
+        self.practised("Taxes")
+        self.assertNotIn("dress rehearsal", self.run_("today", today="2027-01-07"), "one topic is still new")
+        self.run_("result", "Books", "Taxes", "help", today="2027-01-06"), self.run_("plan", "--per-day", "2", today="2027-01-06")
+        self.assertNotIn("dress rehearsal", self.run_("today", today="2027-01-07"), "a paper takes two hours")
+
+    def test_the_plan_shows_the_dress_rehearsals(self):
+        self.two()
+        said = self.run_("plan", today="2026-12-27")
+        self.assertIn('Thu 2027-01-07: "Books": dress rehearsal, a whole past paper against the clock\n', said)
+        self.assertIn('Mon 2027-01-11: "Stats": dress rehearsal, a whole past paper against the clock\n', said)
+        self.run_("off", "2027-01-07", "2027-01-07", today="2026-12-27")
+        self.assertIn('Fri 2027-01-08: "Books": dress rehearsal', self.run_("plan", today="2026-12-27"))
+        self.run_("off", "2027-01-07", "2027-01-07", "--remove", today="2026-12-27")
+        for subject, some in self.saved().items():
+            for name in some["topics"]:
+                self.run_("result", subject, name, "help", today="2026-12-30")
+        self.run_("page", "--lang", "de", today="2027-01-06")
+        with open(self.folder + "/p.html", encoding="utf-8") as f:
+            self.assertIn("Generalprobe", f.read())
+
+    def test_the_overview_says_how_far_and_whether_it_fits(self):
+        """After a week in which everything was right it said 0 of 90 marks, and nothing else."""
+        self.practised()
+        said = self.run_("overview", today="2027-01-06")
+        self.assertIn('shaky: "Assets" (34 marks), right on 1 of 3 days, next review', said)
+        self.assertIn("Time is enough", said)
 
     def test_how_many_days_can_still_be_lost(self):
         """After two lost days the question is how many more there may be. A program can work that out, nobody else can."""
