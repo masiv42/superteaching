@@ -701,7 +701,7 @@ def plan(data):
     calm = much_time(data)
     minutes = [(sum(60 if calm and kind == "rest" else MINUTES.get(kind, 120) for _, _, kind in tasks), first) for first, *_, tasks in rows]
     more = ["%g on %s" % (round(m / 60, 1), on.strftime("%a %Y-%m-%d")) for m, on in minutes if m > most]
-    said = ["%s %g hours a day%s, if everything goes right: a new topic takes an hour%s, what comes back 20 minutes, a whole paper with its mistakes two hours. Together about %d hours%s. Worked out again after every result."
+    said = ["%s %g hours a day%s, if everything goes right: a new topic takes an hour%s, what comes back 20 minutes, a whole paper with its mistakes two hours. Together about %d hours%s. Worked out again after every result and every day without studying."
             % ("About" if more else "At most", round(most / 60, 1), ", but " + ", ".join(more[:3]) + " and more on %d other days" % (len(more) - 3) * (len(more) > 3) if more else "", " on each of its first two days" if calm else ", a second half 40 minutes", round(sum(m for m, _ in minutes) / 60), ", %d would be possible" % round(len(study) * most / 60) if len(study) * most >= sum(m for m, _ in minutes) else "")]
     said += [about_exam(n, s, data["off"]) + about_papers(n, s, days) for n, s in ahead(data).items()]
     for first, last, exams, tasks, free in stages(rows):

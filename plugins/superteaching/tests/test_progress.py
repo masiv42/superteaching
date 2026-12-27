@@ -1790,6 +1790,7 @@ class WholePapers(Base):
     def test_the_hours_are_honest(self):
         self.two()
         self.assertRegex(self.run_("plan", today="2026-12-27"), r"^At most 2 hours a day", "also with two second halves on the second day")
+        self.assertIn("Worked out again after every result and every day without studying.", self.run_("plan", today="2026-12-27"))
         self.run_("topics", "Books", "Entries=13", "--order", "Entries", "Taxes", "Assets", "Accruals", "Balance", today="2026-12-27"), self.run_("topics", "Stats", "Spread=15", "--order", "Spread", "Interval", "Bayes", "Lines", today="2026-12-27")
         self.assertRegex(self.run_("plan", today="2026-12-27"), r"^At most 2 hours a day")
         self.assertIn("At most 1 hours a day", self.run_("plan", "--per-day", "1", today="2026-12-27"), "one task a day can be a new topic")
