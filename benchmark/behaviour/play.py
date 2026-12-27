@@ -4,7 +4,7 @@
   python3 benchmark/behaviour/play.py                                    show the state and the price, start nothing
   python3 benchmark/behaviour/play.py --yes --account ADDRESS            Claude alone, until every check is settled
   python3 benchmark/behaviour/play.py --setup plugin --yes --account …   with the plugin, where Claude alone failed
-  python3 benchmark/behaviour/play.py --setup sentences --yes …          Claude alone with three sentences in a CLAUDE.md
+  python3 benchmark/behaviour/play.py --setup sentences --yes …          Claude alone with four sentences in a CLAUDE.md
   python3 benchmark/behaviour/play.py --table                            who passes what, and what follows from it
   python3 benchmark/behaviour/play.py --read --cases check-again         the conversations themselves
   python3 benchmark/behaviour/play.py --regrade                          evaluate saved answers again after a repair

@@ -81,7 +81,7 @@ class FrontPage(unittest.TestCase):
     def test_three_columns_of_one_model(self):
         marks = [{"model": "sonnet", "setup": s, "marks": 60, "max": 60, "round": 1} for s in ("plain", "solver")]
         text = report.front_table(self.runs(), marks)
-        self.assertIn("| Claude Sonnet | alone | with three sentences | with superteaching |", text)
+        self.assertIn("| Claude Sonnet | alone | with four sentences | with superteaching |", text)
         self.assertIn("| 0 of 3 | 3 of 3 | 3 of 3 |", text)  # the run of Opus does not count
         self.assertIn("| 60 of 60 | not measured | 60 of 60 |", text)
         self.assertIn("| $0.10 | $0.15 | $0.20 |", text)
@@ -89,9 +89,32 @@ class FrontPage(unittest.TestCase):
         self.assertIn("| 0 von 3 | 3 von 3 | 3 von 3 |", german)
         self.assertIn("| 0,10 $ | 0,15 $ | 0,20 $ |", german)
 
+    def test_the_sentences_are_counted_right(self):
+        import behaviour.play as play
+        self.assertEqual(len([s for s in play.SENTENCES.replace(".md", "").replace(". ", ".\n").splitlines() if s.strip()]), 4)
+
     def test_a_column_without_runs_is_not_hidden(self):
         with self.assertRaises(SystemExit):
             report.front_table([r for r in self.runs() if (r["setup"], r["case"]) != ("sentences", "check-exam")], [])
+
+
+class Unseen(unittest.TestCase):
+    """The course the plugin was never improved on. Every check is in the table, also those it fails."""
+
+    def test_every_check_of_these_conversations(self):
+        import behaviour.cases as cases
+        wanted = [(name, c["id"]) for name in cases.NAMES if name.startswith("books-") for c in cases.load(name)["checks"]]
+        self.assertEqual([(case, check) for case, check, _ in report.UNSEEN], wanted)
+        run = lambda setup, case, failing=(), cost=.2: {"case": case, "setup": setup, "model": "sonnet", "checks": {c: c not in failing for n, c in wanted if n == case}, "cost_usd": cost, "seconds": 1}
+        cases_ = sorted({n for n, _ in wanted})
+        runs = [run("plain", n, ("remembers",), .1) for n in cases_] + [run("sentences", n) for n in cases_] * 2 + [run("plugin", n, ("points",), .4) for n in cases_]
+        text = report.unseen_table(runs)
+        self.assertEqual(text.count("\n"), len(wanted) + 3)
+        self.assertRegex(text, r"\| [^|]*most marks[^|]* \| 1 of 1 \| 2 of 2 \| 0 of 1 \|")
+        self.assertRegex(text, r"\| All checks together \| 12 of 14 \| 28 of 28 \| 13 of 14 \|")
+        self.assertIn("| $0.10 | $0.20 | $0.40 |", text)
+        with self.assertRaises(SystemExit):
+            report.unseen_table([r for r in runs if r["setup"] != "plain"])
 
 
 if __name__ == "__main__":

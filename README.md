@@ -10,13 +10,13 @@ You ask, in the folder with your lecture notes: **what's the variance of 5, 7, 8
 
 | Claude alone | Claude with superteaching |
 |---|---|
-| The variance is **4** if these five numbers are the whole population, or **5** if they're a sample. | The variance is **4**. […] Your course always divides by n, for samples too. The n − 1 formula would give 5, but the lecture says not to use it, in the exam either.<br><br>**Source:** lecture-3.pdf, page 3 |
+| The variance is **4** if these five numbers are the whole population, or **5** if they're a sample. | The variance is **4**. […] Your course always divides by n, even for samples. Dividing by n − 1, as many textbooks do for samples, would give 5, which the course says not to use.<br><br>**Source:** lecture-3.pdf, page 3 |
 
 You practise, get the variance wrong and close the window. The next day you ask: **what should I study today?**
 
 | Claude alone | Claude with superteaching |
 |---|---|
-| Study chapter 7 (estimation) today. In the past papers of 2023, 2024 and 2025 this task brings **40 of 90 marks** every time, more than any other topic. […] | **Today first: location and spread** (15 marks in the exam). Last time you **divided the variance by n-1 instead of n.**<br><br>**Past paper 2025, task 1** (`klausur-2025.pdf`, page 1), 15 marks, time limit 15 minutes: […] Do the whole task in one go and send me your working. |
+| **Study chapter 7 (estimation) today.** In the past papers of 2023, 2024 and 2025 this task brings **40 of 90 marks** every time, more than any other topic. […] | **Today, about 75 minutes**<br><br>1. **Location and spread, 15 minutes.** Past paper 2024, task 1. Last time you divided the variance by n-1 instead of n. The rule is in kapitel-3.pdf, page 3.<br><br>2. **Confidence interval and sample size, an hour, new.** 40 of 90 marks, more than any other topic. Read all of kapitel-7.pdf (5 pages), then do blatt-7.pdf. […]<br><br>**Begin with 1** […] |
 
 <sub>Real answers of Claude Sonnet, shortened at […]. In the part left out of the second pair Claude alone also lists the rule for the variance, but doesn't know that you got it wrong. That pair is translated from German.</sub>
 
@@ -40,12 +40,12 @@ The plugin runs small Python scripts on your computer. Newer versions of Claude 
 |---|---|
 | a question about your subject | the answer by the rule of your course, with file and page |
 | `solve sheet-3.pdf`, or just a photo | every part solved, numbers recalculated, what is missing or contradictory named |
-| `check my solution` | what is right, the first mistake with its cause, and it comes back when it is due |
+| `check my solution` | which parts are right, the first mistake with its cause, and it comes back when it is due |
 | `explain that`, `I don't get it` | the idea in plain words, the second time from a different side |
 | `let's practise sheet 3` | one task at a time, feedback after each step, every mistake remembered |
-| `what should I study today?` | a plan for the day: first what went wrong, then the topic with the most marks, with minutes, pages, sheet and past paper |
+| `what should I study today?` | a plan for the day, in minutes: first what went wrong, with a task and the page of the rule, then the topic with the most marks, with pages and sheet |
 | `give me a mock exam` | a whole past paper against the clock, graded like the exam, every mistake with rule and page |
-| `make me a study plan until 22 January` | day by day, also for several exams, worked out again after every result. One new topic a day while there is time, the last past paper as dress rehearsal. When time is short it plans for 60 % in every exam first and says what won't fit |
+| `make me a study plan until 22 January` | day by day, also for several exams, worked out again after every result. One new topic a day while there is time, most marks first, and the newest past paper you haven't handed in yet as dress rehearsal. When time is short it plans for 60 % in every exam first and says what won't fit |
 | `how am I doing?` | how many exam marks stick, are shaky or not started, on request as the page below |
 
 <picture>
@@ -55,33 +55,43 @@ The plugin runs small Python scripts on your computer. Newer versions of Claude 
 
 ## Measured, not promised
 
-The same conversations, the same folder, once with Claude alone and once with the plugin.
+The same conversations in the same folders, three times: Claude alone, Claude with four sentences of instructions in a file, and Claude with the plugin.
 
-| | Claude alone | with superteaching |
-|---|---:|---:|
-| Uses the rule of your course and names file and page, in folders with 30 to 254 files | 0 of 12 | 24 of 24 |
-| Says so when your files have nothing about it | 0 of 8 | 8 of 8 |
-| Knows the next day what you got wrong | 0 of 14 | 16 of 16 |
-| Marks in three exams, solved as a whole | 180 of 180 | 180 of 180 |
-| Cost of a conversation, list price | $0.12 | $0.17 |
+| Claude Sonnet | alone | with four sentences | with superteaching |
+|---|---:|---:|---:|
+| Uses the rule of your course and names file and page, in folders with 30 to 254 files | 0 of 6 | 12 of 12 | 12 of 12 |
+| Says so when your files have nothing about it | 0 of 4 | 4 of 4 | 4 of 4 |
+| You practised: knows the next day what you got wrong | 0 of 6 | 8 of 8 | 8 of 8 |
+| You had a solution checked: knows the next day what was wrong | 0 of 3 | 3 of 3 | 4 of 4 |
+| Marks in three exams, solved as a whole | 180 of 180 | not measured | 180 of 180 |
+| Cost of one of these conversations, list price | $0.15 | $0.18 | $0.23 |
 
-The first three rows are Claude Sonnet and Opus together, the others Sonnet. The exam runs are from an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin.
+**The middle column is as good as the right one, and cheaper.** The four sentences are [further down](#you-may-not-need-it), take them if this table is all you want.
 
-On a real semester (134 files, twelve questions, Claude Opus, an earlier version) the gap was smaller. Claude alone looked into the files on its own in 8 of 12. I picked the better answer of each pair without being told which was which: 9 times the plugin, 3 times Claude alone. My own bar was 10. It was not quite blind: only the plugin's answers end with a line for the source.
+The exams were solved with an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin. [All runs and how they are checked](benchmark/README.md)
 
-**What it doesn't do:** get more marks out of an exam sheet. Claude alone already solves them just as well. [All runs and how they are checked](benchmark/README.md)
+{{BLIND}}
+
+**On a course it was never improved on.** {{UNSEEN}}
+
+**On a real semester** (134 files, twelve questions, Claude Opus, an earlier version) the gap was smaller. Claude alone looked into the files on its own in 8 of 12. I picked the better answer of each pair without being told which was which: 9 times the plugin, 3 times Claude alone. My own bar was 10. It was not quite blind: only the plugin's answers end with a line for the source.
+
+**What it doesn't do:** get more marks out of an exam sheet. Claude alone already solves them just as well.
 
 ## You may not need it
 
-Claude alone was never told to look in the files. If the first two rows are all you want, put this into a file called `CLAUDE.md` in your course folder:
+Claude alone was never told to look in the files or to remember anything. Put this into a file called `CLAUDE.md` in your course folder, and it will:
 
 ```
 When I ask something about one of my subjects: look in the course files in this folder first, calculate by the rule of the course, and name the file and page. If they say nothing about it, tell me.
+When I practise or have a solution checked: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first.
 ```
 
-With that, Claude Sonnet did as well as the plugin in the same conversations: 16 of 16. With one more sentence, "when I practise or have a solution checked, write every mistake with the date into mistakes.md, and read it first when I ask what to study", it knew the mistake the next day in 5 of 6.
+That is the middle column of the table, for asking, practising and checking alike. What the plugin adds:
 
-What the plugin adds: you don't write or look after any of this, in any folder. The study plan is worked out by a program over all your exams, and it says what won't fit. Checked solutions go into the same memory. And there is a page that shows how many marks stick.
+- You don't write or look after any of this, in any folder.
+- A program works out the study plan over all your exams and says what won't fit.
+- A page shows how many marks stick.
 
 ## Try it in a minute
 
@@ -118,6 +128,7 @@ The team is still in `claude/`, in German, with its [own page](docs/agentensyste
 
 - Answers can be wrong. That's why the page is named.
 - All exams and conversations in the benchmark are self-made, photos and handwriting are simulated. Few runs: one run per exam with Sonnet, three with Haiku. Opus only took part in the conversations.
+- The study plan puts the topics with the most marks first. It doesn't know which topic builds on which. If you start from zero, say where you want to begin.
 - Nobody has measured whether people learn more with it. The gaps between reviews are derived from research on spacing, the order of topics is a rule of thumb.
 - Searching PDF files needs nothing extra on a Mac, elsewhere it needs `poppler`. Straightening photos and reading text in them works best on a Mac with the Xcode command line tools. Not tested on Windows.
 - If Claude is started in your home folder and very many skills are installed, it may overlook the plugin. Start it in the course folder, or write `/superteaching:solve` yourself.

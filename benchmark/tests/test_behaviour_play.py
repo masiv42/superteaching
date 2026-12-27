@@ -145,14 +145,14 @@ class Talk(Base):
         self.mode("second_model_early")
         self.assertIn("claude-opus-9", self.talk("practise-days", "plain")["models"])  # also if it only took part on the first day
 
-    def test_three_sentences_are_the_only_help(self):
-        """The strongest opponent: Claude alone, but somebody wrote three good sentences into the folder."""
+    def test_four_sentences_are_the_only_help(self):
+        """The strongest opponent: Claude alone, but somebody wrote four good sentences into the folder."""
         self.talk("practise-days", "sentences"), self.talk("course-small", "plain")
         calls = self.calls()
         self.assertEqual({c["files"].get("CLAUDE.md") for c in calls[:3]}, {play.SENTENCES})
         self.assertNotIn("CLAUDE.md", calls[3]["files"])
         self.assertNotIn("--plugin-dir", " ".join(sum((c["args"] for c in calls), [])))
-        self.assertEqual(self.talk("course-small", "sentences")["files"], {})  # otherwise the three sentences count as part of the answer
+        self.assertEqual(self.talk("course-small", "sentences")["files"], {})  # otherwise the four sentences count as part of the answer
         mine, plain = (play._digest(side + "-sonnet", "course-small") for side in ("sentences", "plain"))
         self.assertNotEqual(mine, plain)
         with mock.patch.object(play, "SENTENCES", "other words"):

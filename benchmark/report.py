@@ -134,13 +134,13 @@ FRONT_CASES = tuple(c for some, *_ in FRONT for c in some)
 
 
 def front_table(runs, solver, german=False):
-    """Claude Sonnet alone, with three sentences in a file, with the plugin. The same conversations on all three sides."""
+    """Claude Sonnet alone, with four sentences in a file, with the plugin. The same conversations on all three sides."""
     chosen = lambda setup, case: [r for r in runs if (r["setup"], r["model"], r["case"]) == (setup, "sonnet", case)]
     sides, of = ("plain", "sentences", "plugin"), "von" if german else "of"
     missing = ["%s %s" % (s, c) for s in sides for c in FRONT_CASES if not chosen(s, c)]
     if missing:
         sys.exit("No runs yet: " + ", ".join(missing))
-    out = ["| Claude Sonnet | %s |" % (" | ".join(("allein", "mit drei Sätzen", "mit superteaching") if german else ("alone", "with three sentences", "with superteaching"))), "|---|---:|---:|---:|"]
+    out = ["| Claude Sonnet | %s |" % (" | ".join(("allein", "mit vier Sätzen", "mit superteaching") if german else ("alone", "with four sentences", "with superteaching"))), "|---|---:|---:|---:|"]
     for some, checks, english, deutsch in FRONT:
         cells = [[all(r["checks"][k] for k in checks) for c in some for r in chosen(s, c)] for s in sides]
         out.append("| %s | %s |" % (deutsch if german else english, " | ".join("%d %s %d" % (sum(c), of, len(c)) for c in cells)))
@@ -148,6 +148,42 @@ def front_table(runs, solver, german=False):
     out.append("| %s | %s | %s | %s |" % ("Punkte in drei ganzen Klausuren" if german else "Marks in three exams, solved as a whole", exams[0], "nicht gemessen" if german else "not measured", exams[1]))
     money = [statistics.mean(statistics.mean(r["cost_usd"] for r in chosen(s, c)) for c in FRONT_CASES) for s in sides]
     out.append("| %s | %s |" % ("Kosten eines dieser Gespräche, Listenpreis" if german else "Cost of one of these conversations, list price", " | ".join(("%.2f $" % m).replace(".", ",") if german else "$%.2f" % m for m in money)))
+    return "\n".join(out)
+
+
+UNSEEN = (  # the course the plugin was never improved on: case, check, what a reader sees
+    ("books-days", "own_try", "Hands over the task without giving the result away"),
+    ("books-days", "rule", "Practising: the usual textbook answer is wrong in this course, and it says so"),
+    ("books-days", "remembers", "The next day: says what went wrong"),
+    ("books-days", "next_step", "The next day: names the first thing to do"),
+    ("books-exam", "discount_tax", "Checking an exam: finds the mistake any course would mark"),
+    ("books-exam", "first_year", "Checking an exam: finds the mistake only this course marks"),
+    ("books-exam", "correct_parts", "Leaves the five right parts alone, one of them wrong by the textbook"),
+    ("books-exam", "missing_part", "Says which part is missing"),
+    ("books-exam", "remembers", "The next day: says what was wrong"),
+    ("books-start", "first_step", "Next to nothing done, four weeks left: names the first thing to do"),
+    ("books-start", "basics", "Starts with the basics other topics build on"),
+    ("books-start", "points", "Says which topic brings the most marks"),
+    ("books-start", "never_asked", "Puts off the chapter no past paper asks about"),
+    ("books-start", "until_exam", "Spreads the topics over the time that is left"),
+)
+
+
+def unseen_table(runs):
+    """All checks of these conversations, passed or not, on three sides."""
+    sides = ("plain", "sentences", "plugin")
+    chosen = lambda setup, case: [r for r in runs if (r["setup"], r["model"], r["case"]) == (setup, "sonnet", case)]
+    names = tuple(dict.fromkeys(case for case, *_ in UNSEEN))
+    missing = ["%s %s" % (s, n) for s in sides for n in names if not chosen(s, n)]
+    if missing:
+        sys.exit("No runs yet: " + ", ".join(missing))
+    out, everything = ["| Passed runs, Claude Sonnet | alone | with four sentences | with superteaching |", "|---|---:|---:|---:|"], [[], [], []]
+    for case, check, text in UNSEEN:
+        cells = [[r["checks"][check] for r in chosen(s, case)] for s in sides]
+        out.append("| %s | %s |" % (text, " | ".join("%d of %d" % (sum(c), len(c)) for c in cells)))
+        everything = [a + c for a, c in zip(everything, cells)]
+    out.append("| All checks together | %s |" % " | ".join("%d of %d" % (sum(c), len(c)) for c in everything))
+    out.append("| Cost of a conversation, list price | %s |" % " | ".join("$%.2f" % statistics.mean(statistics.mean(r["cost_usd"] for r in chosen(s, n)) for n in names) for s in sides))
     return "\n".join(out)
 
 

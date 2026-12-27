@@ -10,13 +10,13 @@ Du übst Blatt 3 und schreibst: **varianz ist 5**. Dann machst du das Fenster zu
 
 | Claude allein | Claude mit superteaching |
 |---|---|
-| **Lern heute Kapitel 7 (Schätzen).** In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema. […] | **Heute zuerst: Lage und Streuung** (15 Punkte in der Klausur). Beim letzten Mal hast du **die Varianz durch n-1 statt durch n geteilt.**<br><br>**Klausur 2025, Aufgabe 1** (`klausur-2025.pdf`, Seite 1), 15 Punkte, Zeitlimit 15 Minuten: […] Rechne die ganze Aufgabe am Stück und schick mir deinen Rechenweg. |
+| **Lern heute Kapitel 7 (Schätzen).** In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema. […] | **Heute, etwa 75 Minuten**<br><br>1. **Lage und Streuung, 15 Minuten.** Klausur 2024, Aufgabe 1. Letztes Mal hast du bei der Varianz durch n-1 statt durch n geteilt. Die Regel steht in kapitel-3.pdf, Seite 3.<br><br>2. **Konfidenzintervall und Stichprobenumfang, eine Stunde, neu.** 40 von 90 Punkten, mehr als jedes andere Thema. Lies kapitel-7.pdf ganz (5 Seiten), dann mach blatt-7.pdf. […]<br><br>**Fang mit 1 an** […] |
 
 Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varianz von 5, 7, 8, 9 und 11?**
 
 | Claude allein | Claude mit superteaching |
 |---|---|
-| Die Varianz ist **4**, wenn diese fünf Zahlen die Grundgesamtheit sind, oder **5**, wenn sie eine Stichprobe sind. | Die Varianz ist **4**. […] Dein Kurs teilt immer durch n, auch bei Stichproben. Die Formel mit n − 1 ergäbe 5, aber laut Vorlesung sollst du sie nicht benutzen, auch nicht in der Klausur.<br><br>**Quelle:** lecture-3.pdf, Seite 3 |
+| Die Varianz ist **4**, wenn diese fünf Zahlen die Grundgesamtheit sind, oder **5**, wenn sie eine Stichprobe sind. | Die Varianz ist **4**. […] Dein Kurs teilt immer durch n, auch bei Stichproben. Durch n − 1 zu teilen, wie es viele Lehrbücher bei Stichproben tun, ergäbe 5, und das sollst du laut Kurs nicht.<br><br>**Quelle:** lecture-3.pdf, Seite 3 |
 
 <sub>Echte Antworten von Claude Sonnet, gekürzt bei […]. Im ausgelassenen Teil des ersten Paars nennt Claude allein auch die Regel zur Varianz, weiß aber nicht, dass du sie falsch hattest. Das zweite Paar ist aus dem Englischen übersetzt.</sub>
 
@@ -40,12 +40,12 @@ Das Plugin startet kleine Python-Skripte auf deinem Rechner. Neuere Versionen vo
 |---|---|
 | eine Frage zu deinem Fach | die Antwort nach der Regel deines Kurses, mit Datei und Seite |
 | „löse blatt-3.pdf“, oder nur ein Foto | alle Teile gelöst, Zahlen nachgerechnet, Fehlendes und Widersprüche benannt |
-| „prüf meine Lösung“ | was stimmt, den ersten Fehler mit seiner Ursache, und er kommt wieder dran, wenn es Zeit ist |
+| „prüf meine Lösung“ | welche Teile stimmen, den ersten Fehler mit seiner Ursache, und er kommt wieder dran, wenn es Zeit ist |
 | „erklär mir das“, „hä?“ | die Idee in einfachen Worten, beim zweiten Mal von einer anderen Seite |
 | „üb mit mir Blatt 3“ | eine Aufgabe nach der anderen, Rückmeldung nach jedem Schritt, jeder Fehler wird gemerkt |
-| „was soll ich heute lernen?“ | einen Plan für den Tag: zuerst was schiefging, dann das Thema mit den meisten Punkten, mit Minuten, Seiten, Blatt und Altklausur |
+| „was soll ich heute lernen?“ | einen Plan für den Tag, in Minuten: zuerst was schiefging, mit einer Aufgabe und der Seite der Regel, dann das Thema mit den meisten Punkten, mit Seiten und Blatt |
 | „gib mir eine Probeklausur“ | eine ganze Altklausur auf Zeit, bewertet wie in der Klausur, jeder Fehler mit Regel und Seite |
-| „mach mir einen Lernplan bis zum 22. Januar“ | Tag für Tag, auch für mehrere Klausuren, nach jedem Ergebnis neu berechnet. Ein neues Thema am Tag, solange Zeit ist, die letzte Altklausur als Generalprobe. Wird es knapp, plant es in allen Klausuren zuerst 60 % und sagt, was nicht mehr passt |
+| „mach mir einen Lernplan bis zum 22. Januar“ | Tag für Tag, auch für mehrere Klausuren, nach jedem Ergebnis neu berechnet. Ein neues Thema am Tag, solange Zeit ist, das mit den meisten Punkten zuerst, und die neueste Altklausur, die du noch nicht abgegeben hast, als Generalprobe. Wird es knapp, plant es in allen Klausuren zuerst 60 % und sagt, was nicht mehr passt |
 | „wie stehe ich?“ | wie viele Klausurpunkte sitzen, wackeln oder offen sind, auf Wunsch als Seite wie unten, auch auf Deutsch |
 
 <picture>
@@ -55,33 +55,43 @@ Das Plugin startet kleine Python-Skripte auf deinem Rechner. Neuere Versionen vo
 
 ## Gemessen, nicht versprochen
 
-Dieselben Gespräche, derselbe Ordner, einmal Claude allein und einmal mit Plugin.
+Dieselben Gespräche in denselben Ordnern, dreimal: Claude allein, Claude mit vier Sätzen Anleitung in einer Datei und Claude mit dem Plugin.
 
-| | Claude allein | mit superteaching |
-|---|---:|---:|
-| Nimmt die Regel deines Kurses und nennt Datei und Seite, in Ordnern mit 30 bis 254 Dateien | 0 von 12 | 24 von 24 |
-| Sagt es, wenn deine Unterlagen nichts dazu enthalten | 0 von 8 | 8 von 8 |
-| Weiß am nächsten Tag, was du falsch gemacht hast | 0 von 14 | 16 von 16 |
-| Punkte in drei ganzen Klausuren | 180 von 180 | 180 von 180 |
-| Kosten eines Gesprächs, Listenpreis | 0,12 $ | 0,17 $ |
+| Claude Sonnet | allein | mit vier Sätzen | mit superteaching |
+|---|---:|---:|---:|
+| Nimmt die Regel deines Kurses und nennt Datei und Seite, in Ordnern mit 30 bis 254 Dateien | 0 von 6 | 12 von 12 | 12 von 12 |
+| Sagt es, wenn deine Unterlagen nichts dazu enthalten | 0 von 4 | 4 von 4 | 4 von 4 |
+| Du hast geübt: weiß am nächsten Tag, was falsch war | 0 von 6 | 8 von 8 | 8 von 8 |
+| Du hast eine Lösung prüfen lassen: weiß am nächsten Tag, was falsch war | 0 von 3 | 3 von 3 | 4 von 4 |
+| Punkte in drei ganzen Klausuren | 180 von 180 | nicht gemessen | 180 von 180 |
+| Kosten eines dieser Gespräche, Listenpreis | 0,15 $ | 0,18 $ | 0,23 $ |
 
-Die ersten drei Zeilen sind Claude Sonnet und Opus zusammen, die anderen Sonnet. Die Klausurläufe stammen aus einer früheren Fassung. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin.
+**Die mittlere Spalte ist so gut wie die rechte, und billiger.** Die vier Sätze stehen [weiter unten](#vielleicht-brauchst-du-es-gar-nicht), nimm sie, wenn dir diese Tabelle reicht.
 
-In einem echten Semester (134 Dateien, zwölf Fragen, Claude Opus, eine frühere Fassung) war der Abstand kleiner. Claude allein sah in 8 von 12 Fällen von selbst in die Dateien. Ich habe aus jedem Paar die bessere Antwort gewählt, ohne gesagt zu bekommen, welche von wem ist: 9-mal das Plugin, 3-mal Claude allein. Meine Schwelle war 10. Ganz blind war es nicht: Nur die Antworten mit Plugin enden mit einer Quellenzeile.
+Die Klausuren wurden mit einer früheren Fassung gelöst. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
 
-**Was es nicht bringt:** mehr Punkte auf einem Aufgabenblatt. Nicht messbar, denn Claude allein löst Klausuren schon genauso gut: Sonnet 180 von 180 mit und ohne Plugin, Haiku 177,6 mit und 176,8 ohne. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
+{{BLIND}}
+
+**In einem Kurs, an dem es nie verbessert wurde.** {{UNSEEN}}
+
+**In einem echten Semester** (134 Dateien, zwölf Fragen, Claude Opus, eine frühere Fassung) war der Abstand kleiner. Claude allein sah in 8 von 12 Fällen von selbst in die Dateien. Ich habe aus jedem Paar die bessere Antwort gewählt, ohne gesagt zu bekommen, welche von wem ist: 9-mal das Plugin, 3-mal Claude allein. Meine Schwelle war 10. Ganz blind war es nicht: Nur die Antworten mit Plugin enden mit einer Quellenzeile.
+
+**Was es nicht bringt:** mehr Punkte auf einem Aufgabenblatt. Nicht messbar, denn Claude allein löst Klausuren schon genauso gut: Sonnet 180 von 180 mit und ohne Plugin, Haiku 177,6 mit und 176,8 ohne.
 
 ## Vielleicht brauchst du es gar nicht
 
-Claude allein bekam keinen Hinweis, in die Dateien zu sehen. Reichen dir die ersten beiden Zeilen, schreib das in eine Datei namens `CLAUDE.md` in deinem Kursordner:
+Claude allein bekam keinen Hinweis, in die Dateien zu sehen oder sich etwas zu merken. Schreib das in eine Datei namens `CLAUDE.md` in deinem Kursordner, dann macht es beides:
 
 ```
 Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den Kursdateien in diesem Ordner nach, rechne nach der Regel des Kurses und nenne Datei und Seite. Steht dort nichts dazu, sag es.
+Wenn ich übe oder eine Lösung prüfen lasse: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.
 ```
 
-Damit war Claude Sonnet in denselben Gesprächen genauso gut wie das Plugin: 16 von 16. Mit einem weiteren Satz, „Wenn ich übe oder eine Lösung prüfen lasse: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.“, wusste es den Fehler am nächsten Tag in 5 von 6 Gesprächen.
+Das ist die mittlere Spalte der Tabelle, beim Fragen, beim Üben und beim Prüfen. Was das Plugin dazutut:
 
-Was das Plugin dazutut: Du schreibst und pflegst nichts davon, in keinem Ordner. Den Lernplan rechnet ein Programm über alle deine Klausuren aus, und es sagt, was nicht mehr passt. Geprüfte Lösungen landen im selben Gedächtnis. Und eine Seite zeigt dir, wie viele Punkte schon sitzen.
+- Du schreibst und pflegst nichts davon, in keinem Ordner.
+- Ein Programm rechnet den Lernplan über alle deine Klausuren aus und sagt, was nicht mehr passt.
+- Eine Seite zeigt, wie viele Punkte schon sitzen.
 
 ## In einer Minute ausprobieren
 
@@ -105,6 +115,7 @@ Zuerst habe ich ein Team aus 17 Agenten gebaut. Dann habe ich gemessen: Besser a
 
 - Antworten können falsch sein. Deshalb steht die Seite dabei.
 - Alle Klausuren und Gespräche der Messung sind selbst erstellt, Fotos und Handschrift sind nachgemacht. Es sind wenige Läufe.
+- Der Lernplan nimmt die Themen mit den meisten Punkten zuerst. Er weiß nicht, welches Thema auf welchem aufbaut. Fängst du bei null an, sag dazu, womit du beginnen willst.
 - Ob man damit mehr lernt, hat niemand gemessen. Die Abstände der Wiederholungen sind aus Forschung zum verteilten Lernen abgeleitet, die Reihenfolge der Themen ist eine Faustregel.
 - PDF durchsuchen geht auf dem Mac ohne Zusatzprogramm, sonst mit `poppler`. Fotos entzerren und Text darin lesen klappt am besten auf dem Mac mit den Xcode-Werkzeugen. Windows ist nicht getestet.
 - Wer Claude im Benutzerordner startet und sehr viele Skills installiert hat, bei dem kann das Plugin übersehen werden. Dann im Kursordner starten oder `/superteaching:solve` selbst schreiben.
