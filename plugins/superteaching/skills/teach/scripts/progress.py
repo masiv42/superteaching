@@ -435,7 +435,7 @@ def does_it_fit(data, days, sticks, only=None):
     topics = list(could)
     if all(x in sticks for x in topics):
         known = topics and not any(n == only or not only for n in nothing_new(data))  # an exam without topics takes time, too
-        return ["Time is enough: at %d tasks a day every topic sticks by its exam, if everything goes right." % data["a_day"]] * bool(known)
+        return ["Time is enough: at %d tasks a day every topic sticks by its exam, if everything goes right. Days to spare after today: at most %d" % (data["a_day"], schedule.spare(situation(data), TODAY, data["a_day"], off))] * bool(known)
     touched, said = {x for _, some in days for x in some} | set(todo(data)[:enough(data)]), []  # who asks on a day off has a list for today, too
     for n in dict.fromkeys(n for n, k in topics if not only or n == only):
         some = data["subjects"][n]["topics"]

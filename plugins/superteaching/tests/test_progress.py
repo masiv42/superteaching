@@ -1394,6 +1394,36 @@ class SeveralExams(Base):
         self.assertIn('  1. "Books": "Entries" (13 marks) | 0 of 3 days | last mistake: "debit and credit swapped"', said)
         self.assertIn("Time is enough: at 3 tasks a day every topic sticks by its exam, if everything goes right.", said, "that is what they want to know after two lost days")
 
+    def test_how_many_days_can_still_be_lost(self):
+        """After two lost days the question is how many more there may be. A program can work that out, nobody else can."""
+        self.two()
+        to_spare = lambda today: int(re.search(r"Days to spare after today: at most (\d+)", self.run_("today", today=today))[1])
+        self.assertEqual(to_spare("2026-12-29"), max(0, to_spare("2026-12-27") - 2), "two days lost, two fewer to spare")
+        last = dt.date(2026, 12, 27) + dt.timedelta(to_spare("2026-12-27") + 1)
+        self.assertIn("Time is enough", self.run_("today", today=str(last)), "so many days lost, and everything still fits")
+        self.assertIn("Time is short", self.run_("today", today=str(last + dt.timedelta(1))), "and not one more")
+
+    def test_days_to_spare_in_many_situations(self):
+        import importlib.util, random
+        spec = importlib.util.spec_from_file_location("schedule_here", os.path.join(os.path.dirname(SCRIPT), "schedule.py"))
+        plan, day, dice, seen = importlib.util.module_from_spec(spec), dt.timedelta(1), random.Random(8), set()
+        spec.loader.exec_module(plan)
+        for _ in range(300):
+            on, topics = dt.date(2027, 1, 4), []
+            for subject in range(dice.randint(1, 3)):
+                exam = on + dice.randint(5, 35) * day
+                topics += [{"id": (subject, i), "subject": subject, "share": dice.choice((5, 10, 20, 40)) / 100, "exam": exam, "log": [(on - day, "help")] * (dice.random() < .3)} for i in range(dice.randint(1, 6))]
+            off, a_day = {on + dice.randint(1, 20) * day for _ in range(dice.randint(0, 4))}, dice.randint(1, 5)
+            enough = lambda start: all(t["exam"] > start for t in topics) and plan.fits(plan.jobs(topics, start, plan.study_days(topics, start, off)), a_day)
+            if not enough(on):
+                continue
+            after = [d for d in plan.study_days(topics, on, off) if d > on]
+            n = plan.spare(topics, on, a_day, off)
+            seen.add(n)
+            self.assertTrue(n == 0 or enough(after[n]), "after n lost days everything still fits")
+            self.assertFalse(n + 1 < len(after) and enough(after[n + 1]), "and one more is too many")
+        self.assertGreater(len(seen), 8)
+
     def test_time_is_enough_only_if_it_is(self):
         self.two()
         self.assertIn("Time is enough", self.run_("plan", today="2026-12-27"))

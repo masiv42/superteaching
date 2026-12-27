@@ -277,6 +277,13 @@ def enough(topics, today, per_day, off):
     return next((n for n in range(per_day + 1, 21) if fits(work, n)), None)
 
 
+def spare(topics, today, per_day, off):
+    """How many study days after today can be lost in a row, and everything can still stick."""
+    study = study_days([t for t in topics if t["exam"]], today, off)
+    after = [on for on in study if on > today]
+    return max([n for n, on in enumerate(after) if fits(jobs(topics, on, study), per_day)], default=0)
+
+
 def todo(topics, today, per_day, off):
     """The whole list for today, most useful first."""
     now, more = rest_of_today(topics, today, per_day, off)
