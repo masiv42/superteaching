@@ -192,6 +192,9 @@ def whole_paper_today(data, name):
     return (name, None) in todo(data)[:enough(data)]
 
 
+SHEET = r"(?i)blatt|blätter|sheet|übung|uebung|exercise|homework|hausaufgabe|tutorial|tutorium"  # what is no past paper, even on the day of one
+
+
 def note_paper(subject):
     subject["whole"] = sorted({*subject.get("whole", []), str(TODAY)})
 
@@ -312,7 +315,7 @@ def record(data, a):
         sys.exit("Not recorded: \"%s\" is unknown. Known topics: %s. Use the one that fits, or add --new." % (topic, named(topics)))
     t, planned = topics.setdefault(topic, {"log": []}), whole_paper_today(data, name)
     t["log"] = sorted(t["log"] + [[str(TODAY), a.how, note(a.note), note(a.task)]], key=lambda e: e[0])
-    if planned and not whole_paper_today(data, name):  # task by task, and now most of it is there
+    if planned and not re.search(SHEET, unicodedata.normalize("NFC", a.task)) and not whole_paper_today(data, name):  # task by task, and now most of it is there
         note_paper(subject)
     due = promised(data).get((name, topic))
     none = "No review left before the exam" if exam_of(subject) else "At %d tasks a day there is no place for it in the next four weeks" % data["a_day"]
@@ -336,7 +339,7 @@ def checked(data, a):
     for k, how, mistake in sorted(a.parts, key=lambda part: part[1] == "wrong"):  # the mistakes last, a right part does not repair them
         t = topics.setdefault(find(topics, k) or k, {"log": []})
         t["log"] = sorted(t["log"] + [[str(TODAY), how, note(mistake), note(a.task)]], key=lambda e: e[0])
-    if a.whole or planned or len(topics) >= schedule.PAPER and all(any(e[0] == str(TODAY) and e[3] == note(a.task) for e in t["log"]) for t in topics.values()):
+    if a.whole or not re.search(SHEET, unicodedata.normalize("NFC", a.task)) and (planned or len(topics) >= schedule.PAPER and all(any(e[0] == str(TODAY) and e[3] == note(a.task) for e in t["log"]) for t in topics.values())):
         note_paper(subject)
     back, said = promised(data), ["Remembered%s:" % (" in " + FILE if HERE else "")]
     for k in dict.fromkeys(find(topics, k) for k, *_ in a.parts):

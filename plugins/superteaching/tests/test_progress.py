@@ -1901,6 +1901,18 @@ class WholePapers(Base):
         self.assertEqual(self.papers_in("2027-01-04"), [("2027-01-09", "Stats", "rehearsal")])
         self.assertNotIn("whole paper", self.run_("today", today="2027-01-02"))
 
+    def test_a_sheet_on_the_day_of_a_paper(self):
+        """Somebody hands in a sheet instead. It is no paper, and the paper stays due."""
+        self.run_("topics", "Stats", "A=30", "B=20", "C=20", "D=30", "--papers", "2", today="2026-12-27"), self.run_("exam", "Stats", "2027-01-20", today="2026-12-27")
+        day = self.papers_in("2026-12-27")[0][0]
+        self.follow("2026-12-27", day)
+        for task in ("blatt-3.pdf", "Übungsblatt 4", "Sheet 5", "exercise-2.pdf"):
+            self.run_("checked", "Stats", "A=alone", "B=alone", "--task", task, today=day)
+        self.assertFalse(self.saved()["Stats"].get("whole"))
+        self.assertIn('"Stats": whole past paper', self.run_("today", today=day))
+        self.run_("checked", "Stats", "A=alone", "B=alone", "C=alone", "D=wrong=x", "--task", "klausur-2023.pdf", today=day)
+        self.assertEqual(self.saved()["Stats"]["whole"], [day])
+
     def test_a_paper_that_was_not_planned(self):
         self.run_("topics", "Stats", "A=30", "B=20", "C=20", "D=30", "--papers", "3", today="2026-12-27"), self.run_("exam", "Stats", "2027-01-20", today="2026-12-27")
         self.run_("checked", "Stats", "A=alone", "B=wrong=x", "--task", "exam-2023.pdf", "--whole", today="2026-12-27")
