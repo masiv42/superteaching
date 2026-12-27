@@ -1140,6 +1140,78 @@ class Edges(Base):
         self.assertIn("no exam date yet", self.run_("today"))
 
 
+class Promises(Base):
+    """What a reviewer found before 0.4.0: sentences the learner was told that did not come true."""
+
+    def enough(self, today):
+        """The topics of today above the line that says it is enough."""
+        said = self.run_("today", today=today)
+        return re.findall(r'(?m)^  \d+\. "[^"]+": "([^"]+)"', said.split("(that is enough")[0]) if "The tasks for today are done" not in said else []
+
+    def test_back_tomorrow_means_tomorrow(self):
+        """The date was worked out as if the rest of today's list were still done. Who closes the window does not do it."""
+        self.run_("topics", "Stats", "Bayes=18", "Lines=12", "Variance=21", "Test=11", "Interval=22", today="2026-12-01"), self.run_("exam", "Stats", "2027-01-08", today="2026-12-01")
+        self.run_("result", "Stats", "Interval", "help", today="2026-12-01")
+        self.run_("result", "Stats", "Variance", "help", today="2026-12-02"), self.run_("result", "Stats", "Interval", "wrong", today="2026-12-02")
+        said = self.run_("checked", "Stats", "Bayes=wrong=x", "Test=wrong=y", "--task", "exam-2024.pdf", today="2026-12-03")
+        promised = re.findall(r'"([^"]+)": wrong, back on 2026-12-04', said)
+        self.assertTrue(promised)
+        self.assertLessEqual(set(promised), set(self.enough("2026-12-04")))
+
+    def test_the_promise_holds_in_many_histories(self):
+        import random
+        dice = random.Random(3)
+        for case in range(25):
+            if os.path.exists(self.file):
+                os.remove(self.file)
+            names, day = ["T%d" % i for i in range(dice.randint(3, 7))], dt.date(2027, 1, 4)
+            self.run_("topics", "S", *["%s=%d" % (n, dice.choice((5, 10, 20, 40))) for n in names], today=str(day)), self.run_("exam", "S", str(day + dt.timedelta(dice.randint(9, 40))), today=str(day))
+            for _ in range(dice.randint(1, 3)):
+                how = [(n, dice.choice(("wrong", "wrong", "alone"))) for n in dice.sample(names, dice.randint(1, 3))]
+                said = self.run_("checked", "S", *["%s=%s" % x for x in how], today=str(day))
+                day += dt.timedelta(1)
+                promised = set(re.findall(r'"([^"]+)": wrong, back on %s' % day, said))
+                self.assertLessEqual(promised, set(self.enough(str(day))), (case, said))
+
+    def test_the_evening_before_once_more_is_not_optional(self):
+        self.run_("topics", "Math", "A=20", "B=20", "C=10", today="2026-12-07"), self.run_("exam", "Math", "2026-12-10", today="2026-12-07")
+        for name in "ABC":
+            self.run_("result", "Math", name, "help", today="2026-12-07")
+        said = self.run_("checked", "Math", "A=wrong=sign", "B=alone", "C=alone", "--task", "exam-2025.pdf", today="2026-12-09")
+        self.assertIn('"A": wrong, once more today', said)
+        self.assertEqual(self.enough("2026-12-09"), ["A"])
+
+    def test_a_long_day_is_shown_completely(self):
+        self.run_("topics", "Math", *["T%d=5" % i for i in range(14)], today="2027-01-04"), self.run_("plan", "--per-day", "10", today="2027-01-04")
+        for i in range(12):
+            self.run_("result", "Math", "T%d" % i, "wrong", today="2027-01-04")
+        self.assertEqual(len(self.enough("2027-01-05")), 10)
+
+    def test_files_with_dots_in_their_names(self):
+        for task in ("Mathe.Kl.2023.pdf 1", "Mathe.Kl.2024.pdf 1", "v1.final.PDF 2.1a", "sheet 3.2"):
+            self.run_("result", "Math", "Limits", "alone", "--task", task)
+        self.assertIn('Worked on so far: "sheet 3.2", "v1.final.PDF", "Mathe.Kl.2024.pdf", "Mathe.Kl.2023.pdf"', self.run_("today"))
+
+    def test_they_were_right_after_all(self):
+        """One paper, two parts of one topic. What is taken back is the mistake, not the part that was right."""
+        self.run_("checked", "Stats", "Bayes=wrong=no tree", "Bayes=alone", "--task", "exam-2024.pdf")
+        self.assertIn('Taken back: "Bayes", wrong', self.run_("undo", "Stats", "Bayes"))
+        self.assertEqual([e[1] for e in self.topic("Bayes")["log"]], ["alone"])
+        self.run_("result", "Stats", "Bayes", "help", "--task", "sheet-5.pdf 1")
+        self.assertIn('Taken back: "Bayes", help', self.run_("undo", "Stats", "Bayes"))
+
+    def test_a_file_somebody_edited(self):
+        entry = lambda on: [on, "wrong", "", ""]
+        with open(self.file, "w", encoding="utf-8") as f:
+            json.dump({"subjects": {"Stats": {"topics": {"Bayes": {"log": [entry("2026-12-20")]}}}, "Stats ": {"topics": {"Variance": {"log": [entry("2026-12-21"), entry("9999-12-31")]}}, "exam": "2027-01-20"}}}, f)
+        self.run_("result", "Stats", "Variance", "alone")
+        self.assertEqual({k: len(t["log"]) for k, t in self.topic("Bayes") and self.saved()["Stats"]["topics"].items()}, {"Bayes": 1, "Variance": 2})
+        self.assertEqual(self.saved()["Stats"]["exam"], "2027-01-20")
+        with open(self.file, "w", encoding="utf-8") as f:
+            f.write('{"off": ' + "[" * 100000 + "]" * 100000 + ', "subjects": {}}')
+        self.assertIn("is damaged", self.run_("today", ok=False))
+
+
 class Slips(Base):
     """More from the third review."""
 

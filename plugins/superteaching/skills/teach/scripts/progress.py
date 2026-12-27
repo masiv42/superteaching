@@ -28,6 +28,7 @@ import schedule  # what to do on which day, next to this file
 
 NAME, HOW, DAY, read = "study-progress.json", ("alone", "help", "wrong"), dt.timedelta(1), dt.date.fromisoformat
 STICKS, SHOWN, PER_DAY, AHEAD = schedule.STICKS, 8, 3, 200  # right days until a topic sticks, topics listed at once, tasks a day unless told otherwise, days a plan shows
+KINDS = "pdf|docx?|docm|pptx?|pptm|xlsx?|xlsm|csv|md|txt|tex|rtf|odt|odp|html?|jpe?g|png|heic|webp|gif|tiff?|java|py|sql|ipynb|zip"  # how the name of a file ends in what was noted as the task
 try:
     TODAY = read(os.environ["STUDY_TODAY"]) if os.environ.get("STUDY_TODAY") else dt.date.today()
 except ValueError:
@@ -109,13 +110,16 @@ def load():
         for name, subject in raw["subjects"].items():
             topics = {}
             for topic, t in subject["topics"].items():
-                log = sorted(([str(read(e[0])), HOW[HOW.index(e[1])]] + [note(n) for n in (e[2:4] + ["", ""])[:2]] for e in t["log"]), key=lambda e: e[0])
+                log = sorted(([str(read(e[0])), HOW[HOW.index(e[1])]] + [note(n) for n in (e[2:4] + ["", ""])[:2]] for e in t["log"] if (read(e[0]) - TODAY).days <= 730), key=lambda e: e[0])
                 if t.get("note") and log and not any(e[2] for e in log):  # the first version kept only the last one
                     log[-1][2] = note(t["note"])
                 join(topics, title(topic), {**({"marks": t["marks"]} if 0 <= t.get("marks", -1) < 1000 else {}), **({"basic": t["basic"]} if t.get("basic") in range(1, 100) else {}), "log": log})
             exam = read(subject["exam"]) if subject.get("exam") else None  # one far away would keep the plan busy for ever
-            data["subjects"][title(name)] = {"topics": topics, **({"exam": str(exam)} if exam and (exam - TODAY).days <= 730 else {})}
-    except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
+            kept = data["subjects"].setdefault(title(name), {"topics": {}})  # two names can become one when they are cleaned
+            for topic, t in topics.items():
+                join(kept["topics"], topic, t)
+            kept.update({"exam": str(exam)} if exam and (exam - TODAY).days <= 730 else {})
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError, RecursionError):
         sys.exit("%s is damaged. Nothing was changed. Repair it or rename it to start again." % path)
     if path != FILE:
         print("Taken over from %s." % path)
@@ -178,9 +182,9 @@ def situation(data):
     return found
 
 
-def forecast(data, a_day=None):
+def forecast(data, a_day=None, rest=True):
     """[(study day, [(subject, topic)])] if everything goes right, and what sticks by the exams."""
-    return schedule.forecast(situation(data), TODAY, a_day or data["a_day"], {read(d) for d in data["off"]})
+    return schedule.forecast(situation(data), TODAY, a_day or data["a_day"], {read(d) for d in data["off"]}, rest)
 
 
 def todo(data):
@@ -193,10 +197,11 @@ def enough(data):
     return len(schedule.rest_of_today(situation(data), TODAY, data["a_day"], {read(d) for d in data["off"]} - {TODAY})[0])
 
 
-def next_days(data):
-    """(subject, topic) -> the next day it comes up in the plan. Today, if it went wrong today and no other day is left."""
+def next_days(data, rest=True):
+    """(subject, topic) -> the next day it comes up in the plan. Today, if it went wrong today and no other day is left.
+    What is promised after a result is worked out without the rest of today, many close the window then."""
     found = {(n, k): TODAY for n, k in todo(data) if any(e[0] == str(TODAY) for e in data["subjects"][n]["topics"][k]["log"])}
-    for on, some in forecast(data)[0]:
+    for on, some in forecast(data, rest=rest)[0]:
         for topic in some:
             found.setdefault(topic, on)
     return found
@@ -218,7 +223,7 @@ def noted(topic, column):
 def worked_on(subject):
     """The files of all tasks so far, newest first. A past paper somebody has handed in is no dress rehearsal any more."""
     tasks = [e[3] for e in sorted((e for t in subject["topics"].values() for e in t["log"]), key=lambda e: e[0])[::-1] if e[3]]
-    files = list(dict.fromkeys(re.match(r".*?\.[A-Za-z]\w{1,4}\b|.*", x)[0] for x in tasks))
+    files = list(dict.fromkeys(re.match(r"(?i).*\.(?:%s)\b|.*" % KINDS, x)[0] for x in tasks))
     return ". Worked on so far: %s" % named(files) if files else ""  # all of them: a past paper that is missing here would become the dress rehearsal again
 
 
@@ -260,7 +265,7 @@ def record(data, a):
         sys.exit("Not recorded: \"%s\" is unknown. Known topics: %s. Use the one that fits, or add --new." % (topic, named(topics)))
     t = topics.setdefault(topic, {"log": []})
     t["log"] = sorted(t["log"] + [[str(TODAY), a.how, note(a.note), note(a.task)]], key=lambda e: e[0])
-    due = next_days(data).get((name, topic))
+    due = next_days(data, rest=False).get((name, topic))
     none = "No review left before the exam" if exam_of(subject) else "At %d tasks a day there is no place for it in the next four weeks" % data["a_day"]
     said = ["Remembered%s. \"%s\": %s, right without help on %d of %d days. %s" % (
         " in " + FILE if HERE else "", topic, a.how, right_days(t), STICKS, none if due is None else "Next review: %s" % ("today" if due <= TODAY else due))]
@@ -282,7 +287,7 @@ def checked(data, a):
         names.append(find(topics, k) or k)
         t = topics.setdefault(names[-1], {"log": []})
         t["log"] = sorted(t["log"] + [[str(TODAY), how, note(mistake), note(a.task)]], key=lambda e: e[0])
-    back, said = next_days(data), ["Remembered%s:" % (" in " + FILE if HERE else "")]
+    back, said = next_days(data, rest=False), ["Remembered%s:" % (" in " + FILE if HERE else "")]
     for k in dict.fromkeys(names):
         how = {e[1] for e in topics[k]["log"] if e[0] == str(TODAY)}
         said.append('  "%s": %s, %s' % (k, "wrong" if "wrong" in how else "with help" if "help" in how else "right", coming(back.get((name, k)))))
@@ -300,7 +305,9 @@ def undo(data, a):
     if not topic or not topics[topic]["log"]:
         sys.exit("Nothing was changed. Known topics: %s" % named(k for k, t in topics.items() if t["log"]))
     t = topics[topic]
-    day, how, mistake, _ = t["log"].pop()
+    day, _, _, task = t["log"][-1]
+    slips = [i for i, e in enumerate(t["log"]) if e[0] == day and e[3] == task and e[1] == "wrong"]  # two parts of one paper: they were right after all, so the mistake goes
+    day, how, mistake, _ = t["log"].pop(slips[-1] if slips else -1)
     if not t["log"] and "marks" not in t:  # it only existed because of this result
         del topics[topic]
     if not topics and "exam" not in data["subjects"][name]:
@@ -449,19 +456,20 @@ def today(data, wanted):
     places = enough(data) if wanted is None else len(turns)
     if turns:
         said.append("In this order:" if places else "The tasks for today are done. With more time, in this order:")
-    for number, (n, k) in enumerate(turns[:SHOWN], 1):
+    shown = max(SHOWN, places)
+    for number, (n, k) in enumerate(turns[:shown], 1):
         t = subjects[n]["topics"][k]
         said.append(" | ".join(['  %d. "%s": %s' % (number, n, worth(k, t)), "%d of %d days" % (right_days(t), STICKS) if t["log"] else "new" + ", the others build on it" * ("basic" in t)]
                                + ['last mistake: "%s"' % m for m in noted(t, 2)[:1]] + ["done: " + named(noted(t, 3)[:4])] * bool(noted(t, 3))))
         if number == places < len(turns):
             said.append("  (that is enough for today, the rest only with more time)")
-    rest = [subjects[n]["topics"][k].get("marks", 0) for n, k in turns[SHOWN:]]
+    rest = [subjects[n]["topics"][k].get("marks", 0) for n, k in turns[shown:]]
     if rest:
         said.append("  then %d more%s" % (len(rest), " (%g marks)" % sum(rest) if sum(rest) else ""))
     for n, k in sorted(done - set(turns)):
         slips = [e[2] for e in data["subjects"][n]["topics"][k]["log"] if e[0] == str(TODAY) and e[1] == "wrong"]
         if slips and n in subjects:
-            said.append('Went wrong today: "%s": "%s"%s, %s' % (n, k, ' ("%s")' % slips[-1] if slips[-1] else "", coming(next_days(data).get((n, k)))))
+            said.append('Went wrong today: "%s": "%s"%s, %s' % (n, k, ' ("%s")' % slips[-1] if slips[-1] else "", coming(next_days(data, rest=False).get((n, k)))))
     if not turns and any(t["subject"] in subjects for t in situation(data)):
         ahead_of = [(on, x) for on, some in days for x in some if on > TODAY and x[0] in subjects]
         said.append("Nothing is due and nothing is new.%s Good time for a whole past paper against the clock." % (' It goes on with "%s": "%s" on %s.' % (*ahead_of[0][1], ahead_of[0][0]) if ahead_of else ""))

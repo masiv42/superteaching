@@ -233,17 +233,18 @@ def rest_of_today(topics, today, per_day, off):
         now = [i for i in now if i in first] + [i for i in now if i not in first]
     again = [t["id"] for t in topics if done.get(t["id"]) == "wrong" and t["exam"]
              and bisect_left(plan[0], t["exam"]) == 1]  # wrong today and no study day left before the exam
-    return now[:places], again + now[places:] + [i for i in more if i not in done]
+    return again + now[:places], now[places:] + [i for i in more if i not in done]
 
 
-def forecast(topics, today, per_day, off):
-    """What to do on each study day if everything goes right, and what sticks by the exams."""
+def forecast(topics, today, per_day, off, rest=True):
+    """What to do on each study day if everything goes right, and what sticks by the exams. Without the rest of today it
+    says what comes when somebody stops now, and only that can be promised."""
     topics = [{**t, "log": list(t["log"])} for t in topics]
     days, plan = [], None
     for on in study_days(topics, today, off):
         live = alive(topics, on)
         if on == today:
-            ids = rest_of_today(topics, today, per_day, off)[0]
+            ids = rest_of_today(topics, today, per_day, off)[0] if rest else []
         else:
             plan = plan or prepare(live, on, per_day, off)
             ids = agenda(live, on, per_day, plan)[0]
