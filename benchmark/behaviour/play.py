@@ -115,7 +115,8 @@ def talk(case, setup, model):
     work = base + "/unterlagen"
     result = {"status": "ok", "error": "", "answers": [], "status_lines": [], "files": {}, "skills": [], "scripts": [], "tools": [], "denied": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
     given, names, session, inputs, results, elsewhere, start = {}, [], None, [], [], {}, time.time()
-    day, before = datetime.date.today(), 0  # what earlier conversations of this case have cost
+    day = datetime.date.fromisoformat(case["today"]) if case.get("today") else datetime.date.today()  # a case whose messages name later days has its own first day
+    before = 0  # what earlier conversations of this case have cost
     try:
         os.mkdir(work)
         env = runner.environment(base)
