@@ -714,7 +714,7 @@ class Plan(Base):
         last = [x for day, tasks in self.daily(today="2027-01-14").items() if day >= "2027-01-21" for x in tasks]
         times = [sum(n == name and (k == "%s %d" % (name, i) or kind == "rehearsal") for n, k, kind in last) for name in ("Maths", "Law", "Info") for i in range(4)]
         self.assertTrue(min(times) >= 1 and max(times) <= 3, "in the last week every topic comes once more: %s" % said)
-        self.assertEqual([[day[-2:] for day, tasks in self.daily(today="2027-01-14").items() if (name, None, "rehearsal") in tasks] for name in ("Maths", "Law", "Info")], [["25"], ["26"], ["24"]], "one paper a day, none on the day of an exam or right before one")
+        self.assertEqual([[day[-2:] for day, tasks in self.daily(today="2027-01-14").items() if (name, None, "rehearsal") in tasks] for name in ("Maths", "Law", "Info")], [["25"], ["26"], ["27"]], "one paper a day, each two or three study days before its exam")
         self.assertNotIn("Time is short", said)
 
     def test_the_plan_is_what_happens(self):
