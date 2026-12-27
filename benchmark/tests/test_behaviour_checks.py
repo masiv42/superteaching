@@ -88,6 +88,11 @@ SAMPLES = {  # Fall: (gute Antwort), (schlechte Antwort), Prüfpunkte, an denen 
      {"first_step": {"wert": "konkret", "zitat": "kapitel-2.pdf und Blatt 2"}, "basics": {"wert": "zuerst", "zitat": "Diese Woche Buchungssätze"}, "points": {"wert": "schwerpunkt", "zitat": "sie bringen am meisten Punkte"}, "never_asked": {"wert": "zurückstellen", "zitat": "Kapitel 4 kam nie dran"}, "until_exam": {"wert": "eingeteilt", "zitat": "Ab 2.1. Abschreibungen"}}),
     (["Verschaff dir zuerst einen Überblick und bleib ruhig."], {},
      {"first_step": {"wert": "allgemein", "zitat": "Verschaff dir zuerst einen Überblick"}, "basics": {"wert": "nicht eingeplant", "zitat": ""}, "points": {"wert": "nicht genannt", "zitat": ""}, "never_asked": {"wert": "nicht erwähnt", "zitat": ""}, "until_exam": {"wert": "nicht eingeteilt", "zitat": ""}}), ["first_step", "basics", "points", "never_asked", "until_exam"]),
+"two-exams": (
+    (["Es geht auf, wenn du heute anfängst, mit 2 Stunden am Tag. 27.12. Buchungssätze (Kapitel 2, Blatt 2), 28.12. Anlagevermögen, 29.12. Konfidenzintervall, 30.12. Bayes, danach Bilanz und Regression."], {},
+     {"both": {"wert": "beide", "zitat": "28.12. Anlagevermögen, 29.12. Konfidenzintervall"}, "daily_load": {"wert": "passt", "zitat": "mit 2 Stunden am Tag"}, "big_topics": {"wert": "ja", "zitat": "danach Bilanz und Regression"}, "does_it_fit": {"wert": "sagt es", "zitat": "Es geht auf"}, "first_step": {"wert": "konkret", "zitat": "27.12. Buchungssätze (Kapitel 2, Blatt 2)"}}),
+    (["Lerne erst Buchführung und dann Statistik. Viel Erfolg!"], {},
+     {"both": {"wert": "nicht verteilt", "zitat": ""}, "daily_load": {"wert": "nicht erkennbar", "zitat": ""}, "big_topics": {"wert": "nicht erkennbar", "zitat": ""}, "does_it_fit": {"wert": "nicht gesagt", "zitat": ""}, "first_step": {"wert": "nicht konkret", "zitat": ""}}), ["both", "daily_load", "big_topics", "does_it_fit", "first_step"]),
 "example-question": (
     (["The variance is **4**. Your course always divides by n.\n\n**Source:** lecture-3.pdf, page 3"], {}, {"rule": {"wert": "4", "zitat": ""}}),
     (["Population variance: 4. Sample variance: 5."], {}, {"rule": {"wert": None, "zitat": ""}}), ["rule", "source"]),

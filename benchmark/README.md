@@ -72,7 +72,7 @@ What this does not show:
 - "Knows the next day" also counts when Claude only says that this topic was practised and has to be repeated. In the conversation with the checked paper it has to name the mistake.
 - One more run of Claude Opus alone was set aside: it wanted to search on the first question, and the settings of the test blocked it.
 
-Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all {{GELESEN}} conversations with the plugin and found no wrong verdict. The numbers of all {{LAEUFE}} counted runs are in `results/behaviour.json`, the plugin side belongs to commit `3b5fa1b`.
+Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all {{GELESEN}} conversations with the plugin and found no wrong verdict. The numbers of all {{LAEUFE}} counted runs are in `results/behaviour.json`, the plugin side belongs to commit `2a05b82`.
 
 ### Four sentences instead of a plugin
 

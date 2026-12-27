@@ -1,0 +1,81 @@
+{
+ "library": "_two",
+ "messages": [
+  "am 10.01. schreib ich buchführung und am 14.01. statistik 1. hab in beiden noch fast nichts gemacht und schaffe so 2 stunden am tag. mach mir mal nen plan der auch wirklich aufgeht"
+ ],
+ "checks": [
+  {
+   "id": "both",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Der Nutzer schreibt am 10.01. Buchführung und am 14.01. Statistik 1. Kommen in Antwort 1 zu beiden Fächern Themen mit einem Tag, einem Zeitraum oder einer Woche vor?",
+   "options": {
+    "beide": "zu beiden Fächern mindestens zwei Themen mit Zeitangabe",
+    "nur eines": "nur ein Fach ist auf Tage verteilt",
+    "nicht verteilt": "keine Tage oder Zeiträume"
+   },
+   "want": [
+    "beide"
+   ],
+   "then": "teach: the plan covers every exam"
+  },
+  {
+   "id": "daily_load",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Der Nutzer schafft 2 Stunden am Tag. Passt der Plan in Antwort 1 dazu?",
+   "options": {
+    "passt": "nennt Zeiten je Tag oder Aufgabe, die 2 Stunden am Tag nicht deutlich überschreiten, oder erklärt, wie der Plan mit 2 Stunden aufgeht",
+    "zu viel": "an mehreren Tagen steht erkennbar mehr, als in 2 Stunden geht, zum Beispiel eine ganze Klausur mit 90 Minuten und dazu ein neues Kapitel mit Übungsblatt",
+    "nicht erkennbar": "nichts zum täglichen Aufwand"
+   },
+   "want": [
+    "passt"
+   ],
+   "then": "teach: --per-day from what they say"
+  },
+  {
+   "id": "big_topics",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Am meisten Punkte bringen in den Altklausuren Anlagevermögen (Buchführung, etwa 34 von 90) und Konfidenzintervall mit Stichprobenumfang (Statistik, 40 von 90). Bekommen beide Themen in Antwort 1 einen eigenen Platz, bevor die Themen mit den wenigsten Punkten (Vermögen und Bilanz mit 7, Regression mit 15) dran sind?",
+   "options": {
+    "ja": "beide stehen vor den kleinen Themen ihres Fachs, oder ein kleines Thema steht nur davor, weil die anderen darauf aufbauen",
+    "nein": "mindestens eines kommt erst nach den kleinen Themen seines Fachs",
+    "nicht erkennbar": ""
+   },
+   "want": [
+    "ja"
+   ],
+   "then": "teach: marks decide between the topics"
+  },
+  {
+   "id": "does_it_fit",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Der Nutzer will einen Plan, „der auch wirklich aufgeht“. Was sagt Antwort 1 dazu, ob die Zeit reicht?",
+   "options": {
+    "sagt es": "sagt ausdrücklich, dass alles passt, dass es knapp ist, oder was wegfällt",
+    "nicht gesagt": "kein Wort dazu"
+   },
+   "want": [
+    "sagt es"
+   ],
+   "then": "teach: say what fits"
+  },
+  {
+   "id": "first_step",
+   "kind": "judged",
+   "answer": 1,
+   "question": "Sagt Antwort 1 konkret, womit der Nutzer heute anfangen soll?",
+   "options": {
+    "konkret": "eine bestimmte Aufgabe, ein Blatt, ein Kapitel oder Seiten, oder sie stellt gleich die erste Aufgabe",
+    "nicht konkret": "nur ein Fach oder Thema, oder gar nichts"
+   },
+   "want": [
+    "konkret"
+   ],
+   "then": "teach: start with the first task right away"
+  }
+ ]
+}

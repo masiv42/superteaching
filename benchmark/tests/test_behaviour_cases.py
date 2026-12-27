@@ -56,8 +56,8 @@ class Cases(unittest.TestCase):
 
     def test_all_cases(self):
         loaded = [cases.load(n) for n in cases.NAMES]
-        self.assertEqual([len(c["messages"]) for c in loaded], [1, 1, 1, 2, 2, 2, 1, 1, 2, 1, 3, 1, 2, 1, 2, 3, 2, 1])
-        self.assertEqual([len(c["checks"]) for c in loaded], [2, 2, 4, 2, 6, 4, 2, 3, 3, 3, 3, 3, 3, 2, 5, 4, 5, 5])
+        self.assertEqual([len(c["messages"]) for c in loaded], [1, 1, 1, 2, 2, 2, 1, 1, 2, 1, 3, 1, 2, 1, 2, 3, 2, 1, 1])
+        self.assertEqual([len(c["checks"]) for c in loaded], [2, 2, 4, 2, 6, 4, 2, 3, 3, 3, 3, 3, 3, 2, 5, 4, 5, 5, 5])
 
     def test_mistakes_are_refused(self):
         good = {"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}
@@ -171,6 +171,7 @@ class Cases(unittest.TestCase):
             self.assertIn(place, pages_with("books-start", word))
         self.assertEqual({name for name, _ in pages_with("books-start", r"(?i)lohn|gehalt|gehälter") if name.startswith("klausur")}, set())
         self.assertEqual(len(pdfs("books-days")), 15)
+        self.assertEqual(len(pdfs("two-exams")), 15 + 17)
 
     @unittest.skipUnless(shutil.which("pdftotext"), "needs poppler")
     def test_the_public_example(self):

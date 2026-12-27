@@ -7,7 +7,8 @@ import re
 FOLDER = os.environ.get("BEHAVIOUR_CASES") or os.path.dirname(os.path.realpath(__file__)) + "/cases"
 NAMES = ("course-small", "course-large", "check-root", "check-again", "explain-number", "explain-law", "course-question", "course-silent", "course-messy",
          "practise-topic", "practise-days", "practise-start", "practise-hurry", "example-question", "check-exam",
-         "books-days", "books-exam", "books-start")  # these three were written by somebody who did not know the plugin, and it was never changed because of them
+         "books-days", "books-exam", "books-start",  # these three were written by another agent that had not seen the plugin. Because of the last one new topics no longer come by marks only
+         "two-exams")  # both courses side by side, checks written before any answer was seen
 if os.environ.get("BEHAVIOUR_CASES"):
     NAMES = tuple(sorted(n for n in os.listdir(FOLDER) if os.path.isfile("%s/%s/case.json" % (FOLDER, n))))
 FIELDS = {  # what a check of this kind needs besides id, kind and then
