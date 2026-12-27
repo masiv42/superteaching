@@ -210,7 +210,7 @@ def too_early(topics, on):
     for subject in {t["subject"] for t in topics if t["exam"] and not t["log"]}:
         some = [t for t in topics if t["subject"] == subject]
         first = min((t["log"][0][0] for t in some if t["log"]), default=on)
-        if (on - first).days < (some[0]["exam"] - first).days / 2 * sum(t["share"] for t in some if t["log"]) - 1e-9 or any(map(half_done, some)):
+        if (on - first).days < round((some[0]["exam"] - first).days / 2 * sum(t["share"] for t in some if t["log"])) or any(map(half_done, some)):
             wait |= {t["id"] for t in some if not t["log"]}
     return wait
 

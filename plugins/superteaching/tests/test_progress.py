@@ -2141,6 +2141,7 @@ class WholePapers(Base):
         self.assertEqual(kinds, [("Balance", "new")] + [(k, kind) for k in ("Entries", "Taxes", "Assets", "Accruals") for kind in ("half", "rest")])
         for _, tasks in days:
             self.assertLess(sum(kind in ("new", "half", "rest") for *_, kind in tasks), 2, tasks)
+        self.assertIn(("Books", "Entries", "half"), dict(days)["2026-12-28"], "seven marks are one evening, not two")
 
     def test_a_second_half_takes_two_places(self):
         """A new topic, a second half and something that comes back were three tasks, and nobody believed that they fit into two hours."""
