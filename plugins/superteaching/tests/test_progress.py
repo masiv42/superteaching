@@ -1480,6 +1480,11 @@ class SeveralExams(Base):
         self.assertIn("Time is enough", self.run_("today", today=str(last)), "so many days lost, and everything still fits")
         self.assertIn("Time is short", self.run_("today", today=str(last + dt.timedelta(1))), "and not one more")
 
+    def test_a_large_number_is_not_an_invitation(self):
+        """Four weeks before the exam a plan said that 18 days could be lost."""
+        self.run_("topics", "Books", "Balance=7", "Entries=13", "Taxes=19", today="2026-12-27"), self.run_("exam", "Books", "2027-01-22", today="2026-12-27")
+        self.assertIn("Days to spare after today: more than a week", self.run_("today", today="2026-12-27"))
+
     def test_days_to_spare_in_many_situations(self):
         import importlib.util, random
         spec = importlib.util.spec_from_file_location("schedule_here", os.path.join(os.path.dirname(SCRIPT), "schedule.py"))
