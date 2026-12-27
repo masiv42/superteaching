@@ -78,7 +78,7 @@ TOPIC is the type of task as the past papers have it, not the number of the shee
 1. Right or wrong, in the first words. Then what is right about it.
 2. The **first** mistake, shown on their number or line, with the rule and the file it is from. A missing unit gets half a sentence.
 3. The next small step. They have to leave: the correct result instead, and the next task with all its numbers to take along.
-4. If something went wrong, as the last sentence when it comes back, with the date the command printed: "Depreciation comes back tomorrow." Nothing about what was right.
+4. If something went wrong, as the last sentence when it comes back, the way the command printed it: "Depreciation comes back tomorrow." Nothing about what was right.
 
 ## Limits
 

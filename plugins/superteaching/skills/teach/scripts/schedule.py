@@ -153,8 +153,8 @@ def rank(topic, on, short, last_round):
 
 
 def with_basics(topic, topics):
-    """What others build on goes right before the best topic that waits for it. When time is short the marks decide again,
-    because finishable only looks at the real share."""
+    """What others build on goes right before the best topic that waits for it. Only for topics that can still stick: when
+    time is short the marks decide, or the basics would take the places of what they are for."""
     place = topic.get("basic") or 100
     waiting = [t["share"] for t in topics if not topic["log"] and not t["log"] and t["subject"] == topic["subject"] and (t.get("basic") or 100) > place]
     return {**topic, "share": max([topic["share"]] + [share + (100 - place) * 1e-9 for share in waiting])}
@@ -194,7 +194,7 @@ def agenda(topics, on, per_day, plan):
     # The next latest day of each topic. A final day more than FRESH days before the exam would not count.
     latest = {name: left - need + 1 for left, need, _, name in work
               if need > 1 or need and (exams[name] - on).days <= FRESH}
-    ranks = {t["id"]: rank(with_basics(t, topics), on, short, rounds.get(t["id"])) for t in topics}
+    ranks = {t["id"]: rank(with_basics(t, topics) if t["exam"] is None or t["id"] in goal else t, on, short, rounds.get(t["id"])) for t in topics}
     wishes = sorted((i for i in ranks if ranks[i]), key=ranks.get)
     fresh = next((i for i in wishes if not logs[i]), None)
     if fresh and (per_day > 1 or on.toordinal() % 2) and wishes.index(fresh) >= per_day:
@@ -225,20 +225,26 @@ def rest_of_today(topics, today, per_day, off):
     morning = [{**t, "log": [entry for entry in t["log"] if entry[0] < today]} for t in topics]
     plan = prepare(morning, today, per_day, off)
     now, more, latest = agenda(morning, today, per_day, plan)
-    done = {t["id"]: t["log"][-1][1] for t in topics if t["log"] and t["log"][-1][0] == today}
-    other, places = [i for i in done if i not in now], max(0, per_day - len(done))
+    done = {t["id"] for t in topics if t["log"] and t["log"][-1][0] == today}
+    other, places = done - set(now), max(0, per_day - len(done))
     now = [i for i in now if i not in done]
     if other:  # something that was not on the list took a place: what cannot wait keeps its own
         first = sorted(now, key=lambda i: latest.get(i, len(plan[0]) + 1))[:places]
         now = [i for i in now if i in first] + [i for i in now if i not in first]
-    again = [t["id"] for t in topics if done.get(t["id"]) == "wrong" and t["exam"]
-             and bisect_left(plan[0], t["exam"]) == 1]  # wrong today and no study day left before the exam
-    return again + now[:places], now[places:] + [i for i in more if i not in done]
+    # Wrong today and no study day left before the exam: once more today, after what has not been done at all.
+    again = sorted((t for t in topics if t["exam"] and bisect_left(plan[0], t["exam"]) == 1 and still_wrong(t["log"], today)), key=lambda t: -t["share"])
+    return now[:places] + [t["id"] for t in again], now[places:] + [i for i in more if i not in done]
+
+
+def still_wrong(log, today):
+    """A mistake of today that no task done alone has followed. Finishing it together repairs nothing."""
+    hows = [how for on, how in log if on == today and how != "help"]
+    return hows[-1:] == ["wrong"]
 
 
 def forecast(topics, today, per_day, off, rest=True):
     """What to do on each study day if everything goes right, and what sticks by the exams. Without the rest of today it
-    says what comes when somebody stops now, and only that can be promised."""
+    says what comes when somebody stops now."""
     topics = [{**t, "log": list(t["log"])} for t in topics]
     days, plan = [], None
     for on in study_days(topics, today, off):

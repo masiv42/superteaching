@@ -9,7 +9,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - Outside auto mode Claude Code asks once for each skill, not for every command.
 - It also comes in when many other plugins are installed. Claude Code then lists new skills only by name, so a short hint at the start of a session names them, only in folders with course files.
 - PDF files are searched on macOS without installing anything. On other systems this needs `poppler`.
-- `I don't get it` brings a new way in with an example of its own instead of the same explanation in longer, and asks where it is still stuck.
+- `I don't get it` brings a new way in with an example of its own instead of a longer version of the same explanation, and asks where you are still stuck.
 - `check my solution` says first which parts are right, and names the parts you left out, with their marks.
 - Formulas in Word and PowerPoint files keep their fractions and powers.
 
@@ -17,11 +17,13 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - Mistakes and finished tasks are recorded at once while you practise, without an exam date and without any preparation. Until now a mistake was lost when you closed the window in the middle of a topic.
 - A solution you had checked goes into the same memory. The paper you handed in is not suggested as a dress rehearsal again.
 - `what should I study today?` gives a plan for the day, in minutes. First the mistakes that are due, each with a task and the page of the rule, then new topics with pages and sheet, by marks in your past papers and by how near each exam is. A task you have already done is replaced by another one of the same kind.
-- `make me a study plan` gives the day for each new topic and each whole past paper, with a dress rehearsal three days before the exam, and what may be used there. What the other topics build on comes first if you start from zero, otherwise what counts most in its exam. Never been to a lecture? Then it also lists the rules of your course that other books do differently. The plan is worked out again after every result. When time is short it finishes topics instead of starting all of them, aims for 60 % of the marks in every exam first, and says what will still stick and how many tasks a day would be enough.
+- `make me a study plan` gives the day for each new topic and each whole past paper, with a dress rehearsal three days before the exam, and what may be used there. It is worked out again after every result.
+- What counts most in its exam comes first, or, if you start from zero, what the other topics build on. Never been to a lecture? Then the plan also lists the rules of your course that other books do differently.
+- When time is short it finishes topics instead of starting all of them, aims for 60 % of the marks in every exam first, and says what will still stick, what there is no time left for, and how many tasks a day would be enough.
 - `give me a mock exam` takes a whole past paper you have not done, against the clock, and grades it like the exam.
 - `show me my progress` makes a page to look at or print. One box is one exam mark.
-- A result can be taken back, days off can be entered, two exams can move.
-- The memory can lie in your course folder, for apps that do not keep the home folder.
+- A result can be taken back, days off can be entered, and exam dates can be changed.
+- The memory can be kept in your course folder, for apps that do not keep the home folder.
 - An existing `study-progress.json` keeps working.
 
 **Around it**
@@ -31,10 +33,10 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - Tests run on GitHub, on macOS also without `poppler`.
 
 **Known gaps**
-- When time is short, mistakes in small topics can drop out of the plan. It says so then.
+- When time is short, mistakes in small topics can drop out of the plan. It names them then.
 - In the home folder the hint at the start stays silent. With very many skills installed, start Claude in the course folder.
-- Not tested on Windows. There it needs Git for Windows and a `python3` that answers in Git Bash, older Python installers only bring `python`. The tests on GitHub now include a first run on Windows. Solutions with signs like √ or ≥ no longer stop the scripts there.
-- Tested in Claude Code. In the Claude app and in Cowork it can be added too, but it has not been measured there.
+- I haven't tried it on Windows. There it needs Git for Windows and a `python3` that answers in Git Bash, older Python installers only bring `python`. An automatic test on Windows is new and may still fail. Solutions with signs like √ or ≥ no longer stop the scripts there.
+- Tested in Claude Code only. It may also work in the Claude app and in Cowork, but I haven't tried that.
 
 ## 0.3.0 (2026-12-24)
 

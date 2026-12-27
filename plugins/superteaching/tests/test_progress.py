@@ -1,5 +1,5 @@
 """Tests for the study memory. Run: python3 test_progress.py"""
-import datetime as dt, json, os, re, shutil, subprocess, sys, tempfile, unittest
+import datetime as dt, json, os, re, shutil, subprocess, sys, tempfile, unittest, unittest.mock
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../skills/teach/scripts/progress.py")
 
@@ -915,7 +915,7 @@ class Day(Base):
         self.assertIn('"Bayes": wrong, back on 2027-01-06', said)
         self.assertIn('"Spread": right, back on ', said)
         self.assertEqual(said.count('"Bayes"'), 1)
-        self.assertEqual(self.topic("Bayes", "Stats")["log"], [["2027-01-05", "wrong", "0.1 not weighted with 0.95", "exam 2025"], ["2027-01-05", "alone", "", "exam 2025"]])
+        self.assertEqual(self.topic("Bayes", "Stats")["log"], [["2027-01-05", "alone", "", "exam 2025"], ["2027-01-05", "wrong", "0.1 not weighted with 0.95", "exam 2025"]], "the mistake last, it counts")
         self.assertEqual(self.topic("Intervals", "Stats")["log"][0][2], "a quarter = half")
         self.assertIn("Went wrong today", self.run_("today", today="2027-01-05"))
         self.assertIn('last mistake: "0.1 not weighted', self.run_("today", today="2027-01-06"))
@@ -963,7 +963,7 @@ class Basics(Base):
         self.course(), self.run_("exam", "Books", "2027-01-22", today="2026-12-26")
         self.assertEqual(self.first_days(), ["Assets", "Taxes", "Accruals", "Entries", "Balance"])
         said = self.course("--basics", "Entries")
-        self.assertIn('Start with "Entries" (13 marks). Before the topics that build on them: "Entries"', said)
+        self.assertIn('Start with "Entries" (13 marks). Basics, before the others while there is time: "Entries"', said)
         self.assertEqual(self.first_days(), ["Entries", "Assets", "Taxes", "Accruals", "Balance"])
         today = self.run_("today", today="2026-12-26")
         self.assertIn('  1. "Books": "Entries" (13 marks) | new, the others build on it\n', today)
@@ -1004,6 +1004,28 @@ class Basics(Base):
                     m = re.search(r'"Books": ([\d.]+) of 90 marks', said)
                     found.append(float(m[1]) if m else 0 if "Time is short" in said else 90)
                 self.assertGreaterEqual(with_, without, (days, a_day))
+
+    def test_two_days_before_the_exam_the_marks_decide(self):
+        """Nothing can stick any more, so nothing was picked, and the basics took every place. With one task a day the biggest topic never came up."""
+        for days in (1, 2, 3):
+            for a_day in ("1", "2", "3"):
+                order = []
+                for basics in (["--basics", "Balance", "Entries"], ["--basics"]):
+                    self.course(*basics), self.run_("exam", "Books", str(dt.date(2026, 12, 26) + dt.timedelta(days)), today="2026-12-26")
+                    order.append(self.first_days("--per-day", a_day))
+                self.assertEqual(order[0], order[1], (days, a_day))
+                self.assertEqual(order[0][0], "Assets", (days, a_day))
+
+    def test_a_basic_without_marks_is_not_merged_away(self):
+        """After every task it advised to merge the basics into a topic with marks. Then the mark sat on that topic."""
+        self.course("Terms", "--basics", "Terms")
+        self.assertNotIn("merge", self.run_("result", "Books", "Terms", "help", today="2026-12-26"))
+        self.assertIn("merge", self.run_("result", "Books", "Something", "help", "--new", today="2026-12-26"))
+
+    def test_taking_back_a_result_keeps_the_basics(self):
+        self.run_("result", "Books", "Terms", "help", today="2026-12-26"), self.run_("topics", "Books", "Assets=34", "--new", "--basics", "Terms", today="2026-12-26")
+        self.run_("undo", "Books", "Terms", today="2026-12-26")
+        self.assertEqual(self.first_days(), ["Terms", "Assets"])
 
     def test_with_time_no_topic_starts_before_its_basics(self):
         import importlib.util, random
@@ -1070,7 +1092,7 @@ class Edges(Base):
     def test_topics_without_marks_count_in_the_warning(self):
         self.run_("topics", "S", "A=10", "D=10", "B", "C", "E", today="2027-01-10"), self.run_("exam", "S", "2027-01-14", today="2027-01-10")
         said = self.run_("plan", "--per-day", "2", today="2027-01-10")
-        self.assertIn("No time at all for", said)
+        self.assertIn("No time left for", said)
         self.assertIn("With 5 tasks a day everything would stick", said)
 
     def test_what_sticks_is_not_repeated_every_day(self):
@@ -1173,6 +1195,58 @@ class Promises(Base):
                 promised = set(re.findall(r'"([^"]+)": wrong, back on %s' % day, said))
                 self.assertLessEqual(promised, set(self.enough(str(day))), (case, said))
 
+    def test_who_finishes_the_list_of_today_gets_the_same_promise(self):
+        """It said tomorrow. Who did the rest of the list, as told, found the topic four days later."""
+        self.run_("topics", "Maths", "A=5", "B=5", "C=30", "D=5", "E=5", "F=20", today="2027-01-04"), self.run_("exam", "Maths", "2027-01-12", today="2027-01-04")
+        self.run_("topics", "Law", "K=20", "L=30", "M=30", "N=30", "O=10", "P=15", "Q=5", "R=10", "--new-subject", today="2027-01-04"), self.run_("exam", "Law", "2027-01-09", today="2027-01-04")
+        said = self.run_("result", "Maths", "C", "wrong", today="2027-01-04")
+        self.assertIn("Next review: 2027-01-09 at the latest", said)
+        self.assertEqual(self.due("C", "2027-01-04"), "2027-01-09")
+        self.assertIn('"Maths": "C", back on 2027-01-09 at the latest', self.run_("today", today="2027-01-04"))
+
+    def test_both_promises_hold_in_many_histories(self):
+        """After a mistake some close the window and others finish the list. Then everybody follows the list every day."""
+        import importlib.util, random
+        with unittest.mock.patch.dict(os.environ, {"STUDY_PROGRESS": self.file, "STUDY_TODAY": "2027-01-04"}), unittest.mock.patch.object(sys, "path", [os.path.dirname(SCRIPT)] + sys.path):
+            spec = importlib.util.spec_from_file_location("progress_here", SCRIPT)
+            p = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(p)
+        dice, first, broken, looked = random.Random(11), dt.date(2027, 1, 4), 0, 0
+
+        def log(data, x, how):
+            data["subjects"][x[0]]["topics"][x[1]]["log"].append([str(p.TODAY), how, "", ""])
+        for _ in range(120):
+            data = {"off": [], "a_day": dice.randint(1, 4), "subjects": {s: {"exam": str(first + dt.timedelta(dice.randint(4, 30))), "topics": {"T%d" % i: {"marks": dice.choice((5, 10, 20, 40)), "log": []} for i in range(dice.randint(2, 7))}} for s in ("Maths", "Law")[:dice.randint(1, 2)]}}
+            p.TODAY = first
+            for _ in range(dice.randint(0, 3)):  # some days of ordinary work first
+                for x in p.todo(data)[:p.enough(data)]:
+                    log(data, x, dice.choice(("wrong", "help", "alone", "alone")))
+                p.TODAY += dt.timedelta(1)
+            some = p.todo(data)[:p.enough(data)]
+            if not some:
+                continue
+            x = dice.choice(some)
+            log(data, x, "wrong")
+            on, more = p.promised(data).get(x, (None, ""))
+            if on is None or on <= p.TODAY:
+                continue
+            for finish in (False, True):
+                if "gets done" in more and not finish:
+                    continue
+                now, p_today, looked = json.loads(json.dumps(data)), p.TODAY, looked + 1
+                for y in p.todo(now)[:p.enough(now)] if finish else ():
+                    log(now, y, "alone" if now["subjects"][y[0]]["topics"][y[1]]["log"] else "help")
+                came = None
+                while came is None and p.TODAY < on:
+                    p.TODAY += dt.timedelta(1)
+                    for y in p.todo(now)[:p.enough(now)]:
+                        came = came or (p.TODAY if y == x else None)
+                        log(now, y, "alone" if now["subjects"][y[0]]["topics"][y[1]]["log"] else "help")
+                broken += came is None
+                p.TODAY = p_today
+        self.assertGreater(looked, 100)
+        self.assertLessEqual(broken, looked // 100)
+
     def test_the_evening_before_once_more_is_not_optional(self):
         self.run_("topics", "Math", "A=20", "B=20", "C=10", today="2026-12-07"), self.run_("exam", "Math", "2026-12-10", today="2026-12-07")
         for name in "ABC":
@@ -1180,6 +1254,29 @@ class Promises(Base):
         said = self.run_("checked", "Math", "A=wrong=sign", "B=alone", "C=alone", "--task", "exam-2025.pdf", today="2026-12-09")
         self.assertIn('"A": wrong, once more today', said)
         self.assertEqual(self.enough("2026-12-09"), ["A"])
+        self.run_("result", "Math", "A", "help", "--task", "exam-2025.pdf 1", today="2026-12-09")
+        self.assertEqual(self.enough("2026-12-09"), ["A"], "the task was finished together, that repairs nothing")
+        self.run_("result", "Math", "A", "alone", "--task", "exam-2024.pdf 1", today="2026-12-09")
+        self.assertEqual(self.enough("2026-12-09"), [])
+
+    def test_the_order_of_the_parts_does_not_matter(self):
+        """One part of the topic wrong, the other right. With the right one named last the mistake was forgotten on the evening before."""
+        self.run_("topics", "Math", "A=20", "B=20", "C=10", today="2026-12-07"), self.run_("exam", "Math", "2026-12-10", today="2026-12-07")
+        for parts in (["A=wrong=sign", "A=alone"], ["A=alone", "A=wrong=sign"]):
+            self.assertIn('"A": wrong, once more today', self.run_("checked", "Math", *parts, "B=alone", "C=alone", today="2026-12-09"))
+            self.assertIn('Taken back: "A", wrong', self.run_("undo", "Math", "A", today="2026-12-09"), "also without the name of the paper")
+            self.run_("undo", "Math", "A", today="2026-12-09")
+
+    def test_the_evening_before_a_small_mistake_does_not_block_the_big_topics(self):
+        self.run_("topics", "S", "Small=4", "Tiny=3", "Middle=13", "Big=40", "Second=20", "Rest=10", today="2027-01-10"), self.run_("exam", "S", "2027-01-12", today="2027-01-10")
+        for name in ("Small", "Tiny", "Middle", "Big", "Second", "Rest"):
+            self.run_("result", "S", name, "help", today="2027-01-10")
+        self.assertEqual(self.enough("2027-01-11"), ["Big", "Second", "Middle"])
+        for _ in range(3):
+            self.run_("result", "S", "Small", "wrong", today="2027-01-11")
+        self.assertEqual(self.enough("2027-01-11"), ["Big", "Second", "Small"])
+        self.run_("checked", "S", *["%s=wrong=x" % n for n in ("Tiny", "Middle", "Big", "Second")], today="2027-01-11")
+        self.assertEqual(self.enough("2027-01-11"), ["Big", "Second", "Middle", "Small", "Tiny"])
 
     def test_a_long_day_is_shown_completely(self):
         self.run_("topics", "Math", *["T%d=5" % i for i in range(14)], today="2027-01-04"), self.run_("plan", "--per-day", "10", today="2027-01-04")
@@ -1192,6 +1289,40 @@ class Promises(Base):
             self.run_("result", "Math", "Limits", "alone", "--task", task)
         self.assertIn('Worked on so far: "sheet 3.2", "v1.final.PDF", "Mathe.Kl.2024.pdf", "Mathe.Kl.2023.pdf"', self.run_("today"))
 
+    def test_every_task_that_was_done_is_named(self):
+        """Only the last four were, so an older one looked new and would have been set again."""
+        for n in range(1, 7):
+            self.run_("result", "Math", "Limits", "alone", "--task", "sheet-3.pdf %d" % n)
+        self.assertIn('done: "sheet-3.pdf 6", "sheet-3.pdf 5", "sheet-3.pdf 4", "sheet-3.pdf 3", "sheet-3.pdf 2", "sheet-3.pdf 1"', self.run_("today", today="2026-12-29"))
+
+    def test_without_a_task_the_last_entry_is_taken_back(self):
+        """Two results without the name of the task are not the same task. The real mistake was gone and the wrong entry stayed."""
+        self.run_("result", "Stats", "Bayes", "wrong", "--note", "sign"), self.run_("result", "Stats", "Bayes", "alone")
+        self.assertIn('Taken back: "Bayes", alone', self.run_("undo", "Stats", "Bayes"))
+        self.assertEqual(self.topic("Bayes")["log"][0][2], "sign")
+
+    def test_a_clock_that_is_years_behind_deletes_nothing(self):
+        self.run_("result", "Stats", "Bayes", "wrong", "--note", "sign")
+        said = self.run_("result", "Stats", "Bayes", "alone", today="2024-01-01", ok=False)
+        self.assertIn("2026-12-24", said), self.assertIn("2024-01-01", said)
+        self.assertEqual(self.topic("Bayes")["log"][0][2], "sign")
+
+    def test_a_mistake_that_drops_out_is_named(self):
+        """The front page promises it: when time is short, small topics can drop out of the plan, and it says so."""
+        self.run_("topics", "S", "Big=40", "Second=20", "Tests=15", "Location=10", "Spread=5", today="2027-01-04"), self.run_("result", "S", "Spread", "wrong", today="2027-01-04")
+        self.run_("exam", "S", "2027-01-09", today="2027-01-05"), self.run_("plan", "--per-day", "2", today="2027-01-05")
+        for command in ("plan", "today"):
+            said = self.run_(command, today="2027-01-05")
+            self.assertRegex(said, r'No time left for [^\n]*"Spread" \(5 marks\)')
+        self.run_("exam", "S", "2027-01-06", today="2027-01-05")
+        self.run_("result", "S", "Big", "alone", today="2027-01-05")
+        self.assertNotRegex(self.run_("today", today="2027-01-05"), r'No time left for [^\n]*"Big"', "that was done today")
+
+    def test_one_subject_is_a_short_list_too(self):
+        self.run_("topics", "Math", *["T%d=5" % i for i in range(14)])
+        self.assertEqual(len(self.order("--subject", "Math")), 8)
+        self.assertIn("then 6 more (30 marks)", self.run_("today", "--subject", "Math"))
+
     def test_they_were_right_after_all(self):
         """One paper, two parts of one topic. What is taken back is the mistake, not the part that was right."""
         self.run_("checked", "Stats", "Bayes=wrong=no tree", "Bayes=alone", "--task", "exam-2024.pdf")
@@ -1203,10 +1334,13 @@ class Promises(Base):
     def test_a_file_somebody_edited(self):
         entry = lambda on: [on, "wrong", "", ""]
         with open(self.file, "w", encoding="utf-8") as f:
-            json.dump({"subjects": {"Stats": {"topics": {"Bayes": {"log": [entry("2026-12-20")]}}}, "Stats ": {"topics": {"Variance": {"log": [entry("2026-12-21"), entry("9999-12-31")]}}, "exam": "2027-01-20"}}}, f)
+            json.dump({"subjects": {"Stats": {"topics": {"Bayes": {"log": [entry("2026-12-20")]}}}, "Stats ": {"topics": {"Variance": {"log": [entry("2026-12-21")]}}, "exam": "2027-01-20"}}}, f)
         self.run_("result", "Stats", "Variance", "alone")
         self.assertEqual({k: len(t["log"]) for k, t in self.topic("Bayes") and self.saved()["Stats"]["topics"].items()}, {"Bayes": 1, "Variance": 2})
         self.assertEqual(self.saved()["Stats"]["exam"], "2027-01-20")
+        with open(self.file, "w", encoding="utf-8") as f:
+            json.dump({"subjects": {"Stats": {"topics": {"Bayes": {"log": [entry("9999-12-31")]}}}}}, f)
+        self.assertIn("9999-12-31", self.run_("today", ok=False))
         with open(self.file, "w", encoding="utf-8") as f:
             f.write('{"off": ' + "[" * 100000 + "]" * 100000 + ', "subjects": {}}')
         self.assertIn("is damaged", self.run_("today", ok=False))

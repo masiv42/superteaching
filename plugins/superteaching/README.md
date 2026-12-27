@@ -2,7 +2,9 @@
 
 A study plugin for Claude. It answers the way **your course** does it, names the page, and remembers what you got wrong.
 
-Open Claude in the folder with your lecture notes, exercise sheets and past papers, and write as usual.
+Install it in Claude Code with `/plugin install superteaching --marketplace masiv42/superteaching`. What you need for it, and a course to try it on, is on the [front page](https://github.com/masiv42/superteaching).
+
+Then open Claude in the folder with your lecture notes, exercise sheets and past papers, and write as usual.
 
 ## Three things to try
 

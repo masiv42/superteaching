@@ -10,7 +10,7 @@ You ask, in the folder with your lecture notes: **what's the variance of 5, 7, 8
 
 | Claude alone | Claude with superteaching |
 |---|---|
-| The variance is **4** if these five numbers are the whole population, or **5** if they're a sample. | The variance is **4**. […] Your course always divides by n, even for samples. Dividing by n − 1, as many textbooks do for samples, would give 5, which the course says not to use.<br><br>**Source:** lecture-3.pdf, page 3 |
+| The variance is **4** if these five numbers are the whole population, or **5** if they're a sample. […] | The variance is **4**. […] Your course always divides by n, even for samples. Dividing by n − 1, as many textbooks do for samples, would give 5, which the course says not to use.<br><br>**Source:** lecture-3.pdf, page 3 |
 
 You practise, get the variance wrong and close the window. The next day you ask: **what should I study today?**
 
@@ -37,9 +37,14 @@ You need [Claude Code](https://claude.com/claude-code) 2.1.275 or later with a p
 - **Linux:** `poppler` is needed to search PDF files, on Ubuntu `sudo apt install poppler-utils`.
 - **Windows**, which I haven't tested yet: [Git for Windows](https://git-scm.com/downloads/win) with its Git Bash, where `python3 --version` has to answer. That command comes with Python's [installer for Windows](https://docs.python.org/3/using/windows.html).
 
-The plugin runs small Python scripts on your computer. Newer versions of Claude Code start in auto mode and don't ask. If yours does ask whether it may use a skill, choose **Yes, and don't ask again**. What it remembers is one file, `study-progress.json` in your home folder. The plugin sends it nowhere, but what Claude reads from it goes to Anthropic like every message. To get rid of the plugin, type `claude plugin uninstall superteaching` in a terminal. At the start of a session a small shell script looks at the file names in your folder, to see whether there are course files.
+What it does on your computer:
 
-**Without a terminal, in the Claude app.** I haven't tried this yet: open [Plugins](https://claude.ai/customize/plugins), then **Add**, **Add marketplace**, enter `masiv42/superteaching` and add superteaching from the list. For your course folder you need the desktop app and a paid plan, and connect the folder there. Anthropic's help pages disagree on whether plugins from GitHub work with that. If it doesn't for you, [tell me](https://github.com/masiv42/superteaching/issues).
+- **It runs small Python scripts.** If Claude Code asks whether it may use a skill, choose **Yes, and don't ask again**. In auto mode it doesn't ask.
+- **It remembers in one file**, `study-progress.json` in your home folder. The plugin sends it nowhere, but what Claude reads from it goes to Anthropic like every message.
+- **It looks at the file names** in your folder when you start Claude, to see whether there are course files.
+- **To remove it**, type `claude plugin uninstall superteaching` in a terminal.
+
+**Without a terminal, in the Claude app.** I haven't tried this yet: open [Plugins](https://claude.ai/customize/plugins), then **Add**, **Add marketplace**, enter `masiv42/superteaching` and add superteaching from the list. For your course folder you need the desktop app and a paid plan. Connect the folder there. Anthropic's help pages disagree on whether plugins from GitHub work with that. If it doesn't for you, [tell me](https://github.com/masiv42/superteaching/issues).
 
 ## What you can write
 
@@ -52,7 +57,7 @@ The plugin runs small Python scripts on your computer. Newer versions of Claude 
 | `let's practise sheet 3` | one task at a time, feedback after each step, every mistake remembered |
 | `what should I study today?` | a plan for the day, in minutes: first what went wrong, with a task and the page of the rule, then the topic with the most marks, with pages and sheet |
 | `give me a mock exam` | a whole past paper against the clock, graded like the exam, every mistake with rule and page |
-| `make me a study plan until 22 January` | the day for each new topic and each whole past paper, also for several exams, worked out again after every result. First what counts most in its exam, and if you start from zero, what the rest builds on. The newest past paper you haven't handed in yet is kept as dress rehearsal. When time is short it aims for 60 % of the marks in every exam first and says what won't fit |
+| `make me a study plan until 22 January` | the day for each new topic and each whole past paper, also for several exams, worked out again after every result. When time is short it aims for 60 % of the marks in every exam first and says what won't fit |
 | `how am I doing?` | how many exam marks stick, are shaky or not started, on request as the page below |
 
 <picture>
@@ -73,7 +78,7 @@ The same conversations in the same folders, three times: Claude alone, Claude wi
 | Marks in three exams, solved as a whole | 180 of 180 | not measured | 180 of 180 |
 | Cost of one of these conversations, list price | $0.15 | $0.18 | $0.23 |
 
-Each conversation was repeated until a check had failed twice or passed several times, that is why the numbers behind "of" differ. The plugin is free and the conversations are part of your Claude plan. The dollars only show how fast they use it up.
+Each conversation was repeated two to five times, until the result was clear. That is why the numbers after "of" differ. The plugin is free and the conversations are part of your Claude plan. The dollars only show how fast they use it up.
 
 **The middle column is as good as the right one, and was cheaper here.** The four sentences are [further down](#you-may-not-need-it).
 
@@ -99,7 +104,7 @@ When I practise or have a solution checked: write every mistake with the date in
 That is the middle column of the table, for asking, practising and checking alike. I measured it with the [German version](README.de.md#vielleicht-brauchst-du-es-gar-nicht).
 
 - **Take the four sentences** if you have one or two exams ahead and want Claude to answer like your course and keep a list of your mistakes.
-- **Take the plugin** if you have several exams and want a plan that a program works out anew after every result, says what won't fit, and shows on a page how many marks stick. You don't have to write or look after anything.
+- **Take the plugin** if you have several exams and want a program to work out the plan: anew after every result, with what won't fit, and with a page that shows how many marks stick. You don't have to write or look after anything.
 
 ## Try it in a minute
 
@@ -111,7 +116,7 @@ cd superteaching/examples/statistics-course
 claude --plugin-dir ../../plugins/superteaching
 ```
 
-This loads the plugin for one session and installs nothing. Ask `what's the variance of 5, 7, 8, 9 and 11?` To compare, start plain `claude` in the same folder and ask again.
+This loads the plugin for one session and installs nothing. Ask `what's the variance of 5, 7, 8, 9 and 11?` To compare, start plain `claude` in the same folder and ask again. If you have already installed the plugin, run `claude plugin disable superteaching` before that and `claude plugin enable superteaching` afterwards.
 
 ## Why there is no agent team in here
 
@@ -136,12 +141,12 @@ The team is still in `claude/`, in German, with its [own page](docs/agentensyste
 
 - Answers can be wrong. That's why the page is named.
 - All exams and conversations in the benchmark are self-made, photos and handwriting are simulated. Few runs: one run per exam with Sonnet, three with Haiku. Opus only took part in the conversations.
-- When time is short, mistakes in small topics can drop out of the plan. It says so then.
+- When time is short, mistakes in small topics can drop out of the plan. It names them then.
 - Nobody has measured whether people learn more with it. The gaps between reviews are derived from research on spacing, the order of topics is a rule of thumb.
 - Searching PDF files needs nothing extra on a Mac, elsewhere it needs `poppler`. Straightening photos and reading text in them works best on a Mac with the Xcode command line tools. Not tested on Windows.
 - If Claude is started in your home folder and very many skills are installed, it may overlook the plugin. Start it in the course folder, or write `/superteaching:solve` yourself.
 - It does not help during a running exam where AI is not allowed, and it does not hide the use of AI.
 
-What it stores and which programs it calls is listed in the [plugin's own page](plugins/superteaching/README.md).
+The [plugin's own page](plugins/superteaching/README.md) lists what it stores and which programs it calls.
 
 Issues and pull requests are welcome in English or German. Most of the code and text here was written with Claude Code. Private project, not affiliated with Anthropic. [MIT License](LICENSE).
