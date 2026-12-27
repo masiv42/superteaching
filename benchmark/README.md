@@ -201,12 +201,12 @@ How good is the search? In 9 of 11 real searches a page that Claude later named 
 
 Four exams in two weeks, 19 topics, twelve days of practice behind you, three tasks a day. Claude alone got perfect notes with all dates, marks and results. A program then calculated how many marks each plan would bring, with an invented model of learning and forgetting.
 
-| Mean of 4 plans, somebody of average ability | Claude alone | the plugin |
+| Somebody of average ability | Claude alone, mean of 4 plans | the plugin's program |
 |---|---:|---:|
-| Marks in all four exams | 55.4 % | 57.0 % |
-| Marks in the weakest exam | 42.9 % | 47.8 % |
+| Marks in all four exams | 55.4 % | 57.6 % |
+| Marks in the weakest exam | 42.9 % | 48.0 % |
 
-A small lead, but the same one every time, because a program works out the plan. It also says which topics no longer fit, Claude alone did not. The best plan I could find in this model reaches 62 %.
+The program takes the results and gives the same plan every time, so there is only one. A whole past paper counts as practice for each of its topics, it plans one, Claude alone planned none. The lead is small. The program also says which topics no longer fit, Claude alone did not. The best plan I could find in this model without whole papers reaches 62 %.
 
 **Why a script for searching.** Claude can also search with shell commands, and found the pages that way. But in Claude Code's normal mode each of these commands asks for permission. Where they were refused, Claude opened whole PDF files. In normal mode the same question cost $0.51 that way and $0.12 with `course.py`, one run each. `course.py` is one command that the skill may run without asking, but only until your next message. So both skills load themselves again before they run something in a later message. All conversations in the table ran in auto mode and do not show this. In normal mode I tried it with one conversation for each skill: before, the second command was refused, afterwards nothing was.
 
