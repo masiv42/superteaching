@@ -57,7 +57,7 @@ What it does on your computer:
 | `let's practise sheet 3` | one task at a time, feedback after each step, every mistake remembered |
 | `what should I study today?` | a plan for the day, in minutes: first what went wrong, with a task and the page of the rule, then the topic with the most marks, with pages and sheet |
 | `give me a mock exam` | a whole past paper against the clock, graded like the exam, every mistake with rule and page |
-| `make me a study plan until 22 January` | a plan for every day, also for several exams: what is new, what comes back, a dress rehearsal three days before each exam. It is worked out again after every result and says how many days you can still lose. When time is short it aims for 60 % of the marks in every exam first and says what won't fit |
+| `make me a study plan until 22 January` | a plan for every day, also for several exams: what is new, what comes back with which task, and whole past papers with time for the mistakes, the newest as dress rehearsal. It is worked out again after every result and every day you miss. When time is short it aims for 60 % of the marks in every exam first and says what won't fit |
 | `how am I doing?` | how many exam marks stick, are shaky or not started, on request as the page below |
 
 <picture>

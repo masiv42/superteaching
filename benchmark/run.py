@@ -110,8 +110,9 @@ def check_claude():
         return "Cannot read the login state of Claude Code. Try: claude auth status"
     try:
         r = subprocess.run(["claude", "plugin", "list", "--json"], capture_output=True, text=True, timeout=30)
-        if any(p.get("enabled") and str(p.get("id")).startswith("superteaching@") for p in json.loads(r.stdout)):
-            return "The superteaching plugin is switched on in Claude Code, so Claude alone would have it too. While you measure: claude plugin disable superteaching"
+        on = [str(p.get("id")) for p in json.loads(r.stdout) if p.get("enabled") and str(p.get("id")).startswith("superteaching@")]
+        if on:  # the full id, the short name does not work for a plugin in ~/.claude/skills
+            return "The superteaching plugin is switched on in Claude Code, so Claude alone would have it too. While you measure: claude plugin disable " + " ".join(on[:1])
     except (ValueError, AttributeError, TypeError, OSError, subprocess.TimeoutExpired):
         pass  # an older Claude Code without this list
 

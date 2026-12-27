@@ -28,7 +28,7 @@ It reads photos, scans, PDF, Word, PowerPoint and Excel, lists every part with i
 
 > what should I study today?
 
-You get one task at a time from your own sheets and past papers. Your mistakes are written down. The next day Claude starts with them, each with a task and the page of the rule, and adds something new with its pages and sheet. `make me a study plan until 22 January` gives a plan for every day, with a dress rehearsal three days before the exam, `show me my progress` a page to look at or print.
+You get one task at a time from your own sheets and past papers. Your mistakes are written down. The next day Claude starts with them, each with a task and the page of the rule, and adds something new with its pages and sheet. `make me a study plan until 22 January` gives a plan for every day, with whole past papers, time for the mistakes in them and a dress rehearsal, `show me my progress` a page to look at or print.
 
 ## What it runs on your computer
 

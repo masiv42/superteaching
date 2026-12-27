@@ -146,8 +146,8 @@ class Talk(Base):
         self.assertEqual([(d - datetime.date.today()).days for d in days], [0, 0, 1])
         self.assertEqual({c["cwd"] for c in (first, second, third)}, {first["cwd"]})
         self.assertAlmostEqual(r["cost_usd"], 0.6)  # 0.4 for the first conversation, 0.2 for the second
-        self.talk("two-exams-later", "plugin")  # three days later
-        self.assertEqual([(datetime.date.fromisoformat(c["today"]) - datetime.date.today()).days for c in self.calls()[3:]], [0, 0, 3])
+        self.talk("two-exams-later", "plugin")  # three days later, and its messages name the days, so it begins on its own day, whatever today is
+        self.assertEqual([c["today"] for c in self.calls()[3:]], ["2026-12-27", "2026-12-27", "2026-12-30"])
         self.talk("course-small", "plugin")
         self.assertIsNone(self.calls()[-1]["today"])
         self.mode("second_model_early")
@@ -338,7 +338,7 @@ class Runner(Base):
         self.put("plugins.json", '[{"id": "superteaching@superteaching", "enabled": true}]')
         code, out = self.paid("--cases", "a", "--runs", "1")
         self.assertEqual((code, self.calls()), (2, []))
-        self.assertIn("claude plugin disable superteaching", out)
+        self.assertIn("claude plugin disable superteaching@", out)
         self.put("plugins.json", '[{"id": "superteaching@superteaching", "enabled": false}, {"id": "other@x", "enabled": true}]')
         self.assertEqual(self.paid("--cases", "a", "--runs", "1")[0], 0)
 

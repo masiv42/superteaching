@@ -57,7 +57,7 @@ Was es auf deinem Rechner tut:
 | „üb mit mir Blatt 3“ | eine Aufgabe nach der anderen, Rückmeldung nach jedem Schritt, jeder Fehler wird gemerkt |
 | „was soll ich heute lernen?“ | einen Plan für den Tag, in Minuten: zuerst was schiefging, mit einer Aufgabe und der Seite der Regel, dann das Thema mit den meisten Punkten, mit Seiten und Blatt |
 | „gib mir eine Probeklausur“ | eine ganze Altklausur auf Zeit, bewertet wie in der Klausur, jeder Fehler mit Regel und Seite |
-| „mach mir einen Lernplan bis zum 22. Januar“ | einen Plan für jeden Tag, auch für mehrere Klausuren: was neu ist, was wiederkommt, drei Tage vor jeder Klausur eine Generalprobe. Er wird nach jedem Ergebnis neu gerechnet und sagt, wie viele Tage du noch verlieren darfst. Wird es knapp, plant er möglichst in jeder Klausur zuerst 60 % der Punkte und sagt, was nicht mehr passt |
+| „mach mir einen Lernplan bis zum 22. Januar“ | einen Plan für jeden Tag, auch für mehrere Klausuren: was neu ist, was mit welcher Aufgabe wiederkommt, dazu ganze Altklausuren mit Zeit für die Fehler, die neueste als Generalprobe. Er wird nach jedem Ergebnis und jedem ausgefallenen Tag neu gerechnet. Wird es knapp, plant er möglichst in jeder Klausur zuerst 60 % der Punkte und sagt, was nicht mehr passt |
 | „wie stehe ich?“ | wie viele Klausurpunkte sitzen, wackeln oder offen sind, auf Wunsch als Seite wie unten, auch auf Deutsch |
 
 <picture>
