@@ -1783,6 +1783,13 @@ class WholePapers(Base):
         self.assertIn("Time is short", self.run_("plan", today="2026-12-27"))
         self.assertTrue(all(tasks for day, tasks in self.daily("2026-12-27").items() if day not in ("2027-01-05", "2027-01-07")))
 
+    def test_the_hours_are_honest(self):
+        self.two()
+        self.assertNotIn("a little less", self.run_("plan", today="2026-12-27"))
+        self.assertIn("At most 1 hours a day", self.run_("plan", "--per-day", "1", today="2026-12-27"), "one task a day can be a new topic")
+        self.run_("exam", "Books", "2026-12-30", today="2026-12-27"), self.run_("exam", "Stats", "2027-01-01", today="2026-12-27")
+        self.assertIn("every topic gets a little less, because time is short", self.run_("plan", "--per-day", "3", today="2026-12-27"))
+
     def test_a_big_topic_gets_two_days(self):
         """34 marks with the whole sheet and two repeats on one evening."""
         self.two()

@@ -607,11 +607,11 @@ def plan(data):
     if not ahead(data):
         return "\n".join(about_exam(n, s, data["off"]) for n, s in data["subjects"].items()) or nothing()
     days, sticks = forecast(data)
-    rows, hours = calendar(data, days), data["a_day"] * 2 / 3
+    rows, most = calendar(data, days), max(60, 40 * data["a_day"])  # minutes on one day
     study = [on for on, _ in days if not any(exam_of(s) == on for s in ahead(data).values())]
-    planned = sum(MINUTES.get(kind, 120) for *_, tasks in rows for _, _, kind in tasks) / 60
-    said = ["At most %g hours a day, if everything goes right: a new topic takes an hour, what comes back 20 minutes, a second half 40, a whole paper with its mistakes two hours. Together about %d hours, %d would be possible. Worked out again after every result."
-            % (round(hours, 1), round(planned), round(len(study) * hours))]
+    minutes = [sum(MINUTES.get(kind, 120) for _, _, kind in tasks) for *_, tasks in rows]
+    said = ["At most %g hours a day, if everything goes right: a new topic takes an hour, what comes back 20 minutes, a second half 40, a whole paper with its mistakes two hours. Together about %d hours, %d would be possible. Worked out again after every result.%s"
+            % (round(most / 60, 1), round(sum(min(m, most) for m in minutes) / 60), round(len(study) * most / 60), " Where a day has more, every topic gets a little less, because time is short." * any(m > most + 20 for m in minutes))]
     said += [about_exam(n, s, data["off"]) + about_papers(n, s, days) for n, s in ahead(data).items()]
     for first, last, exams, tasks, free in stages(rows):
         items = ['exam "%s"' % n for n in exams] + [WHOLE[kind] % n if k is None else '"%s": "%s" (%s)' % (n, k, NEW[kind]) for n, k, kind in tasks if kind not in BACK]
