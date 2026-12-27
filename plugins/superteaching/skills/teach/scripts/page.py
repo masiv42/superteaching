@@ -9,12 +9,12 @@ WORDS = {
     "en": {"title": "What sticks", "marks": "marks", "topics": "topics", "until": "%s until the exam on %s", "none": "no exam date yet", "past": "the exam was on %s", "day": ("day", "days"),
            "sticks": "sticks", "shaky": "shaky", "open": "not started", "legend": ("One box is one mark.", "One box is one topic.", "One box is one mark, without marks one topic."),
            "right": "%d of 3 days right", "next": "back on %s", "now": "due now", "unknown": "no marks", "margin": "Mistakes", "topic": "Topic", "state": "State",
-           "plan": "The next days", "pace": "%d tasks a day, if everything goes right", "new": "new", "rehearsal": "dress rehearsal", "paper": "whole past paper", "repair": "mistakes of the dress rehearsal", "look": "last look", "exam": "Exam: %s", "to": " to ", "free": "free", "week": ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+           "plan": "The next days", "pace": "%d tasks a day, if everything goes right", "new": "new", "rehearsal": "dress rehearsal", "paper": "whole past paper", "repair": "mistakes of the paper", "look": "last look", "exam": "Exam: %s", "to": " to ", "free": "free", "week": ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
            "empty": "Nothing recorded yet.", "over": "The exams are over. Everything is kept.", "from": "As of %s. A topic sticks when it was right without help on three different days.", "date": "%d %b"},
     "de": {"title": "Was sitzt", "marks": "Punkte", "topics": "Themen", "until": "%s bis zur Klausur am %s", "none": "noch kein Klausurtermin", "past": "die Klausur war am %s", "day": ("Tag", "Tage"),
            "sticks": "sitzt", "shaky": "wackelt", "open": "noch nicht angefangen", "legend": ("Ein Kästchen ist ein Punkt.", "Ein Kästchen ist ein Thema.", "Ein Kästchen ist ein Punkt, ohne Punkte ein Thema."),
            "right": "an %d von 3 Tagen richtig", "next": "wieder am %s", "now": "jetzt dran", "unknown": "ohne Punkte", "margin": "Fehler", "topic": "Thema", "state": "Stand",
-           "plan": "Die nächsten Tage", "pace": "%d Aufgaben am Tag, wenn alles klappt", "new": "neu", "rehearsal": "Generalprobe", "paper": "ganze Altklausur", "repair": "Fehler der Generalprobe", "look": "letzter Blick", "exam": "Klausur: %s", "to": " bis ", "free": "frei", "week": ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"),
+           "plan": "Die nächsten Tage", "pace": "%d Aufgaben am Tag, wenn alles klappt", "new": "neu", "rehearsal": "Generalprobe", "paper": "ganze Altklausur", "repair": "Fehler der Altklausur", "look": "letzter Blick", "exam": "Klausur: %s", "to": " bis ", "free": "frei", "week": ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"),
            "empty": "Noch nichts gemerkt.", "over": "Die Klausuren sind vorbei. Alles ist noch da.", "from": "Stand %s. Ein Thema sitzt, wenn es an drei verschiedenen Tagen ohne Hilfe richtig war.", "date": "%d.%m."},
 }
 DAYS = 7  # so many days of the plan are shown

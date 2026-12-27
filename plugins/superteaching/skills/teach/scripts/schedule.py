@@ -11,7 +11,7 @@ The gaps (about 10 %, then 30 % of the time left, a last round before the exam) 
 order of preference is a rule of thumb. Neither has been tested on learners. topics: [{"id", "subject", "share" of its
 exam, "exam": date or None, "log": [(date, "alone" | "help" | "wrong")], "place": 1, 2, ... in the order in which
 somebody who starts from zero can learn them, "papers": how many past papers there are, "paper_days": when a whole one was done, "clean": those of
-them without a mistake, "exams": the days of all exams, "over": is this practice after the last exam?}] in the order of the course. In a list for a day, (subject, None) is
+them without a mistake, "two": are its pages and sheet spread over two days?, "exams": the days of all exams, "over": is this practice after the last exam?}] in the order of the course. In a list for a day, (subject, None) is
 a whole past paper against the clock. Three tasks fit into two hours: a new topic takes an hour, what comes back 20 minutes.
 """
 import datetime as dt
@@ -303,37 +303,52 @@ def left(study, on, exam):
     return bisect_left(study, exam) - bisect_left(study, on)
 
 
-def papers_due(topics, on, per_day, study):
-    """Subjects with their dress rehearsal on this day: on the third study day from the end, or the second if that one was missed
-    or has another exam. So one is left for the mistakes and one for a last look. Only if two hours fit into a day, every topic
-    has come up, a paper is left, and none was done just before."""
-    due = []
+def rehearsals(topics, per_day, study, short=False):
+    """{subject: first day for its dress rehearsal}: the third study day from the end, so that one is left for the mistakes and one
+    for a last look, or the second. If other exams take both and there is time, the last one before that is free."""
+    taken, found = [], {}
+    for subject, some in sorted(by_subject(topics).items(), key=lambda x: x[1][0]["exam"]):
+        exam, exams = some[0]["exam"], set(some[0].get("exams", ()))
+        end = bisect_left(study, exam)
+        slots = [i for i in (end - 3, end - 2) if i >= 0 and taken.count(study[i]) < per_day // PAPER and not (i == end - 3 and study[i] in exams)]
+        slots += [] if short else [i for i in range(end - 4, -1, -1) if taken.count(study[i]) < per_day // PAPER and study[i] not in exams and not any(left(study, study[i], x) == 1 for x in exams)]
+        if slots and (exam - study[slots[0]]).days <= LAST:
+            found[subject] = study[slots[0]]
+            taken.append(study[slots[0]])
+    return found
+
+
+def papers_due(topics, on, per_day, study, short=False):
+    """Subjects with their dress rehearsal on this day, or on one before if it was missed. Only if two hours fit into a day, every
+    topic has come up, a paper is left, and none was done just before."""
+    due, first = [], rehearsals(topics, per_day, study, short)
     for subject, some in by_subject(topics).items():
-        exam, papers = some[0]["exam"], [d for d in some[0].get("paper_days", ()) if d < on]
+        exam, papers, day = some[0]["exam"], [d for d in some[0].get("paper_days", ()) if d < on], first.get(subject)
         days = left(study, on, exam)
-        later = days == 3 and on in some[0].get("exams", ())
-        if days in (2, 3) and (exam - on).days <= LAST and not later and all(any(d < on for d, _ in t["log"]) for t in some) and len(papers) < some[0]["papers"] \
-                and not any(left(study, d, exam) <= 4 for d in papers) and PAPER * (len(due) + 1) <= per_day:
+        in_time = days in (2, 3) and (exam - on).days <= LAST and not (days == 3 and on in some[0].get("exams", ())) or day and day <= on and days >= 2
+        if in_time and all(any(d < on for d, _ in t["log"]) for t in some) and len(papers) < some[0]["papers"] \
+                and not any(left(study, d, exam) <= max(4, left(study, day or on, exam) + 1) for d in papers) and PAPER * (len(due) + 1) <= per_day:
             due.append(subject)
     return due
 
 
 def another_paper(topics, on, per_day, plan, today):
-    """The subject that gets this day for one of its other past papers, or None. Everything has begun, with much time on two days,
+    """The subject that gets this day for one of its other past papers, or None. Everything has begun, no second half is missing,
     today brings nothing new, and the others lose nothing. If there are several, they are spread over the time until the dress rehearsal. On the day after
     the paper of another subject it waits, if it can: that day is for the mistakes."""
-    study, goal, *_ = plan
+    study, goal, short, _ = plan
     logs, repair = {t["id"]: t["log"] for t in topics}, {s for s, kind in belongs(topics, on, study).items() if kind == "repair"}
     if per_day < PAPER or any(not logs[i] for i in today):
         return None
-    begun = 1 + slack(topics, on, per_day, study)
+    planned = rehearsals(topics, per_day, study, short)
     for subject, some in sorted(by_subject(topics).items(), key=lambda x: x[1][0]["exam"]):
         exam, papers = some[0]["exam"], some[0].get("paper_days", ())
-        more, last = some[0]["papers"] - 1 - len(papers), max(papers, default=None)
-        if more > 0 and left(study, on, exam) >= 5 and all(len({d for d, _ in t["log"]}) >= begun for t in some) and (not last or (on - last).days >= max(3, (exam - 3 * DAY - last).days // (more + 1))):
+        more, last, end = some[0]["papers"] - 1 - len(papers), max(papers, default=None), planned.get(subject, exam - 3 * DAY)
+        early = left(study, on, end) >= 2
+        if more > 0 and early and all(len({d for d, _ in t["log"]}) >= 1 + bool(t.get("two")) for t in some) and (not last or (on - last).days >= max(3, (end - last).days // (more + 1))):
             others = [t for t in topics if t["subject"] != subject]
             exams = {x for x in some[0].get("exams", ()) if x != exam}
-            if repair - {subject} and any(on < d and left(study, d, exam) >= 5 and not any(0 <= (x - d).days <= 3 for x in exams) for d in study):
+            if repair - {subject} and any(on < d and left(study, d, end) >= 2 and not any(0 <= (x - d).days <= 3 for x in exams) for d in study):
                 continue
             if fits([job for job in jobs(others, on + DAY, study) if job[3] in goal], per_day):
                 return subject
@@ -367,21 +382,21 @@ def after(topics, on, done):
     return [{**t, "log": t["log"] + [(on, "alone" if t["log"] else "help")]} if t["id"] in done else t for t in topics if t["exam"] is None or t["exam"] > on + DAY]
 
 
-def costs_an_exam(topics, on, paper, tasks, per_day, study):
-    """Does another exam fall below PASS, or further below, if a whole paper takes this day instead of the tasks? In an invented
-    model of learning this is the one case in which a dress rehearsal does harm when time is short."""
+def costs_an_exam(topics, on, paper, tasks, per_day, study, short):
+    """Does an exam lose marks if a whole paper takes this day instead of the tasks? When time is short only those below PASS
+    count: in an invented model of learning this is the one case in which a dress rehearsal does harm then."""
     share = []
     for done in (paper, tasks):
         morning = after(topics, on, done)
         share.append(covered(morning, finishable(jobs(morning, on + DAY, study), per_day)))
-    return any(share[0][s] < min(x, PASS) - 1e-9 for s, x in share[1].items())
+    return any(share[0][s] < min(x, PASS if short else 1) - 1e-9 for s, x in share[1].items())
 
 
 def with_papers(topics, on, per_day, plan):
     """agenda, but a whole past paper comes first and practises all topics of its subject, some days belong to one subject, and
     some are free. (papers, now, more, latest, places)"""
     study, goal, short, _ = plan
-    papers, kept = papers_due(topics, on, per_day, study), {} if short else {s: PLACES[kind] for s, kind in belongs(topics, on, study).items()}
+    papers, kept = papers_due(topics, on, per_day, study, short), {} if short else {s: PLACES[kind] for s, kind in belongs(topics, on, study).items()}
     evening = {t["subject"] for t in topics if t["exam"] and left(study, on, t["exam"]) == 1}
     open_ = [t["subject"] for t in topics if t["subject"] in evening and standing(t["log"])[0] < STICKS]
     while papers and PAPER * len(papers) + sum(s not in papers for s in open_) > per_day:
@@ -392,7 +407,7 @@ def with_papers(topics, on, per_day, plan):
         others, places = [t for t in topics if t["subject"] not in papers], per_day - PAPER * len(papers)
         first, rest, late = agenda(others, on, places or per_day, plan)
         return papers, first * bool(places), first * (not places) + rest, late, places
-    while papers and short and costs_an_exam(topics, on, {*with_these(papers)[1], *(t["id"] for t in topics if t["subject"] in papers)}, set(now), per_day, study):
+    while papers and costs_an_exam(topics, on, {*with_these(papers)[1], *(t["id"] for t in topics if t["subject"] in papers)}, set(now), per_day, study, short):
         papers.pop()
     if not papers and not evening:
         if free_day(topics, on, per_day, plan):
