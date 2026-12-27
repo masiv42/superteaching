@@ -163,8 +163,11 @@ class Talk(Base):
         self.assertEqual(self.talk("course-small", "sentences")["files"], {})  # otherwise the four sentences count as part of the answer
         mine, plain = (play._digest(side + "-sonnet", "course-small") for side in ("sentences", "plain"))
         self.assertNotEqual(mine, plain)
-        with mock.patch.object(play, "SENTENCES", "other words"):
+        with mock.patch.dict(play.HELP, sentences="other words"):
             self.assertNotEqual(play._digest("sentences-sonnet", "course-small"), mine)
+        self.talk("course-small", "five")
+        self.assertEqual(self.calls()[-1]["files"].get("CLAUDE.md"), play.SENTENCES + play.FIFTH)
+        self.assertNotEqual(play._digest("five-sonnet", "course-small"), mine)
         os.makedirs(self.runs + "/behaviour/sentences-sonnet")
         with mock.patch.object(play.runner, "RUNS", self.runs):
             self.assertIn("sentences-sonnet", play._sides())

@@ -103,6 +103,11 @@ SENTENCES = """Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den 
 Wenn ich übe oder eine Lösung prüfen lasse: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.
 """
 
+# The objection to two-exams-later: then somebody writes a fifth sentence
+FIFTH = """Nenne ich Klausurtermine oder machst du mir einen Lernplan: Schreib beides in lernplan.md und hake dort ab, was ich geschafft habe. Frage ich, was ich lernen soll, lies auch lernplan.md zuerst.
+"""
+HELP = {"sentences": SENTENCES, "five": SENTENCES + FIFTH}
+
 
 def talk(case, setup, model):
     """Plays all messages of a case. Keeps what Claude said and did, judges nothing."""
@@ -115,9 +120,9 @@ def talk(case, setup, model):
         os.mkdir(work)
         env = runner.environment(base)
         options = ["--model", model, "--effort", "medium", "--max-budget-usd", "3", "--settings", _settings()]
-        if setup == "sentences":
-            runner.write(work + "/CLAUDE.md", SENTENCES)
-            given["CLAUDE.md"] = SENTENCES  # not something Claude wrote
+        if setup in HELP:
+            runner.write(work + "/CLAUDE.md", HELP[setup])
+            given["CLAUDE.md"] = HELP[setup]  # not something Claude wrote
         if setup == "plugin":
             shutil.copytree(runner.REPO + "/plugins/superteaching", base + "/superteaching", ignore=shutil.ignore_patterns("tests", "__pycache__"))
             options += ["--plugin-dir", base + "/superteaching"]
@@ -203,8 +208,8 @@ def _without(address, run):
 
 def _digest(side, name, run=None):
     """Without a run: everything. A run with the plugin only depends on what it showed: a change to a skill that was not loaded does not matter."""
-    if side.startswith("sentences-"):
-        return hashlib.sha256((cases.digest(name) + SENTENCES).encode()).hexdigest()[:16]
+    if side.split("-")[0] in HELP:
+        return hashlib.sha256((cases.digest(name) + HELP[side.split("-")[0]]).encode()).hexdigest()[:16]
     skills = None if run is None else sorted(s.split(":")[1] for s in run.get("skills", ()) if s.startswith("superteaching:"))
     return cases.digest(name, runner.REPO + "/plugins/superteaching", skills, run and run.get("scripts")) if side.startswith("plugin-") else cases.digest(name)
 
@@ -308,7 +313,7 @@ def play_case(name, side, args, stop):
 
 def _sides():
     folder = runner.RUNS + "/behaviour"
-    found = [s for s in (os.listdir(folder) if os.path.isdir(folder) else ()) if s.startswith(("plain-", "sentences-", "plugin-"))]
+    found = [s for s in (os.listdir(folder) if os.path.isdir(folder) else ()) if s.startswith(("plain-", "sentences-", "five-", "plugin-"))]
     return sorted(found, key=lambda s: (SIDES.index(s) if s in SIDES else len(SIDES), s))
 
 
@@ -422,7 +427,7 @@ def check_account(address):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--cases", nargs="+", metavar="NAME", help="default: all, with the plugin those where Claude alone failed")
-    p.add_argument("--setup", choices=["plain", "sentences", "plugin"], default="plain")
+    p.add_argument("--setup", choices=["plain", "sentences", "five", "plugin"], default="plain")
     p.add_argument("--model", default="sonnet")
     p.add_argument("--runs", type=int, default=5, help="at most, per case")
     p.add_argument("--yes", action="store_true", help="really start and spend usage")
