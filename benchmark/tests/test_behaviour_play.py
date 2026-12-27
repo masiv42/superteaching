@@ -165,9 +165,9 @@ class Talk(Base):
         self.assertNotEqual(mine, plain)
         with mock.patch.dict(play.HELP, sentences="other words"):
             self.assertNotEqual(play._digest("sentences-sonnet", "course-small"), mine)
-        self.talk("course-small", "five")
-        self.assertEqual(self.calls()[-1]["files"].get("CLAUDE.md"), play.SENTENCES + play.FIFTH)
-        self.assertNotEqual(play._digest("five-sonnet", "course-small"), mine)
+        self.talk("course-small", "six")
+        self.assertEqual(self.calls()[-1]["files"].get("CLAUDE.md"), play.SENTENCES + play.TWO_MORE)
+        self.assertNotEqual(play._digest("six-sonnet", "course-small"), mine)
         os.makedirs(self.runs + "/behaviour/sentences-sonnet")
         with mock.patch.object(play.runner, "RUNS", self.runs):
             self.assertIn("sentences-sonnet", play._sides())

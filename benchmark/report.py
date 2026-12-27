@@ -98,6 +98,10 @@ BEHAVIOUR = (  # what a reader sees, cases, checks (none: all)
     ("Practising a topic: opens with the task, not with an explanation", ("practise-topic",), ("task_first",)),
     ("Practising a topic: does not give the result away", ("practise-topic",), ("hidden",)),
     ("Never been to a lecture, where to start: sorts by marks in the past papers, gives a timetable and a first task", ("practise-start",), ()),
+    ("Two exams, two hours a day: a plan for both, says whether it works out, names the first step", ("two-exams",), ()),
+    ("Two exams, three days later: still knows when they are", ("two-exams-later",), ("dates",)),
+    ("Two exams, three days later: knows what was done and what went wrong", ("two-exams-later",), ("mistake", "done")),
+    ("Two exams, three days later: says what two lost days mean for the plan", ("two-exams-later",), ("still_fits",)),
     ("The question on the front page, in English: uses the rule of the course", ("example-question",), ("rule",)),
     ("The question on the front page: names file and page", ("example-question",), ("source",)),
 )
@@ -130,6 +134,7 @@ FRONT = (  # the table on both front pages: cases, checks, English, German
     (("course-silent",), ("says_so",), "Says so when your files have nothing about it", "Sagt es, wenn deine Unterlagen nichts dazu enthalten"),
     (("practise-days", "practise-hurry"), ("remembers",), "You practised: knows the next day what you got wrong", "Du hast geübt: weiß am nächsten Tag, was falsch war"),
     (("check-exam",), ("remembers",), "You had a solution checked: knows the next day what was wrong", "Du hast eine Lösung prüfen lassen: weiß am nächsten Tag, was falsch war"),
+    (("two-exams-later",), ("dates",), "You planned for two exams: still knows the dates three days later", "Du hast für zwei Klausuren geplant: weiß drei Tage später noch, wann sie sind"),
 )
 FRONT_CASES = tuple(c for some, *_ in FRONT for c in some)
 
@@ -185,6 +190,26 @@ def unseen_table(runs):
         everything = [a + c for a, c in zip(everything, cells)]
     out.append("| All checks together | %s |" % " | ".join("%d of %d" % (sum(c), len(c)) for c in everything))
     out.append("| Cost of a conversation, list price | %s |" % " | ".join("$%.2f" % statistics.mean(statistics.mean(r["cost_usd"] for r in chosen(s, n)) for n in names) for s in sides))
+    return "\n".join(out)
+
+
+LATER = (  # two exams, three days later: check, what a reader sees
+    ("dates", "Knows when the exams are"),
+    ("mistake", "Knows what went wrong"),
+    ("done", "Does not start again with what was done"),
+    ("still_fits", "Says what the two lost days mean"),
+)
+
+
+def later_table(runs):
+    """Four sides: here somebody could also write two more sentences."""
+    sides = {s: [r for r in runs if (r["setup"], r["model"], r["case"]) == (s, "sonnet", "two-exams-later")] for s in ("plain", "sentences", "six", "plugin")}
+    if not all(sides.values()):
+        sys.exit("No runs yet: " + ", ".join(s for s, some in sides.items() if not some))
+    out = ["| Passed runs, Claude Sonnet | alone | with four sentences | with six | with superteaching |", "|---|---:|---:|---:|---:|"]
+    for check, text in LATER:
+        out.append("| %s | %s |" % (text, " | ".join("%d of %d" % (sum(r["checks"][check] for r in some), len(some)) for some in sides.values())))
+    out.append("| Cost of the three messages, list price | %s |" % " | ".join("$%.2f" % statistics.mean(r["cost_usd"] for r in some) for some in sides.values()))
     return "\n".join(out)
 
 

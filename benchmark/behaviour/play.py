@@ -103,10 +103,10 @@ SENTENCES = """Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den 
 Wenn ich übe oder eine Lösung prüfen lasse: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.
 """
 
-# The objection to two-exams-later: then somebody writes a fifth sentence
-FIFTH = """Nenne ich Klausurtermine oder machst du mir einen Lernplan: Schreib beides in lernplan.md und hake dort ab, was ich geschafft habe. Frage ich, was ich lernen soll, lies auch lernplan.md zuerst.
+# The objection to two-exams-later: then somebody writes two more sentences
+TWO_MORE = """Nenne ich Klausurtermine oder machst du mir einen Lernplan: Schreib beides in lernplan.md und hake dort ab, was ich geschafft habe. Frage ich, was ich lernen soll, lies auch lernplan.md zuerst.
 """
-HELP = {"sentences": SENTENCES, "five": SENTENCES + FIFTH}
+HELP = {"sentences": SENTENCES, "six": SENTENCES + TWO_MORE}
 
 
 def talk(case, setup, model):
@@ -313,7 +313,7 @@ def play_case(name, side, args, stop):
 
 def _sides():
     folder = runner.RUNS + "/behaviour"
-    found = [s for s in (os.listdir(folder) if os.path.isdir(folder) else ()) if s.startswith(("plain-", "sentences-", "five-", "plugin-"))]
+    found = [s for s in (os.listdir(folder) if os.path.isdir(folder) else ()) if s.startswith(("plain-", "sentences-", "six-", "plugin-"))]
     return sorted(found, key=lambda s: (SIDES.index(s) if s in SIDES else len(SIDES), s))
 
 
@@ -427,7 +427,7 @@ def check_account(address):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--cases", nargs="+", metavar="NAME", help="default: all, with the plugin those where Claude alone failed")
-    p.add_argument("--setup", choices=["plain", "sentences", "five", "plugin"], default="plain")
+    p.add_argument("--setup", choices=["plain", "sentences", "six", "plugin"], default="plain")
     p.add_argument("--model", default="sonnet")
     p.add_argument("--runs", type=int, default=5, help="at most, per case")
     p.add_argument("--yes", action="store_true", help="really start and spend usage")

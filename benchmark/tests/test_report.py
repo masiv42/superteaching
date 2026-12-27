@@ -75,7 +75,7 @@ class FrontPage(unittest.TestCase):
     """The table people see first. Three columns, the same model, the same conversations."""
 
     def runs(self, **more):
-        run = lambda case, setup, ok, cost, model="sonnet": {"case": case, "setup": setup, "model": model, "checks": {k: ok for k in ("rule", "source", "says_so", "remembers")}, "cost_usd": cost, "seconds": 1}
+        run = lambda case, setup, ok, cost, model="sonnet": {"case": case, "setup": setup, "model": model, "checks": {k: ok for k in ("rule", "source", "says_so", "remembers", "dates")}, "cost_usd": cost, "seconds": 1}
         return [run(case, setup, setup != "plain", cost) for setup, cost in (("plain", .1), ("sentences", .15), ("plugin", .2)) for case in report.FRONT_CASES] + [run("course-large", "plugin", False, 9, "opus")]
 
     def test_three_columns_of_one_model(self):
@@ -91,7 +91,8 @@ class FrontPage(unittest.TestCase):
 
     def test_the_sentences_are_counted_right(self):
         import play
-        self.assertEqual(len([s for s in play.SENTENCES.replace(".md", "").replace(". ", ".\n").splitlines() if s.strip()]), 4)
+        count = lambda text: len([s for s in text.replace(".md", "").replace(". ", ".\n").splitlines() if s.strip()])
+        self.assertEqual([count(play.HELP[s]) for s in ("sentences", "six")], [4, 6])
 
     def test_a_model_without_runs_has_no_column(self):
         run = lambda setup, model: {"case": "course-large", "setup": setup, "model": model, "checks": {"rule": True, "source": True}, "cost_usd": 1, "seconds": 1}
@@ -102,6 +103,19 @@ class FrontPage(unittest.TestCase):
     def test_a_column_without_runs_is_not_hidden(self):
         with self.assertRaises(SystemExit):
             report.front_table([r for r in self.runs() if (r["setup"], r["case"]) != ("sentences", "check-exam")], [])
+
+
+class Later(unittest.TestCase):
+    def test_four_columns(self):
+        import cases
+        self.assertEqual([check for check, _ in report.LATER], [c["id"] for c in cases.load("two-exams-later")["checks"]])
+        run = lambda setup, dates: {"case": "two-exams-later", "setup": setup, "model": "sonnet", "checks": {"dates": dates, "mistake": True, "done": True, "still_fits": dates}, "cost_usd": .5, "seconds": 1}
+        runs = [run("plain", False), run("sentences", False), run("six", True), run("six", False), run("plugin", True)]
+        text = report.later_table(runs)
+        self.assertIn("| Knows when the exams are | 0 of 1 | 0 of 1 | 1 of 2 | 1 of 1 |", text)
+        self.assertIn("| $0.50 | $0.50 | $0.50 | $0.50 |", text)
+        with self.assertRaises(SystemExit):
+            report.later_table(runs[:3])
 
 
 class Unseen(unittest.TestCase):
