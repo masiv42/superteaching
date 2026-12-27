@@ -120,7 +120,7 @@ class Later(unittest.TestCase):
 
 
 class Unseen(unittest.TestCase):
-    """The course the plugin was never improved on. Every check is in the table, also those it fails."""
+    """The course somebody else wrote. Every check is in the table, also those it fails."""
 
     def test_every_check_of_these_conversations(self):
         import cases

@@ -157,7 +157,7 @@ def front_table(runs, solver, german=False):
     return "\n".join(out)
 
 
-UNSEEN = (  # the course the plugin was never improved on: case, check, what a reader sees
+UNSEEN = (  # the course somebody else wrote: case, check, what a reader sees
     ("books-days", "own_try", "Hands over the task without giving the result away"),
     ("books-days", "rule", "Practising: the usual textbook answer is wrong in this course, and it says so"),
     ("books-days", "remembers", "The next day: says what went wrong"),

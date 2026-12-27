@@ -75,8 +75,9 @@ The same conversations in the same folders, three times: Claude alone, Claude wi
 | Says so when your files have nothing about it | 0 of 4 | 4 of 4 | 4 of 4 |
 | You practised: knows the next day what you got wrong | 0 of 6 | 8 of 8 | 8 of 8 |
 | You had a solution checked: knows the next day what was wrong | 0 of 3 | 3 of 3 | 4 of 4 |
+| You planned for two exams: still knows the dates three days later | 0 of 3 | 0 of 4 | 4 of 4 |
 | Marks in three exams, solved as a whole | 180 of 180 | not measured | 180 of 180 |
-| Cost of one of these conversations, list price | $0.15 | $0.18 | $0.23 |
+| Cost of one of these conversations, list price | $0.20 | $0.22 | $0.30 |
 
 Each conversation was repeated two to five times, until the result was clear. That is why the numbers after "of" differ. The plugin is free and the conversations are part of your Claude plan. The dollars only show how fast they use it up.
 
@@ -86,7 +87,7 @@ The exams were solved with an earlier version. The conversations are invented, s
 
 {{BLIND}}
 
-**On a course it was never improved on.** {{UNSEEN}}
+**On a second course, written by another AI agent** that wasn't allowed to look at the plugin. At the first attempt the plugin passed 52 of 56 checks there, Claude with four sentences 53 of 56, Claude alone 32 of 42. What it missed was the study plan for somebody who starts from zero: the basics came too late. I've changed that, now it's 56 of 56. So for the study plan this course is no independent test any more.
 
 **On a real semester** (134 files, twelve questions, Claude Opus, an earlier version) the gap was smaller. Claude alone looked into the files on its own in 8 of 12. I picked the better answer of each pair without being told which was which: 9 times the plugin, 3 times Claude alone. My own bar was 10. It was not quite blind: only the plugin's answers end with a line for the source.
 
@@ -107,7 +108,7 @@ That is the middle column of the table. With several exams ahead, add this, othe
 When I mention exam dates or you make me a study plan: write both into plan.md and tick off there what I have done. When I ask what to study, read plan.md first, too.
 ```
 
-With all six sentences Claude passed {{SIX}} in the conversation with two exams, the plugin {{SIX_PLUGIN}}. I measured the [German version](README.de.md#vielleicht-brauchst-du-es-gar-nicht).
+With all six sentences Claude passed 11 of 12 checks in the conversation with two exams, the plugin 16 of 16. I measured the [German version](README.de.md#vielleicht-brauchst-du-es-gar-nicht).
 
 - **Take the sentences** if you don't mind looking after these files and want to change the instructions yourself.
 - **Take the plugin** if you'd rather not write or look after anything, and want a program instead of Claude's guess for the plan: when each topic comes back, what won't fit, how many days you can still lose. A page shows how many marks stick.
