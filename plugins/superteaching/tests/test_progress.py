@@ -1513,6 +1513,52 @@ class SeveralExams(Base):
         self.practised()
         self.assertIn("Next review: 2027-01-", self.run_("result", "Books", "Balance", "alone", today="2027-01-07"))
 
+    def test_a_rehearsal_does_not_take_the_evening_before_another_exam(self):
+        """Exams two days apart: the paper for the second took the whole day, the open topics of the exam of tomorrow waited behind it."""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("schedule_now", os.path.join(os.path.dirname(SCRIPT), "schedule.py"))
+        plan, day, papers = importlib.util.module_from_spec(spec), dt.timedelta(1), {}
+        spec.loader.exec_module(plan)
+        topics = [{"id": (s, i), "subject": s, "share": m / sum(marks), "exam": dt.date(2027, 1, exam), "log": [], "papers": True}
+                  for s, marks, exam in (("A", (40, 40, 10, 40, 10), 20), ("B", (40, 40, 10, 10), 22), ("C", (40, 15, 5, 20), 24)) for i, m in enumerate(marks)]
+        on = dt.date(2027, 1, 4)
+        while on < dt.date(2027, 1, 24):
+            now = plan.rest_of_today(topics, on, 3, set())[0]
+            for s, exam in (("A", 20), ("B", 22), ("C", 24)):
+                if on == dt.date(2027, 1, exam - 1):
+                    still = [t["id"] for t in topics if t["subject"] == s and plan.standing(t["log"])[0] < 3]
+                    self.assertEqual(set(still) - set(now), set(), (on, now))
+            for t in topics:
+                if t["id"] in now or (t["subject"], None) in now:
+                    t["log"].append((on, "alone" if t["log"] else "help"))
+            papers.update({s: on.day for s, k in now if k is None})
+            on += day
+        self.assertEqual(sorted(papers), ["A", "B", "C"], "every exam still has its rehearsal")
+
+    def test_marks_can_change_on_the_day_of_the_rehearsal(self):
+        """It ended with a KeyError, and the marks were not saved."""
+        self.practised(), self.run_("topics", "Books", "Assets=35", today="2027-01-07")
+        self.assertEqual(self.topic("Assets", "Books")["marks"], 35)
+
+    def test_a_paper_without_every_topic_is_a_paper(self):
+        """Four of five topics came up in it. The next day the whole rehearsal was there again, and the mistake was not."""
+        self.practised()
+        self.run_("checked", "Books", "Balance=alone", "Entries=alone", "Taxes=wrong=x", "Assets=alone", "--task", "exam-2025.pdf", today="2027-01-07")
+        self.assertNotIn("dress rehearsal", self.run_("today", today="2027-01-07"))
+        self.assertNotIn("dress rehearsal", self.run_("today", today="2027-01-08"))
+        self.assertIn(("Books", "Taxes"), self.must("2027-01-08"))
+
+    def test_a_weekend_off_before_the_exam(self):
+        """Both days for the rehearsal were off, so the plan had none."""
+        self.two(), self.run_("off", "2027-01-07", "2027-01-08", today="2026-12-27")
+        self.assertIn('Wed 2027-01-06: "Books": dress rehearsal', self.run_("plan", today="2026-12-27"))
+
+    def test_no_whole_paper_on_the_evening_before(self):
+        self.two()
+        said = self.run_("plan", today="2026-12-27")
+        self.assertRegex(said, r"2027-01-(09|13): free(\n|$)|to Wed 2027-01-13: free(\n|$)")
+        self.assertNotRegex(said, r"2027-01-(09|13): free, for example")
+
     def test_no_dress_rehearsal_without_the_topics_or_the_time(self):
         self.practised("Taxes")
         self.assertNotIn("dress rehearsal", self.run_("today", today="2027-01-07"), "one topic is still new")

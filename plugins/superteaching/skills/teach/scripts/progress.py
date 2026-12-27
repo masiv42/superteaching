@@ -356,7 +356,7 @@ def register(data, a):
     without = [k for k, t in topics.items() if not t.get("marks") and not t.get("basic")]
     said = "\"%s\": %d topic%s%s" % (name, len(topics), "s" * (len(topics) != 1), ", %g marks" % whole if whole else "")
     first = next(iter(todo(data)), ("", ""))
-    if first[0] == name:
+    if first[0] == name and first[1]:  # not on the day of the dress rehearsal
         said += ". Start with " + worth(first[1], topics[first[1]])
     if any("basic" in t for t in topics.values()):
         said += ". Basics, before the others while there is time: " + named(sorted((k for k in topics if "basic" in topics[k]), key=lambda k: topics[k]["basic"]))
@@ -497,7 +497,7 @@ def today(data, wanted):
             said.append('Went wrong today: "%s": "%s"%s, %s' % (n, k, ' ("%s")' % slips[-1] if slips[-1] else "", coming(promised(data).get((n, k)))))
     if not turns and any(t["subject"] in subjects for t in situation(data)):
         ahead_of = [(on, x) for on, some in days for x in every(data, some) if on > TODAY and x[0] in subjects]
-        said.append("Nothing is due and nothing is new.%s Good time for a whole past paper against the clock." % (' It goes on with "%s": "%s" on %s.' % (*ahead_of[0][1], ahead_of[0][0]) if ahead_of else ""))
+        said.append("Nothing is due and nothing is new.%s%s" % (' It goes on with "%s": "%s" on %s.' % (*ahead_of[0][1], ahead_of[0][0]) if ahead_of else "", "" if any(t["exam"] and (t["exam"] - TODAY).days <= 3 for t in situation(data)) else " Good time for a whole past paper against the clock."))
     empty = [n for n in nothing_new(data) if n in subjects]
     if empty:
         which = shlex.quote(empty[0]) if len(empty) == 1 else "SUBJECT"
@@ -530,7 +530,7 @@ def plan(data):
     said = ["%d tasks a day, if everything goes right. Worked out again after every result." % data["a_day"]]
     for first, last, exams, tasks in calendar(data, days):
         items = ['exam "%s"' % n for n in exams] + ['"%s": "%s"%s' % (n, k, " (new)" if new else "") if k else REHEARSAL % n for n, k, new in tasks]
-        said.append("  %s: %s" % (" to ".join(d.strftime("%a %Y-%m-%d") for d in dict.fromkeys((first, last))), ", ".join(items) or "free, for example for a whole past paper against the clock"))
+        said.append("  %s: %s" % (" to ".join(d.strftime("%a %Y-%m-%d") for d in dict.fromkeys((first, last))), ", ".join(items) or "free" + ", for example for a whole past paper against the clock" * (not any(exam_of(s) == last + DAY for s in ahead(data).values()))))
     if any(exam_of(s) and exam_of(s) > TODAY + DAY * AHEAD for s in ahead(data).values()):
         said.append("  Only the next %d days are shown." % AHEAD)
     return "\n".join(said + does_it_fit(data, days, sticks))

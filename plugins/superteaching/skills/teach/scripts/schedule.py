@@ -74,7 +74,7 @@ def pressure(work, per_day):
 
 
 def fits(work, per_day):
-    return all(need <= left for left, need, *_ in work) and all(n <= per_day for n in pressure(work, per_day))
+    return all(not need or need <= left for left, need, *_ in work) and all(n <= per_day for n in pressure(work, per_day))
 
 
 def finishable(work, per_day):
@@ -256,14 +256,22 @@ def agenda(topics, on, per_day, plan):
     return [i for i in order if i in today], [i for i in wishes if i not in today], latest
 
 
-def papers_due(topics, on, per_day):
+def enough_of_it(came):
+    """Was the whole paper done? At least half of the topics, and as many as it takes places. A paper seldom has all of them."""
+    return 2 * sum(came) >= len(came) and sum(came) >= min(PAPER, len(came))
+
+
+def papers_due(topics, on, per_day, study=()):
     """Subjects for which a whole past paper is due on this day: three days before the exam, or two if that day was missed. Late
     enough to know everything, early enough to repair something. Only if two hours fit into a day, every topic has come up,
     and no day of the last week had all of them already."""
-    due = []
-    for subject in dict.fromkeys(t["subject"] for t in topics if t["exam"] and t.get("papers") and 2 <= (t["exam"] - on).days <= 3):
+    due, exams = [], {t["subject"]: t["exam"] for t in topics}
+    for subject in dict.fromkeys(t["subject"] for t in topics if t["exam"] and t.get("papers") and (2 <= (t["exam"] - on).days <= 3
+                                 or 3 < (t["exam"] - on).days <= 7 and bisect_left(study, t["exam"] - DAY) - bisect_left(study, on) == 1)):  # both days off: the last study day before them
         logs = [{day for day, _ in t["log"] if day < on} for t in topics if t["subject"] == subject]
         whole = set.intersection(*logs)
+        if (exams[subject] - on).days == 2 and enough_of_it([on - DAY in days for days in logs]) and subject in papers_due(topics, on - DAY, per_day):
+            continue  # done yesterday, as rest_of_today says it: a paper seldom has every topic
         if all(logs) and not any(day >= on - 6 * DAY for day in whole) and PAPER * (len(due) + 1) <= per_day:
             due.append(subject)
     return due
@@ -271,7 +279,10 @@ def papers_due(topics, on, per_day):
 
 def with_papers(topics, on, per_day, plan):
     """agenda, but a whole past paper comes first and practises all topics of its subject. (papers, now, more, latest, places)"""
-    papers = papers_due(topics, on, per_day)
+    study, papers = plan[0], papers_due(topics, on, per_day, plan[0])
+    evening = [t["subject"] for t in topics if t["exam"] and bisect_left(study, t["exam"]) - bisect_left(study, on) == 1 and standing(t["log"])[0] < STICKS]
+    while papers and PAPER * len(papers) + sum(s not in papers for s in evening) > per_day:
+        papers.pop()  # on the last study day before another exam its open topics keep their places
     others, places = [t for t in topics if t["subject"] not in papers], per_day - PAPER * len(papers)
     now, more, latest = agenda(others, on, places or per_day, plan)
     return papers, now * bool(places), now * (not places) + more, latest, places
@@ -288,7 +299,7 @@ def rest_of_today(topics, today, per_day, off):
     papers, now, more, latest, places = with_papers(morning, today, per_day, plan)
     done = {t["id"] for t in topics if t["log"] and t["log"][-1][0] == today}
     parts = {s: [t["id"] in done for t in topics if t["subject"] == s] for s in papers}
-    whole = [(s, None) for s in papers if 2 * sum(parts[s]) < len(parts[s])]  # done if at least half of its topics came up
+    whole = [(s, None) for s in papers if not enough_of_it(parts[s])]  # done if at least half of its topics came up
     done -= {t["id"] for t in topics if t["subject"] in papers}
     other, places = done - set(now), max(0, places - len(done))
     now = [i for i in now if i not in done]

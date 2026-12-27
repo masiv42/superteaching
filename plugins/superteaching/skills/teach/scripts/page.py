@@ -91,7 +91,7 @@ def render(subjects, today, lang="en", days=(), pace=3, over=False):
             items = ['<li class="exam">%s</li>' % e(w["exam"] % n) for n in exams]
             items += ["<li>%s<span>%s</span></li>" % (e(k or w["rehearsal"]), ", ".join([e(n)] * (len(subjects) > 1) + [w["new"]] * new)) for n, k, new in tasks]
             when = w["to"].join("%s %s" % (w["week"][d.weekday()], date(d)) for d in dict.fromkeys((first, last)))
-            rows.append('<tr><th scope="row">%s</th><td><ul>%s</ul></td></tr>' % (when, "".join(items) or '<li class="free">%s</li>' % w["free"]))
+            rows.append('<tr><th scope="row">%s</th><td><ul>%s</ul></td></tr>' % (when, "".join(items) or '<li class="free">%s</li>' % (w["free"].split(",")[0] if any(x and f - last == dt.timedelta(1) for f, _, x, _ in days) else w["free"])))
         parts.append('<section class="plan"><header><h2>%s</h2><p class="until">%s</p></header><table><tbody>%s</tbody></table></section>' % (w["plan"], w["pace"] % pace, "\n".join(rows)))
     marked = [any(t["marks"] for t in topics) for _, _, topics in subjects]
     legend = '<p class="legend"><span>%s</span>%s</p>' % (w["legend"][0 if all(marked) and marked else 2 if any(marked) else 1], "".join('<span><i class="%s" aria-hidden="true"></i>%s</span>' % (c, w[c]) for c in ("sticks", "shaky", "open")))
