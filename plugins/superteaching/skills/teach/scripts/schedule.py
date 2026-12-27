@@ -137,8 +137,10 @@ def rank(topic, on, short, last_round):
     due for an exam tomorrow, then what went wrong last time."""
     right, last, mistake, stuck = standing(topic["log"])
     exam, order = topic["exam"], (topic["exam"] is None, -topic["share"])
-    if last is None:
-        return (2 if short else 3,) + order  # short of time, marks decide between a first look and a repeat
+    if last is None and short:
+        return (2,) + order  # short of time, marks decide between a first look and a repeat
+    if last is None:  # marks for each day that is left: the nearer exam starts first, then a lost day does less harm
+        return 3, exam is None, -topic["share"] / ((exam - on).days if exam else 1)
     if stuck:  # again tomorrow, but what never works waits a day longer each time, so it cannot block the rest
         gap = max(1, stuck - 2)
     elif exam:
@@ -152,11 +154,12 @@ def rank(topic, on, short, last_round):
     return (4,) + order if short and exam and right < STICKS else None
 
 
-def with_basics(topic, topics):
-    """What others build on goes right before the best topic that waits for it. Only for topics that can still stick: when
-    time is short the marks decide, or the basics would take the places of what they are for."""
+def with_basics(topic, topics, goal):
+    """What others build on goes right before the best topic that waits for it and can still stick (goal). In the last days
+    before an exam nothing can, then the marks decide, or the basics would take the places of what they are for."""
     place = topic.get("basic") or 100
-    waiting = [t["share"] for t in topics if not topic["log"] and not t["log"] and t["subject"] == topic["subject"] and (t.get("basic") or 100) > place]
+    waiting = [t["share"] for t in topics if not topic["log"] and not t["log"] and t["subject"] == topic["subject"]
+               and (t.get("basic") or 100) > place and (t["exam"] is None or t["id"] in goal)]
     return {**topic, "share": max([topic["share"]] + [share + (100 - place) * 1e-9 for share in waiting])}
 
 
@@ -194,7 +197,7 @@ def agenda(topics, on, per_day, plan):
     # The next latest day of each topic. A final day more than FRESH days before the exam would not count.
     latest = {name: left - need + 1 for left, need, _, name in work
               if need > 1 or need and (exams[name] - on).days <= FRESH}
-    ranks = {t["id"]: rank(with_basics(t, topics) if t["exam"] is None or t["id"] in goal else t, on, short, rounds.get(t["id"])) for t in topics}
+    ranks = {t["id"]: rank(with_basics(t, topics, goal), on, short, rounds.get(t["id"])) for t in topics}
     wishes = sorted((i for i in ranks if ranks[i]), key=ranks.get)
     fresh = next((i for i in wishes if not logs[i]), None)
     if fresh and (per_day > 1 or on.toordinal() % 2) and wishes.index(fresh) >= per_day:
@@ -231,9 +234,11 @@ def rest_of_today(topics, today, per_day, off):
     if other:  # something that was not on the list took a place: what cannot wait keeps its own
         first = sorted(now, key=lambda i: latest.get(i, len(plan[0]) + 1))[:places]
         now = [i for i in now if i in first] + [i for i in now if i not in first]
-    # Wrong today and no study day left before the exam: once more today, after what has not been done at all.
-    again = sorted((t for t in topics if t["exam"] and bisect_left(plan[0], t["exam"]) == 1 and still_wrong(t["log"], today)), key=lambda t: -t["share"])
-    return now[:places] + [t["id"] for t in again], now[places:] + [i for i in more if i not in done]
+    # No study day left before an exam: first its topics that were not done yet, then once more what went wrong today, then other subjects.
+    last = {t["id"]: t for t in topics if t["exam"] and bisect_left(plan[0], t["exam"]) == 1}
+    again = sorted((i for i in last if still_wrong(last[i]["log"], today)), key=lambda i: -last[i]["share"])
+    must = [i for i in now[:places] if i in last] + again + [i for i in now[:places] if i not in last]
+    return must, now[places:] + [i for i in more if i not in done]
 
 
 def still_wrong(log, today):

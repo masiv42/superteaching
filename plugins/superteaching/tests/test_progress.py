@@ -1016,6 +1016,11 @@ class Basics(Base):
                 self.assertEqual(order[0], order[1], (days, a_day))
                 self.assertEqual(order[0][0], "Assets", (days, a_day))
 
+    def test_ten_days_before_the_exam_a_small_basic_still_comes_first(self):
+        """Not everything fits, so the small basic was not among what can still stick. Then it came last, after all that builds on it."""
+        self.run_("topics", "Books", "Entries=5", "A=10", "B=10", "C=15", "D=15", "E=15", "F=15", "G=10", "--basics", "Entries", today="2026-12-26"), self.run_("exam", "Books", "2027-01-05", today="2026-12-26")
+        self.assertEqual(self.first_days()[0], "Entries")
+
     def test_a_basic_without_marks_is_not_merged_away(self):
         """After every task it advised to merge the basics into a topic with marks. Then the mark sat on that topic."""
         self.course("Terms", "--basics", "Terms")
@@ -1231,7 +1236,7 @@ class Promises(Base):
             if on is None or on <= p.TODAY:
                 continue
             for finish in (False, True):
-                if "gets done" in more and not finish:
+                if "if there is time" in more:
                     continue
                 now, p_today, looked = json.loads(json.dumps(data)), p.TODAY, looked + 1
                 for y in p.todo(now)[:p.enough(now)] if finish else ():
@@ -1258,6 +1263,26 @@ class Promises(Base):
         self.assertEqual(self.enough("2026-12-09"), ["A"], "the task was finished together, that repairs nothing")
         self.run_("result", "Math", "A", "alone", "--task", "exam-2024.pdf 1", today="2026-12-09")
         self.assertEqual(self.enough("2026-12-09"), [])
+
+    def test_the_evening_before_other_subjects_wait(self):
+        """The mistake stood behind a new topic of another subject whose exam was three weeks away."""
+        self.run_("topics", "Stats", "Bayes=40", "Tests=30", "Lines=20", today="2027-01-10"), self.run_("exam", "Stats", "2027-01-12", today="2027-01-10")
+        self.run_("topics", "Law", "Sale=30", "Lease=10", "--new-subject", today="2027-01-10"), self.run_("exam", "Law", "2027-02-01", today="2027-01-10")
+        for name in ("Bayes", "Tests", "Lines"):
+            self.run_("result", "Stats", name, "help", today="2027-01-10")
+        self.run_("result", "Stats", "Bayes", "wrong", today="2027-01-11")
+        self.assertEqual(self.enough("2027-01-11"), ["Tests", "Lines", "Bayes"], "what was not done yet, then the mistake")
+        self.run_("result", "Stats", "Tests", "alone", today="2027-01-11"), self.run_("plan", "--per-day", "4", today="2027-01-11")
+        self.assertEqual(self.enough("2027-01-11"), ["Lines", "Bayes", "Sale"], "and only then another subject")
+
+    def test_who_stops_and_who_goes_on_both_hear_the_truth(self):
+        """Three days before the exam it said that there was no review left. For who stopped then, the topic was in the list of the next morning."""
+        self.run_("topics", "S", "A=20", "B=20", "C=15", today="2027-01-02"), self.run_("exam", "S", "2027-01-07", today="2027-01-02"), self.run_("plan", "--per-day", "2", today="2027-01-02")
+        for name, how, day in (("A", "help", "02"), ("B", "help", "02"), ("A", "alone", "03"), ("C", "help", "03")):
+            self.run_("result", "S", name, how, today="2027-01-" + day)
+        self.assertIn("Next review: 2027-01-05 if there is time", self.run_("result", "S", "C", "wrong", today="2027-01-04"))
+        self.assertIn("C", self.enough("2027-01-05"))
+        self.assertIn('"C": wrong, back on 2027-01-05 if there is time', self.run_("checked", "S", "C=wrong", today="2027-01-04"))
 
     def test_the_order_of_the_parts_does_not_matter(self):
         """One part of the topic wrong, the other right. With the right one named last the mistake was forgotten on the evening before."""
@@ -1344,6 +1369,67 @@ class Promises(Base):
         with open(self.file, "w", encoding="utf-8") as f:
             f.write('{"off": ' + "[" * 100000 + "]" * 100000 + ', "subjects": {}}')
         self.assertIn("is damaged", self.run_("today", ok=False))
+
+
+class SeveralExams(Base):
+    """Two exams, two hours a day, and two days lost. Here a program should be better than four sentences in a file, so it was measured."""
+
+    def two(self, today="2026-12-27"):
+        self.run_("topics", "Books", "Balance=7", "Entries=13", "Taxes=19", "Assets=34", "Accruals=17", "--basics", "Balance", "Entries", today=today), self.run_("exam", "Books", "2027-01-10", today=today)
+        self.run_("topics", "Stats", "Spread=15", "Lines=15", "Bayes=20", "Interval=40", "--basics", "Spread", "--new-subject", today=today), self.run_("exam", "Stats", "2027-01-14", today=today)
+
+    def test_the_nearer_exam_starts_first(self):
+        """It began with the later exam because its biggest topic has more marks. Then every lost day was missing for the first exam."""
+        self.two()
+        new = re.findall(r'"(\w+)": "([^"]+)" \(new\)', self.run_("plan", today="2026-12-27"))
+        self.assertEqual(new[:3], [("Books", "Balance"), ("Books", "Entries"), ("Books", "Assets")])
+        self.assertEqual(len(new), 9, "and everything still gets its turn")
+        self.run_("exam", "Books", "2027-02-20", today="2026-12-27")
+        self.assertEqual(re.findall(r'"(\w+)": "([^"]+)" \(new\)', self.run_("plan", today="2026-12-27"))[0], ("Stats", "Spread"))
+
+    def test_after_two_lost_days_the_mistake_still_comes_first(self):
+        self.two()
+        self.run_("result", "Books", "Balance", "alone", "--task", "sheet-1.pdf", today="2026-12-27"), self.run_("result", "Books", "Entries", "wrong", "--note", "debit and credit swapped", today="2026-12-27")
+        said = self.run_("today", today="2026-12-30")
+        self.assertIn('  1. "Books": "Entries" (13 marks) | 0 of 3 days | last mistake: "debit and credit swapped"', said)
+        self.assertIn("Time is enough: at 3 tasks a day every topic sticks by its exam, if everything goes right.", said, "that is what they want to know after two lost days")
+
+    def test_time_is_enough_only_if_it_is(self):
+        self.two()
+        self.assertIn("Time is enough", self.run_("plan", today="2026-12-27"))
+        said = self.run_("plan", "--per-day", "1", today="2026-12-27")
+        self.assertIn("Time is short", said), self.assertNotIn("Time is enough", said)
+        self.run_("plan", "--per-day", "3", today="2026-12-27"), self.run_("exam", "Law", "2027-01-20", "--new-subject", today="2026-12-27")
+        for command in ("today", "plan"):
+            self.assertNotIn("Time is enough", self.run_(command, today="2026-12-27"), "nobody knows yet what the exam in Law asks")
+        self.assertIn("Time is enough", self.run_("today", "--subject", "Books", today="2026-12-27"))
+        self.run_("topics", "Law", "Sale=40", today="2026-12-27")
+        self.assertIn("Time is enough", self.run_("today", today="2026-12-27"))
+        self.assertNotIn("Time is enough", self.run_("today", today="2027-01-20"), "the exams are over")
+
+    def test_a_subject_without_topics_does_not_hide_the_warning(self):
+        """With one subject still empty, nobody was told that time is short for the others."""
+        self.two(), self.run_("exam", "Law", "2027-01-20", "--new-subject", today="2026-12-27"), self.run_("plan", "--per-day", "1", today="2026-12-27")
+        said = self.run_("today", today="2026-12-27")
+        self.assertIn('Nothing new is registered for "Law"', said)
+        self.assertIn("Time is short", said)
+
+    def test_on_a_day_off_nothing_is_both_due_and_impossible(self):
+        """Who asks on a day off gets a list. Below it said that there was no time left for the same topics."""
+        self.run_("topics", "S", "A=40", "B=20", "C=20", "D=10", today="2027-01-08"), self.run_("exam", "S", "2027-01-11", today="2027-01-08")
+        for name in "ABC":
+            self.run_("result", "S", name, "help", today="2027-01-08")
+        self.run_("off", "2027-01-10", "2027-01-10", today="2027-01-08")
+        said = self.run_("today", today="2027-01-10")
+        self.assertIn('  1. "S": "A"', said)
+        self.assertNotRegex(said, r'No time left for [^\n]*"A"')
+        self.assertRegex(said, r'No time left for [^\n]*"D"')
+
+    def test_lost_days_need_no_entry(self):
+        """Told that nothing was done on two days, Claude entered them as days off and then apologised for the error."""
+        self.two()
+        said = self.run_("off", "2026-12-28", "2026-12-29", today="2026-12-30", ok=False)
+        self.assertIn("the plan always starts from today", said)
 
 
 class Slips(Base):

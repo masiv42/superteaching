@@ -210,9 +210,10 @@ def next_days(data, rest=True):
 
 def promised(data):
     """(subject, topic) -> (day, what belongs behind it). After a result some close the window, others finish the list of
-    today first. What the learner is told has to come true for both."""
+    today first. What the learner is told has to come true for both. For some topics only one of the two leaves a place."""
     stopping, going_on = next_days(data, rest=False), next_days(data)
-    return {x: (max(on, stopping[x]), " at the latest" * (on != stopping[x])) if x in stopping else (on, " if the rest of today gets done") for x, on in going_on.items()}
+    sure = {x: (max(on, stopping[x]), " at the latest" * (on != stopping[x])) for x, on in going_on.items() if x in stopping}
+    return {**{x: (on, " if there is time") for x, on in {**stopping, **going_on}.items()}, **sure}
 
 
 def coming(due):
@@ -389,7 +390,7 @@ def days_off(data, a):
     if not 0 <= (a.end - a.start).days < 366:
         sys.exit("Nothing was changed. Write the first day, then the last one, at most a year.")
     if a.end < TODAY and not a.remove:
-        sys.exit("Nothing was changed: %s is over, today is %s. Check the year." % (a.end, TODAY))
+        sys.exit("Nothing to enter: %s is over, and the plan always starts from today, %s. Days off are for the days ahead." % (a.end, TODAY))
     days = {str(a.start + DAY * i) for i in range((a.end - a.start).days + 1)}
     data["off"] = sorted(set(data["off"]) - days if a.remove else set(data["off"]) | days)
     return "Days off: %d" % sum(d >= str(TODAY) for d in data["off"])
@@ -422,14 +423,20 @@ def nothing(wanted=None):
     return "Nothing recorded yet%s. What does the exam ask? From the past papers: topics SUBJECT 'TOPIC=MARKS' ... Without past papers the chapters: topics SUBJECT 'TOPIC' ..." % (" for " + named([title(wanted)]) if wanted else "")
 
 
-def too_much(data, days, sticks, only=None):
-    """What cannot stick any more until the exam, even if everything goes right, and whether more a day would help."""
+def nothing_new(data):
+    """Subjects still ahead for which nobody has said what the exam asks."""
+    return [n for n, s in ahead(data).items() if not any("marks" in t or not t["log"] for t in s["topics"].values())]
+
+
+def does_it_fit(data, days, sticks, only=None):
+    """Whether everything can still stick by the exams. If not: what cannot, even if everything goes right, and whether more a day would help."""
     off = {read(d) for d in data["off"]}
     could = {t["id"]: schedule.possible(t, TODAY, off) for t in situation(data) if t["exam"]}
     topics = list(could)
     if all(x in sticks for x in topics):
-        return []
-    touched, said = {x for _, some in days for x in some}, []
+        known = topics and not any(n == only or not only for n in nothing_new(data))  # an exam without topics takes time, too
+        return ["Time is enough: at %d tasks a day every topic sticks by its exam, if everything goes right." % data["a_day"]] * bool(known)
+    touched, said = {x for _, some in days for x in some} | set(todo(data)[:enough(data)]), []  # who asks on a day off has a list for today, too
     for n in dict.fromkeys(n for n, k in topics if not only or n == only):
         some = data["subjects"][n]["topics"]
         marked = any(t.get("marks") for t in some.values())
@@ -481,11 +488,11 @@ def today(data, wanted):
     if not turns and any(t["subject"] in subjects for t in situation(data)):
         ahead_of = [(on, x) for on, some in days for x in some if on > TODAY and x[0] in subjects]
         said.append("Nothing is due and nothing is new.%s Good time for a whole past paper against the clock." % (' It goes on with "%s": "%s" on %s.' % (*ahead_of[0][1], ahead_of[0][0]) if ahead_of else ""))
-    empty = [n for n, s in ahead(data).items() if n in subjects and not any("marks" in t or not t["log"] for t in s["topics"].values())]
+    empty = [n for n in nothing_new(data) if n in subjects]
     if empty:
-        name = shlex.quote(empty[0]) if len(empty) == 1 else "SUBJECT"
-        said.append("Nothing new is registered for %s. What do the past papers ask? topics %s 'TOPIC=MARKS' ... Without past papers the chapters: topics %s 'TOPIC' ..." % (named(empty), name, name))
-    return "\n".join(said + too_much(data, days, sticks, name))
+        which = shlex.quote(empty[0]) if len(empty) == 1 else "SUBJECT"
+        said.append("Nothing new is registered for %s. What do the past papers ask? topics %s 'TOPIC=MARKS' ... Without past papers the chapters: topics %s 'TOPIC' ..." % (named(empty), which, which))
+    return "\n".join(said + does_it_fit(data, days, sticks, name))
 
 
 def calendar(data, days):
@@ -516,7 +523,7 @@ def plan(data):
         said.append("  %s: %s" % (" to ".join(d.strftime("%a %Y-%m-%d") for d in dict.fromkeys((first, last))), ", ".join(items) or "free, for example for a whole past paper against the clock"))
     if any(exam_of(s) and exam_of(s) > TODAY + DAY * AHEAD for s in ahead(data).values()):
         said.append("  Only the next %d days are shown." % AHEAD)
-    return "\n".join(said + too_much(data, days, sticks))
+    return "\n".join(said + does_it_fit(data, days, sticks))
 
 
 def overview(data):
