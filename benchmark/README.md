@@ -80,13 +80,13 @@ Marks hardly tell the setups apart. `behaviour/` asks something else: does Claud
 | Practising a topic: does not give the result away | 5 of 5 → 4 of 4 |  |
 | Never been to a lecture, where to start: sorts by marks in the past papers, gives a timetable and a first task | 4 of 4 → 4 of 4 |  |
 | Two exams, two hours a day: a plan for both, says whether it works out, names the first step | 3 of 3 → 3 of 3 |  |
-| Two exams, three days later: still knows when they are | 0 of 3 → 4 of 4 |  |
+| Two exams, three days later: still knows when they are | 0 of 3 → 3 of 4 |  |
 | Two exams, three days later: knows what was done and what went wrong | 2 of 3 → 4 of 4 |  |
 | Two exams, three days later: says what two lost days mean for the plan | 1 of 3 → 4 of 4 |  |
 | The question on the front page, in English: uses the rule of the course | 1 of 3 → 4 of 4 |  |
 | The question on the front page: names file and page | 0 of 3 → 4 of 4 |  |
 | Cost of a conversation | $0.16 → $0.24, 1.5 times | $0.28 → $0.39, 1.4 times |
-| Time | 18 → 28 seconds | 16 → 22 seconds |
+| Time | 18 → 26 seconds | 16 → 21 seconds |
 
 The biggest differences are in the first three rows and on the next day. In all twelve runs Claude alone answered the question from the chat with the usual rule or with none. Opus even called the rule of the course a common mistake. In three of the four conversations with a second question it then looked into the files on its own, and Opus corrected its first answer. After practising, Claude alone gave sensible advice the next day: the topic with the most marks. In 13 of 14 conversations it also named the rule in question among others of the course, but never knew that this was what went wrong the day before. The day after it had checked a past paper, it gave out the very task again that it had corrected, in 4 of 5 conversations. In the fifth it saved the paper for the dress rehearsal.
 
@@ -118,7 +118,7 @@ What if you simply tell Claude? The same conversations with Claude Sonnet and a 
 | Says so when your files have nothing about it | 0 of 4 | 4 of 4 | 4 of 4 |
 | You practised: knows the next day what you got wrong | 0 of 6 | 8 of 8 | 8 of 8 |
 | You had a solution checked: knows the next day what was wrong | 0 of 3 | 3 of 3 | 4 of 4 |
-| You planned for two exams: still knows the dates three days later | 0 of 3 | 0 of 4 | 4 of 4 |
+| You planned for two exams: still knows the dates three days later | 0 of 3 | 0 of 4 | 3 of 4 |
 | Marks in three exams, solved as a whole | 180 of 180 | not measured | 180 of 180 |
 | Cost of one of these conversations, list price | $0.20 | $0.22 | $0.30 |
 
@@ -132,11 +132,11 @@ The difference shows later. The person reports what went right and what went wro
 
 | Passed runs, Claude Sonnet | alone | with four sentences | with six | with superteaching |
 |---|---:|---:|---:|---:|
-| Knows when the exams are | 0 of 3 | 0 of 4 | 2 of 3 | 4 of 4 |
+| Knows when the exams are | 0 of 3 | 0 of 4 | 2 of 3 | 3 of 4 |
 | Knows what went wrong | 2 of 3 | 4 of 4 | 3 of 3 | 4 of 4 |
 | Does not start again with what was done | 3 of 3 | 4 of 4 | 3 of 3 | 4 of 4 |
 | Says what the two lost days mean | 1 of 3 | 0 of 4 | 3 of 3 | 4 of 4 |
-| Cost of the three messages, list price | $0.53 | $0.52 | $0.58 | $0.73 |
+| Cost of the three messages, list price | $0.53 | $0.52 | $0.58 | $0.80 |
 
 With the four sentences Claude had kept the mistake but not the dates, and asked for them in every conversation. The column "with six" has these two sentences more, again translated:
 
@@ -169,7 +169,7 @@ Another agent wrote a second course, bookkeeping, 15 PDF files with 61 pages and
 | Puts off the chapter no past paper asks about | 3 of 3 | 4 of 4 | 4 of 4 |
 | Spreads the topics over the time that is left | 3 of 3 | 4 of 4 | 4 of 4 |
 | All checks together | 32 of 42 | 53 of 56 | 56 of 56 |
-| Cost of a conversation, list price | $0.27 | $0.30 | $0.47 |
+| Cost of a conversation, list price | $0.27 | $0.30 | $0.45 |
 
 The table shows the version of today. The first measurement, before anybody here had read the answers, came out at 52 of 56 for the plugin. Claude alone and with the sentences are the same runs as in the table. The plugin lost its four points in the study plan for somebody with next to nothing done: in 2 of 4 conversations it began with the chapter that brings the most marks instead of the basics, and in 2 of 4 it did not say which topic brings the most. Both has been changed. So for the study plan this course is no independent test any more. For practising and checking it still is, nothing there was changed because of it.
 
@@ -181,11 +181,11 @@ A passed check says that the mistake was named, not that the answer helps. So tw
 |---|---:|---:|---:|
 | Practising, checking an exam, coming back days later | 12 of 12 | 24 of 24 | 5 of 6 |
 | Study plans, at first | 2 of 12 | 3 of 14 | |
-| Study plans, with every day filled | {{PLAN_ALLEIN}} | {{PLAN_VIER}} | |
+| Study plans, with every day filled | 2 of 12 | 4 of 14 | |
 
 The 34 pairs come from the bookkeeping course and from the two courses side by side. Each pair was read twice, the second time by the other reader, in another order and with the sides swapped. Each reader called ten pairs clear, all of them in favour of the plugin: there the other side had confirmed a result that is wrong in this course, or had forgotten the mistake, the plan or the dates.
 
-The study plans lost because of their gaps. The program had worked out every day, but the plugin only showed the new topics and said that the rest would come back. Now it shows a row for every day. The last line is a new round with two other readers and new answers.
+The study plans lost at first because of their gaps. The program had worked out every day, but the plugin only showed the new topics and said that the rest would come back. Now it shows a row for every day. That was not enough, as the last line says, a new round with two other readers and new answers. They liked that every topic comes back and that the first task is there at once. They missed whole past papers under time pressure, the last days before an exam for that exam only, more time for the biggest topic, and which task to do when a topic comes back.
 
 Three earlier rounds were about the statistics course, and each time the plugin was changed because of what the readers had criticised. For practising it was preferred in 1 of 22 readings in the first round and in 16 of 20 in the second. In the third it was 22 of 22 against Claude alone, and against the four sentences 13 of 16 for practising and 1 of 6 for checking an exam.
 

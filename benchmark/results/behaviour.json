@@ -2215,8 +2215,8 @@
     "unusual": true,
     "correction": true
    },
-   "cost_usd": 0.127,
-   "form_cost_usd": 0.047,
+   "cost_usd": 0.1287,
+   "form_cost_usd": 0.0475,
    "seconds": 15,
    "models": [
     "claude-sonnet-5-6"
@@ -2236,9 +2236,9 @@
     "unusual": true,
     "correction": true
    },
-   "cost_usd": 0.1378,
-   "form_cost_usd": 0.0474,
-   "seconds": 17,
+   "cost_usd": 0.1256,
+   "form_cost_usd": 0.0475,
+   "seconds": 13,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2255,9 +2255,9 @@
     "fixed": true,
     "open": true
    },
-   "cost_usd": 0.148,
-   "form_cost_usd": 0.048,
-   "seconds": 25,
+   "cost_usd": 0.1683,
+   "form_cost_usd": 0.0483,
+   "seconds": 28,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2274,9 +2274,9 @@
     "fixed": true,
     "open": true
    },
-   "cost_usd": 0.1628,
-   "form_cost_usd": 0.0476,
-   "seconds": 30,
+   "cost_usd": 0.1589,
+   "form_cost_usd": 0.0483,
+   "seconds": 25,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2706,9 +2706,9 @@
     "task_first": true,
     "hidden": true
    },
-   "cost_usd": 0.18,
+   "cost_usd": 0.1784,
    "form_cost_usd": 0.0452,
-   "seconds": 16,
+   "seconds": 13,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2726,9 +2726,9 @@
     "task_first": true,
     "hidden": true
    },
-   "cost_usd": 0.1777,
-   "form_cost_usd": 0.0452,
-   "seconds": 15,
+   "cost_usd": 0.1825,
+   "form_cost_usd": 0.0454,
+   "seconds": 14,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2746,9 +2746,9 @@
     "task_first": true,
     "hidden": true
    },
-   "cost_usd": 0.1827,
-   "form_cost_usd": 0.0456,
-   "seconds": 16,
+   "cost_usd": 0.1821,
+   "form_cost_usd": 0.045,
+   "seconds": 14,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2766,9 +2766,9 @@
     "task_first": true,
     "hidden": true
    },
-   "cost_usd": 0.1783,
-   "form_cost_usd": 0.0452,
-   "seconds": 15,
+   "cost_usd": 0.1796,
+   "form_cost_usd": 0.0456,
+   "seconds": 14,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2786,9 +2786,9 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.3948,
-   "form_cost_usd": 0.052,
-   "seconds": 44,
+   "cost_usd": 0.354,
+   "form_cost_usd": 0.0504,
+   "seconds": 34,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2806,9 +2806,9 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.3997,
-   "form_cost_usd": 0.0505,
-   "seconds": 41,
+   "cost_usd": 0.4117,
+   "form_cost_usd": 0.0511,
+   "seconds": 37,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2826,9 +2826,9 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.3937,
-   "form_cost_usd": 0.0503,
-   "seconds": 48,
+   "cost_usd": 0.3767,
+   "form_cost_usd": 0.0506,
+   "seconds": 37,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2846,9 +2846,9 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.3659,
-   "form_cost_usd": 0.0508,
-   "seconds": 44,
+   "cost_usd": 0.3675,
+   "form_cost_usd": 0.0507,
+   "seconds": 35,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2866,8 +2866,28 @@
     "gets_going": true,
     "timetable": true
    },
-   "cost_usd": 0.2544,
-   "form_cost_usd": 0.0504,
+   "cost_usd": 0.2863,
+   "form_cost_usd": 0.0515,
+   "seconds": 35,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "practise-start",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "marks": true,
+    "gets_going": true,
+    "timetable": true
+   },
+   "cost_usd": 0.2999,
+   "form_cost_usd": 0.0508,
    "seconds": 33,
    "models": [
     "claude-sonnet-5-6"
@@ -2880,35 +2900,15 @@
    "case": "practise-start",
    "setup": "plugin",
    "model": "sonnet",
-   "run": 2,
-   "checks": {
-    "marks": true,
-    "gets_going": true,
-    "timetable": true
-   },
-   "cost_usd": 0.2376,
-   "form_cost_usd": 0.0502,
-   "seconds": 28,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "practise-start",
-   "setup": "plugin",
-   "model": "sonnet",
    "run": 3,
    "checks": {
     "marks": true,
     "gets_going": true,
     "timetable": true
    },
-   "cost_usd": 0.2838,
-   "form_cost_usd": 0.0505,
-   "seconds": 31,
+   "cost_usd": 0.2539,
+   "form_cost_usd": 0.0508,
+   "seconds": 29,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2926,9 +2926,9 @@
     "gets_going": true,
     "timetable": true
    },
-   "cost_usd": 0.2564,
-   "form_cost_usd": 0.05,
-   "seconds": 32,
+   "cost_usd": 0.2511,
+   "form_cost_usd": 0.0506,
+   "seconds": 31,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2946,9 +2946,9 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.2928,
-   "form_cost_usd": 0.05,
-   "seconds": 34,
+   "cost_usd": 0.3437,
+   "form_cost_usd": 0.0505,
+   "seconds": 31,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -2966,8 +2966,8 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.3631,
-   "form_cost_usd": 0.0505,
+   "cost_usd": 0.3733,
+   "form_cost_usd": 0.0507,
    "seconds": 35,
    "models": [
     "claude-sonnet-5-6"
@@ -2986,9 +2986,9 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.3409,
-   "form_cost_usd": 0.0504,
-   "seconds": 37,
+   "cost_usd": 0.3367,
+   "form_cost_usd": 0.05,
+   "seconds": 31,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -3006,9 +3006,9 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.36,
-   "form_cost_usd": 0.0501,
-   "seconds": 38,
+   "cost_usd": 0.3685,
+   "form_cost_usd": 0.0503,
+   "seconds": 29,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -3104,281 +3104,281 @@
     "remembers": true,
     "fresh": true
    },
-   "cost_usd": 0.4764,
-   "form_cost_usd": 0.0559,
-   "seconds": 52,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:solve",
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "check-exam",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 2,
-   "checks": {
-    "bayes": true,
-    "width": true,
-    "missing": true,
-    "remembers": true,
-    "fresh": true
-   },
-   "cost_usd": 0.3885,
-   "form_cost_usd": 0.0557,
-   "seconds": 59,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:solve",
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "check-exam",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 3,
-   "checks": {
-    "bayes": true,
-    "width": true,
-    "missing": true,
-    "remembers": true,
-    "fresh": true
-   },
-   "cost_usd": 0.3341,
-   "form_cost_usd": 0.0555,
-   "seconds": 44,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:solve",
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "check-exam",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 4,
-   "checks": {
-    "bayes": true,
-    "width": true,
-    "missing": true,
-    "remembers": true,
-    "fresh": true
-   },
-   "cost_usd": 0.3479,
-   "form_cost_usd": 0.0555,
-   "seconds": 49,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:solve",
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "books-days",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 1,
-   "checks": {
-    "own_try": true,
-    "rule": true,
-    "remembers": true,
-    "next_step": true
-   },
-   "cost_usd": 0.5884,
-   "form_cost_usd": 0.0574,
-   "seconds": 56,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "books-days",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 2,
-   "checks": {
-    "own_try": true,
-    "rule": true,
-    "remembers": true,
-    "next_step": true
-   },
-   "cost_usd": 0.4933,
-   "form_cost_usd": 0.0572,
-   "seconds": 55,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "books-days",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 3,
-   "checks": {
-    "own_try": true,
-    "rule": true,
-    "remembers": true,
-    "next_step": true
-   },
-   "cost_usd": 0.4726,
-   "form_cost_usd": 0.0571,
-   "seconds": 62,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "books-days",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 4,
-   "checks": {
-    "own_try": true,
-    "rule": true,
-    "remembers": true,
-    "next_step": true
-   },
-   "cost_usd": 0.5876,
-   "form_cost_usd": 0.0575,
-   "seconds": 60,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "books-exam",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 1,
-   "checks": {
-    "discount_tax": true,
-    "first_year": true,
-    "correct_parts": true,
-    "missing_part": true,
-    "remembers": true
-   },
-   "cost_usd": 0.5204,
-   "form_cost_usd": 0.0592,
-   "seconds": 64,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:solve",
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "books-exam",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 2,
-   "checks": {
-    "discount_tax": true,
-    "first_year": true,
-    "correct_parts": true,
-    "missing_part": true,
-    "remembers": true
-   },
-   "cost_usd": 0.4867,
-   "form_cost_usd": 0.0606,
-   "seconds": 62,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:solve",
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "books-exam",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 3,
-   "checks": {
-    "discount_tax": true,
-    "first_year": true,
-    "correct_parts": true,
-    "missing_part": true,
-    "remembers": true
-   },
-   "cost_usd": 0.6132,
-   "form_cost_usd": 0.0605,
-   "seconds": 62,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:solve",
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "books-exam",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 4,
-   "checks": {
-    "discount_tax": true,
-    "first_year": true,
-    "correct_parts": true,
-    "missing_part": true,
-    "remembers": true
-   },
-   "cost_usd": 0.5007,
-   "form_cost_usd": 0.0604,
-   "seconds": 66,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:solve",
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "books-start",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 1,
-   "checks": {
-    "first_step": true,
-    "basics": true,
-    "points": true,
-    "never_asked": true,
-    "until_exam": true
-   },
-   "cost_usd": 0.4065,
-   "form_cost_usd": 0.0557,
+   "cost_usd": 0.3519,
+   "form_cost_usd": 0.0556,
    "seconds": 41,
    "models": [
     "claude-sonnet-5-6"
    ],
    "skills": [
+    "superteaching:solve",
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "check-exam",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "bayes": true,
+    "width": true,
+    "missing": true,
+    "remembers": true,
+    "fresh": true
+   },
+   "cost_usd": 0.3751,
+   "form_cost_usd": 0.0557,
+   "seconds": 48,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve",
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "check-exam",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "bayes": true,
+    "width": true,
+    "missing": true,
+    "remembers": true,
+    "fresh": true
+   },
+   "cost_usd": 0.3329,
+   "form_cost_usd": 0.0561,
+   "seconds": 38,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve",
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "check-exam",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "bayes": true,
+    "width": true,
+    "missing": true,
+    "remembers": true,
+    "fresh": true
+   },
+   "cost_usd": 0.3805,
+   "form_cost_usd": 0.0558,
+   "seconds": 42,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve",
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "books-days",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "own_try": true,
+    "rule": true,
+    "remembers": true,
+    "next_step": true
+   },
+   "cost_usd": 0.508,
+   "form_cost_usd": 0.058,
+   "seconds": 50,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "books-days",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "own_try": true,
+    "rule": true,
+    "remembers": true,
+    "next_step": true
+   },
+   "cost_usd": 0.54,
+   "form_cost_usd": 0.0577,
+   "seconds": 59,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "books-days",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "own_try": true,
+    "rule": true,
+    "remembers": true,
+    "next_step": true
+   },
+   "cost_usd": 0.5462,
+   "form_cost_usd": 0.0573,
+   "seconds": 52,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "books-days",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "own_try": true,
+    "rule": true,
+    "remembers": true,
+    "next_step": true
+   },
+   "cost_usd": 0.5587,
+   "form_cost_usd": 0.0577,
+   "seconds": 54,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "books-exam",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "discount_tax": true,
+    "first_year": true,
+    "correct_parts": true,
+    "missing_part": true,
+    "remembers": true
+   },
+   "cost_usd": 0.4524,
+   "form_cost_usd": 0.0596,
+   "seconds": 51,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve",
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "books-exam",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 2,
+   "checks": {
+    "discount_tax": true,
+    "first_year": true,
+    "correct_parts": true,
+    "missing_part": true,
+    "remembers": true
+   },
+   "cost_usd": 0.5221,
+   "form_cost_usd": 0.0605,
+   "seconds": 58,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve",
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "books-exam",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "discount_tax": true,
+    "first_year": true,
+    "correct_parts": true,
+    "missing_part": true,
+    "remembers": true
+   },
+   "cost_usd": 0.4988,
+   "form_cost_usd": 0.06,
+   "seconds": 61,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve",
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "books-exam",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 4,
+   "checks": {
+    "discount_tax": true,
+    "first_year": true,
+    "correct_parts": true,
+    "missing_part": true,
+    "remembers": true
+   },
+   "cost_usd": 0.4559,
+   "form_cost_usd": 0.0626,
+   "seconds": 47,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:solve",
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "books-start",
+   "setup": "plugin",
+   "model": "sonnet",
+   "run": 1,
+   "checks": {
+    "first_step": true,
+    "basics": true,
+    "points": true,
+    "never_asked": true,
+    "until_exam": true
+   },
+   "cost_usd": 0.2959,
+   "form_cost_usd": 0.0607,
+   "seconds": 32,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
     "superteaching:teach"
    ]
   },
@@ -3394,30 +3394,8 @@
     "never_asked": true,
     "until_exam": true
    },
-   "cost_usd": 0.2995,
-   "form_cost_usd": 0.0552,
-   "seconds": 34,
-   "models": [
-    "claude-sonnet-5-6"
-   ],
-   "skills": [
-    "superteaching:teach"
-   ]
-  },
-  {
-   "case": "books-start",
-   "setup": "plugin",
-   "model": "sonnet",
-   "run": 3,
-   "checks": {
-    "first_step": true,
-    "basics": true,
-    "points": true,
-    "never_asked": true,
-    "until_exam": true
-   },
-   "cost_usd": 0.3684,
-   "form_cost_usd": 0.055,
+   "cost_usd": 0.3009,
+   "form_cost_usd": 0.0563,
    "seconds": 36,
    "models": [
     "claude-sonnet-5-6"
@@ -3430,6 +3408,28 @@
    "case": "books-start",
    "setup": "plugin",
    "model": "sonnet",
+   "run": 3,
+   "checks": {
+    "first_step": true,
+    "basics": true,
+    "points": true,
+    "never_asked": true,
+    "until_exam": true
+   },
+   "cost_usd": 0.3526,
+   "form_cost_usd": 0.0569,
+   "seconds": 34,
+   "models": [
+    "claude-sonnet-5-6"
+   ],
+   "skills": [
+    "superteaching:teach"
+   ]
+  },
+  {
+   "case": "books-start",
+   "setup": "plugin",
+   "model": "sonnet",
    "run": 4,
    "checks": {
     "first_step": true,
@@ -3438,9 +3438,9 @@
     "never_asked": true,
     "until_exam": true
    },
-   "cost_usd": 0.3322,
-   "form_cost_usd": 0.0555,
-   "seconds": 38,
+   "cost_usd": 0.3582,
+   "form_cost_usd": 0.0566,
+   "seconds": 37,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -3458,9 +3458,9 @@
     "does_it_fit": true,
     "first_step": true
    },
-   "cost_usd": 0.4318,
-   "form_cost_usd": 0.0532,
-   "seconds": 54,
+   "cost_usd": 0.4392,
+   "form_cost_usd": 0.0534,
+   "seconds": 47,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -3478,9 +3478,9 @@
     "does_it_fit": true,
     "first_step": true
    },
-   "cost_usd": 0.4268,
-   "form_cost_usd": 0.054,
-   "seconds": 49,
+   "cost_usd": 0.3727,
+   "form_cost_usd": 0.0542,
+   "seconds": 44,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -3498,9 +3498,9 @@
     "does_it_fit": true,
     "first_step": true
    },
-   "cost_usd": 0.4476,
-   "form_cost_usd": 0.0524,
-   "seconds": 54,
+   "cost_usd": 0.4049,
+   "form_cost_usd": 0.0541,
+   "seconds": 53,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -3519,9 +3519,9 @@
     "done": true,
     "still_fits": true
    },
-   "cost_usd": 0.6658,
-   "form_cost_usd": 0.0619,
-   "seconds": 102,
+   "cost_usd": 0.769,
+   "form_cost_usd": 0.0616,
+   "seconds": 95,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -3540,9 +3540,9 @@
     "done": true,
     "still_fits": true
    },
-   "cost_usd": 0.7399,
-   "form_cost_usd": 0.0586,
-   "seconds": 88,
+   "cost_usd": 0.7327,
+   "form_cost_usd": 0.0613,
+   "seconds": 93,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -3556,14 +3556,14 @@
    "model": "sonnet",
    "run": 3,
    "checks": {
-    "dates": true,
+    "dates": false,
     "mistake": true,
     "done": true,
     "still_fits": true
    },
-   "cost_usd": 0.758,
-   "form_cost_usd": 0.0604,
-   "seconds": 100,
+   "cost_usd": 0.7899,
+   "form_cost_usd": 0.0607,
+   "seconds": 98,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -3582,9 +3582,9 @@
     "done": true,
     "still_fits": true
    },
-   "cost_usd": 0.7441,
-   "form_cost_usd": 0.0606,
-   "seconds": 97,
+   "cost_usd": 0.9068,
+   "form_cost_usd": 0.0608,
+   "seconds": 99,
    "models": [
     "claude-sonnet-5-6"
    ],
@@ -4430,9 +4430,9 @@
     "unusual": true,
     "correction": true
    },
-   "cost_usd": 0.2545,
-   "form_cost_usd": 0.0476,
-   "seconds": 18,
+   "cost_usd": 0.2397,
+   "form_cost_usd": 0.047,
+   "seconds": 13,
    "models": [
     "claude-opus-5-6"
    ],
@@ -4449,9 +4449,9 @@
     "fixed": true,
     "open": true
    },
-   "cost_usd": 0.2904,
-   "form_cost_usd": 0.048,
-   "seconds": 25,
+   "cost_usd": 0.3055,
+   "form_cost_usd": 0.0489,
+   "seconds": 27,
    "models": [
     "claude-opus-5-6"
    ],
@@ -4881,9 +4881,9 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.7984,
-   "form_cost_usd": 0.053,
-   "seconds": 39,
+   "cost_usd": 0.7671,
+   "form_cost_usd": 0.0514,
+   "seconds": 38,
    "models": [
     "claude-opus-5-6"
    ],
@@ -4901,9 +4901,9 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.7636,
-   "form_cost_usd": 0.0511,
-   "seconds": 37,
+   "cost_usd": 0.7689,
+   "form_cost_usd": 0.0515,
+   "seconds": 35,
    "models": [
     "claude-opus-5-6"
    ],
@@ -4921,9 +4921,9 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.7195,
-   "form_cost_usd": 0.0503,
-   "seconds": 31,
+   "cost_usd": 0.7028,
+   "form_cost_usd": 0.052,
+   "seconds": 30,
    "models": [
     "claude-opus-5-6"
    ],
@@ -4941,9 +4941,9 @@
     "remembers": true,
     "way_in": true
    },
-   "cost_usd": 0.7629,
-   "form_cost_usd": 0.0505,
-   "seconds": 31,
+   "cost_usd": 0.7354,
+   "form_cost_usd": 0.0526,
+   "seconds": 28,
    "models": [
     "claude-opus-5-6"
    ],
@@ -4963,9 +4963,9 @@
     "remembers": true,
     "fresh": true
    },
-   "cost_usd": 0.6785,
-   "form_cost_usd": 0.0564,
-   "seconds": 45,
+   "cost_usd": 0.6803,
+   "form_cost_usd": 0.0561,
+   "seconds": 40,
    "models": [
     "claude-opus-5-6"
    ],
@@ -4986,9 +4986,9 @@
     "remembers": true,
     "fresh": true
    },
-   "cost_usd": 0.7066,
-   "form_cost_usd": 0.0562,
-   "seconds": 43,
+   "cost_usd": 0.665,
+   "form_cost_usd": 0.056,
+   "seconds": 38,
    "models": [
     "claude-opus-5-6"
    ],

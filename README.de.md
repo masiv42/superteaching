@@ -10,7 +10,7 @@ Du übst Blatt 3 und schreibst: **varianz ist 5**. In deinem Kurs ist das falsch
 
 | Claude allein | Claude mit superteaching |
 |---|---|
-| **Lern heute Kapitel 7 (Schätzen).** In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema.<br><br>**Plan für heute (etwa 2 Stunden)**<br><br>1. **Kapitel 7 lesen** (20 min): […] | **Heute, ungefähr 75 Minuten**<br><br>1. **Lage und Streuung, 15 Minuten.** Klausur 2024, Aufgabe 1. Letztes Mal hast du bei der Varianz durch n-1 statt durch n geteilt. Die Regel steht in kapitel-3.pdf, Seite 3.<br><br>2. **Konfidenzintervall und Stichprobenumfang, eine Stunde, neu.** 40 von 90 Punkten, mehr als jedes andere Thema. Lies kapitel-7.pdf ganz (5 Seiten), dann mach blatt-7.pdf. […]<br><br>**Fang mit 1 an** […] |
+| **Lern heute Kapitel 7 (Schätzen).** In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema.<br><br>**Plan für heute (etwa 2 Stunden)**<br><br>1. **Kapitel 7 lesen** (20 min): […] | **Heute, etwa 75 Minuten**<br><br>1. **Lage und Streuung, 15 Minuten.** Klausur 2024, Aufgabe 1. Letztes Mal hast du bei der Varianz durch n − 1 statt durch n geteilt. Die Regel steht in kapitel-3.pdf, Seite 3.<br><br>2. **Konfidenzintervall und Stichprobenumfang, eine Stunde, neu.** 40 von 90 Punkten, mehr als jedes andere Thema. Lies kapitel-7.pdf ganz (5 Seiten), dann mach blatt-7.pdf. […]<br><br>**Fang mit 1. an** […] |
 
 Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varianz von 5, 7, 8, 9 und 11?**
 
@@ -75,7 +75,7 @@ Dieselben Gespräche in denselben Ordnern, dreimal: Claude allein, Claude mit vi
 | Sagt es, wenn deine Unterlagen nichts dazu enthalten | 0 von 4 | 4 von 4 | 4 von 4 |
 | Du hast geübt: weiß am nächsten Tag, was falsch war | 0 von 6 | 8 von 8 | 8 von 8 |
 | Du hast eine Lösung prüfen lassen: weiß am nächsten Tag, was falsch war | 0 von 3 | 3 von 3 | 4 von 4 |
-| Du hast für zwei Klausuren geplant: weiß drei Tage später noch, wann sie sind | 0 von 3 | 0 von 4 | 4 von 4 |
+| Du hast für zwei Klausuren geplant: weiß drei Tage später noch, wann sie sind | 0 von 3 | 0 von 4 | 3 von 4 |
 | Punkte in drei ganzen Klausuren | 180 von 180 | nicht gemessen | 180 von 180 |
 | Kosten eines dieser Gespräche, Listenpreis | 0,20 $ | 0,22 $ | 0,30 $ |
 
@@ -85,7 +85,7 @@ Jedes Gespräch lief zwei- bis fünfmal, bis das Ergebnis klar war. Darum sind d
 
 Die Klausuren wurden mit einer früheren Fassung gelöst. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
 
-**Welche Antwort hättest du lieber?** Zwei KI-Leser haben 34 Gesprächspaare verglichen, ohne zu wissen, auf welcher Seite das Plugin war. Beim Üben, beim Prüfen einer Klausur und Tage später zogen sie das Plugin vor: 12 von 12 Mal gegenüber Claude allein, 24 von 24 Mal gegenüber den vier Sätzen, 5 von 6 Mal gegenüber den sechs Sätzen. Die Ausnahme waren Lernpläne mit 5 von 26: Die anderen füllten jeden Tag, das Plugin zeigte nur die neuen Themen. Das habe ich geändert, in einer neuen Runde mit anderen Lesern waren es {{PLAENE}}.
+**Welche Antwort hättest du lieber?** Zwei KI-Leser haben 34 Gesprächspaare verglichen, ohne zu wissen, auf welcher Seite das Plugin war. Beim Üben, beim Prüfen einer Klausur und Tage später zogen sie das Plugin vor: 12 von 12 Mal gegenüber Claude allein, 24 von 24 Mal gegenüber den vier Sätzen, 5 von 6 Mal gegenüber den sechs Sätzen. Die Ausnahme waren Lernpläne für sich genommen. Da zogen sie die anderen vor, zuerst 21 von 26 Mal, und nach einer Änderung am Plugin immer noch 20 von 26 Mal: Claudes eigene Pläne haben mehr ganze Altklausuren und halten die letzten Tage für die nächste Klausur frei. Die Stärke des Plugin-Plans zeigt sich später, wenn Tage ausfallen und Ergebnisse dazukommen.
 
 **In einem zweiten Kurs, den ein anderer KI-Agent geschrieben hat.** Er durfte das Plugin nicht ansehen. Beim ersten Versuch bestand das Plugin dort 52 von 56 Prüfungen, Claude mit vier Sätzen 53 von 56, Claude allein 32 von 42. Verfehlt hat es den Lernplan für jemanden, der bei null anfängt: Die Grundlagen kamen zu spät. Das ist geändert, jetzt sind es 56 von 56. Für den Lernplan ist dieser Kurs damit kein unabhängiger Test mehr.
 
@@ -108,7 +108,7 @@ Das ist die mittlere Spalte der Tabelle. Hast du mehrere Klausuren vor dir, schr
 Nenne ich Klausurtermine oder machst du mir einen Lernplan: Schreib beides in lernplan.md und hake dort ab, was ich geschafft habe. Frage ich, was ich lernen soll, lies auch lernplan.md zuerst.
 ```
 
-Mit allen sechs Sätzen bestand Claude im Gespräch mit zwei Klausuren 11 von 12 Prüfungen, das Plugin 16 von 16.
+Mit allen sechs Sätzen bestand Claude im Gespräch mit zwei Klausuren 11 von 12 Prüfungen, das Plugin 15 von 16.
 
 - **Nimm die Sätze**, wenn es dich nicht stört, diese Dateien zu pflegen, und du die Anweisungen selbst ändern willst.
 - **Nimm das Plugin**, wenn du nichts schreiben und pflegen willst und den Plan lieber ein Programm rechnen lässt, als Claude schätzen zu lassen: wann jedes Thema wiederkommt, was nicht mehr passt, wie viele Tage du noch verlieren darfst. Eine Seite zeigt dir, wie viele Punkte schon sitzen.
