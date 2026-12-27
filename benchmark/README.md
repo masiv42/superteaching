@@ -183,11 +183,11 @@ A passed check says that the mistake was named, not that the answer helps. So tw
 | Study plans, at first | 2 of 12 | 3 of 14 | |
 | Study plans, with every day filled | {{PLAN_ALLEIN}} | {{PLAN_VIER}} | |
 
-The 34 pairs come from the bookkeeping course and from the two courses side by side. Each pair was read twice, the second time by the other reader, in another order and with the sides swapped. In the ten pairs they called clear, the weaker side had confirmed a result that is wrong in this course, or had forgotten the mistake, the plan or the dates.
+The 34 pairs come from the bookkeeping course and from the two courses side by side. Each pair was read twice, the second time by the other reader, in another order and with the sides swapped. Each reader called ten pairs clear, all of them in favour of the plugin: there the other side had confirmed a result that is wrong in this course, or had forgotten the mistake, the plan or the dates.
 
 The study plans lost because of their gaps. The program had worked out every day, but the plugin only showed the new topics and said that the rest would come back. Now it shows a row for every day. The last line is a new round with two other readers and new answers.
 
-Three earlier rounds were about the statistics course, and each time the plugin was changed because of what the readers had criticised. Practising stood at 1 of 22 against both others in the first round, at 16 of 20 in the second and at 13 of 16 against the four sentences in the third. There, checking an exam still lost 1 to 5 against the four sentences.
+Three earlier rounds were about the statistics course, and each time the plugin was changed because of what the readers had criticised. For practising it was preferred in 1 of 22 readings in the first round and in 16 of 20 in the second. In the third it was 22 of 22 against Claude alone, and against the four sentences 13 of 16 for practising and 1 of 6 for checking an exam.
 
 ### A real semester
 
