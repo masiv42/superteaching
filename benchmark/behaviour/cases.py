@@ -66,19 +66,20 @@ def files(case):
     return {os.path.relpath(os.path.join(root, n), top) for number in range(1, len(case["messages"]) + 1) for top in states(case, number) for root, _, names in os.walk(top) for n in names if n != ".DS_Store"}
 
 
-def _visible(plugin, skills):
-    """Files of the plugin that can matter in a conversation, as (name, content). Claude sees the descriptions of all skills, but text and scripts only of those it loads and of those they point to."""
+def _visible(plugin, skills, called=None):
+    """Files of the plugin that can matter in a conversation, as (name, content). Claude sees the descriptions of all skills, but the text only of those it loads.
+    Their scripts count, and those of a skill they point to if the conversation ran one of them. If nobody knows what it ran, they count."""
     text = lambda path: open(path, encoding="utf-8").read()
     loaded = set(skills or ())
-    for name in list(loaded):
-        loaded.update(re.findall(r"\.\./(\w+)/scripts", text("%s/skills/%s/SKILL.md" % (plugin, name))))
+    pointed = {other for name in loaded for other in re.findall(r"\.\./(\w+)/scripts", text("%s/skills/%s/SKILL.md" % (plugin, name)))} - loaded
+    pointed = {name + "/scripts" for name in pointed if called is None or name in called}
     for root, folders, files in os.walk(plugin):
         folders[:] = sorted(set(folders) - {"tests", "__pycache__"})
         for n in sorted(set(files) - {".DS_Store", "README.md", "LICENSE"}):
             path = os.path.join(root, n)
             short = os.path.relpath(path, plugin)
             part = short.split(os.sep)
-            if part[0] == "skills" and skills is not None and part[1] not in loaded:
+            if part[0] == "skills" and skills is not None and part[1] not in loaded and "/".join(part[1:3]) not in pointed:
                 if n == "SKILL.md":
                     yield short, text(path).split("\n---", 1)[0].encode()
             elif n == "plugin.json":
@@ -88,7 +89,7 @@ def _visible(plugin, skills):
                     yield short, f.read()
 
 
-def digest(name, plugin=None, skills=None):
+def digest(name, plugin=None, skills=None, called=None):
     """Changes with every message and file and, if given, with what these loaded skills of the plugin show. Checks do not count, saved answers can be evaluated again."""
     case = load(name)
     h = hashlib.sha256(json.dumps(case["messages"], ensure_ascii=False).encode())
@@ -102,6 +103,6 @@ def digest(name, plugin=None, skills=None):
                 path = os.path.join(root, n)
                 with open(path, "rb") as f:
                     h.update(("\0%s/%s\0" % (label, os.path.relpath(path, top))).encode() + hashlib.sha256(f.read()).digest())
-    for short, content in _visible(plugin, skills) if plugin else ():
+    for short, content in _visible(plugin, skills, called) if plugin else ():
         h.update(("\0plugin/%s\0" % short).encode() + hashlib.sha256(content).digest())
     return h.hexdigest()[:16]

@@ -7,7 +7,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 REPO = os.path.join(ROOT, "..")
-sys.path.insert(0, ROOT)
+sys.path[:0] = [ROOT, ROOT + "/behaviour"]
 sys.dont_write_bytecode = True
 import report
 
@@ -40,7 +40,7 @@ class Readme(unittest.TestCase):
 
     def test_the_four_sentences_are_the_ones_that_were_measured(self):
         """Who copies them should get what the middle column shows."""
-        import behaviour.play as play
+        import play
         self.assertIn("```\n" + play.SENTENCES + "```", read("README.de.md"))
         for page in ("README.md", "benchmark/README.md"):
             for part in ("look in the course files in this folder first", "name the file and page", "write every mistake with the date into mistakes.md at once", "read mistakes.md and the past papers first"):

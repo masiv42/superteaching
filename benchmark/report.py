@@ -106,6 +106,7 @@ BEHAVIOUR = (  # what a reader sees, cases, checks (none: all)
 def behaviour_table(runs, models=("sonnet", "opus")):
     """Passed runs, Claude alone → with the plugin. Costs and time are means over the same conversations, each counts once."""
     chosen = lambda setup, model, case: [r for r in runs if (r["setup"], r["model"], r["case"]) == (setup, model, case)]
+    models = [m for m in models if {r["setup"] for r in runs if r["model"] == m} >= {"plain", "plugin"}]
     passed = lambda r, checks: all(ok for name, ok in r["checks"].items() if not checks or name in checks)
     names = sorted({c for _, some, _ in BEHAVIOUR for c in some})
     out = ["| Passed runs, Claude alone → with the plugin | %s |" % " | ".join("Claude " + m.capitalize() for m in models), "|---|" + "---:|" * len(models)]

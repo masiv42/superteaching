@@ -8,7 +8,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, ROOT)
+sys.path[:0] = [ROOT, ROOT + "/behaviour"]
 sys.dont_write_bytecode = True
 import report
 
@@ -90,8 +90,14 @@ class FrontPage(unittest.TestCase):
         self.assertIn("| 0,10 $ | 0,15 $ | 0,20 $ |", german)
 
     def test_the_sentences_are_counted_right(self):
-        import behaviour.play as play
+        import play
         self.assertEqual(len([s for s in play.SENTENCES.replace(".md", "").replace(". ", ".\n").splitlines() if s.strip()]), 4)
+
+    def test_a_model_without_runs_has_no_column(self):
+        run = lambda setup, model: {"case": "course-large", "setup": setup, "model": model, "checks": {"rule": True, "source": True}, "cost_usd": 1, "seconds": 1}
+        table = report.behaviour_table([run("plain", "sonnet"), run("plugin", "sonnet"), run("plain", "opus")])
+        self.assertIn("| Claude Sonnet |", table)
+        self.assertNotIn("Opus", table)
 
     def test_a_column_without_runs_is_not_hidden(self):
         with self.assertRaises(SystemExit):
@@ -102,7 +108,7 @@ class Unseen(unittest.TestCase):
     """The course the plugin was never improved on. Every check is in the table, also those it fails."""
 
     def test_every_check_of_these_conversations(self):
-        import behaviour.cases as cases
+        import cases
         wanted = [(name, c["id"]) for name in cases.NAMES if name.startswith("books-") for c in cases.load(name)["checks"]]
         self.assertEqual([(case, check) for case, check, _ in report.UNSEEN], wanted)
         run = lambda setup, case, failing=(), cost=.2: {"case": case, "setup": setup, "model": "sonnet", "checks": {c: c not in failing for n, c in wanted if n == case}, "cost_usd": cost, "seconds": 1}

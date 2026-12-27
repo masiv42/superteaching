@@ -106,6 +106,21 @@ class Cases(unittest.TestCase):
             self.assertEqual(tuple(a == b for a, b in zip(before, after)), same)
             before = after
 
+    def test_scripts_of_another_skill_count_only_if_they_ran(self):
+        """solve points to one script of teach, for a checked solution. A run that only answered a question never saw it."""
+        self.write(["a"], [{"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}])
+        plugin = self.t + "/plugin"
+        for name, text in (("solve/SKILL.md", "---\nname: solve\n---\nuses ../teach/scripts/progress.py"), ("teach/SKILL.md", "---\nname: teach\n---\ntext"), ("teach/scripts/progress.py", "1")):
+            os.makedirs(os.path.dirname("%s/skills/%s" % (plugin, name)), exist_ok=True)
+            with open("%s/skills/%s" % (plugin, name), "w") as f:
+                f.write(text)
+        look = lambda: [cases.digest("c", plugin, ("solve",), called) for called in ((), ("solve",), ("teach",), None)]
+        before = look()
+        self.touch("plugin/skills/teach/SKILL.md")  # its text is only seen when it is loaded itself
+        self.assertEqual(look(), before)
+        self.touch("plugin/skills/teach/scripts/progress.py")
+        self.assertEqual([a == b for a, b in zip(before, look())], [True, True, False, False])  # nobody knows what ran: it counts
+
     def test_library(self):
         check = {"id": "r", "kind": "numbers", "answer": 1, "want": [1], "then": "x"}
         self.touch("c/files/x.md"), self.touch("c/files-2/x.md"), self.touch("_library/K/folien.md")

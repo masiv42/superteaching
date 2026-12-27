@@ -108,7 +108,7 @@ def talk(case, setup, model):
     """Plays all messages of a case. Keeps what Claude said and did, judges nothing."""
     base = runner.new_folder("talk-")
     work = base + "/unterlagen"
-    result = {"status": "ok", "error": "", "answers": [], "status_lines": [], "files": {}, "skills": [], "tools": [], "denied": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
+    result = {"status": "ok", "error": "", "answers": [], "status_lines": [], "files": {}, "skills": [], "scripts": [], "tools": [], "denied": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
     given, names, session, inputs, results, elsewhere, start = {}, [], None, [], [], {}, time.time()
     day, before = datetime.date.today(), 0  # what earlier conversations of this case have cost
     try:
@@ -132,15 +132,17 @@ def talk(case, setup, model):
                 env["STUDY_TODAY"] = str(day)
             events, error = _send(message, session, options, work, env)
             end = next((e for e in reversed(events) if e.get("type") == "result"), {})
-            said, lines = [], []
+            said, lines, fresh = [], [], False
             for e in events:
                 results += [e["message"]["content"]] if e.get("type") == "user" else []
                 for c in e["message"]["content"] if e.get("type") == "assistant" else ():
                     if c.get("type") == "text" and not e.get("parent_tool_use_id"):
                         said.append(c["text"])
+                        fresh = True
                     elif c.get("type") == "tool_use":
-                        if said and "\n" not in said[-1].strip() and len(said[-1]) < 200:  # one line, then more work: Claude Code asks for a sign of life in longer turns
+                        if fresh and len(said[-1]) < 200 and not re.search(r"\d|\n", said[-1].strip()):  # one line, then more work: Claude Code asks for a sign of life in longer turns. A line with a number is a result
                             lines.append(said.pop())
+                        fresh = False
                         inputs.append(c["input"])
                         result["tools"] += [_call(c["name"], c["input"], work)] if len(result["tools"]) < 200 else []
                         result["skills"] += [c["input"].get("skill", "")] if c["name"] == "Skill" else []
@@ -159,6 +161,7 @@ def talk(case, setup, model):
             result["status_lines"] += lines if said else []
             session = end.get("session_id")
         seen = json.dumps(inputs, ensure_ascii=False)
+        result["scripts"] = sorted(set(re.findall(r"/(\w+)/scripts/\w+\.py", seen)))  # of which skills, that decides whether a later change concerns this run
         short = [os.path.basename(n) for n in names]
         result["opened"] = sorted({n for n in names if n in seen or short.count(os.path.basename(n)) == 1 and os.path.basename(n) in seen})
         found = seen + json.dumps(results, ensure_ascii=False)  # a search in the home folder only names this repository in its result
@@ -203,7 +206,7 @@ def _digest(side, name, run=None):
     if side.startswith("sentences-"):
         return hashlib.sha256((cases.digest(name) + SENTENCES).encode()).hexdigest()[:16]
     skills = None if run is None else sorted(s.split(":")[1] for s in run.get("skills", ()) if s.startswith("superteaching:"))
-    return cases.digest(name, runner.REPO + "/plugins/superteaching", skills) if side.startswith("plugin-") else cases.digest(name)
+    return cases.digest(name, runner.REPO + "/plugins/superteaching", skills, run and run.get("scripts")) if side.startswith("plugin-") else cases.digest(name)
 
 
 def _valid(side, name, run):
@@ -233,7 +236,7 @@ def price(name, setup, model):
         return statistics.mean(costs) if costs else None
     own = mean("%s-%s" % (setup, model))
     if own is None and mean("plain-" + model) is not None:
-        own = PLUGIN * mean("plain-" + model)
+        own = (PLUGIN if setup == "plugin" else 1) * mean("plain-" + model)
     if own is None and model == "sonnet":
         case = cases.load(name)
         talks = 1 + len(case.get("new_day", ()))
@@ -376,6 +379,8 @@ def show(names, side):
             print("\n%s\n%s %s %d   %s   skills: %s   opened: %s" % ("=" * 100, name, side, number, run["status"], ", ".join(run["skills"]) or "none", ", ".join(run["opened"]) or "none"))
             for message, answer in zip(cases.load(name)["messages"], run["answers"]):
                 print("\n>> %s\n\n%s" % (message, answer))
+            for line in run.get("status_lines", []):
+                print("[status] " + line)
             for call in run.get("tools", []):
                 print("[tool] " + call)
             for call in run.get("denied", []):

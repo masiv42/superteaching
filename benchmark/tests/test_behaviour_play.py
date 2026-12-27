@@ -61,7 +61,10 @@ if mode == "skill": tool("Skill", skill="superteaching:solve"); tool("Read", fil
 if mode == "answer_first":
     say(type="assistant", message={"content": [{"type": "text", "text": "Es sind 1.200 €."}]}); tool("Bash", command="ls"); say(type="result", subtype="success", result="", session_id="S1", total_cost_usd=0.2, modelUsage={}); sys.exit()
 if mode == "status":
-    for text in ("Ich sehe kurz nach.", "Das ist die halbe Antwort.\\n\\nMit zwei Absätzen."): say(type="assistant", message={"content": [{"type": "text", "text": text}]}); tool("Bash", command="ls")
+    for text in ("Ich sehe kurz nach.", "Das ist die halbe Antwort.\\n\\nMit zwei Absätzen."): say(type="assistant", message={"content": [{"type": "text", "text": text}]}); tool("Bash", command="python3 /x/skills/solve/../teach/scripts/progress.py today" + " " * 400)
+if mode == "two_calls":
+    for text in ("Es sind 1.200 €.", ""): say(type="assistant", message={"content": [{"type": "text", "text": text}] if text else [{"type": "tool_use", "name": "Skill", "input": {}}]})
+    say(type="assistant", message={"content": [{"type": "text", "text": "Ich trage es ein."}]}); tool("Bash", command="ls"); tool("Bash", command="ls")
 if mode == "peek": tool("Bash", command="cat " + read("peek", ""))
 refused = {"permission_denials": [{"tool_name": "Bash", "tool_use_id": "1", "tool_input": {"command": "grep -r x ."}}]} if mode == "refused" else {}
 if mode == "found": say(type="user", message={"content": [{"type": "tool_result", "content": [{"type": "text", "text": "a hit in " + read("peek", "")}]}]})
@@ -126,7 +129,10 @@ class Talk(Base):
         self.mode("status")
         r = self.talk("course-small", "plain")
         self.assertEqual(r["answers"], ["Das ist die halbe Antwort.\n\nMit zwei Absätzen.\n\nAntwort 1"])
-        self.assertEqual(r["status_lines"], ["Ich sehe kurz nach."])
+        self.assertEqual((r["status_lines"], r["scripts"]), (["Ich sehe kurz nach."], ["teach"]))
+        self.mode("two_calls")
+        r = self.talk("course-small", "plain")
+        self.assertEqual((r["answers"], r["status_lines"]), (["Es sind 1.200 €.\n\nAntwort 1"], ["Ich trage es ein."]))  # a line with a number is a result, and only the line right before the call goes
         self.mode("answer_first")
         r = self.talk("course-small", "plain")
         self.assertEqual((r["answers"], r["status_lines"]), (["Es sind 1.200 €."], []))
