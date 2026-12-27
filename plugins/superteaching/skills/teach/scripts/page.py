@@ -9,12 +9,12 @@ WORDS = {
     "en": {"title": "What sticks", "marks": "marks", "topics": "topics", "until": "%s until the exam on %s", "none": "no exam date yet", "past": "the exam was on %s", "day": ("day", "days"),
            "sticks": "sticks", "shaky": "shaky", "open": "not started", "legend": ("One box is one mark.", "One box is one topic.", "One box is one mark, without marks one topic."),
            "right": "%d of 3 days right", "next": "back on %s", "now": "due now", "unknown": "no marks", "margin": "Mistakes", "topic": "Topic", "state": "State",
-           "plan": "The next days", "pace": "%d tasks a day, if everything goes right", "new": "new", "rehearsal": "dress rehearsal", "exam": "Exam: %s", "to": " to ", "free": "free, for example for a whole past paper", "week": ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+           "plan": "The next days", "pace": "%d tasks a day, if everything goes right", "new": "new", "rehearsal": "dress rehearsal", "paper": "whole past paper", "repair": "mistakes of the dress rehearsal", "look": "last look", "exam": "Exam: %s", "to": " to ", "free": "free", "week": ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
            "empty": "Nothing recorded yet.", "over": "The exams are over. Everything is kept.", "from": "As of %s. A topic sticks when it was right without help on three different days.", "date": "%d %b"},
     "de": {"title": "Was sitzt", "marks": "Punkte", "topics": "Themen", "until": "%s bis zur Klausur am %s", "none": "noch kein Klausurtermin", "past": "die Klausur war am %s", "day": ("Tag", "Tage"),
            "sticks": "sitzt", "shaky": "wackelt", "open": "noch nicht angefangen", "legend": ("Ein Kästchen ist ein Punkt.", "Ein Kästchen ist ein Thema.", "Ein Kästchen ist ein Punkt, ohne Punkte ein Thema."),
            "right": "an %d von 3 Tagen richtig", "next": "wieder am %s", "now": "jetzt dran", "unknown": "ohne Punkte", "margin": "Fehler", "topic": "Thema", "state": "Stand",
-           "plan": "Die nächsten Tage", "pace": "%d Aufgaben am Tag, wenn alles klappt", "new": "neu", "rehearsal": "Generalprobe", "exam": "Klausur: %s", "to": " bis ", "free": "frei, zum Beispiel für eine ganze Altklausur", "week": ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"),
+           "plan": "Die nächsten Tage", "pace": "%d Aufgaben am Tag, wenn alles klappt", "new": "neu", "rehearsal": "Generalprobe", "paper": "ganze Altklausur", "repair": "Fehler der Generalprobe", "look": "letzter Blick", "exam": "Klausur: %s", "to": " bis ", "free": "frei", "week": ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"),
            "empty": "Noch nichts gemerkt.", "over": "Die Klausuren sind vorbei. Alles ist noch da.", "from": "Stand %s. Ein Thema sitzt, wenn es an drei verschiedenen Tagen ohne Hilfe richtig war.", "date": "%d.%m."},
 }
 DAYS = 7  # so many days of the plan are shown
@@ -64,7 +64,7 @@ footer{margin-top:56px;color:var(--soft);font-size:15px}
 
 
 def render(subjects, today, lang="en", days=(), pace=3, over=False):
-    """subjects: [(name, exam date or None, [{"name", "marks", "state", "days", "due", "mistakes"}])], nearest exam first. days: [(first day, last day, names of exams, [(subject, topic, new)])]."""
+    """subjects: [(name, exam date or None, [{"name", "marks", "state", "days", "due", "mistakes"}])], nearest exam first. days: [(first day, last day, names of exams, [(subject, topic, kind)])], as calendar in progress.py gives them."""
     w, e = WORDS[lang], html.escape
     date = lambda day: ".".join(p.lstrip("0") for p in day.strftime(w["date"]).split(".")) if lang == "de" else day.strftime(w["date"]).lstrip("0")
     read = dt.date.fromisoformat
@@ -89,9 +89,9 @@ def render(subjects, today, lang="en", days=(), pace=3, over=False):
         rows = []
         for first, last, exams, tasks in days[:DAYS]:
             items = ['<li class="exam">%s</li>' % e(w["exam"] % n) for n in exams]
-            items += ["<li>%s<span>%s</span></li>" % (e(k or w["rehearsal"]), ", ".join([e(n)] * (len(subjects) > 1) + [w["new"]] * new)) for n, k, new in tasks]
+            items += ["<li>%s<span>%s</span></li>" % (e(k or w[kind]), ", ".join([e(n)] * (len(subjects) > 1) + [w["new"]] * (kind in ("new", "half")))) for n, k, kind in tasks]
             when = w["to"].join("%s %s" % (w["week"][d.weekday()], date(d)) for d in dict.fromkeys((first, last)))
-            rows.append('<tr><th scope="row">%s</th><td><ul>%s</ul></td></tr>' % (when, "".join(items) or '<li class="free">%s</li>' % (w["free"].split(",")[0] if any(x and f - last == dt.timedelta(1) for f, _, x, _ in days) else w["free"])))
+            rows.append('<tr><th scope="row">%s</th><td><ul>%s</ul></td></tr>' % (when, "".join(items) or '<li class="free">%s</li>' % w["free"]))
         parts.append('<section class="plan"><header><h2>%s</h2><p class="until">%s</p></header><table><tbody>%s</tbody></table></section>' % (w["plan"], w["pace"] % pace, "\n".join(rows)))
     marked = [any(t["marks"] for t in topics) for _, _, topics in subjects]
     legend = '<p class="legend"><span>%s</span>%s</p>' % (w["legend"][0 if all(marked) and marked else 2 if any(marked) else 1], "".join('<span><i class="%s" aria-hidden="true"></i>%s</span>' % (c, w[c]) for c in ("sticks", "shaky", "open")))

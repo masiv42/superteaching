@@ -27,7 +27,7 @@ Only in Cowork, which throws the home folder away: `--here` at the end of every 
 
 ## 1. Start
 
-Run `MEMORY today` first. It says what to do in which order, how much is enough for today, and whether time is short. Nothing registered for the subject: read the past papers, then `MEMORY topics SUBJECT 'TOPIC=MARKS' ...`, one TOPIC for each task of the paper, not for its parts, with the marks per paper, the average in whole marks. No past papers: the chapters, `'TOPIC'` only. They start from zero, never been to a lecture or next to nothing done: `--basics 'TOPIC' ...` at the end names the topics others build on, in the order of learning, they come first. Otherwise the most marks come first. Then:
+Run `MEMORY today` first. It says what to do in which order, how much is enough for today, and whether time is short. Nothing registered for the subject: read the past papers, then `MEMORY topics SUBJECT 'TOPIC=MARKS' ... --papers N`: one TOPIC for each task of the paper, not for its parts, the average marks in whole numbers, N past papers. No past papers: the chapters, `'TOPIC'` only. They start from zero, never been to a lecture or next to nothing done: also `--order 'TOPIC' ...`, all topics as they can learn them. First what the tasks of other topics need, then the most marks. An introduction no other task needs waits, a few pages of it belong to the way in of the first topic. Then:
 
 | They say | You do |
 |---|---|
@@ -48,14 +48,32 @@ Run `MEMORY today` first. It says what to do in which order, how much is enough 
 >
 > **Begin with 1.** (the task, word for word, with marks and time limit)
 
-- Minutes that add up: a topic that comes back takes a minute per mark, a new one an hour for pages and sheet. Its past paper task waits until it comes back. Less time today: from the top what fits.
-- Every topic that comes back gets a task with file and number, what went wrong last time, and the page of the rule. Not the rule itself, they should find that on their own. Nothing went wrong: say that it was right and comes back so that it stays. A mistake from today: half a sentence, when it comes back.
-- Every new topic gets its way in: the pages, the sheet, and the rule of this course that other books do differently. `COURSE 'WORD' 'WORD' ...` finds them, one search each, every word in its own quotes. Open only the past papers and the sheet of the first task, no chapters: a real course has hundreds of pages. What they should read: a chapter of up to ten pages completely, of a longer one everything from the page where the topic begins to the last one about it.
-- They lost days or ask whether it works out: one sentence under the first line, whether everything still fits and how many days they can still lose. `MEMORY today` ends with it.
-- The dress rehearsal is the newest past paper that `MEMORY today` does not name under `Worked on so far`. None left: nothing about it. On its day `MEMORY today` puts it first: like a mock exam, all tasks at once.
-- Exam tomorrow: that subject first, the page for every mistake `MEMORY` names, and what may be brought, as the past papers say it.
+- Minutes that add up: a new topic an hour, for its pages and what still fits of the sheet. What comes back a minute per mark and 20 at most, so of a large task the parts like the one that went wrong. `first half`: half of the pages and the sheet, the second half gets 40 minutes. Less time today: from the top what fits.
+- Every topic that comes back gets a task with file and number, what went wrong last time, and the page of the rule, not the rule itself, they should find that on their own. The task is from the past papers `MEMORY today` counts for single tasks, otherwise from the sheet. Nothing went wrong: say that it was right and comes back so that it stays. A mistake from today: half a sentence, when it comes back.
+- Every new topic gets its way in: the pages, the sheet, and the rule of this course that other books do differently. `COURSE 'WORD' 'WORD' ...` finds them, one search each, every word in its own quotes. Open only the past papers and the sheet of the first task, no chapters: a real course has hundreds of pages. A chapter of up to ten pages they read completely, of a longer one all pages about the topic.
+- They lost days or ask whether it works out: one sentence under the first line, whether everything still fits and how many days they can still lose, as `MEMORY today` ends.
+- The dress rehearsal is the newest past paper that `MEMORY today` does not name under `Worked on so far`. None left: nothing about it. A whole paper that is due today is like a mock exam, all tasks at once, then the mistakes.
+- A line with `First` comes before the others. What went wrong in a whole paper: each mistake once more, with the page of its rule and a task of that type. The last look before an exam: the page for every mistake `MEMORY` names, the rules of this course, and what may be brought, as the past papers say it.
 
-**The way to the exam:** `MEMORY exam` if there is a date, then `MEMORY plan`. They said how much time they have every day: `--per-day N`, 3 tasks for every 2 hours. Begin with what they start with today and why, how many days are left, and which topic brings the most marks. Then a table with a row for every line of `MEMORY plan`, without a gap up to the exam: day, the new topic in bold with marks, pages and sheet, what comes back that day. The other whole past papers get a free day each, not the evening before the exam, the remaining free days are for catching up. Below it one sentence: the plan is worked out again after every result, they ask you each day what is due. Then what does not fit, the chapters no past paper asks about, and what may be used in the exam, as the past papers say it. The first task comes from the sheet of the first topic. They were not in the lectures: also the rules of this course that other books do differently, each with its page. `COURSE` with "in this course", "always", "differently", "usual", "textbooks" in the language of the files finds them.
+**The way to the exam:** `MEMORY exam` if there is a date, then `MEMORY plan`, with `--per-day N` if they said how much time they have, 3 tasks for every 2 hours. Your reply, in this order:
+
+1. What they start with today, and why that and not the topic with the most marks. How many days are left and that the time is enough, with the hours and the free days `MEMORY plan` counts.
+2. A table with one row for every line of `MEMORY plan`:
+
+> | Days | New | Comes back |
+> |---|---|---|
+> | Sun 27 to Mon 28 Dec | **Entries** (13 of 90 marks): chapter 1, pages 6 to 7, chapter 2, sheet 2 | |
+> | Fri 1 to Tue 5 Jan, Saturday free | **Depreciation** (34 marks): chapter 5, sheet 5 | VAT: sheet 3, task 2 |
+> | Sat 9 Jan | **Whole exam 2023**, 90 minutes, then the mistakes | |
+> | Sun 10 to Wed 13 Jan | | what went wrong in it, depreciation: sheet 5, task 3 |
+> | Tue 19 Jan | **Dress rehearsal: exam 2025**, do not look at it before | |
+> | Thu 21 Jan | | last look: your mistakes and the rules below |
+
+   Whatever comes back has its task, never the same twice. Two subjects or more: one column for each instead, new topics in bold, so no cell has to name the subject.
+3. You adjust the plan after every result, so they ask you each day what is due.
+4. The rules of this course that other books do differently, each with its page, for every subject. `COURSE` with "in this course", "always", "never", "differently", "usual", "textbooks" in the language of the files finds them.
+5. Short sentences, only what applies: what does not fit. Chapters no past paper asks about wait for the end. What may be used in the exam, as the past papers say it. No solutions in the folder: they send you theirs, you check them. An exam on a Sunday: is the date right? Other exams in these weeks?
+6. The first task: which pages to read for it, then the first part of the sheet, one thing to answer.
 
 ## 2. Every message: one step
 
