@@ -178,10 +178,10 @@ def history(topic):
 def situation(data):
     """The topics as the schedule wants them. On the day of its exam a subject is done. Without marks a topic counts as an average one."""
     found = []
-    for n, s in ahead(data).items():
+    for n, s in sorted(ahead(data).items(), key=lambda x: x[1].get("exam", "9")):  # for every command the same order, or equal topics get different days
         known = [t["marks"] for t in s["topics"].values() if t.get("marks")]
         size = {k: t.get("marks") or (1 if known and t.get("basic") else sum(known) / len(known) if known else 1) for k, t in s["topics"].items()}  # basics no paper asks for are small
-        found += [{"id": (n, k), "subject": n, "share": size[k] / sum(size.values()), "exam": exam_of(s), "log": history(t), "basic": t.get("basic"), "papers": bool(known)} for k, t in s["topics"].items() if exam_of(s) != TODAY]
+        found += [{"id": (n, k), "subject": n, "share": size[k] / sum(size.values()), "exam": exam_of(s), "log": history(t), "basic": t.get("basic"), "papers": bool(known), "over": bool(s.get("exam")) and exam_of(s) is None} for k, t in s["topics"].items() if exam_of(s) != TODAY]
     return found
 
 
@@ -219,7 +219,7 @@ def every(data, some):
 def promised(data):
     """(subject, topic) -> (day, what belongs behind it). After a result some close the window, others finish the list of
     today first. What the learner is told has to come true for both. For some topics only one of the two leaves a place."""
-    stopping, going_on = next_days(data, rest=False), next_days(data)
+    stopping, going_on = next_days(data, rest=False), next_days({**data, "off": [d for d in data["off"] if d != str(TODAY)]})  # somebody may finish the list on a day off, too
     sure = {x: (max(on, stopping[x]), " at the latest" * (on != stopping[x])) for x, on in going_on.items() if x in stopping}
     return {**{x: (on, " if there is time") for x, on in {**stopping, **going_on}.items()}, **sure}
 
@@ -433,7 +433,7 @@ def nothing(wanted=None):
 
 def nothing_new(data):
     """Subjects still ahead for which nobody has said what the exam asks."""
-    return [n for n, s in ahead(data).items() if not any("marks" in t or not t["log"] for t in s["topics"].values())]
+    return [n for n, s in ahead(data).items() if exam_of(s) != TODAY and not any("marks" in t or not t["log"] for t in s["topics"].values())]
 
 
 def does_it_fit(data, days, sticks, only=None):
@@ -443,8 +443,9 @@ def does_it_fit(data, days, sticks, only=None):
     topics = list(could)
     if all(x in sticks for x in topics):
         known = topics and not any(n == only or not only for n in nothing_new(data))  # an exam without topics takes time, too
+        dateless = [n for n, s in ahead(data).items() if s["topics"] and not s.get("exam") and (not only or n == only)]
         spare = schedule.spare(situation(data), TODAY, data["a_day"], off)  # a large number would only invite to put it off
-        return ["Time is enough: at %d tasks a day every topic sticks by its exam, if everything goes right. Days to spare after today: %s" % (data["a_day"], "at most %d" % spare if spare < 8 else "more than a week")] * bool(known)
+        return ["Time is enough: at %d tasks a day every topic sticks by its exam, if everything goes right. Days to spare after today: %s%s" % (data["a_day"], "at most %d" % spare if spare < 8 else "more than a week", ". Not counted, no exam date yet: " + named(dateless) if dateless else "")] * bool(known)
     touched, said = set(every(data, [x for _, some in days for x in some] + todo(data)[:enough(data)])), []  # who asks on a day off has a list for today, too
     for n in dict.fromkeys(n for n, k in topics if not only or n == only):
         some = data["subjects"][n]["topics"]

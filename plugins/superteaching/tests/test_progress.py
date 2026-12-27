@@ -1256,7 +1256,7 @@ class Promises(Base):
                 broken += came is None
                 p.TODAY = p_today
         self.assertGreater(looked, 100)
-        self.assertLessEqual(broken, looked // 100)
+        self.assertEqual(broken, 0)
 
     def test_the_evening_before_once_more_is_not_optional(self):
         self.run_("topics", "Math", "A=20", "B=20", "C=10", today="2026-12-07"), self.run_("exam", "Math", "2026-12-10", today="2026-12-07")
@@ -1408,6 +1408,76 @@ class SeveralExams(Base):
             must = re.findall(r'(?m)^  \d+\. "([^"]+)": "([^"]+)"', said.split("(that is enough")[0])
             self.assertEqual(must, [("Books", "Assets"), ("Books", "Taxes"), ("Books", "Accruals")], day)
             self.assertNotRegex(said, r'"Books":[^\n]*No time left for [^\n]*"Assets"')
+
+    def must(self, today):
+        return re.findall(r'(?m)^  \d+\. "([^"]+)": "([^"]+)"', self.run_("today", today=today).split("(that is enough")[0])
+
+    def test_the_last_study_day_belongs_to_that_exam(self):
+        """A topic that never worked was missing on the evening before, a new one of another subject was in the list."""
+        self.run_("topics", "Maths", "Derivative=30", "Integral=25", "Limits=20", "Sums=15", today="2027-01-04"), self.run_("exam", "Maths", "2027-01-13", today="2027-01-04")
+        self.run_("topics", "Law", "Sale=50", "Lease=30", "Tort=20", "--new-subject", today="2027-01-04"), self.run_("exam", "Law", "2027-02-03", today="2027-01-04")
+        for n in range(8):
+            day = str(dt.date(2027, 1, 4) + dt.timedelta(n))
+            for subject, name in self.must(day) or [("Maths", k) for k in ("Derivative", "Integral", "Limits", "Sums")]:
+                self.run_("result", subject, name, "wrong" if name == "Derivative" else "alone" if self.topic(name, subject)["log"] else "help", today=day)
+        self.assertIn(("Maths", "Derivative"), self.must("2027-01-12"))
+        os.remove(self.file)
+        self.run_("topics", "Maths", "Derivative=30", "Integral=25", "Limits=20", today="2027-01-04"), self.run_("exam", "Maths", "2027-01-11", today="2027-01-04"), self.run_("off", "2027-01-09", "2027-01-10", today="2027-01-04")
+        self.run_("topics", "Law", "Sale=50", "Lease=30", "--new-subject", today="2027-01-04"), self.run_("exam", "Law", "2027-02-03", today="2027-01-04")
+        self.assertEqual({subject for subject, _ in self.must("2027-01-08")}, {"Maths"}, "Friday, the weekend is off, exam on Monday")
+
+    def test_the_near_exam_first_if_the_other_one_loses_nothing(self):
+        """Not everything fits in before the first exam. Half of the places went to the second, which still fits completely afterwards."""
+        self.run_("topics", "Stats", "Interval=30", "Bayes=25", "Tests=20", "Lines=15", today="2027-01-04"), self.run_("exam", "Stats", "2027-01-09", today="2027-01-04")
+        self.run_("topics", "Law", "Sale=50", "Lease=30", "Tort=20", "--new-subject", today="2027-01-04"), self.run_("exam", "Law", "2027-01-27", today="2027-01-04")
+        self.assertEqual(self.must("2027-01-04"), [("Stats", "Interval"), ("Stats", "Bayes"), ("Stats", "Tests")])
+
+    def test_the_plan_comes_true_when_time_is_short(self):
+        """It was worked out once and then kept until the last exam, today is worked out every morning. So half of the days came out differently."""
+        import importlib.util, random
+        spec = importlib.util.spec_from_file_location("schedule_there", os.path.join(os.path.dirname(SCRIPT), "schedule.py"))
+        plan, day, dice, days, wrong = importlib.util.module_from_spec(spec), dt.timedelta(1), random.Random(21), 0, 0
+        spec.loader.exec_module(plan)
+        for _ in range(40):
+            first, topics = dt.date(2027, 1, 4), []
+            for subject in range(dice.randint(2, 4)):
+                exam, size = first + dice.randint(3, 25) * day, dice.randint(3, 5)
+                topics += [{"id": (subject, i), "subject": subject, "share": 1 / size, "exam": exam, "log": [], "papers": dice.random() < .5} for i in range(size)]
+            shown = dict(plan.forecast(topics, first, 3, set())[0])
+            on = first
+            while on < max(t["exam"] for t in topics):
+                now = plan.rest_of_today(topics, on, 3, set())[0]
+                days, wrong = days + 1, wrong + (set(now) != set(shown.get(on, [])))
+                for t in topics:
+                    if t["id"] in now or (t["subject"], None) in now:
+                        t["log"].append((on, "alone" if t["log"] else "help"))
+                on += day
+        self.assertGreater(days, 500)
+        self.assertLessEqual(wrong, days // 100)
+
+    def test_every_command_says_the_same_day(self):
+        """The subjects stood in the order in which they had been entered for one command, by date for the other."""
+        self.run_("topics", "Law", *["R%d" % n for n in range(5)], today="2027-01-10"), self.run_("exam", "Law", "2027-02-10", today="2027-01-10")
+        self.run_("topics", "Maths", *["M%d" % n for n in range(5)], "--new-subject", today="2027-01-10"), self.run_("exam", "Maths", "2027-01-28", today="2027-01-10")
+        self.run_("checked", "Maths", "M0=wrong", "M1=wrong", today="2027-01-10")
+        said = dict(re.findall(r'"(R\d)": wrong, (back on [^\n]*)', self.run_("checked", "Law", "R0=wrong", "R1=wrong", today="2027-01-10")))
+        again = dict(re.findall(r'"Law": "(R\d)", (back on [^\n]*)', self.run_("today", today="2027-01-10")))
+        self.assertEqual(said, again)
+
+    def test_an_exam_that_is_over_does_not_come_back_first(self):
+        """Who had the exam checked afterwards found its mistakes at the top of the list, before the exams still to come."""
+        for subject, exam in (("Maths", "2027-01-20"), ("Law", "2027-02-01"), ("Stats", "2027-02-03")):
+            self.run_("topics", subject, "%s 1=30" % subject, "%s 2=20" % subject, "%s 3=10" % subject, *["--new-subject"] * (subject != "Maths"), today="2027-01-15"), self.run_("exam", subject, exam, today="2027-01-15")
+        self.run_("checked", "Maths", "Maths 1=wrong", "Maths 2=wrong", "--task", "exam-2027.pdf", today="2027-01-21")
+        self.assertNotEqual(self.must("2027-01-22")[0][0], "Maths")
+        self.assertIn("Maths 1", self.order(today="2027-01-22"), "it only gets the places nobody else needs")
+
+    def test_what_is_not_counted_is_named(self):
+        """Time is enough, it said, and 29 chapters of a subject without an exam date were not part of that."""
+        self.two(), self.run_("topics", "Law", "Sale=40", "Lease=20", "--new-subject", today="2026-12-27")
+        self.assertIn('Not counted, no exam date yet: "Law"', self.run_("today", today="2026-12-27"))
+        self.run_("exam", "Physics", "2026-12-27", "--new-subject", today="2026-12-27")
+        self.assertNotIn("Nothing new is registered", self.run_("today", today="2026-12-27"), "the exam is today")
 
     def test_who_is_on_schedule_keeps_both_exams(self):
         self.two()

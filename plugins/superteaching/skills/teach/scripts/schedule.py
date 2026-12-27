@@ -10,7 +10,7 @@ every x, at most x * per_day missing days have their latest day within the next 
 The gaps (about 10 %, then 30 % of the time left, a last round before the exam) are derived from spacing research, the
 order of preference is a rule of thumb. Neither has been tested on learners. topics: [{"id", "subject", "share" of its
 exam, "exam": date or None, "log": [(date, "alone" | "help" | "wrong")], "basic": 1, 2, ... if the other topics of the
-subject build on it, "papers": are there past papers?}] in the order of the course. In a list for a day, (subject, None)
+subject build on it, "papers": are there past papers?, "over": is this practice after the last exam?}] in the order of the course. In a list for a day, (subject, None)
 is a whole past paper against the clock, the dress rehearsal.
 """
 import datetime as dt
@@ -20,7 +20,7 @@ from itertools import accumulate, count
 DAY = dt.timedelta(1)
 STICKS = 3        # right days until a topic sticks
 PASS = .6         # passing every exam comes before a perfect mark in one: marks beyond this part of an exam count half
-RESCUE = 3        # so many days before an exam that would stay below PASS, it comes before the others
+RESCUE = 3        # so many days before an exam that would stay below PASS, it comes before the others in any case
 PAPER = 3         # a whole past paper takes the places of so many tasks
 FRESH = 60        # a topic only counts on exam day if it was practised in the 60 days before
 LONGEST_GAP = 42  # however far the exam is, look at a topic at least this often
@@ -135,11 +135,13 @@ def last_rounds(topics, per_day, off):
     return rounds
 
 
-def rank(topic, on, short, last_round):
-    """Order of preference for this day, smallest first. None: the topic can wait. Before everything else what is
-    due for an exam tomorrow, then what went wrong last time."""
+def rank(topic, on, short, last_round, final=False):
+    """Order of preference for this day, smallest first. None: the topic can wait. Before everything else what does not
+    stick for an exam that has no study day after this one (final), then what went wrong last time."""
     right, last, mistake, stuck = standing(topic["log"])
     exam, order = topic["exam"], (topic["exam"] is None, -topic["share"])
+    if final and right < STICKS and (last is None or last < on):
+        return (-1,) + order
     if last is None and short:
         return (2,) + order  # short of time, marks decide between a first look and a repeat
     if last is None:  # marks for each day that is left: the nearer exam starts first, then a lost day does less harm
@@ -151,7 +153,7 @@ def rank(topic, on, short, last_round):
     else:
         gap = (3, 7, 21)[right - 1]
     if on >= last + min(gap, LONGEST_GAP) * DAY or exam and last + 2 * DAY < last_round <= on:
-        return (-1 if exam == on + DAY else 0 if mistake else 2 if right < 3 else 5,) + order
+        return (-1 if final else 0 if mistake else 2 if right < 3 else 5,) + order
     if stuck and last < on:
         return (6,) + order  # it steps back for others, but does not leave a place empty
     return (4,) + order if short and exam and right < STICKS else None
@@ -179,7 +181,7 @@ def alive(topics, on):
 def starts(topics, on, study, per_day):
     """How many new topics a day are enough. All of them have begun by half of the time that is left before their exam, the
     second half is for repeating and for what goes wrong. One new topic is an hour, so not more than needed on one day."""
-    left = sorted(bisect_left(study, t["exam"] or on + 28 * DAY) - bisect_left(study, on) for t in topics if not t["log"])
+    left = sorted(bisect_left(study, t["exam"] or on + 28 * DAY) - bisect_left(study, on) for t in topics if not t["log"] and not t.get("over"))
     return min(per_day, max([1] + [-(-2 * n // max(days, 1)) for n, days in enumerate(left, 1)]))
 
 
@@ -200,25 +202,24 @@ def covered(topics, goal):
     return share
 
 
-def in_danger(topics, on, per_day, study, goal):
-    """Subjects whose exam is near and would be failed. Too late for much to stick there, but not for a first look at the topics
-    with the most marks. Only if every other exam can still be passed with the days after that one."""
+def near_first(topics, on, per_day, study, goal):
+    """Subjects of the next exam, if the whole day belongs to it: not everything can stick there any more, and the later exams
+    lose nothing by waiting. If it would be failed, they may lose something in its last days, as long as they can be passed."""
+    day = min((t["exam"] for t in topics if t["exam"]), default=None)
+    near, later = {t["subject"] for t in topics if day and t["exam"] == day}, [t for t in topics if t["exam"] and t["exam"] != day]
     now = covered(topics, goal)
-    near = {t["subject"] for t in topics if t["exam"] and (t["exam"] - on).days <= RESCUE and now[t["subject"]] < PASS - 1e-9}
-    others = [t for t in topics if t["exam"] and t["subject"] not in near]
-    if near and others:
-        after = max(t["exam"] for t in topics if t["subject"] in near)
-        later = [t for t in others if t["exam"] > after]
-        then = covered(later, finishable(jobs(later, after, study), per_day))
-        if len(later) < len(others) or any(then[s] < min(now[s], PASS) - 1e-9 for s in then):
-            return set()
-    return near
+    if not later or all(now[s] > 1 - 1e-9 for s in near):
+        return set()
+    then = covered(later, finishable(jobs(later, day, study), per_day))
+    unharmed = lambda level: all(then[s] >= min(now[s], level) - 1e-9 for s in then)
+    failing = (day - on).days <= RESCUE and any(now[s] < PASS - 1e-9 for s in near)
+    return near if unharmed(1) or failing and unharmed(PASS) else set()
 
 
 def agenda(topics, on, per_day, plan):
     """(what to do on this day, what else would be worth doing, latest day of each topic), most useful first."""
     study, goal, short, rounds = plan
-    near = in_danger(topics, on, per_day, study, goal)
+    near = near_first(topics, on, per_day, study, goal)
     others = [t for t in topics if t["subject"] not in near]
     if near and others:
         now, more, latest = agenda([t for t in topics if t["subject"] in near], on, per_day, plan)
@@ -231,9 +232,11 @@ def agenda(topics, on, per_day, plan):
     # The next latest day of each topic. A final day more than FRESH days before the exam would not count.
     latest = {name: left - need + 1 for left, need, _, name in work
               if need > 1 or need and (exams[name] - on).days <= FRESH}
-    ranks = {t["id"]: rank(with_basics(t, topics, goal), on, short, rounds.get(t["id"])) for t in topics}
-    wishes = sorted((i for i in ranks if ranks[i]), key=ranks.get)
-    fresh = next((i for i in wishes if not logs[i]), None)
+    final = {t["id"] for t in topics if t["exam"] and bisect_left(study, t["exam"]) - bisect_left(study, on) == 1}
+    ranks = {t["id"]: rank(with_basics(t, topics, goal), on, short, rounds.get(t["id"]), t["id"] in final) for t in topics}
+    over = {t["id"] for t in topics if t.get("over")}  # an exam that is over waits behind those still to come
+    wishes = sorted((i for i in ranks if ranks[i]), key=lambda i: (i in over, ranks[i]))
+    fresh = next((i for i in wishes if not logs[i] and i not in over), None)
     if fresh and (per_day > 1 or on.toordinal() % 2) and wishes.index(fresh) >= per_day:
         wishes.remove(fresh)  # however much is waiting to be repeated, one place a day goes to something new
         wishes.insert(per_day - 1, fresh)
@@ -243,7 +246,7 @@ def agenda(topics, on, per_day, plan):
             """Topics that help with the first stretch of days where at least n missing days cannot wait."""
             limit = next((x for x, owed in enumerate(urgent, 1) if owed >= n), 0)
             return [i for i in order if latest.get(i, limit + 1) <= limit and i not in today]
-        tomorrow = [i for i in wishes if ranks[i][0] < 0 and standing(logs[i])[0] < STICKS and i not in today]
+        tomorrow = [i for i in wishes if ranks[i][0] < 0 and logs[i] and standing(logs[i])[0] < STICKS and i not in today]
         calm = [i for i in wishes if i not in today and (logs[i] or sum(not logs[x] for x in today) < starting)]
         pick = (tomorrow or pressing(places) or calm or pressing(1))[:1]
         if not pick:
@@ -309,14 +312,13 @@ def forecast(topics, today, per_day, off, rest=True):
     """What to do on each study day if everything goes right, and what sticks by the exams. Without the rest of today it
     says what comes when somebody stops now."""
     topics = [{**t, "log": list(t["log"])} for t in topics]
-    days, plan = [], None
+    days = []
     for on in study_days(topics, today, off):
         live = alive(topics, on)
         if on == today:
             ids = rest_of_today(topics, today, per_day, off)[0] if rest else []
         else:
-            plan = plan or prepare(live, on, per_day, off)
-            papers, now, *_ = with_papers(live, on, per_day, plan)
+            papers, now, *_ = with_papers(live, on, per_day, prepare(live, on, per_day, off))  # every morning anew, as today does it
             ids = [(s, None) for s in papers] + now
         days.append((on, ids))
         for t in topics:
