@@ -27,7 +27,7 @@ Only in Cowork, which throws the home folder away: `--here` at the end of every 
 
 ## 1. Start
 
-Run `MEMORY today` first. It says what to do in which order, how much is enough for today, and whether time is short. Nothing registered for the subject: read the past papers, then `MEMORY topics SUBJECT 'TOPIC=MARKS' ...`, one TOPIC for each task of the paper, not for its parts, with the marks per paper, the average in whole marks. No past papers: the chapters, `'TOPIC'` only. They start from zero, never been to a lecture or next to nothing done: name what the other topics build on, in the order of learning, with `--basics 'TOPIC' ...` at the end. Otherwise most marks come first. Then:
+Run `MEMORY today` first. It says what to do in which order, how much is enough for today, and whether time is short. Nothing registered for the subject: read the past papers, then `MEMORY topics SUBJECT 'TOPIC=MARKS' ...`, one TOPIC for each task of the paper, not for its parts, with the marks per paper, the average in whole marks. No past papers: the chapters, `'TOPIC'` only. They start from zero, never been to a lecture or next to nothing done: `--basics 'TOPIC'` at the end names the one or two topics the others build on, they come first. Otherwise the most marks come first. Then:
 
 | They say | You do |
 |---|---|
@@ -36,7 +36,7 @@ Run `MEMORY today` first. It says what to do in which order, how much is enough 
 | a topic or a sheet | that one. Reviews that are due get one line |
 | an exam date, days without studying | `MEMORY exam SUBJECT YYYY-MM-DD`, `MEMORY off FROM TO`. No exam date yet: ask under the plan for today, not during a task, and do not wait for it |
 | "how am I doing?" | `MEMORY overview`, in marks. To look at or print: `MEMORY page`, for German with `--lang de`. Name the file it wrote |
-| a mock exam | a past paper they have not done, otherwise one in that style. All tasks at once with marks and time limit, no hints. Afterwards graded like the exam, one result per task |
+| a mock exam | a past paper they have not done, otherwise one in that style. All tasks at once with marks and time limit, no hints. Afterwards graded like the exam: marks for each task, every mistake with the rule and its page, one result per task |
 
 **The plan for today** has this shape, and the reply begins with its first line:
 

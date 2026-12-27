@@ -936,7 +936,7 @@ class Day(Base):
         self.assertIn('"Law": no exam date yet. Worked on so far: "case 3 on the board"\n', said)
         for n in range(20):
             self.run_("result", "Stats", "Spread", "help", "--task", "sheet-%d.pdf 1" % n, today="2027-01-05")
-        self.assertIn('"sheet-8.pdf" and 10 more\n', self.run_("today", today="2027-01-06"))
+        self.assertIn('"past exams/exam 2024.pdf", "klausur-2025.pdf"\n', self.run_("today", today="2027-01-06"), "after weeks of practice, too")
         self.run_("topics", "Physics", "Force=10", "--new-subject", today="2027-01-06")
         self.assertIn('"Physics": no exam date yet\n', self.run_("today", today="2027-01-06"))
 
@@ -963,7 +963,7 @@ class Basics(Base):
         self.course(), self.run_("exam", "Books", "2027-01-22", today="2026-12-26")
         self.assertEqual(self.first_days(), ["Assets", "Taxes", "Accruals", "Entries", "Balance"])
         said = self.course("--basics", "Entries")
-        self.assertIn('Start with "Entries" (13 marks)', said)
+        self.assertIn('Start with "Entries" (13 marks). Before the topics that build on them: "Entries"', said)
         self.assertEqual(self.first_days(), ["Entries", "Assets", "Taxes", "Accruals", "Balance"])
         today = self.run_("today", today="2026-12-26")
         self.assertIn('  1. "Books": "Entries" (13 marks) | new, the others build on it\n', today)
@@ -990,27 +990,57 @@ class Basics(Base):
                     self.run_("result", "Books", m[1], "help" if "| new" in line else "alone", today=day)
         self.assertEqual(started, shown)
 
-    def test_short_of_time_both_start_on_one_day(self):
-        self.course("--basics", "Entries"), self.run_("exam", "Books", "2026-12-31", today="2026-12-26")
-        self.assertEqual(self.order(today="2026-12-26")[:2], ["Entries", "Assets"])
+    def test_short_of_time_the_marks_decide(self):
+        """A hard rule gave the basics every day that was left, and the big topic they were meant for got none."""
+        self.course("--basics", "Entries")
+        for days in (4, 5, 6, 8):
+            exam = str(dt.date(2026, 12, 26) + dt.timedelta(days))
+            self.run_("exam", "Books", exam, today="2026-12-26")
+            for a_day in ("1", "2"):
+                with_, without = [], []
+                for found, basics in ((with_, ["--basics", "Entries"]), (without, ["--basics"])):
+                    self.course(*basics)
+                    said = self.run_("plan", "--per-day", a_day, today="2026-12-26")
+                    m = re.search(r'"Books": ([\d.]+) of 90 marks', said)
+                    found.append(float(m[1]) if m else 0 if "Time is short" in said else 90)
+                self.assertGreaterEqual(with_, without, (days, a_day))
 
-    def test_no_topic_ever_starts_before_its_basics(self):
+    def test_with_time_no_topic_starts_before_its_basics(self):
         import importlib.util, random
         spec = importlib.util.spec_from_file_location("schedule", os.path.join(os.path.dirname(SCRIPT), "schedule.py"))
-        plan, day, dice = importlib.util.module_from_spec(spec), dt.timedelta(1), random.Random(5)
+        plan, day, dice, looked = importlib.util.module_from_spec(spec), dt.timedelta(1), random.Random(5), 0
         spec.loader.exec_module(plan)
-        for _ in range(60):
+        for _ in range(150):
             topics, on = [], dt.date(2027, 1, 4)
             for subject in range(dice.randint(1, 3)):
-                exam, size = dice.choice((None, on + dice.randint(3, 30) * day)), dice.randint(2, 8)
-                basics = dice.sample(range(size), dice.randint(0, min(3, size - 1)))
+                exam, size = dice.choice((None, on + dice.randint(3, 40) * day)), dice.randint(2, 7)
+                basics = dice.sample(range(size), dice.randint(0, min(2, size - 1)))
                 topics += [{"id": (subject, i), "subject": subject, "share": dice.choice((5, 10, 20, 40)) / 100, "exam": exam, "log": [], "basic": basics.index(i) + 1 if i in basics else None} for i in range(size)]
-            days = [ids for _, ids in plan.forecast(topics, on, dice.randint(1, 4), set())[0]]
-            order = list(dict.fromkeys(i for ids in days for i in ids))
+            a_day = dice.randint(1, 4)
+            days, sticks = plan.forecast(topics, on, a_day, set())
+            bare, there = plan.forecast([{**t, "basic": None} for t in topics], on, a_day, set())
+            worth = lambda ids: sum(t["share"] for t in topics if t["id"] in ids)
+            self.assertGreaterEqual(round(worth(sticks), 6), round(worth(there), 6) if len(there) == sum(t["exam"] is not None for t in topics) else 0)
+            if len(there) < sum(t["exam"] is not None for t in topics):
+                continue  # short of time
+            looked += 1
+            order = list(dict.fromkeys(i for _, ids in days for i in ids))
             for t in topics:
                 for b in topics:
                     if t["id"] in order and b["subject"] == t["subject"] and b["basic"] and b["basic"] < (t["basic"] or 100):
                         self.assertIn(b["id"], order[:order.index(t["id"])])
+        self.assertGreater(looked, 50)
+
+    def test_basics_no_paper_asks_for(self):
+        said = self.course("Terms", "--basics", "Terms")
+        self.assertIn('Start with "Terms"', said)
+        self.assertNotIn("Without marks", said)
+        self.run_("exam", "Books", "2027-01-22", today="2026-12-26")
+        self.assertEqual(self.first_days()[:2], ["Terms", "Assets"])
+
+    def test_they_can_be_taken_back(self):
+        self.course("--basics", "Entries"), self.course("--basics")
+        self.assertNotIn("the others build on it", self.run_("today", today="2026-12-26"))
 
     def test_only_for_topics_that_are_there(self):
         said = self.run_("topics", "Books", "Assets=34", "Entries=13", "--basics", "Bookings", ok=False, today="2026-12-26")

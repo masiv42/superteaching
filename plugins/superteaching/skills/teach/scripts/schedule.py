@@ -152,6 +152,14 @@ def rank(topic, on, short, last_round):
     return (4,) + order if short and exam and right < STICKS else None
 
 
+def with_basics(topic, topics):
+    """What others build on goes right before the best topic that waits for it. When time is short the marks decide again,
+    because finishable only looks at the real share."""
+    place = topic.get("basic") or 100
+    waiting = [t["share"] for t in topics if not topic["log"] and not t["log"] and t["subject"] == topic["subject"] and (t.get("basic") or 100) > place]
+    return {**topic, "share": max([topic["share"]] + [share + (100 - place) * 1e-9 for share in waiting])}
+
+
 def study_days(topics, today, off):
     """All study days before the last exam. For topics without an exam at least the next four weeks."""
     end = max([t["exam"] for t in topics if t["exam"]] + [today + 28 * DAY] * any(t["exam"] is None for t in topics), default=today)
@@ -177,21 +185,6 @@ def prepare(topics, on, per_day, off):
     return study, goal, len(goal) < len(work), last_rounds(topics, per_day, off)
 
 
-def untouched(topics):
-    """{id: (subject, place)} of the topics nobody has looked at yet. Basics have the first places, all others share the last."""
-    return {t["id"]: (t["subject"], t.get("basic") or 1000) for t in topics if not t["log"]}
-
-
-def after_basics(ids, new):
-    """The same order, but no new topic stands before the basics it waits for."""
-    out = []
-    for i in ids:
-        if i in new:
-            out += sorted((b for b in ids if b in new and b not in out and new[b][0] == new[i][0] and new[b][1] < new[i][1]), key=lambda b: new[b][1])
-        out += [i] * (i not in out)
-    return out
-
-
 def agenda(topics, on, per_day, plan):
     """(what to do on this day, what else would be worth doing, latest day of each topic), most useful first."""
     study, goal, short, rounds = plan
@@ -201,18 +194,13 @@ def agenda(topics, on, per_day, plan):
     # The next latest day of each topic. A final day more than FRESH days before the exam would not count.
     latest = {name: left - need + 1 for left, need, _, name in work
               if need > 1 or need and (exams[name] - on).days <= FRESH}
-    ranks = {t["id"]: rank(t, on, short, rounds.get(t["id"])) for t in topics}
+    ranks = {t["id"]: rank(with_basics(t, topics), on, short, rounds.get(t["id"])) for t in topics}
     wishes = sorted((i for i in ranks if ranks[i]), key=ranks.get)
     fresh = next((i for i in wishes if not logs[i]), None)
     if fresh and (per_day > 1 or on.toordinal() % 2) and wishes.index(fresh) >= per_day:
         wishes.remove(fresh)  # however much is waiting to be repeated, one place a day goes to something new
         wishes.insert(per_day - 1, fresh)
-    order, today, new = wishes + sorted((i for i in latest if not ranks[i]), key=latest.get), [], untouched(topics)
-
-    def first(i):
-        """A new topic waits for the basics of its subject: the first of them that is still open takes its place."""
-        waits_for = [b for b in new if i in new and new[b][0] == new[i][0] and new[b][1] < new[i][1] and b not in today]
-        return min(waits_for, key=lambda b: new[b][1], default=i)
+    order, today = wishes + sorted((i for i in latest if not ranks[i]), key=latest.get), []
     for places in range(per_day, 0, -1):
         def pressing(n):
             """Topics that help with the first stretch of days where at least n missing days cannot wait."""
@@ -220,12 +208,12 @@ def agenda(topics, on, per_day, plan):
             return [i for i in order if latest.get(i, limit + 1) <= limit and i not in today]
         tomorrow = [i for i in wishes if ranks[i][0] < 0 and standing(logs[i])[0] < STICKS and i not in today]
         calm = [i for i in wishes if i not in today and (logs[i] or sum(not logs[x] for x in today) < starting)]
-        pick = [first(i) for i in (tomorrow or pressing(places) or calm or pressing(1))[:1]]
+        pick = (tomorrow or pressing(places) or calm or pressing(1))[:1]
         if not pick:
             break
         today += pick
         urgent = [n - (latest.get(pick[0], x + 1) <= x) for x, n in enumerate(urgent, 1)]
-    return after_basics([i for i in order if i in today], new), after_basics([i for i in wishes if i not in today], new), latest
+    return [i for i in order if i in today], [i for i in wishes if i not in today], latest
 
 
 def rest_of_today(topics, today, per_day, off):

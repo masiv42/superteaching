@@ -173,7 +173,7 @@ def situation(data):
     found = []
     for n, s in ahead(data).items():
         known = [t["marks"] for t in s["topics"].values() if t.get("marks")]
-        size = {k: t.get("marks") or (sum(known) / len(known) if known else 1) for k, t in s["topics"].items()}
+        size = {k: t.get("marks") or (1 if known and t.get("basic") else sum(known) / len(known) if known else 1) for k, t in s["topics"].items()}  # basics no paper asks for are small
         found += [{"id": (n, k), "subject": n, "share": size[k] / sum(size.values()), "exam": exam_of(s), "log": history(t), "basic": t.get("basic")} for k, t in s["topics"].items() if exam_of(s) != TODAY]
     return found
 
@@ -219,7 +219,7 @@ def worked_on(subject):
     """The files of all tasks so far, newest first. A past paper somebody has handed in is no dress rehearsal any more."""
     tasks = [e[3] for e in sorted((e for t in subject["topics"].values() for e in t["log"]), key=lambda e: e[0])[::-1] if e[3]]
     files = list(dict.fromkeys(re.match(r".*?\.[A-Za-z]\w{1,4}\b|.*", x)[0] for x in tasks))
-    return ". Worked on so far: %s%s" % (named(files[:12]), " and %d more" % (len(files) - 12) if len(files) > 12 else "") if files else ""
+    return ". Worked on so far: %s" % named(files) if files else ""  # all of them: a past paper that is missing here would become the dress rehearsal again
 
 
 # ---------- the commands that change something. They return what to say, and that is said after it was saved
@@ -321,19 +321,21 @@ def register(data, a):
     for topic, value in a.topics:
         t = topics.setdefault(find(topics, topic) or topic, {"log": []})
         t["marks"] = value if value is not None else t.get("marks", 0)  # 0: registered, but nobody knows
-    basics = [find(topics, k) for k in a.basics or ()]
+    basics = [find(topics, k) for k in a.basics or ()]  # given without a name: none any more
     if None in basics:
         sys.exit("Nothing was changed. Not among the topics: %s. Topics: %s" % (named(k for k, there in zip(a.basics, basics) if not there), named(topics)))
-    for t in topics.values() if basics else ():
+    for t in topics.values() if a.basics is not None else ():
         t.pop("basic", None)
     for place, k in enumerate(dict.fromkeys(basics), 1):
         topics[k]["basic"] = place
     whole = sum(t.get("marks", 0) for t in topics.values())
-    without = [k for k, t in topics.items() if not t.get("marks")]
+    without = [k for k, t in topics.items() if not t.get("marks") and not t.get("basic")]
     said = "\"%s\": %d topic%s%s" % (name, len(topics), "s" * (len(topics) != 1), ", %g marks" % whole if whole else "")
     first = next(iter(todo(data)), ("", ""))
     if first[0] == name:
         said += ". Start with " + worth(first[1], topics[first[1]])
+    if any("basic" in t for t in topics.values()):
+        said += ". Before the topics that build on them: " + named(sorted((k for k in topics if "basic" in topics[k]), key=lambda k: topics[k]["basic"]))
     if whole and without:
         said += "\nWithout marks: %s. If one is the same kind of task as a topic with marks: merge %s %s 'TOPIC WITH MARKS'" % (named(without), shlex.quote(name), shlex.quote(without[0]))
     return said
@@ -586,7 +588,7 @@ def arguments():
     q.add_argument("parts", nargs="+", type=part, metavar='TOPIC=wrong=MISTAKE'), q.add_argument("--task", default="")
     command("undo", "subject", "topic")
     q = command("topics", "subject", new=("--new", "--new-subject"))
-    q.add_argument("topics", nargs="+", type=marks, metavar='TOPIC=MARKS'), q.add_argument("--basics", nargs="+", type=lambda text: marks(text)[0], metavar='TOPIC')
+    q.add_argument("topics", nargs="+", type=marks, metavar='TOPIC=MARKS'), q.add_argument("--basics", nargs="*", type=lambda text: marks(text)[0], metavar='TOPIC')
     command("merge").add_argument("names", nargs="+", metavar="SUBJECT FROM INTO")
     command("exam", "subject", new=("--new-subject",)).add_argument("date", type=day)
     q = command("off", new=("--remove",))
