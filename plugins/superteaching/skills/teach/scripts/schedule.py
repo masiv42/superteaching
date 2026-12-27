@@ -197,14 +197,20 @@ def slack(topics, on, per_day, study, days=CALM):
     return len(later) > days and fits(jobs(topics, later[days], study), per_day)
 
 
+def half_done(topic):
+    """Is only the first half of its pages and sheet done? The second one takes the places of two tasks."""
+    return bool(topic.get("two")) and len({d for d, _ in topic["log"]}) == 1
+
+
 def too_early(topics, on):
     """New topics that wait although there is a place. With more than a week to spare, marks decide how many days a topic has
-    before the next one of its subject begins: all of them have begun by half of the time between its first day and its exam."""
+    before the next one of its subject begins: all of them have begun by half of the time between its first day and its exam. And
+    none begins before the last one is finished."""
     wait = set()
     for subject in {t["subject"] for t in topics if t["exam"] and not t["log"]}:
         some = [t for t in topics if t["subject"] == subject]
         first = min((t["log"][0][0] for t in some if t["log"]), default=on)
-        if (on - first).days < (some[0]["exam"] - first).days / 2 * sum(t["share"] for t in some if t["log"]) - 1e-9:
+        if (on - first).days < (some[0]["exam"] - first).days / 2 * sum(t["share"] for t in some if t["log"]) - 1e-9 or any(map(half_done, some)):
             wait |= {t["id"] for t in some if not t["log"]}
     return wait
 
@@ -262,24 +268,28 @@ def agenda(topics, on, per_day, plan):
     over = {t["id"] for t in topics if t.get("over")}  # an exam that is over waits behind those still to come
     wishes = sorted((i for i in ranks if ranks[i]), key=lambda i: (i in over, ranks[i]))
     fresh = next((i for i in wishes if not logs[i] and i not in over and i not in early), None)
-    if fresh and (per_day > 1 or on.toordinal() % 2) and wishes.index(fresh) >= per_day:
+    second = {t["id"] for t in topics if half_done(t)}
+    slot = max(0, per_day - 1 - sum(i in second for i in wishes[:per_day - 1]))
+    if fresh and (per_day > 1 or on.toordinal() % 2) and wishes.index(fresh) > slot:
         wishes.remove(fresh)  # however much is waiting to be repeated, one place a day goes to something new
-        wishes.insert(per_day - 1, fresh)
+        wishes.insert(slot, fresh)
     if per_day >= PAPER and wishes and not short and not relaxed and not any(logs[i] for i in wishes):
         starting, best, subjects = max(starting, 2), wishes[0], {t["id"]: t["subject"] for t in topics}  # nothing comes back: two hours for new topics, best from two subjects
         wishes = sorted(wishes, key=lambda i: (i != best, i in over, subjects[i] == subjects[best]))
     order, today = wishes + sorted((i for i in latest if not ranks[i]), key=latest.get), []
-    for places in range(per_day, 0, -1):
+    room = per_day
+    while len(today) < per_day:
         def pressing(n):
             """Topics that help with the first stretch of days where at least n missing days cannot wait."""
             limit = next((x for x, owed in enumerate(urgent, 1) if owed >= n), 0)
             return [i for i in order if latest.get(i, limit + 1) <= limit and i not in today]
+        places = per_day - len(today)
         tomorrow = [i for i in wishes if ranks[i][0] < 0 and logs[i] and standing(logs[i])[0] < STICKS and i not in today]
-        calm = [i for i in wishes if i not in today and (logs[i] or i not in early and sum(not logs[x] for x in today) < starting)]
+        calm = [i for i in wishes if room > 0 and i not in today and (logs[i] or i not in early and sum(not logs[x] for x in today) < starting)]
         pick = (tomorrow or pressing(places) or calm or pressing(1))[:1]
         if not pick:
             break
-        today += pick
+        today, room = today + pick, room - 1 - (pick[0] in second)
         urgent = [n - (latest.get(pick[0], x + 1) <= x) for x, n in enumerate(urgent, 1)]
     return [i for i in order if i in today], [i for i in wishes if i not in today], latest
 

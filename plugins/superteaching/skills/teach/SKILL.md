@@ -57,7 +57,7 @@ Run `MEMORY today` first. It says what to do in which order, how much is enough 
 
 **The way to the exam:** `MEMORY exam` if there is a date, then `MEMORY plan`, with `--per-day N` if they said how much time they have, 3 tasks for every 2 hours. Your reply, in this order:
 
-1. What they start with today, and why that and not the topic with the most marks. How many days are left and that the time is enough, with the hours and the free days `MEMORY plan` counts.
+1. What they start with today, and why that and not the topic with the most marks. How many days are left and that the time is enough, with the hours and the free days `MEMORY plan` counts, not how many days they could lose.
 2. A table with one row for every line of `MEMORY plan`:
 
 > | Days | New | Comes back |

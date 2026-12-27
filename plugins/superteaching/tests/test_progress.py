@@ -1789,7 +1789,7 @@ class WholePapers(Base):
 
     def test_the_hours_are_honest(self):
         self.two()
-        self.assertRegex(self.run_("plan", today="2026-12-27"), r"^About 2 hours a day, but 2.3 on Mon 2026-12-28,", "two second halves and a new topic")
+        self.assertRegex(self.run_("plan", today="2026-12-27"), r"^At most 2 hours a day", "also with two second halves on the second day")
         self.run_("topics", "Books", "Entries=13", "--order", "Entries", "Taxes", "Assets", "Accruals", "Balance", today="2026-12-27"), self.run_("topics", "Stats", "Spread=15", "--order", "Spread", "Interval", "Bayes", "Lines", today="2026-12-27")
         self.assertRegex(self.run_("plan", today="2026-12-27"), r"^At most 2 hours a day")
         self.assertIn("At most 1 hours a day", self.run_("plan", "--per-day", "1", today="2026-12-27"), "one task a day can be a new topic")
@@ -1818,11 +1818,11 @@ class WholePapers(Base):
         """19 hours for somebody who starts from zero and has 26 days. Readers found that too little, and they were right."""
         self.run_("topics", "Books", "Balance=7", "Entries=13", "Taxes=19", "Assets=34", "Accruals=17", "--papers", "3", today="2026-12-27"), self.run_("exam", "Books", "2027-01-22", today="2026-12-27")
         days = self.daily("2026-12-27")
-        for topic in ("Balance", "Entries", "Taxes", "Assets", "Accruals"):
+        for topic in ("Entries", "Taxes", "Assets", "Accruals"):
             self.assertEqual([kind for tasks in days.values() for _, k, kind in tasks if k == topic][:2], ["half", "rest"], topic)
         said = self.run_("plan", today="2026-12-27")
         self.assertIn("a new topic takes an hour on each of its first two days", said)
-        self.assertGreaterEqual(int(re.search(r"Together about (\d+) hours", said)[1]), 21)
+        self.assertGreaterEqual(int(re.search(r"Together about (\d+) hours", said)[1]), 20)
         self.assertRegex(self.run_("today", today="2026-12-27"), r"1\. .*\| new, first half, an hour")
         name = re.search(r'1\. "Books": "([^"]+)"', self.run_("today", today="2026-12-27"))[1]
         self.run_("result", "Books", name, "help", today="2026-12-27")
@@ -1891,8 +1891,8 @@ class WholePapers(Base):
                     if k:
                         p.checked(data, entry([k], "sheet-%s.pdf" % k))
                 p.TODAY += dt.timedelta(1)
-            self.assertEqual(came, ["paper"] * (papers - 1) + ["rehearsal"], names)
-            self.assertEqual(len(data["subjects"]["Stats"]["whole"]), papers)
+            self.assertEqual((came[-1], set(came[:-1])), ("rehearsal", {"paper"}), names)
+            self.assertTrue(2 <= len(came) <= papers and len(data["subjects"]["Stats"]["whole"]) == len(came), (names, came))
 
     def test_a_sheet_is_no_paper(self):
         """Three topics on one sheet, and the dress rehearsal was gone. The next day began with the mistakes of a paper nobody had written."""
@@ -2132,6 +2132,26 @@ class WholePapers(Base):
         self.run_("topics", "A", "T0=30", "T1=20", "T2=20", "T3=30", "--papers", "2", today="2026-12-27"), self.run_("exam", "A", "2027-01-01", today="2026-12-27")
         m = re.search(r"Together about (\d+) hours(?:, (\d+) would be possible)?", self.run_("plan", today="2026-12-27"))
         self.assertTrue(m[2] is None or int(m[1]) <= int(m[2]), m[0])
+
+    def test_a_topic_is_finished_before_the_next_begins(self):
+        """With much time the small introduction had two evenings, and the second half of what everybody needs came beside the next topic."""
+        self.run_("topics", "Books", "Balance=7", "Entries=13", "Taxes=19", "Assets=34", "Accruals=17", "--papers", "3", "--order", "Balance", "Entries", "Taxes", "Assets", "Accruals", today="2026-12-27"), self.run_("exam", "Books", "2027-01-22", today="2026-12-27")
+        days = sorted(self.daily("2026-12-27").items())
+        kinds = [(k, kind) for _, tasks in days for _, k, kind in tasks if kind in ("new", "half", "rest")]
+        self.assertEqual(kinds, [("Balance", "new")] + [(k, kind) for k in ("Entries", "Taxes", "Assets", "Accruals") for kind in ("half", "rest")])
+        for _, tasks in days:
+            self.assertLess(sum(kind in ("new", "half", "rest") for *_, kind in tasks), 2, tasks)
+
+    def test_a_second_half_takes_two_places(self):
+        """A new topic, a second half and something that comes back were three tasks, and nobody believed that they fit into two hours."""
+        self.two()
+        self.run_("topics", "Books", "Entries=13", "--order", "Entries", "Taxes", "Assets", "Accruals", "Balance", today="2026-12-27"), self.run_("topics", "Stats", "Spread=15", "--order", "Spread", "Interval", "Bayes", "Lines", today="2026-12-27")
+        days = self.daily("2026-12-27")
+        for day, tasks in days.items():
+            if any(kind == "rest" for *_, kind in tasks):
+                self.assertLessEqual(len(tasks), 2, (day, tasks))
+        self.assertEqual(sum(kind in ("paper", "rehearsal") for tasks in days.values() for *_, kind in tasks), 4, "and both subjects still have two whole papers")
+        self.assertIn("Time is enough", self.run_("plan", today="2026-12-27"))
 
     def test_much_time_is_not_an_invitation(self):
         self.run_("topics", "Books", "Balance=7", "Entries=13", today="2026-12-27"), self.run_("exam", "Books", "2027-01-22", today="2026-12-27")

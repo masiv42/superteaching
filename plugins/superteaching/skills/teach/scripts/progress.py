@@ -628,11 +628,11 @@ def much_time(data):
 
 def halves(data, calm=None):
     """The topics whose pages and sheet are spread over their first two days: those with nearly a third of the marks, and with much
-    time all that have an exam."""
+    time all that bring a tenth of them or have none."""
     calm, found = much_time(data) if calm is None else calm, set()
     for n, s in data["subjects"].items():
         whole = sum(t.get("marks", 0) for t in s["topics"].values())
-        found |= {(n, k) for k, t in s["topics"].items() if calm and exam_of(s) or 10 * t.get("marks", 0) >= 3 * whole > 0}
+        found |= {(n, k) for k, t in s["topics"].items() if calm and exam_of(s) and 10 * t.get("marks", 0) >= whole or 10 * t.get("marks", 0) >= 3 * whole > 0}
     return found
 
 
