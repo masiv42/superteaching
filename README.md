@@ -2,7 +2,7 @@
 
 **Claude knows the textbook answer. Your exam wants the one from lecture 3.**
 
-A study plugin for Claude. It answers by your course files and names the page, remembers what you got wrong, and tells you every day what to study until the exam.
+A study plugin for Claude. It answers from your course files and names the page, remembers what you got wrong, and tells you every day what to study until the exam.
 
 English · [Deutsch](README.de.md)
 
@@ -16,23 +16,30 @@ You practise, get the variance wrong and close the window. The next day you ask:
 
 | Claude alone | Claude with superteaching |
 |---|---|
-| **Study chapter 7 (estimation) today.** In the past papers of 2023, 2024 and 2025 this task brings **40 of 90 marks** every time, more than any other topic. […] | **Today, about 75 minutes**<br><br>1. **Location and spread, 15 minutes.** Past paper 2024, task 1. Last time you divided the variance by n-1 instead of n. The rule is in kapitel-3.pdf, page 3.<br><br>2. **Confidence interval and sample size, an hour, new.** 40 of 90 marks, more than any other topic. Read all of kapitel-7.pdf (5 pages), then do blatt-7.pdf. […]<br><br>**Begin with 1** […] |
+| **Study chapter 7 (estimation) today.** In the past papers of 2023, 2024 and 2025 this task brings **40 of 90 marks** every time, more than any other topic.<br><br>**Plan for today (about 2 hours)**<br><br>1. **Read chapter 7** (20 min): […] | **Today, about 75 minutes**<br><br>1. **Location and spread, 15 minutes.** Past paper 2024, task 1. Last time you divided by n-1 instead of n for the variance. The rule is in kapitel-3.pdf, page 3.<br><br>2. **Confidence interval and sample size, an hour, new.** 40 of 90 marks, more than any other topic. Read all of kapitel-7.pdf (5 pages), then do blatt-7.pdf. […]<br><br>**Begin with 1** […] |
 
-<sub>Real answers of Claude Sonnet, shortened at […]. In the part left out of the second pair Claude alone also lists the rule for the variance, but doesn't know that you got it wrong. That pair is translated from German.</sub>
+<sub>Real answers from Claude Sonnet, shortened at […], from two invented courses. The second pair is translated from German. Claude alone makes a sensible plan there, too, and lists the rule for the variance. It just doesn't know that you got it wrong.</sub>
+
+Both also work with [four sentences in a file](#you-may-not-need-it) instead of a plugin. What only the plugin has is a program that works out the study plan over all your exams.
 
 ## Install
 
-In [Claude Code](https://claude.com/claude-code) (2.1.275 or later, needs a paid Claude plan):
+You need [Claude Code](https://claude.com/claude-code) 2.1.275 or later with a paid Claude plan, and Python 3.9 or newer. The plugin itself is free.
 
-```
-/plugin install superteaching --marketplace masiv42/superteaching
-```
+1. Open a terminal and start `claude`.
+2. Type this into Claude:
+   ```
+   /plugin install superteaching --marketplace masiv42/superteaching
+   ```
+3. Leave with `/exit`, go to the folder with your lecture notes, exercise sheets and past papers, and start `claude` there.
 
-Open Claude in the folder with your lecture notes, exercise sheets and past papers. That's all. You need Python 3.9 or newer. On a new Mac the first `python3` offers to install Apple's command line tools, accept that once. On Windows, which I haven't tested yet, you also need [Git for Windows](https://git-scm.com/downloads/win), and `python3 --version` has to answer in its Git Bash. Python's [installer for Windows](https://docs.python.org/3/using/windows.html) brings that command along.
+- **Mac:** on a new one the first `python3` offers to install Apple's command line tools, accept that once.
+- **Linux:** `poppler` is needed to search PDF files, on Ubuntu `sudo apt install poppler-utils`.
+- **Windows**, which I haven't tested yet: [Git for Windows](https://git-scm.com/downloads/win) with its Git Bash, where `python3 --version` has to answer. That command comes with Python's [installer for Windows](https://docs.python.org/3/using/windows.html).
 
-The plugin runs small Python scripts on your computer. Newer versions of Claude Code start in auto mode and don't ask. If yours does ask whether it may use a skill, choose **Yes, and don't ask again**. What it remembers is one file on your computer, `study-progress.json`, and the plugin sends it nowhere. At the start of a session a small shell script looks at the file names in your folder, to see whether there are course files.
+The plugin runs small Python scripts on your computer. Newer versions of Claude Code start in auto mode and don't ask. If yours does ask whether it may use a skill, choose **Yes, and don't ask again**. What it remembers is one file, `study-progress.json` in your home folder. The plugin sends it nowhere, but what Claude reads from it goes to Anthropic like every message. To get rid of the plugin, type `claude plugin uninstall superteaching` in a terminal. At the start of a session a small shell script looks at the file names in your folder, to see whether there are course files.
 
-**Without a terminal, in the Claude app:** open [Plugins](https://claude.ai/customize/plugins), then **Add**, **Add marketplace**, and enter `masiv42/superteaching`. Then connect the folder with your course files. I have only measured it in Claude Code. If something is different in the app, [tell me](https://github.com/masiv42/superteaching/issues).
+**Without a terminal, in the Claude app.** I haven't tried this yet: open [Plugins](https://claude.ai/customize/plugins), then **Add**, **Add marketplace**, enter `masiv42/superteaching` and add superteaching from the list. For your course folder you need the desktop app and a paid plan, and connect the folder there. Anthropic's help pages disagree on whether plugins from GitHub work with that. If it doesn't for you, [tell me](https://github.com/masiv42/superteaching/issues).
 
 ## What you can write
 
@@ -40,12 +47,12 @@ The plugin runs small Python scripts on your computer. Newer versions of Claude 
 |---|---|
 | a question about your subject | the answer by the rule of your course, with file and page |
 | `solve sheet-3.pdf`, or just a photo | every part solved, numbers recalculated, what is missing or contradictory named |
-| `check my solution` | which parts are right, the first mistake with its cause, and it comes back when it is due |
-| `explain that`, `I don't get it` | the idea in plain words, the second time from a different side |
+| `check my solution` | which parts are right, the first mistake with its cause. For tasks from your files it comes back when it is due |
+| `explain that`, `I don't get it` | the idea in plain words, the second time from a different angle |
 | `let's practise sheet 3` | one task at a time, feedback after each step, every mistake remembered |
 | `what should I study today?` | a plan for the day, in minutes: first what went wrong, with a task and the page of the rule, then the topic with the most marks, with pages and sheet |
 | `give me a mock exam` | a whole past paper against the clock, graded like the exam, every mistake with rule and page |
-| `make me a study plan until 22 January` | day by day, also for several exams, worked out again after every result. One new topic a day while there is time, most marks first, and the newest past paper you haven't handed in yet as dress rehearsal. When time is short it plans for 60 % in every exam first and says what won't fit |
+| `make me a study plan until 22 January` | the day for each new topic and each whole past paper, also for several exams, worked out again after every result. First what counts most in its exam, and if you start from zero, what the rest builds on. The newest past paper you haven't handed in yet is kept as dress rehearsal. When time is short it aims for 60 % of the marks in every exam first and says what won't fit |
 | `how am I doing?` | how many exam marks stick, are shaky or not started, on request as the page below |
 
 <picture>
@@ -66,7 +73,9 @@ The same conversations in the same folders, three times: Claude alone, Claude wi
 | Marks in three exams, solved as a whole | 180 of 180 | not measured | 180 of 180 |
 | Cost of one of these conversations, list price | $0.15 | $0.18 | $0.23 |
 
-**The middle column is as good as the right one, and cheaper.** The four sentences are [further down](#you-may-not-need-it), take them if this table is all you want.
+Each conversation was repeated until a check had failed twice or passed several times, that is why the numbers behind "of" differ. The plugin is free and the conversations are part of your Claude plan. The dollars only show how fast they use it up.
+
+**The middle column is as good as the right one, and was cheaper here.** The four sentences are [further down](#you-may-not-need-it).
 
 The exams were solved with an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin. [All runs and how they are checked](benchmark/README.md)
 
@@ -87,23 +96,22 @@ When I ask something about one of my subjects: look in the course files in this 
 When I practise or have a solution checked: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first.
 ```
 
-That is the middle column of the table, for asking, practising and checking alike. What the plugin adds:
+That is the middle column of the table, for asking, practising and checking alike. I measured it with the [German version](README.de.md#vielleicht-brauchst-du-es-gar-nicht).
 
-- You don't write or look after any of this, in any folder.
-- A program works out the study plan over all your exams and says what won't fit.
-- A page shows how many marks stick.
+- **Take the four sentences** if you have one or two exams ahead and want Claude to answer like your course and keep a list of your mistakes.
+- **Take the plugin** if you have several exams and want a plan that a program works out anew after every result, says what won't fit, and shows on a page how many marks stick. You don't have to write or look after anything.
 
 ## Try it in a minute
 
-There is an invented statistics course in [examples/](examples/README.md). Its lecturer divides the variance by n, most textbooks divide by n − 1.
+There is an invented statistics course in [examples/](examples/README.md). Its lecturer always divides by n for the variance, most textbooks divide by n − 1 for samples.
 
 ```bash
 git clone --depth 1 https://github.com/masiv42/superteaching.git
 cd superteaching/examples/statistics-course
-claude
+claude --plugin-dir ../../plugins/superteaching
 ```
 
-Ask `what's the variance of 5, 7, 8, 9 and 11?` To compare, switch the plugin off with `claude plugin disable superteaching`, ask again in a new session, and switch it on with `claude plugin enable superteaching`.
+This loads the plugin for one session and installs nothing. Ask `what's the variance of 5, 7, 8, 9 and 11?` To compare, start plain `claude` in the same folder and ask again.
 
 ## Why there is no agent team in here
 
@@ -118,7 +126,7 @@ I first built a team of 17 agents. Then I benchmarked it, and it didn't beat pla
 - **It helped the smaller model.** Haiku went from 445 to 470 with the second solution, at 9 times the cost. Without it the team was no help: 441.
 - **The benchmark was harder to get right than the agents.** Early runs looked perfect because my settings let Opus advise Sonnet without my noticing. My first grading had bugs that cost one setup up to 67 of 480 marks.
 
-What is left of it is this plugin: two skills, a few small scripts, no extra agents. On three more exams it didn't score higher either, not measurably: 180 of 180 with and without it on Sonnet, 177.6 and 176.8 on Haiku. So I stopped trying to make Claude better at solving and looked for what it doesn't do on its own. That is what you see at the top.
+What is left of it is this plugin: two skills, a few small scripts, no agent team. On three more exams it didn't score higher either, not measurably: 180 of 180 with and without it on Sonnet, 177.6 and 176.8 on Haiku. So I stopped trying to make Claude better at solving and looked for what it doesn't do on its own. That is what you see at the top.
 
 If you run your own agent team: measure it against the plain model first, and check which models really took part.
 
@@ -128,7 +136,7 @@ The team is still in `claude/`, in German, with its [own page](docs/agentensyste
 
 - Answers can be wrong. That's why the page is named.
 - All exams and conversations in the benchmark are self-made, photos and handwriting are simulated. Few runs: one run per exam with Sonnet, three with Haiku. Opus only took part in the conversations.
-- The study plan puts the topics with the most marks first. It doesn't know which topic builds on which. If you start from zero, say where you want to begin.
+- When time is short, mistakes in small topics can drop out of the plan. It says so then.
 - Nobody has measured whether people learn more with it. The gaps between reviews are derived from research on spacing, the order of topics is a rule of thumb.
 - Searching PDF files needs nothing extra on a Mac, elsewhere it needs `poppler`. Straightening photos and reading text in them works best on a Mac with the Xcode command line tools. Not tested on Windows.
 - If Claude is started in your home folder and very many skills are installed, it may overlook the plugin. Start it in the course folder, or write `/superteaching:solve` yourself.

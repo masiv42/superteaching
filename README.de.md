@@ -6,11 +6,11 @@ Ein Lern-Plugin für Claude. Es antwortet nach deinen Kursunterlagen und nennt d
 
 [English](README.md) · Deutsch
 
-Du übst Blatt 3 und schreibst: **varianz ist 5**. Dann machst du das Fenster zu. Am nächsten Tag fragst du: **was soll ich heute lernen?**
+Du übst Blatt 3 und schreibst: **varianz ist 5**. In deinem Kurs ist das falsch, dort wird immer durch n geteilt, nie durch n − 1. Dann machst du das Fenster zu. Am nächsten Tag fragst du: **was soll ich heute lernen?**
 
 | Claude allein | Claude mit superteaching |
 |---|---|
-| **Lern heute Kapitel 7 (Schätzen).** In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema. […] | **Heute, etwa 75 Minuten**<br><br>1. **Lage und Streuung, 15 Minuten.** Klausur 2024, Aufgabe 1. Letztes Mal hast du bei der Varianz durch n-1 statt durch n geteilt. Die Regel steht in kapitel-3.pdf, Seite 3.<br><br>2. **Konfidenzintervall und Stichprobenumfang, eine Stunde, neu.** 40 von 90 Punkten, mehr als jedes andere Thema. Lies kapitel-7.pdf ganz (5 Seiten), dann mach blatt-7.pdf. […]<br><br>**Fang mit 1 an** […] |
+| **Lern heute Kapitel 7 (Schätzen).** In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema.<br><br>**Plan für heute (etwa 2 Stunden)**<br><br>1. **Kapitel 7 lesen** (20 min): […] | **Heute, etwa 75 Minuten**<br><br>1. **Lage und Streuung, 15 Minuten.** Klausur 2024, Aufgabe 1. Letztes Mal hast du bei der Varianz durch n-1 statt durch n geteilt. Die Regel steht in kapitel-3.pdf, Seite 3.<br><br>2. **Konfidenzintervall und Stichprobenumfang, eine Stunde, neu.** 40 von 90 Punkten, mehr als jedes andere Thema. Lies kapitel-7.pdf ganz (5 Seiten), dann mach blatt-7.pdf. […]<br><br>**Fang mit 1 an** […] |
 
 Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varianz von 5, 7, 8, 9 und 11?**
 
@@ -18,21 +18,28 @@ Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varia
 |---|---|
 | Die Varianz ist **4**, wenn diese fünf Zahlen die Grundgesamtheit sind, oder **5**, wenn sie eine Stichprobe sind. | Die Varianz ist **4**. […] Dein Kurs teilt immer durch n, auch bei Stichproben. Durch n − 1 zu teilen, wie es viele Lehrbücher bei Stichproben tun, ergäbe 5, und das sollst du laut Kurs nicht.<br><br>**Quelle:** lecture-3.pdf, Seite 3 |
 
-<sub>Echte Antworten von Claude Sonnet, gekürzt bei […]. Im ausgelassenen Teil des ersten Paars nennt Claude allein auch die Regel zur Varianz, weiß aber nicht, dass du sie falsch hattest. Das zweite Paar ist aus dem Englischen übersetzt.</sub>
+<sub>Echte Antworten von Claude Sonnet, gekürzt bei […], aus zwei erfundenen Kursen. Das zweite Paar ist aus dem Englischen übersetzt. Auch Claude allein macht im ersten Paar einen vernünftigen Plan und nennt später die Regel zur Varianz. Es weiß nur nicht, dass du sie falsch hattest.</sub>
+
+Beides schaffen auch [vier Sätze in einer Datei](#vielleicht-brauchst-du-es-gar-nicht) statt eines Plugins. Nur das Plugin hat ein Programm, das den Lernplan über alle deine Klausuren ausrechnet.
 
 ## Installieren
 
-In [Claude Code](https://claude.com/claude-code) (ab 2.1.275, braucht einen bezahlten Claude-Tarif):
+Du brauchst [Claude Code](https://claude.com/claude-code) ab 2.1.275 mit einem bezahlten Claude-Tarif und Python 3.9 oder neuer. Das Plugin selbst ist kostenlos. Es ist auf Englisch geschrieben und antwortet in deiner Sprache.
 
-```
-/plugin install superteaching --marketplace masiv42/superteaching
-```
+1. Terminal öffnen und `claude` starten.
+2. In Claude eingeben:
+   ```
+   /plugin install superteaching --marketplace masiv42/superteaching
+   ```
+3. Mit `/exit` beenden, in den Ordner mit deinen Skripten, Übungsblättern und Altklausuren wechseln und dort wieder `claude` starten.
 
-Dann Claude in dem Ordner öffnen, in dem Skripte, Übungsblätter und Altklausuren liegen. Mehr ist nicht nötig. Voraussetzung ist Python 3.9 oder neuer. Auf einem neuen Mac bietet der erste Aufruf von `python3` an, Apples Befehlszeilen-Werkzeuge zu installieren, das einmal bestätigen. Unter Windows, das ich noch nicht getestet habe, brauchst du zusätzlich [Git for Windows](https://git-scm.com/downloads/win), und in dessen Git Bash muss `python3 --version` antworten. Pythons [Installationsprogramm für Windows](https://docs.python.org/3/using/windows.html) bringt den Befehl mit. Das Plugin ist auf Englisch geschrieben und antwortet in deiner Sprache.
+- **Mac:** Auf einem neuen bietet der erste Aufruf von `python3` an, Apples Befehlszeilen-Werkzeuge zu installieren, das einmal bestätigen.
+- **Linux:** Zum Durchsuchen von PDF-Dateien ist `poppler` nötig, unter Ubuntu `sudo apt install poppler-utils`.
+- **Windows**, das ich noch nicht getestet habe: [Git for Windows](https://git-scm.com/downloads/win), und in dessen Git Bash muss `python3 --version` antworten. Den Befehl bringt Pythons [Installationsprogramm für Windows](https://docs.python.org/3/using/windows.html) mit.
 
-Das Plugin startet kleine Python-Skripte auf deinem Rechner. Neuere Versionen von Claude Code starten im Auto-Modus und fragen nicht nach. Fragt deine Version doch, ob sie einen Skill benutzen darf, wähle **Yes, and don't ask again**. Gemerkt wird alles in einer Datei auf deinem Rechner, `study-progress.json`, das Plugin schickt sie nirgendwohin. Beim Start sieht ein kleines Shell-Skript an den Dateinamen nach, ob in deinem Ordner Kursunterlagen liegen.
+Das Plugin startet kleine Python-Skripte auf deinem Rechner. Neuere Versionen von Claude Code starten im Auto-Modus und fragen nicht nach. Fragt deine Version doch, ob sie einen Skill benutzen darf, wähle **Yes, and don't ask again**. Gemerkt wird alles in einer Datei, `study-progress.json` in deinem Benutzerordner. Das Plugin schickt sie nirgendwohin, aber was Claude daraus liest, geht wie jede Nachricht an Anthropic. Wieder loswerden: im Terminal `claude plugin uninstall superteaching`. Beim Start sieht ein kleines Shell-Skript an den Dateinamen nach, ob in deinem Ordner Kursunterlagen liegen.
 
-**Ohne Terminal, in der Claude-App:** [Plugins](https://claude.ai/customize/plugins) öffnen, **Add**, **Add marketplace**, `masiv42/superteaching` eintragen. Danach den Ordner mit deinen Kursunterlagen verbinden. Gemessen habe ich nur in Claude Code. Falls in der App etwas anders ist, [schreib mir](https://github.com/masiv42/superteaching/issues).
+**Ohne Terminal, in der Claude-App.** Das habe ich noch nicht ausprobiert: [Plugins](https://claude.ai/customize/plugins) öffnen, **Add**, **Add marketplace**, `masiv42/superteaching` eintragen und superteaching aus der Liste hinzufügen. Für deinen Kursordner brauchst du die Desktop-App und einen bezahlten Tarif, dort verbindest du den Ordner. Ob Plugins von GitHub damit gehen, dazu widersprechen sich Anthropics Hilfeseiten. Klappt es bei dir nicht, [schreib mir](https://github.com/masiv42/superteaching/issues).
 
 ## Was du schreiben kannst
 
@@ -40,12 +47,12 @@ Das Plugin startet kleine Python-Skripte auf deinem Rechner. Neuere Versionen vo
 |---|---|
 | eine Frage zu deinem Fach | die Antwort nach der Regel deines Kurses, mit Datei und Seite |
 | „löse blatt-3.pdf“, oder nur ein Foto | alle Teile gelöst, Zahlen nachgerechnet, Fehlendes und Widersprüche benannt |
-| „prüf meine Lösung“ | welche Teile stimmen, den ersten Fehler mit seiner Ursache, und er kommt wieder dran, wenn es Zeit ist |
+| „prüf meine Lösung“ | welche Teile stimmen, den ersten Fehler mit seiner Ursache. Bei Aufgaben aus deinen Dateien kommt er wieder dran, wenn es Zeit ist |
 | „erklär mir das“, „hä?“ | die Idee in einfachen Worten, beim zweiten Mal von einer anderen Seite |
 | „üb mit mir Blatt 3“ | eine Aufgabe nach der anderen, Rückmeldung nach jedem Schritt, jeder Fehler wird gemerkt |
 | „was soll ich heute lernen?“ | einen Plan für den Tag, in Minuten: zuerst was schiefging, mit einer Aufgabe und der Seite der Regel, dann das Thema mit den meisten Punkten, mit Seiten und Blatt |
 | „gib mir eine Probeklausur“ | eine ganze Altklausur auf Zeit, bewertet wie in der Klausur, jeder Fehler mit Regel und Seite |
-| „mach mir einen Lernplan bis zum 22. Januar“ | Tag für Tag, auch für mehrere Klausuren, nach jedem Ergebnis neu berechnet. Ein neues Thema am Tag, solange Zeit ist, das mit den meisten Punkten zuerst, und die neueste Altklausur, die du noch nicht abgegeben hast, als Generalprobe. Wird es knapp, plant es in allen Klausuren zuerst 60 % und sagt, was nicht mehr passt |
+| „mach mir einen Lernplan bis zum 22. Januar“ | den Tag für jedes neue Thema und jede ganze Altklausur, auch für mehrere Klausuren, nach jedem Ergebnis neu berechnet. Zuerst, was in seiner Klausur am meisten zählt, und wenn du bei null anfängst, das, worauf der Rest aufbaut. Die neueste Altklausur, die du noch nicht abgegeben hast, bleibt als Generalprobe übrig. Wird es knapp, plant es möglichst in jeder Klausur zuerst 60 % der Punkte und sagt, was nicht mehr passt |
 | „wie stehe ich?“ | wie viele Klausurpunkte sitzen, wackeln oder offen sind, auf Wunsch als Seite wie unten, auch auf Deutsch |
 
 <picture>
@@ -66,7 +73,9 @@ Dieselben Gespräche in denselben Ordnern, dreimal: Claude allein, Claude mit vi
 | Punkte in drei ganzen Klausuren | 180 von 180 | nicht gemessen | 180 von 180 |
 | Kosten eines dieser Gespräche, Listenpreis | 0,15 $ | 0,18 $ | 0,23 $ |
 
-**Die mittlere Spalte ist so gut wie die rechte, und billiger.** Die vier Sätze stehen [weiter unten](#vielleicht-brauchst-du-es-gar-nicht), nimm sie, wenn dir diese Tabelle reicht.
+Jedes Gespräch wurde wiederholt, bis eine Prüfung zweimal misslungen oder mehrmals gelungen war, darum sind die Zahlen hinter „von“ verschieden. Das Plugin ist kostenlos, und die Gespräche sind in deinem Claude-Tarif enthalten. Die Beträge zeigen nur, wie schnell sie ihn aufbrauchen.
+
+**Die mittlere Spalte ist so gut wie die rechte und war hier billiger.** Die vier Sätze stehen [weiter unten](#vielleicht-brauchst-du-es-gar-nicht).
 
 Die Klausuren wurden mit einer früheren Fassung gelöst. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
 
@@ -87,35 +96,34 @@ Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den Kursdateien in 
 Wenn ich übe oder eine Lösung prüfen lasse: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.
 ```
 
-Das ist die mittlere Spalte der Tabelle, beim Fragen, beim Üben und beim Prüfen. Was das Plugin dazutut:
+Das ist die mittlere Spalte der Tabelle, beim Fragen, beim Üben und beim Prüfen.
 
-- Du schreibst und pflegst nichts davon, in keinem Ordner.
-- Ein Programm rechnet den Lernplan über alle deine Klausuren aus und sagt, was nicht mehr passt.
-- Eine Seite zeigt, wie viele Punkte schon sitzen.
+- **Nimm die vier Sätze**, wenn du ein oder zwei Klausuren vor dir hast und Claude nach deinem Kurs antworten und deine Fehler aufschreiben soll.
+- **Nimm das Plugin**, wenn du mehrere Klausuren hast und einen Plan willst, den ein Programm nach jedem Ergebnis neu rechnet, der sagt, was nicht mehr passt, und der dir auf einer Seite zeigt, wie viele Punkte schon sitzen. Schreiben und pflegen musst du nichts.
 
 ## In einer Minute ausprobieren
 
-In [examples/](examples/README.md) liegt ein erfundener Statistikkurs auf Englisch. Dort wird die Varianz durch n geteilt, die meisten Lehrbücher teilen durch n − 1.
+In [examples/](examples/README.md) liegt ein erfundener Statistikkurs auf Englisch. Dort teilt man bei der Varianz immer durch n, die meisten Lehrbücher teilen bei Stichproben durch n − 1.
 
 ```bash
 git clone --depth 1 https://github.com/masiv42/superteaching.git
 cd superteaching/examples/statistics-course
-claude
+claude --plugin-dir ../../plugins/superteaching
 ```
 
-Frag „wie groß ist die Varianz von 5, 7, 8, 9 und 11?“ Zum Vergleich das Plugin mit `claude plugin disable superteaching` ausschalten, in einer neuen Sitzung noch einmal fragen und mit `claude plugin enable superteaching` wieder einschalten.
+Das lädt das Plugin nur für diese eine Sitzung und installiert nichts. Frag „wie groß ist die Varianz von 5, 7, 8, 9 und 11?“ Zum Vergleich im selben Ordner nur `claude` starten und noch einmal fragen.
 
 ## Warum hier kein Agententeam arbeitet
 
 Zuerst habe ich ein Team aus 17 Agenten gebaut. Dann habe ich gemessen: Besser als Claude Sonnet allein war es nicht. Auf acht selbst erstellten Klausuren holten alle Varianten 478,6 von 480 Punkten, das Team kostete das 1,8-Fache, mit unabhängiger Zweitlösung das 4,2-Fache. Nur dem kleineren Modell Haiku half die Zweitlösung, von 445 auf 470 Punkte, für das Neunfache an Kosten.
 
-Übrig geblieben ist dieses Plugin: zwei Skills, ein paar kleine Skripte, keine zusätzlichen Agenten. Statt Claude besser lösen zu lassen, ergänzt es, was Claude nicht von sich aus tut. Die ganze Geschichte steht auf der [englischen Seite](README.md#why-there-is-no-agent-team-in-here), das Team liegt weiter in `claude/` und hat eine [eigene Anleitung](docs/agentensystem.md).
+Übrig geblieben ist dieses Plugin: zwei Skills, ein paar kleine Skripte, kein Agententeam. Statt Claude besser lösen zu lassen, ergänzt es, was Claude nicht von sich aus tut. Die ganze Geschichte steht auf der [englischen Seite](README.md#why-there-is-no-agent-team-in-here), das Team liegt weiter in `claude/` und hat eine [eigene Anleitung](docs/agentensystem.md).
 
 ## Grenzen
 
 - Antworten können falsch sein. Deshalb steht die Seite dabei.
 - Alle Klausuren und Gespräche der Messung sind selbst erstellt, Fotos und Handschrift sind nachgemacht. Es sind wenige Läufe.
-- Der Lernplan nimmt die Themen mit den meisten Punkten zuerst. Er weiß nicht, welches Thema auf welchem aufbaut. Fängst du bei null an, sag dazu, womit du beginnen willst.
+- Wird die Zeit knapp, können Fehler in kleinen Themen aus dem Plan fallen. Das sagt es dann dazu.
 - Ob man damit mehr lernt, hat niemand gemessen. Die Abstände der Wiederholungen sind aus Forschung zum verteilten Lernen abgeleitet, die Reihenfolge der Themen ist eine Faustregel.
 - PDF durchsuchen geht auf dem Mac ohne Zusatzprogramm, sonst mit `poppler`. Fotos entzerren und Text darin lesen klappt am besten auf dem Mac mit den Xcode-Werkzeugen. Windows ist nicht getestet.
 - Wer Claude im Benutzerordner startet und sehr viele Skills installiert hat, bei dem kann das Plugin übersehen werden. Dann im Kursordner starten oder `/superteaching:solve` selbst schreiben.

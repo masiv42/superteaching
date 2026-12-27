@@ -4,17 +4,17 @@
 
 | Rule of this course | Where | Most textbooks |
 |---|---|---|
-| The variance is always divided by n, for samples too | `lecture-3.pdf`, page 3 | n − 1 for samples |
+| For the variance always divide by n, for samples too | `lecture-3.pdf`, page 3 | n − 1 for samples |
 | z = 2 for a 95 % interval | `lecture-7.pdf`, page 4 | z = 1.96 |
 
 ## Try it
 
 ```bash
 cd examples/statistics-course
-STUDY_PROGRESS=/tmp/try.json claude
+STUDY_PROGRESS=/tmp/try.json claude --plugin-dir ../../plugins/superteaching
 ```
 
-`STUDY_PROGRESS` keeps the trial out of your real study memory. Leave it away later.
+`--plugin-dir` loads the plugin from this folder for one session. You don't need it if superteaching is installed. `STUDY_PROGRESS` keeps the trial out of your real study memory. Drop it later.
 
 **The rule of the course**
 
@@ -39,7 +39,7 @@ Answer `variance is 5`, close Claude, start it again the same way and ask `what 
 What comes back tomorrow can be seen today, if you give Claude tomorrow's date:
 
 ```bash
-STUDY_TODAY=2027-01-04 STUDY_PROGRESS=/tmp/try.json claude
+STUDY_TODAY=$(python3 -c 'import datetime as d; print(d.date.today() + d.timedelta(1))') STUDY_PROGRESS=/tmp/try.json claude --plugin-dir ../../plugins/superteaching
 ```
 
 > what should I study today?

@@ -63,12 +63,14 @@ The biggest differences are in the first three rows and on the next day. In all 
 What this does not show:
 
 - I wrote both the conversations and the skill. They are short and tidy, real ones are not.
-- The plugin was improved on these very conversations, the four sentences below were not. "As good as" is the most that can be read from a comparison of the two. That is why there is a [second course](#a-course-the-plugin-was-never-improved-on).
+- The plugin was improved on these very conversations. The four sentences below were changed once, so that they also cover a checked solution. "As good as" is the most that can be read from a comparison of the two. That is why there is a [second course](#a-course-the-plugin-was-never-improved-on).
 - Claude alone was never told to look into the files or to take notes. With four sentences it does, see below.
 - Few runs: a check is settled after two failures or four passes. Where Claude alone had already passed, the plugin sometimes ran only once or twice.
-- With only a sheet and the lecture notes in the folder Claude alone found the rule by itself in 8 of 9 runs. The plugin matters when the question comes without a file or the folder is full.
+- With only a sheet and the lecture notes in the folder Claude alone used the rule by itself in 9 of 9 runs and also named the page in 8. The plugin matters when the question comes without a file or the folder is full.
 - "The next day" is a new conversation in the same folder with the calendar one day further.
-- `poppler` was installed in all conversations. Reading PDF without it on a Mac is only covered by the tests of the script.
+- `poppler` was installed in all counted conversations. Without it there are the tests of the script and one small trial, further down.
+- "Knows the next day" also counts when Claude only says that this topic was practised and has to be repeated. In the conversation with the checked paper it has to name the mistake.
+- One more run of Claude Opus alone was set aside: it wanted to search on the first question, and the settings of the test blocked it.
 
 Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all {{GELESEN}} conversations with the plugin and found no wrong verdict. The numbers of all {{LAEUFE}} counted runs are in `results/behaviour.json`, the plugin side belongs to commit `3b5fa1b`.
 
@@ -82,7 +84,7 @@ What if you simply tell Claude? The same conversations with Claude Sonnet and a 
 
 {{FRONT}}
 
-So for everything in this table you don't need a plugin, and it costs less without one. One thing was different, with an earlier version and two runs each: on a Mac without `poppler`, with compressed PDF files, Claude with the sentences also passed 8 of 8, but for $0.24 instead of $0.14. It wrote itself a small program to read the files or opened them one by one. Nearly all of the difference comes from one of the four conversations.
+So for everything in this table you don't need a plugin, and it costs less without one. One thing was different in a trial that is not in the data, with an earlier version and two runs each: on a Mac without `poppler`, with compressed PDF files, Claude with the sentences also passed 8 of 8, but for $0.24 instead of $0.14. It wrote itself a small program to read the files or opened them one by one. Nearly all of the difference comes from one of the four conversations.
 
 ### A course the plugin was never improved on
 
@@ -147,7 +149,7 @@ python3 -m unittest discover -s benchmark/tests
 
 - Self-made exams with one author. The references were calculated twice or executed, but nobody else has checked them.
 - Photos, scans and handwriting are simulated.
-- One run per exam with Sonnet, three with Haiku. Opus was not tested as the main model.
+- One run per exam with Sonnet, three with Haiku. Opus did not solve the exams as the main model, only the conversations.
 - Sonnet and the first two Haiku runs used an older version of the system. Afterwards I added rules for handwritten corrections and for listing all parts, because of mistakes on these same exams. The third Haiku run already has them, so its marks are not an independent test.
 - The first "Sonnet alone" series was discarded because Opus had taken part. It is published as the fourth series. One "+ second solution" session was discarded and repeated for the same reason. Pilot runs are not included.
 - In Haiku runs 1 and 2 a few sessions saved Java files outside their folder, where a later session could find them. Run 3 was isolated.
@@ -162,8 +164,8 @@ python3 -m unittest discover -s benchmark/tests
 | `exams/` | what Claude got, frozen, checksums in `exams.md5` |
 | `reference/` | expected results, Java tests, test database |
 | `generate/` | the scripts that made exams and references, in German |
-| `results/results.json` | marks per part, cost, tokens and time of all 104 sessions |
-| `results/solver.json` | the same for the 24 sessions with the solve skill |
+| `results/results.json` | marks per part, cost and tokens of all 104 sessions, time where it was measured |
+| `results/solver.json` | the same for 24 more sessions, 12 with the solve skill and 12 without |
 | `behaviour/` | the conversations, the checks and the program that plays them |
 | `results/behaviour.json` | the counted runs, numbers only |
 | `run.py`, `score.py`, `sandbox.py`, `report.py`, `routing.py` | run, grade, isolate Java, draw the chart, test ordinary messages |

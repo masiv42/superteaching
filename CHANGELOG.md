@@ -17,7 +17,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - Mistakes and finished tasks are recorded at once while you practise, without an exam date and without any preparation. Until now a mistake was lost when you closed the window in the middle of a topic.
 - A solution you had checked goes into the same memory. The paper you handed in is not suggested as a dress rehearsal again.
 - `what should I study today?` gives a plan for the day, in minutes. First the mistakes that are due, each with a task and the page of the rule, then new topics with pages and sheet, by marks in your past papers and by how near each exam is. A task you have already done is replaced by another one of the same kind.
-- `make me a study plan` gives day by day until the last exam: one new topic a day while there is time, the whole past papers with a dress rehearsal three days before the exam, what may be used there, and the rules of your course that other books do differently. It is worked out again after every result. When time is short it finishes topics instead of starting all of them, brings every exam to 60 % first, and says what will still stick and how many tasks a day would be enough.
+- `make me a study plan` gives the day for each new topic and each whole past paper, with a dress rehearsal three days before the exam, and what may be used there. What the other topics build on comes first if you start from zero, otherwise what counts most in its exam. Never been to a lecture? Then it also lists the rules of your course that other books do differently. The plan is worked out again after every result. When time is short it finishes topics instead of starting all of them, aims for 60 % of the marks in every exam first, and says what will still stick and how many tasks a day would be enough.
 - `give me a mock exam` takes a whole past paper you have not done, against the clock, and grades it like the exam.
 - `show me my progress` makes a page to look at or print. One box is one exam mark.
 - A result can be taken back, days off can be entered, two exams can move.
@@ -26,12 +26,12 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 
 **Around it**
 - An invented statistics course in `examples/` to try it on.
-- Conversation tests in `benchmark/behaviour`: Claude alone, with four sentences in a file, and with the plugin. Three of the conversations and their course were written by somebody who had not seen the plugin.
+- Conversation tests in `benchmark/behaviour`: Claude alone, with four sentences in a file, and with the plugin. Three of the conversations and their course were written by another AI agent that was not allowed to open the plugin.
 - The front page has the four sentences to copy, for those who don't want a plugin.
 - Tests run on GitHub, on macOS also without `poppler`.
 
 **Known gaps**
-- New topics come by marks. The plan does not know which topic builds on which.
+- When time is short, mistakes in small topics can drop out of the plan. It says so then.
 - In the home folder the hint at the start stays silent. With very many skills installed, start Claude in the course folder.
 - Not tested on Windows. There it needs Git for Windows and a `python3` that answers in Git Bash, older Python installers only bring `python`. The tests on GitHub now include a first run on Windows. Solutions with signs like √ or ≥ no longer stop the scripts there.
 - Tested in Claude Code. In the Claude app and in Cowork it can be added too, but it has not been measured there.
