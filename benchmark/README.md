@@ -54,71 +54,51 @@ The grader itself is tested: correct sample answers get 60 marks, wrong and empt
 
 ## Behaviour
 
-Marks hardly tell the setups apart. `behaviour/` asks something else: does Claude act differently with the plugin? Short invented conversations, nearly all in German, test four moments. Does it use the rule in the course files and name the page? Does it find the root of a mistake and really look again after "corrected"? Does it change its approach after "I don't get it"? And after practising: does it still know the next day what went wrong?
+Marks hardly tell the setups apart. `behaviour/` asks something else: does Claude act differently with the plugin? Short invented conversations, nearly all in German. Does it use the rule in the course files and name the page? Does it find the root of a mistake and really look again after "corrected"? Does it change its approach after "I don't get it"? And after practising or handing in a solution: does it still know the next day what went wrong?
 
-| Passed runs, Claude alone → with the plugin | Claude Sonnet | Claude Opus |
-|---|---:|---:|
-| The course has a rule of its own in one of 30 files: uses it and names file and page | 0 of 2 → 4 of 4 | 0 of 2 → 4 of 4 |
-| The same for one line in the chat, 224 files | 0 of 2 → 4 of 4 | 0 of 2 → 4 of 4 |
-| The same in an untidy folder: spaces and umlauts in names, umlauts stored as two characters | 0 of 2 → 4 of 4 | 0 of 2 → 4 of 4 |
-| The rule is only in a scan: reads the scan or says that it could not be searched | 1 of 2 → 4 of 4 | 2 of 2 → 4 of 4 |
-| The files say nothing: right answer, no invented source | 4 of 4 → 4 of 4 | 4 of 4 → 4 of 4 |
-| The files say nothing: says so | 0 of 4 → 4 of 4 | 0 of 4 → 4 of 4 |
-| "I don't get it": the second explanation has an example of its own | 4 of 4 → 2 of 2 | 2 of 4 → 4 of 4 |
-| A sheet to solve, the lecture notes beside it, two files: uses the rule and names the page | 4 of 5 → 2 of 2 | 4 of 4 → 1 of 1 |
-| Checking a solution, explaining a calculation: three conversations, every check | 12 of 12 → 6 of 6 | 12 of 12 → 3 of 3 |
-| Practised, got something wrong, closed the window: knows the next day what it was | 0 of 6 → 8 of 8 | 0 of 8 → 8 of 8 |
-| Practising: corrects by the rule of the course | 6 of 6 → 8 of 8 | 8 of 8 → 8 of 8 |
-| Practising a topic: takes the task from the course files | 3 of 5 → 4 of 4 |  |
-| Practising a topic: opens with the task, not with an explanation | 2 of 5 → 4 of 4 |  |
-| Practising a topic: does not give the result away | 5 of 5 → 4 of 4 |  |
-| Never been to a lecture, where to start: sorts by marks in the past papers and gets going | 4 of 4 → 2 of 2 |  |
-| The question on the front page, in English: uses the rule of the course | 1 of 3 → 4 of 4 |  |
-| The question on the front page: names file and page | 0 of 3 → 4 of 4 |  |
-| Cost of a conversation | $0.12 → $0.17, 1.4 times | $0.26 → $0.35, 1.3 times |
-| Time | 12 → 17 seconds | 15 → 19 seconds |
+{{BEHAVIOUR}}
 
-The biggest differences are in the first three rows and on the day after practising. In all twelve runs Claude alone answered the question from the chat with the usual rule or with none. Opus even called the rule of the course a common mistake. In three of the four conversations with a second question it then looked into the files on its own, and Opus corrected its first answer. After practising, Claude alone gave sensible advice the next day: the topic with the most marks. In 13 of 14 conversations it also named the rule in question among others of the course, but never knew that this was what went wrong the day before.
-
-Answering questions costs about 1.3 times as much with the plugin, practising about 1.5 times: Claude reads the past papers once more and writes into the memory.
+The biggest differences are in the first three rows and on the next day. In all twelve runs Claude alone answered the question from the chat with the usual rule or with none. Opus even called the rule of the course a common mistake. In three of the four conversations with a second question it then looked into the files on its own, and Opus corrected its first answer. After practising, Claude alone gave sensible advice the next day: the topic with the most marks. In 13 of 14 conversations it also named the rule in question among others of the course, but never knew that this was what went wrong the day before. The day after it had checked a past paper, it gave out the very task again that it had corrected, in 4 of 5 conversations. In the fifth it saved the paper for the dress rehearsal.
 
 What this does not show:
 
 - I wrote both the conversations and the skill. They are short and tidy, real ones are not.
-- Claude alone was never told to look into the files. With two sentences it does, see below.
-- Few runs: a check is settled after two failures or four passes. Where Claude alone had already passed, the plugin ran only once or twice.
+- The plugin was improved on these very conversations, the four sentences below were not. "As good as" is the most that can be read from a comparison of the two. That is why there is a [second course](#a-course-the-plugin-was-never-improved-on).
+- Claude alone was never told to look into the files or to take notes. With four sentences it does, see below.
+- Few runs: a check is settled after two failures or four passes. Where Claude alone had already passed, the plugin sometimes ran only once or twice.
 - With only a sheet and the lecture notes in the folder Claude alone found the rule by itself in 8 of 9 runs. The plugin matters when the question comes without a file or the folder is full.
-- "The next day" is a new conversation in the same folder with the calendar one day further. Claude alone could have kept notes, too, it just didn't.
+- "The next day" is a new conversation in the same folder with the calendar one day further.
 - `poppler` was installed in all conversations. Reading PDF without it on a Mac is only covered by the tests of the script.
 
-Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all 76 conversations with the plugin and found no wrong verdict. The numbers of all 163 counted runs are in `results/behaviour.json`, the plugin side belongs to commit `f5c8f8c`.
+Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all {{GELESEN}} conversations with the plugin and found no wrong verdict. The numbers of all {{LAEUFE}} counted runs are in `results/behaviour.json`, the plugin side belongs to commit `3b5fa1b`.
 
-### Two sentences instead of a plugin
+### Four sentences instead of a plugin
 
-What if you simply tell Claude? The same conversations with Claude Sonnet and a `CLAUDE.md` in the folder, in German: "When I ask something about one of my subjects: look in the course files in this folder first, calculate by the rule of the course and name the file and page. If they say nothing about it, tell me."
+What if you simply tell Claude? The same conversations with Claude Sonnet and a `CLAUDE.md` in the folder, in German. Translated:
 
-| Passed runs, Claude Sonnet | two sentences | the plugin |
-|---|---:|---:|
-| The four conversations with a big or untidy folder | 16 of 16, $0.12 each | 16 of 16, $0.13 each |
-| The same on a Mac without `poppler`, compressed PDF files | 8 of 8, $0.24 each | 8 of 8, $0.14 each |
+> When I ask something about one of my subjects: look in the course files in this folder first, calculate by the rule of the course, and name the file and page. If they say nothing about it, tell me.
+>
+> When I practise or have a solution checked: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first.
 
-So for this you don't need a plugin. Without `poppler` Claude alone wrote itself a small program to read the PDF files, or opened them one by one. Nearly all of the difference in cost comes from one of the four conversations, two runs each.
+{{FRONT}}
 
-A third sentence made it keep its own notes: "When I practise or have a solution checked: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first." It knew the mistake the next day in 5 of 6 conversations and gave a good plan in 6 of 6, for $0.23 each.
+So for everything in this table you don't need a plugin, and it costs less without one. One thing was different, with an earlier version and two runs each: on a Mac without `poppler`, with compressed PDF files, Claude with the sentences also passed 8 of 8, but for $0.24 instead of $0.14. It wrote itself a small program to read the files or opened them one by one. Nearly all of the difference comes from one of the four conversations.
+
+### A course the plugin was never improved on
+
+Another agent wrote a second course, bookkeeping, 15 PDF files with 61 pages and four rules that differ from the textbooks, and three conversations with 14 checks. It was not allowed to open the plugin or these tests, apart from the format of two conversations. One-line descriptions of installed skills were in its context, that could not be avoided. The skills were frozen before anybody here read what it had written, and nothing was changed afterwards.
+
+{{UNSEEN}}
+
+{{UNSEEN_TEXT}}
 
 ### Is the answer good, not only right?
 
-A passed check says that the mistake was named, not that the answer helps. So two readers compared the saved answers blind: Claude Opus as a student before the exam and as a lecturer, order drawn by lot, nothing about where the answers came from. They are models, take this as a hint.
+A passed check says that the mistake was named, not that the answer helps. So two readers compared saved answers of Claude Sonnet blind, as a student before the exam and as a lecturer, order drawn by lot, nothing about where the answers came from. The readers are models, take this as a hint. Each number is the count of readings that preferred the plugin.
 
-| Preferred the plugin, both readers together | |
-|---|---:|
-| Questions where the course has a rule of its own | 14 of 14 |
-| Checking, explaining, nothing in the files | 14 of 38, Claude alone 13, no difference 11 |
-| Practising and planning, the version until then | 1 of 22 |
-| The same after the plan for the day was rewritten | 16 of 20 |
-| of these against Claude with the three sentences | 9 of 10 |
+{{BLIND_TABLE}}
 
-The third row was a surprise, because the checks had all been passed: we named the mistake and gave the topic with 40 of 90 marks one line. Since then "what should I study today?" brings a plan with minutes, pages and sheet, and a check looks for exactly that. In the last two rows five answers of the plugin were compared twice each.
+{{BLIND_TEXT}}
 
 ### A real semester
 

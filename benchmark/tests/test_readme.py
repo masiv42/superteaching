@@ -31,19 +31,24 @@ class Readme(unittest.TestCase):
         self.assertIn("Besser als Claude Sonnet allein war es nicht.", read("README.de.md"))
 
     def test_front_page_table_comes_from_the_data(self):
-        with open(os.path.join(ROOT, "results/behaviour.json"), encoding="utf-8") as f:
-            runs = json.load(f)["runs"]
-        def count(setup, cases, checks, models=("sonnet", "opus")):
-            some = [r for r in runs if r["setup"] == setup and r["case"] in cases and r["model"] in models]
-            return sum(all(r["checks"][c] for c in checks) for r in some), len(some)
-        rows = ((("course-large", "course-question", "course-messy"), ("rule", "source"), ("sonnet", "opus")), (("course-silent",), ("says_so",), ("sonnet", "opus")), (("practise-days", "practise-hurry"), ("remembers",), ("sonnet", "opus")))
-        for page, word in (("README.md", "of"), ("README.de.md", "von")):
-            text = read(page)
-            for row in rows:
-                self.assertIn("| %s | %s |" % tuple("%d %s %d" % (a, word, b) for a, b in (count(setup, *row) for setup in ("plain", "plugin"))), text)
-        money = re.search(r"\| Cost of a conversation \| \$([\d.]+) → \$([\d.]+)", report.behaviour_table(runs))
-        self.assertIn("| $%s | $%s |" % money.groups(), read("README.md"))
-        self.assertIn("| %s $ | %s $ |" % tuple(x.replace(".", ",") for x in money.groups()), read("README.de.md"))
+        with open(os.path.join(ROOT, "results/behaviour.json"), encoding="utf-8") as f, open(os.path.join(ROOT, "results/solver.json"), encoding="utf-8") as g:
+            runs, solver = json.load(f)["runs"], json.load(g)["runs"]
+        self.assertIn(report.front_table(runs, solver), read("README.md"))
+        self.assertIn(report.front_table(runs, solver, german=True), read("README.de.md"))
+        for table in (report.front_table(runs, solver), report.unseen_table(runs)):
+            self.assertIn(table, read("benchmark/README.md"))
+
+    def test_the_four_sentences_are_the_ones_that_were_measured(self):
+        """Who copies them should get what the middle column shows."""
+        import behaviour.play as play
+        self.assertIn("```\n" + play.SENTENCES + "```", read("README.de.md"))
+        for page in ("README.md", "benchmark/README.md"):
+            for part in ("look in the course files in this folder first", "name the file and page", "write every mistake with the date into mistakes.md at once", "read mistakes.md and the past papers first"):
+                self.assertIn(part, read(page))
+
+    def test_nothing_is_left_to_fill_in(self):
+        for page in ("README.md", "README.de.md", "benchmark/README.md", "CHANGELOG.md"):
+            self.assertNotRegex(read(page), r"\{\{|\[\[|TODO")
 
     def test_quoted_answers_are_real(self):
         """Each quoted answer stands word for word in one single run. The answers themselves are only on the computer that measured."""
