@@ -17,7 +17,8 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - Mistakes and finished tasks are recorded at once while you practise, without an exam date and without any preparation. Until now a mistake was lost when you closed the window in the middle of a topic.
 - A solution you had checked goes into the same memory. The paper you handed in is not suggested as a dress rehearsal again.
 - `what should I study today?` gives a plan for the day, in minutes. First the mistakes that are due, each with a task and the page of the rule, then new topics with pages and sheet, by marks in your past papers and by how near each exam is. A task you have already done is replaced by another one of the same kind.
-- `make me a study plan` gives the day for each new topic and each whole past paper, with a dress rehearsal three days before the exam, and what may be used there. It is worked out again after every result.
+- `make me a study plan` gives a plan for every day, also for several exams: what is new, what comes back, whole past papers, a dress rehearsal three days before each exam, and what may be used there. It is worked out again after every result.
+- In the last days before an exam that would be failed, that exam comes first, if the others can still be passed.
 - What counts most in its exam comes first, or, if you start from zero, what the other topics build on. Never been to a lecture? Then the plan also lists the rules of your course that other books do differently.
 - It says whether everything still fits and how many days you can still lose. When time is short it finishes topics instead of starting all of them, aims for 60 % of the marks in every exam first, and says what will still stick, what there is no time left for, and how many tasks a day would be enough.
 - `give me a mock exam` takes a whole past paper you have not done, against the clock, and grades it like the exam.

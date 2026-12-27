@@ -57,7 +57,7 @@ What it does on your computer:
 | `let's practise sheet 3` | one task at a time, feedback after each step, every mistake remembered |
 | `what should I study today?` | a plan for the day, in minutes: first what went wrong, with a task and the page of the rule, then the topic with the most marks, with pages and sheet |
 | `give me a mock exam` | a whole past paper against the clock, graded like the exam, every mistake with rule and page |
-| `make me a study plan until 22 January` | the day for each new topic and each whole past paper, also for several exams, worked out again after every result. When time is short it aims for 60 % of the marks in every exam first and says what won't fit |
+| `make me a study plan until 22 January` | a plan for every day, also for several exams: what is new, what comes back, a dress rehearsal three days before each exam. It is worked out again after every result and says how many days you can still lose. When time is short it aims for 60 % of the marks in every exam first and says what won't fit |
 | `how am I doing?` | how many exam marks stick, are shaky or not started, on request as the page below |
 
 <picture>
@@ -85,7 +85,7 @@ Each conversation was repeated two to five times, until the result was clear. Th
 
 The exams were solved with an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin. [All runs and how they are checked](benchmark/README.md)
 
-{{BLIND}}
+**Which answer would you rather get?** Two AI readers compared 34 pairs of conversations without knowing which side had the plugin. When somebody practised, had an exam checked or came back days later, they preferred the plugin 12 of 12 times to Claude alone, 24 of 24 to the four sentences and 5 of 6 to the six sentences. Study plans were the exception, 5 of 26: the others had filled every day, the plugin only showed the new topics. I've changed that, and in a new round with other readers it was {{PLAENE}}.
 
 **On a second course, written by another AI agent** that wasn't allowed to look at the plugin. At the first attempt the plugin passed 52 of 56 checks there, Claude with four sentences 53 of 56, Claude alone 32 of 42. What it missed was the study plan for somebody who starts from zero: the basics came too late. I've changed that, now it's 56 of 56. So for the study plan this course is no independent test any more.
 

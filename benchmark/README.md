@@ -177,9 +177,17 @@ The table shows the version of today. The first measurement, before anybody here
 
 A passed check says that the mistake was named, not that the answer helps. So two readers compared saved answers of Claude Sonnet blind, as a student before the exam and as a lecturer, order drawn by lot, nothing about where the answers came from. The readers are models, take this as a hint. Each number is the count of readings that preferred the plugin.
 
-{{BLIND_TABLE}}
+| Readings that preferred the plugin | to Claude alone | to four sentences | to six |
+|---|---:|---:|---:|
+| Practising, checking an exam, coming back days later | 12 of 12 | 24 of 24 | 5 of 6 |
+| Study plans, at first | 2 of 12 | 3 of 14 | |
+| Study plans, with every day filled | {{PLAN_ALLEIN}} | {{PLAN_VIER}} | |
 
-{{BLIND_TEXT}}
+The 34 pairs come from the bookkeeping course and from the two courses side by side. Each pair was read twice, the second time by the other reader, in another order and with the sides swapped. In the ten pairs they called clear, the weaker side had confirmed a result that is wrong in this course, or had forgotten the mistake, the plan or the dates.
+
+The study plans lost because of their gaps. The program had worked out every day, but the plugin only showed the new topics and said that the rest would come back. Now it shows a row for every day. The last line is a new round with two other readers and new answers.
+
+Three earlier rounds were about the statistics course, and each time the plugin was changed because of what the readers had criticised. Practising stood at 1 of 22 against both others in the first round, at 16 of 20 in the second and at 13 of 16 against the four sentences in the third. There, checking an exam still lost 1 to 5 against the four sentences.
 
 ### A real semester
 

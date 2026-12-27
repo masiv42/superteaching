@@ -57,7 +57,7 @@ Was es auf deinem Rechner tut:
 | „üb mit mir Blatt 3“ | eine Aufgabe nach der anderen, Rückmeldung nach jedem Schritt, jeder Fehler wird gemerkt |
 | „was soll ich heute lernen?“ | einen Plan für den Tag, in Minuten: zuerst was schiefging, mit einer Aufgabe und der Seite der Regel, dann das Thema mit den meisten Punkten, mit Seiten und Blatt |
 | „gib mir eine Probeklausur“ | eine ganze Altklausur auf Zeit, bewertet wie in der Klausur, jeder Fehler mit Regel und Seite |
-| „mach mir einen Lernplan bis zum 22. Januar“ | den Tag für jedes neue Thema und jede ganze Altklausur, auch für mehrere Klausuren, nach jedem Ergebnis neu berechnet. Wird es knapp, plant es möglichst in jeder Klausur zuerst 60 % der Punkte und sagt, was nicht mehr passt |
+| „mach mir einen Lernplan bis zum 22. Januar“ | einen Plan für jeden Tag, auch für mehrere Klausuren: was neu ist, was wiederkommt, drei Tage vor jeder Klausur eine Generalprobe. Er wird nach jedem Ergebnis neu gerechnet und sagt, wie viele Tage du noch verlieren darfst. Wird es knapp, plant er möglichst in jeder Klausur zuerst 60 % der Punkte und sagt, was nicht mehr passt |
 | „wie stehe ich?“ | wie viele Klausurpunkte sitzen, wackeln oder offen sind, auf Wunsch als Seite wie unten, auch auf Deutsch |
 
 <picture>
@@ -85,7 +85,7 @@ Jedes Gespräch lief zwei- bis fünfmal, bis das Ergebnis klar war. Darum sind d
 
 Die Klausuren wurden mit einer früheren Fassung gelöst. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
 
-{{BLIND}}
+**Welche Antwort hättest du lieber?** Zwei KI-Leser haben 34 Gesprächspaare verglichen, ohne zu wissen, auf welcher Seite das Plugin war. Beim Üben, beim Prüfen einer Klausur und Tage später zogen sie das Plugin vor: 12 von 12 Mal gegenüber Claude allein, 24 von 24 Mal gegenüber den vier Sätzen, 5 von 6 Mal gegenüber den sechs Sätzen. Die Ausnahme waren Lernpläne mit 5 von 26: Die anderen füllten jeden Tag, das Plugin zeigte nur die neuen Themen. Das habe ich geändert, in einer neuen Runde mit anderen Lesern waren es {{PLAENE}}.
 
 **In einem zweiten Kurs, den ein anderer KI-Agent geschrieben hat.** Er durfte das Plugin nicht ansehen. Beim ersten Versuch bestand das Plugin dort 52 von 56 Prüfungen, Claude mit vier Sätzen 53 von 56, Claude allein 32 von 42. Verfehlt hat es den Lernplan für jemanden, der bei null anfängt: Die Grundlagen kamen zu spät. Das ist geändert, jetzt sind es 56 von 56. Für den Lernplan ist dieser Kurs damit kein unabhängiger Test mehr.
 
