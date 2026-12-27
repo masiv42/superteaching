@@ -319,17 +319,18 @@ def papers_due(topics, on, per_day, study):
 
 
 def another_paper(topics, on, per_day, plan, today):
-    """The subject that gets this day for one of its other past papers, or None. Everything has begun, today brings nothing new,
-    and the others lose nothing. If there are several, they are spread over the time until the dress rehearsal. On the day after
+    """The subject that gets this day for one of its other past papers, or None. Everything has begun, with much time on two days,
+    today brings nothing new, and the others lose nothing. If there are several, they are spread over the time until the dress rehearsal. On the day after
     the paper of another subject it waits, if it can: that day is for the mistakes."""
     study, goal, *_ = plan
     logs, repair = {t["id"]: t["log"] for t in topics}, {s for s, kind in belongs(topics, on, study).items() if kind == "repair"}
     if per_day < PAPER or any(not logs[i] for i in today):
         return None
+    begun = 1 + slack(topics, on, per_day, study)
     for subject, some in sorted(by_subject(topics).items(), key=lambda x: x[1][0]["exam"]):
         exam, papers = some[0]["exam"], some[0].get("paper_days", ())
         more, last = some[0]["papers"] - 1 - len(papers), max(papers, default=None)
-        if more > 0 and left(study, on, exam) >= 5 and all(t["log"] for t in some) and (not last or (on - last).days >= max(3, (exam - 3 * DAY - last).days // (more + 1))):
+        if more > 0 and left(study, on, exam) >= 5 and all(len({d for d, _ in t["log"]}) >= begun for t in some) and (not last or (on - last).days >= max(3, (exam - 3 * DAY - last).days // (more + 1))):
             others = [t for t in topics if t["subject"] != subject]
             exams = {x for x in some[0].get("exams", ()) if x != exam}
             if repair - {subject} and any(on < d and left(study, d, exam) >= 5 and not any(0 <= (x - d).days <= 3 for x in exams) for d in study):

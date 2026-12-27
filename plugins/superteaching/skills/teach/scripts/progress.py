@@ -483,7 +483,7 @@ def nothing_new(data):
     return [n for n, s in ahead(data).items() if exam_of(s) != TODAY and not any("marks" in t or not t["log"] for t in s["topics"].values())]
 
 
-def does_it_fit(data, days, sticks, only=None):
+def does_it_fit(data, days, sticks, only=None, lost=True):
     """Whether everything can still stick by the exams. If not: what cannot, even if everything goes right, and whether more a day would help."""
     off = {read(d) for d in data["off"]}
     could = {t["id"]: schedule.possible(t, TODAY, off) for t in situation(data) if t["exam"]}
@@ -492,7 +492,7 @@ def does_it_fit(data, days, sticks, only=None):
         known = topics and not any(n == only or not only for n in nothing_new(data))  # an exam without topics takes time, too
         dateless = [n for n, s in ahead(data).items() if s["topics"] and not s.get("exam") and (not only or n == only)]
         spare = schedule.spare(situation(data), TODAY, data["a_day"], off)  # more than a week is no number to tell, it would only invite to put it off
-        return ["Time is enough: at %d tasks a day every topic sticks by its exam, if everything goes right.%s%s" % (data["a_day"], " Days to spare after today: at most %d." % spare if spare <= schedule.CALM else "", " Not counted, no exam date yet: %s." % named(dateless) if dateless else "")] * bool(known)
+        return ["Time is enough: at %d tasks a day every topic sticks by its exam, if everything goes right.%s%s" % (data["a_day"], " Days to spare after today: at most %d." % spare if lost and spare <= schedule.CALM else "", " Not counted, no exam date yet: %s." % named(dateless) if dateless else "")] * bool(known)
     touched, said = set(every(data, [x for _, some in days for x in some] + todo(data)[:enough(data)])), []  # who asks on a day off has a list for today, too
     for n in dict.fromkeys(n for n, k in topics if not only or n == only):
         some = data["subjects"][n]["topics"]
@@ -530,10 +530,10 @@ def today(data, wanted):
     said += ["First " + WHOLE[kind] % n for n, kind in first]
     if turns:
         said.append("In this order:" if places else "With more time, in this order:" if first else "The tasks for today are done. With more time, in this order:" if done else "Today is free, everything fits. With more time, in this order:")
-    shown = max(SHOWN, places * (wanted is None))
+    shown, two, calm = max(SHOWN, places * (wanted is None)), halves(data), much_time(data)
     for number, (n, k) in enumerate(turns[:shown], 1):
         t = subjects[n]["topics"][k] if k else {}
-        said.append("  %d. %s" % (number, WHOLE[whole_paper(data, n, TODAY)] % n) if k is None else " | ".join(['  %d. "%s": %s' % (number, n, worth(k, t)), "%d of %d days" % (right_days(t), STICKS) if t["log"] else "new" + ", first half" * big(data, n, k)] + ["second half of it"] * (big(data, n, k) and begun(t))
+        said.append("  %d. %s" % (number, WHOLE[whole_paper(data, n, TODAY)] % n) if k is None else " | ".join(['  %d. "%s": %s' % (number, n, worth(k, t)), "%d of %d days" % (right_days(t), STICKS) if t["log"] else "new" + ", first half, an hour" * ((n, k) in two)] + ["second half of it, " + ("an hour" if calm else "40 minutes")] * ((n, k) in two and begun(t))
                                + ['last mistake: "%s"' % m for m in noted(t, 2)[:1]] + ["done: " + named(noted(t, 3))] * bool(noted(t, 3))))
         if number == places < len(turns):
             said.append("  (that is enough for today, the rest only with more time)")
@@ -559,10 +559,20 @@ def whole_paper(data, name, on):
     return "rehearsal" if study_days(exam_of(data["subjects"][name]), on, data["off"]) <= 3 else "paper"
 
 
-def big(data, name, topic):
-    """Nearly a third of the marks or more: pages and sheet are spread over the first two days."""
-    topics = data["subjects"][name]["topics"]
-    return 10 * topics[topic].get("marks", 0) >= 3 * sum(t.get("marks", 0) for t in topics.values()) > 0
+def much_time(data):
+    """Can more than a week be lost before the exams, and everything still sticks?"""
+    topics, off = [t for t in situation(data) if t["exam"]], {read(d) for d in data["off"]}
+    return bool(topics) and schedule.slack(topics, TODAY, data["a_day"], schedule.study_days(topics, TODAY, off))
+
+
+def halves(data):
+    """The topics whose pages and sheet are spread over their first two days: those with nearly a third of the marks, and with much
+    time all that have an exam."""
+    calm, found = much_time(data), set()
+    for n, s in data["subjects"].items():
+        whole = sum(t.get("marks", 0) for t in s["topics"].values())
+        found |= {(n, k) for k, t in s["topics"].items() if calm and exam_of(s) or 10 * t.get("marks", 0) >= 3 * whole > 0}
+    return found
 
 
 def begun(topic):
@@ -584,14 +594,15 @@ def notes(data, days):
 def calendar(data, days):
     """[(first day, last day, subjects with an exam, [(subject, topic, kind)])], free days in a row are one entry. kind: "new", "" for what
     comes back, "half" and "rest" for the two halves of a big topic, without a topic one of WHOLE."""
-    exams, rows, started = {}, [], {(n, k): "rest" if big(data, n, k) and begun(t) else "" for n, s in data["subjects"].items() for k, t in s["topics"].items() if t["log"]}
+    two = halves(data)
+    exams, rows, started = {}, [], {(n, k): "rest" if (n, k) in two and begun(t) else "" for n, s in data["subjects"].items() for k, t in s["topics"].items() if t["log"]}
     for n, s in ahead(data).items():
         if exam_of(s):
             exams.setdefault(exam_of(s), []).append(n)
     done = any(e[0] == str(TODAY) for s in data["subjects"].values() for t in s["topics"].values() for e in t["log"])
     belong, days = notes(data, days), {**dict.fromkeys(exams, []), **{on: some for on, some in days if some or on != TODAY or not done}}  # enough for today
     for on in sorted(d for d in days if d <= TODAY + DAY * AHEAD):
-        tasks = [(n, None, kind) for n, kind in belong.get(on, ())] + [(n, k, whole_paper(data, n, on) if k is None else started.get((n, k), "half" if big(data, n, k) else "new")) for n, k in days[on]]
+        tasks = [(n, None, kind) for n, kind in belong.get(on, ())] + [(n, k, whole_paper(data, n, on) if k is None else started.get((n, k), "half" if (n, k) in two else "new")) for n, k in days[on]]
         started.update({x: "rest" if (*x, "half") in tasks else "" for x in every(data, days[on])})
         if rows and not tasks and on not in exams and not rows[-1][2] and not rows[-1][3] and rows[-1][1] == on - DAY:
             rows[-1][1] = on
@@ -624,10 +635,11 @@ def plan(data):
     days, sticks = forecast(data)
     rows, most = calendar(data, days), max(60, 40 * data["a_day"])  # minutes on one day
     study = [on for on, _ in days if not any(exam_of(s) == on for s in ahead(data).values())]
-    minutes = [(sum(MINUTES.get(kind, 120) for _, _, kind in tasks), first) for first, *_, tasks in rows]
+    calm = much_time(data)
+    minutes = [(sum(60 if calm and kind == "rest" else MINUTES.get(kind, 120) for _, _, kind in tasks), first) for first, *_, tasks in rows]
     more = ["%g on %s" % (round(m / 60, 1), on.strftime("%a %Y-%m-%d")) for m, on in minutes if m > most + 20]
-    said = ["%s %g hours a day%s, if everything goes right: a new topic takes an hour, what comes back 20 minutes, a second half 40, a whole paper with its mistakes two hours. Together about %d hours, %d would be possible. Worked out again after every result."
-            % ("About" if more else "At most", round(most / 60, 1), ", but " + ", ".join(more[:3]) + " and more on %d other days" % (len(more) - 3) * (len(more) > 3) if more else "", round(sum(m for m, _ in minutes) / 60), round(len(study) * most / 60))]
+    said = ["%s %g hours a day%s, if everything goes right: a new topic takes an hour%s, what comes back 20 minutes, a whole paper with its mistakes two hours. Together about %d hours, %d would be possible. Worked out again after every result."
+            % ("About" if more else "At most", round(most / 60, 1), ", but " + ", ".join(more[:3]) + " and more on %d other days" % (len(more) - 3) * (len(more) > 3) if more else "", " on each of its first two days" if calm else ", a second half 40 minutes", round(sum(m for m, _ in minutes) / 60), round(len(study) * most / 60))]
     said += [about_exam(n, s, data["off"]) + about_papers(n, s, days) for n, s in ahead(data).items()]
     for first, last, exams, tasks, free in stages(rows):
         items = ['exam "%s"' % n for n in exams] + [WHOLE[kind] % n if k is None else '"%s": "%s" (%s)' % (n, k, NEW[kind]) for n, k, kind in tasks if kind not in BACK]
@@ -635,7 +647,7 @@ def plan(data):
         said.append("  %s: %s" % (" to ".join(d.strftime("%a %Y-%m-%d") for d in dict.fromkeys((first, last))), "; ".join(items + ["comes back: " + ", ".join(back)] * bool(back) + ["free: " + ", ".join(d.strftime("%a %Y-%m-%d") for d in free)] * bool(free)) or "free"))
     if any(exam_of(s) and exam_of(s) > TODAY + DAY * AHEAD for s in ahead(data).values()):
         said.append("  Only the next %d days are shown." % AHEAD)
-    return "\n".join(said + does_it_fit(data, days, sticks))
+    return "\n".join(said + does_it_fit(data, days, sticks, lost=False))
 
 
 def overview(data):

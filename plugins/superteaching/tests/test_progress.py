@@ -987,7 +987,7 @@ class Basics(Base):
         self.assertIn('Start with "Entries" (13 marks). Learned in this order while there is time: "Entries"', said)
         self.assertEqual(self.first_days(), ["Entries", "Assets", "Taxes", "Accruals", "Balance"])
         today = self.run_("today", today="2026-12-26")
-        self.assertIn('  1. "Books": "Entries" (13 marks) | new\n', today)
+        self.assertIn('  1. "Books": "Entries" (13 marks) | new, first half, an hour\n', today)
         self.assertEqual(self.order(today="2026-12-26")[:2], ["Entries", "Assets"], "with more time today it goes on with the most marks")
 
     def test_several_basics_in_the_order_of_learning(self):
@@ -1811,6 +1811,29 @@ class WholePapers(Base):
         self.assertRegex(self.run_("today", today="2026-12-28"), r'"Assets" \(34 marks\) \| 0 of 3 days \| second half of it')
         self.run_("result", "Books", "Assets", "alone", today="2026-12-28")
         self.assertNotIn("half of it", self.run_("today", today="2026-12-29"))
+
+    def test_with_much_time_every_topic_gets_two_days(self):
+        """19 hours for somebody who starts from zero and has 26 days. Readers found that too little, and they were right."""
+        self.run_("topics", "Books", "Balance=7", "Entries=13", "Taxes=19", "Assets=34", "Accruals=17", "--papers", "3", today="2026-12-27"), self.run_("exam", "Books", "2027-01-22", today="2026-12-27")
+        days = self.daily("2026-12-27")
+        for topic in ("Balance", "Entries", "Taxes", "Assets", "Accruals"):
+            self.assertEqual([kind for tasks in days.values() for _, k, kind in tasks if k == topic][:2], ["half", "rest"], topic)
+        said = self.run_("plan", today="2026-12-27")
+        self.assertIn("a new topic takes an hour on each of its first two days", said)
+        self.assertGreaterEqual(int(re.search(r"Together about (\d+) hours", said)[1]), 21)
+        self.assertRegex(self.run_("today", today="2026-12-27"), r"1\. .*\| new, first half, an hour")
+        name = re.search(r'1\. "Books": "([^"]+)"', self.run_("today", today="2026-12-27"))[1]
+        self.run_("result", "Books", name, "help", today="2026-12-27")
+        self.assertRegex(self.run_("today", today="2026-12-28"), r"1\. .*\| second half of it, an hour")
+        self.run_("exam", "Books", "2027-01-05", today="2026-12-27")
+        self.assertIn("second half of it" if name == "Assets" else "0 of 3 days", self.run_("today", today="2026-12-28"))
+        self.assertNotIn("each of its first two days", self.run_("plan", today="2026-12-28"))
+
+    def test_the_first_plan_counts_no_lost_days(self):
+        """"At most 5 days may be lost" stood in a first plan, and no reader knew what to do with it."""
+        self.two()
+        self.assertNotIn("Days to spare", self.run_("plan", today="2026-12-27"))
+        self.assertIn("Days to spare after today: at most 5", self.run_("today", today="2026-12-27"))
 
     def test_it_says_what_the_past_papers_are_for(self):
         self.two()
