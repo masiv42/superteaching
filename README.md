@@ -20,7 +20,7 @@ You practise, get the variance wrong and close the window. The next day you ask:
 
 <sub>Real answers from Claude Sonnet, shortened at […], from two invented courses. The second pair is translated from German. Claude alone makes a sensible plan there, too, and lists the rule for the variance. It just doesn't know that you got it wrong.</sub>
 
-Both also work with [four sentences in a file](#you-may-not-need-it) instead of a plugin. What only the plugin has is a program that works out the study plan over all your exams.
+Both also work with [a few sentences in a file](#you-may-not-need-it) instead of a plugin. What only the plugin has is a program that works out the study plan over all your exams and tells you how many days you can still lose.
 
 ## Install
 
@@ -80,7 +80,7 @@ The same conversations in the same folders, three times: Claude alone, Claude wi
 
 Each conversation was repeated two to five times, until the result was clear. That is why the numbers after "of" differ. The plugin is free and the conversations are part of your Claude plan. The dollars only show how fast they use it up.
 
-**The middle column is as good as the right one, and was cheaper here.** The four sentences are [further down](#you-may-not-need-it).
+**Except for several exams the middle column is as good as the right one, and it was cheaper.** Two more sentences close that gap, too. All six are [further down](#you-may-not-need-it).
 
 The exams were solved with an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin. [All runs and how they are checked](benchmark/README.md)
 
@@ -101,10 +101,16 @@ When I ask something about one of my subjects: look in the course files in this 
 When I practise or have a solution checked: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first.
 ```
 
-That is the middle column of the table, for asking, practising and checking alike. I measured it with the [German version](README.de.md#vielleicht-brauchst-du-es-gar-nicht).
+That is the middle column of the table. With several exams ahead, add this, otherwise the dates are gone in the next conversation:
 
-- **Take the four sentences** if you have one or two exams ahead and want Claude to answer like your course and keep a list of your mistakes.
-- **Take the plugin** if you have several exams and want a program to work out the plan: anew after every result, with what won't fit, and with a page that shows how many marks stick. You don't have to write or look after anything.
+```
+When I mention exam dates or you make me a study plan: write both into plan.md and tick off there what I have done. When I ask what to study, read plan.md first, too.
+```
+
+With all six sentences Claude passed {{SIX}} in the conversation with two exams, the plugin {{SIX_PLUGIN}}. I measured the [German version](README.de.md#vielleicht-brauchst-du-es-gar-nicht).
+
+- **Take the sentences** if you don't mind looking after these files and want to change the instructions yourself.
+- **Take the plugin** if you'd rather not write or look after anything, and want a program instead of Claude's guess for the plan: when each topic comes back, what won't fit, how many days you can still lose. A page shows how many marks stick.
 
 ## Try it in a minute
 

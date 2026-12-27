@@ -114,6 +114,7 @@ class Later(unittest.TestCase):
         text = report.later_table(runs)
         self.assertIn("| Knows when the exams are | 0 of 1 | 0 of 1 | 1 of 2 | 1 of 1 |", text)
         self.assertIn("| $0.50 | $0.50 | $0.50 | $0.50 |", text)
+        self.assertEqual([report.later_total(runs, "six"), report.later_total(runs, "plugin", german=True)], ["6 of 8 checks", "4 von 4 Prüfungen"])
         with self.assertRaises(SystemExit):
             report.later_table(runs[:3])
 

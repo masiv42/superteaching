@@ -38,12 +38,18 @@ class Readme(unittest.TestCase):
         for table in (report.front_table(runs, solver), report.unseen_table(runs)):
             self.assertIn(table, read("benchmark/README.md"))
 
-    def test_the_four_sentences_are_the_ones_that_were_measured(self):
+        for page, german in (("README.md", False), ("README.de.md", True)):
+            self.assertIn(report.later_total(runs, "six", german), read(page))
+            self.assertIn(("das Plugin %s." if german else "the plugin %s.") % report.later_total(runs, "plugin", german).rsplit(" ", 1)[0], read(page))
+        self.assertIn(report.later_table(runs), read("benchmark/README.md"))
+
+    def test_the_sentences_are_the_ones_that_were_measured(self):
         """Who copies them should get what the middle column shows."""
         import play
-        self.assertIn("```\n" + play.SENTENCES + "```", read("README.de.md"))
+        for part in (play.SENTENCES, play.TWO_MORE):
+            self.assertIn("```\n" + part + "```", read("README.de.md"))
         for page in ("README.md", "benchmark/README.md"):
-            for part in ("look in the course files in this folder first", "name the file and page", "write every mistake with the date into mistakes.md at once", "read mistakes.md and the past papers first"):
+            for part in ("look in the course files in this folder first", "name the file and page", "write every mistake with the date into mistakes.md at once", "read mistakes.md and the past papers first", "write both into plan.md", "read plan.md first, too"):
                 self.assertIn(part, read(page))
 
     def test_nothing_is_left_to_fill_in(self):

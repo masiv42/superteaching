@@ -213,6 +213,12 @@ def later_table(runs):
     return "\n".join(out)
 
 
+def later_total(runs, setup, german=False):
+    """For the sentence on the front pages: 11 of 12 checks."""
+    oks = [ok for r in runs if (r["setup"], r["model"], r["case"]) == (setup, "sonnet", "two-exams-later") for ok in r["checks"].values()]
+    return ("%d von %d Prüfungen" if german else "%d of %d checks") % (sum(oks), len(oks))
+
+
 def bar(x, y, width, color):
     """18 px high, square at the baseline, rounded at the data end."""
     r = min(4, width / 2)

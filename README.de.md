@@ -20,7 +20,7 @@ Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varia
 
 <sub>Echte Antworten von Claude Sonnet, gekürzt bei […], aus zwei erfundenen Kursen. Das zweite Paar ist aus dem Englischen übersetzt. Auch Claude allein macht im ersten Paar einen vernünftigen Plan und nennt später die Regel zur Varianz. Es weiß nur nicht, dass du sie falsch hattest.</sub>
 
-Beides schaffen auch [vier Sätze in einer Datei](#vielleicht-brauchst-du-es-gar-nicht) statt eines Plugins. Nur das Plugin hat ein Programm, das den Lernplan über alle deine Klausuren ausrechnet.
+Beides schaffen auch [ein paar Sätze in einer Datei](#vielleicht-brauchst-du-es-gar-nicht) statt eines Plugins. Nur das Plugin hat ein Programm, das den Lernplan über alle deine Klausuren ausrechnet und dir sagt, wie viele Tage du noch verlieren darfst.
 
 ## Installieren
 
@@ -80,7 +80,7 @@ Dieselben Gespräche in denselben Ordnern, dreimal: Claude allein, Claude mit vi
 
 Jedes Gespräch lief zwei- bis fünfmal, bis das Ergebnis klar war. Darum sind die Zahlen hinter „von“ verschieden. Das Plugin ist kostenlos, und die Gespräche sind in deinem Claude-Tarif enthalten. Die Beträge zeigen nur, wie schnell sie ihn aufbrauchen.
 
-**Die mittlere Spalte ist so gut wie die rechte und war hier billiger.** Die vier Sätze stehen [weiter unten](#vielleicht-brauchst-du-es-gar-nicht).
+**Außer bei mehreren Klausuren ist die mittlere Spalte so gut wie die rechte, und sie war billiger.** Auch diese Lücke schließen zwei weitere Sätze. Alle sechs stehen [weiter unten](#vielleicht-brauchst-du-es-gar-nicht).
 
 Die Klausuren wurden mit einer früheren Fassung gelöst. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
 
@@ -101,10 +101,16 @@ Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den Kursdateien in 
 Wenn ich übe oder eine Lösung prüfen lasse: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.
 ```
 
-Das ist die mittlere Spalte der Tabelle, beim Fragen, beim Üben und beim Prüfen.
+Das ist die mittlere Spalte der Tabelle. Hast du mehrere Klausuren vor dir, schreib das dazu, sonst sind die Termine im nächsten Gespräch weg:
 
-- **Nimm die vier Sätze**, wenn du ein oder zwei Klausuren vor dir hast und Claude nach deinem Kurs antworten und deine Fehler aufschreiben soll.
-- **Nimm das Plugin**, wenn du mehrere Klausuren hast und einen Plan willst, den ein Programm nach jedem Ergebnis neu rechnet, der sagt, was nicht mehr passt, und der dir auf einer Seite zeigt, wie viele Punkte schon sitzen. Schreiben und pflegen musst du nichts.
+```
+Nenne ich Klausurtermine oder machst du mir einen Lernplan: Schreib beides in lernplan.md und hake dort ab, was ich geschafft habe. Frage ich, was ich lernen soll, lies auch lernplan.md zuerst.
+```
+
+Mit allen sechs Sätzen bestand Claude im Gespräch mit zwei Klausuren {{SIX}}, das Plugin {{SIX_PLUGIN}}.
+
+- **Nimm die Sätze**, wenn es dich nicht stört, diese Dateien zu pflegen, und du die Anweisungen selbst ändern willst.
+- **Nimm das Plugin**, wenn du nichts schreiben und pflegen willst und den Plan lieber ein Programm rechnen lässt, als Claude schätzen zu lassen: wann jedes Thema wiederkommt, was nicht mehr passt, wie viele Tage du noch verlieren darfst. Eine Seite zeigt dir, wie viele Punkte schon sitzen.
 
 ## In einer Minute ausprobieren
 

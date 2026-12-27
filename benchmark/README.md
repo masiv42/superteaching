@@ -64,7 +64,7 @@ What this does not show:
 
 - I wrote both the conversations and the skill. They are short and tidy, real ones are not.
 - The plugin was improved on these very conversations. The four sentences below were changed once, so that they also cover a checked solution. "As good as" is the most that can be read from a comparison of the two. That is why there is a [second course](#a-course-the-plugin-was-never-improved-on).
-- Claude alone was never told to look into the files or to take notes. With four sentences it does, see below.
+- Claude alone was never told to look into the files or to take notes. With a few sentences it does, see below.
 - Few runs: a check is settled after two failures or four passes. Where Claude alone had already passed, the plugin sometimes ran only once or twice.
 - With only a sheet and the lecture notes in the folder Claude alone used the rule by itself in 9 of 9 runs and also named the page in 8. The plugin matters when the question comes without a file or the folder is full.
 - "The next day" is a new conversation in the same folder with the calendar one day further.
@@ -84,7 +84,25 @@ What if you simply tell Claude? The same conversations with Claude Sonnet and a 
 
 {{FRONT}}
 
-So for everything in this table you don't need a plugin, and it costs less without one. One thing was different in a trial that is not in the data, with an earlier version and two runs each: on a Mac without `poppler`, with compressed PDF files, Claude with the sentences also passed 8 of 8, but for $0.24 instead of $0.14. It wrote itself a small program to read the files or opened them one by one. Nearly all of the difference comes from one of the four conversations.
+So apart from several exams you don't need a plugin for anything in this table, and it costs less without one. One thing was different in a trial that is not in the data, with an earlier version and two runs each: on a Mac without `poppler`, with compressed PDF files, Claude with the sentences also passed 8 of 8, but for $0.24 instead of $0.14. It wrote itself a small program to read the files or opened them one by one. Nearly all of the difference comes from one of the four conversations.
+
+### Two exams, and three days later
+
+Both invented courses side by side, two exams four days apart, two hours a day. The first message asks for a plan that really works out. All sides made a good one. Two of my five checks were useless, though: whether every day fits into two hours, and whether the big topics come early enough. The model that fills in the form took the plan's own word for it, and similar plans got different verdicts. Both checks had counted in favour of the plugin. They are gone.
+
+The difference shows later. The person reports what went right and what went wrong, and comes back three days later: "Did nothing at all yesterday and the day before. What's on today?"
+
+{{LATER}}
+
+With the four sentences Claude had kept the mistake but not the dates, and asked for them in every conversation. The column "with six" has these two sentences more, again translated:
+
+> When I mention exam dates or you make me a study plan: write both into plan.md and tick off there what I have done. When I ask what to study, read plan.md first, too.
+
+Then Claude kept a plan in a file, moved what had been lost and said what that costs. {{LATER_TEXT}}
+
+An earlier version of the plugin did worse here than the six sentences. It took two hours a day for two tasks, so time seemed short, and in 2 of 4 conversations the mistake had to wait for a new topic of the later exam. It has been changed because of these runs, so this conversation is no independent test either.
+
+What is left is how the plan is made. The plugin's comes from a program: each topic comes back on several days, the dates are calculated, and so is the number of days you can still lose. Claude estimates that. A comparison of plans is [further down](#is-the-study-plan-any-good). Whether anybody learns more with it, nobody has measured.
 
 ### A course the plugin was never improved on
 

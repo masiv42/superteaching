@@ -19,7 +19,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - `what should I study today?` gives a plan for the day, in minutes. First the mistakes that are due, each with a task and the page of the rule, then new topics with pages and sheet, by marks in your past papers and by how near each exam is. A task you have already done is replaced by another one of the same kind.
 - `make me a study plan` gives the day for each new topic and each whole past paper, with a dress rehearsal three days before the exam, and what may be used there. It is worked out again after every result.
 - What counts most in its exam comes first, or, if you start from zero, what the other topics build on. Never been to a lecture? Then the plan also lists the rules of your course that other books do differently.
-- When time is short it finishes topics instead of starting all of them, aims for 60 % of the marks in every exam first, and says what will still stick, what there is no time left for, and how many tasks a day would be enough.
+- It says whether everything still fits and how many days you can still lose. When time is short it finishes topics instead of starting all of them, aims for 60 % of the marks in every exam first, and says what will still stick, what there is no time left for, and how many tasks a day would be enough.
 - `give me a mock exam` takes a whole past paper you have not done, against the clock, and grades it like the exam.
 - `show me my progress` makes a page to look at or print. One box is one exam mark.
 - A result can be taken back, days off can be entered, and exam dates can be changed.
@@ -29,7 +29,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 **Around it**
 - An invented statistics course in `examples/` to try it on.
 - Conversation tests in `benchmark/behaviour`: Claude alone, with four sentences in a file, and with the plugin. Three of the conversations and their course were written by another AI agent that was not allowed to open the plugin.
-- The front page has the four sentences to copy, for those who don't want a plugin.
+- The front page has six sentences to copy, for those who don't want a plugin.
 - Tests run on GitHub, on macOS also without `poppler`.
 
 **Known gaps**
