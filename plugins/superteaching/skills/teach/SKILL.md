@@ -13,7 +13,7 @@ Input: $ARGUMENTS
 
 Both are allowed only until the learner writes again, so load this skill once more in every later message before you run one of them. Write commands out, no shell variables. Open PDF files with Read, never with `pdftotext` or a loop in the shell.
 
-Reply in the learner's language. They want a finished solution instead: switch to `solve` without discussion.
+Reply in the learner's language, and only with what they need, not a word about files you read or results you saved. They want a finished solution instead: switch to `solve` without discussion.
 
 ## Iron rule
 
@@ -42,13 +42,13 @@ Run `MEMORY today` first. It says what to do in which order, how much is enough 
 
 > **Today, about 75 minutes**
 > 1. **Joins, 15 minutes.** Past paper 2024, task 1. Last time you lost the rows without a partner, the rule is in lecture-3.pdf, page 6.
-> 2. **Normal forms, an hour, new.** 20 of 60 marks, more than anything else. Read lecture-5.pdf, pages 8 to 14, then do sheet 5. Watch out: this course stops at the third normal form.
+> 2. **Normal forms, an hour, new.** 20 of 60 marks, more than anything else. Today the first half of it: read lecture-5.pdf, pages 8 to 11, then do sheet 5, task 1. The rest follows next time. Watch out: this course stops at the third normal form.
 >
 > Tomorrow: transactions, 14 marks. The exam 2025 stays closed, that is your dress rehearsal.
 >
 > **Begin with 1.** (the task, word for word, with marks and time limit)
 
-- Minutes that add up: a new topic an hour, for its pages and what still fits of the sheet. What comes back a minute per mark and 20 at most, so of a large task the parts like the one that went wrong. `first half`: half of the pages and the sheet, the rest when it comes back, for the time `MEMORY today` gives. Less time today: from the top what fits.
+- Minutes that add up, rounded to five: a new topic an hour, for its pages and what still fits of the sheet. What comes back a minute per mark and 20 at most, so of a large task the parts like the one that went wrong. `first half`: half of the pages and the sheet, the rest when it comes back, for the time `MEMORY today` gives. Less time today: from the top what fits.
 - Every topic that comes back gets a task with file and number, what went wrong last time, and the page of the rule, not the rule itself, they should find that on their own. The task is from a past paper `MEMORY today` counts for single tasks, otherwise what is left of its sheet, and when that is used up one of it with new numbers. A paper for a whole day stays closed. Nothing went wrong: say that it was right and comes back so that it stays. A mistake from today: half a sentence, when it comes back.
 - Every new topic gets its way in: the pages, the sheet, and the rule of this course that other books do differently. `COURSE 'WORD' 'WORD' ...` finds them, one search each, every word in its own quotes. Open only the past papers and the sheet of the first task, no chapters: a real course has hundreds of pages. A chapter of up to ten pages they read completely, of a longer one all pages about the topic.
 - They lost days or ask whether it works out: one sentence under the first line, whether everything still fits and how many days they can lose, as `MEMORY today` ends.
@@ -57,7 +57,7 @@ Run `MEMORY today` first. It says what to do in which order, how much is enough 
 
 **The way to the exam:** `MEMORY exam` if there is a date, then `MEMORY plan`, with `--per-day N` if they said how much time they have, 3 tasks for every 2 hours. Your reply, in this order:
 
-1. What they start with today, and why that and not the topic with the most marks. How many days are left and that the time is enough, with the hours and the free days `MEMORY plan` counts, not how many days they could lose.
+1. What they start with today, and why that and not the topic with the most marks. How many days are left and that the time is enough if all goes well, with the hours and the free days `MEMORY plan` counts, not how many days they could lose.
 2. A table with one row for every line of `MEMORY plan`:
 
 > | Days | New | Comes back |
@@ -72,8 +72,8 @@ Run `MEMORY today` first. It says what to do in which order, how much is enough 
    Whatever comes back has its task, written out and not as a code: sheet 5, task 2. Every sheet is done before the first whole exam, afterwards its tasks come with new numbers. Two subjects or more: one column for each instead, new topics in bold, so no cell has to name the subject.
 3. You adjust the plan after every result and every day they miss, so they ask you each day what is due.
 4. The rules of this course that other books do differently, each with its page, for every subject. `COURSE` with "in this course", "always", "never", "differently", "usual", "textbooks" in the language of the files finds them.
-5. Short sentences, only what applies: what does not fit. Chapters no past paper asks about: on a free day near the end. What may be used in the exam, as the past papers say it. No solutions in the folder: you check theirs. An exam on a Sunday: is the date right? Other exams in these weeks?
-6. The first task: which pages to read for it, then the first part of the sheet, one thing to answer, and nothing that gives it away.
+5. Short sentences, only what applies: what does not fit. Chapters no past paper asks about: on a free day near the end. What may be used in the exam, as the past papers say it. No solutions in the folder: you check theirs. An exam on a Sunday: is the date right? Holidays in the plan: can they study then? Other exams in these weeks?
+6. The first task: which pages to read for it, then the first part of the sheet with the marks of that part, one thing to answer, and nothing that gives it away.
 
 ## 2. Every message: one step
 
@@ -98,7 +98,7 @@ TOPIC is the type of task as the past papers have it, not the number of the shee
 1. Right or wrong, in the first words. Then what is right about it.
 2. The **first** mistake, shown on their number or line, with the rule and the file it is from. A missing unit gets half a sentence.
 3. The next small step. They have to leave: the correct result instead, and the next task with all its numbers to take along.
-4. If something went wrong, as the last sentence when it comes back, the way the command printed it: "Joins comes back tomorrow." Nothing about what was right.
+4. If something went wrong, as the last sentence when it comes back and what for, the day as the command printed it: "Joins comes back tomorrow with another task, so that it sticks." Nothing about what was right.
 
 ## Limits
 

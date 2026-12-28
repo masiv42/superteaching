@@ -291,7 +291,8 @@ def agenda(topics, on, per_day, plan):
             break
         today, room = today + pick, room - 1 - (pick[0] in second)
         urgent = [n - (latest.get(pick[0], x + 1) <= x) for x, n in enumerate(urgent, 1)]
-    return [i for i in order if i in today], [i for i in wishes if i not in today], latest
+    first = sorted((i for i in order if i in today), key=lambda i: (i in over, ranks[i] or (9,)))  # the place is kept for something new, but what went wrong is done before it
+    return first, [i for i in wishes if i not in today], latest
 
 
 def enough_of_it(came):
@@ -344,10 +345,11 @@ def papers_due(topics, on, per_day, study, short=False):
 
 def another_paper(topics, on, per_day, plan, today):
     """The subject that gets this day for one of its other past papers, or None. Everything has begun, no second half is missing,
-    today brings nothing new, and the others lose nothing. If there are several, they are spread over the time until the dress rehearsal. On the day after
-    the paper of another subject it waits, if it can: that day is for the mistakes."""
+    today brings nothing new, and the others lose nothing. If there are several, they are spread over the time until the dress rehearsal. It waits, if it
+    can, while something is due that went wrong the last time, and on the day after the paper of another subject: that day is for the mistakes."""
     study, goal, short, _ = plan
     logs, repair = {t["id"]: t["log"] for t in topics}, {s for s, kind in belongs(topics, on, study).items() if kind == "repair"}
+    slips = any(standing(logs[i])[2] for i in today)
     if per_day < PAPER or any(not logs[i] for i in today):
         return None
     planned = rehearsals(topics, per_day, study, short)
@@ -358,7 +360,7 @@ def another_paper(topics, on, per_day, plan, today):
         if more > 0 and early and all(len({d for d, _ in t["log"]}) >= 1 + bool(t.get("two")) for t in some) and (not last or (on - last).days >= max(3, (end - last).days // (more + 1))):
             others = [t for t in topics if t["subject"] != subject]
             exams = {x for x in some[0].get("exams", ()) if x != exam}
-            if repair - {subject} and any(on < d and left(study, d, end) >= 2 and not any(0 <= (x - d).days <= 3 for x in exams) for d in study):
+            if (slips or repair - {subject}) and any(on < d and left(study, d, end) >= 2 and not any(0 <= (x - d).days <= 3 for x in exams) for d in study):
                 continue
             if fits([job for job in jobs(others, on + DAY, study) if job[3] in goal], per_day):
                 return subject

@@ -220,9 +220,9 @@ def begun(topic):
 
 
 def practised(subject, topic):
-    """The results as the schedule needs them. What only came up in a whole paper and went wrong there is still to be learned, and
-    after a first half the topic comes back at once, even if the first task was right."""
-    if not any(e[0] not in subject.get("whole", {}) or e[1] == "alone" for e in topic["log"]):
+    """The results as the schedule needs them. What only came up in a whole paper and went wrong there is still to be learned, if there
+    is an exam date, for then the next day begins with it. And after a first half the topic comes back at once, even if the first task was right."""
+    if exam_of(subject) and not any(e[0] not in subject.get("whole", {}) or e[1] == "alone" for e in topic["log"]):
         return []
     return [(on, "help" if how == "alone" and begun(topic) else how) for on, how in history(topic)]
 
@@ -234,12 +234,13 @@ def whole_paper_today(data, name):
 
 def note_paper(subject, task="", planned=False, whole=False):
     """Was it a whole past paper? If somebody says so, or if enough of today comes from one: on the day it was planned for three
-    topics, or all if there are fewer, on any other nearly three quarters of the marks. A task may be left out."""
+    topics, or all if there are fewer, on any other nearly three quarters of the marks. A task may be left out. Before anybody
+    said what the exam asks, nothing counts as three quarters of it."""
     topics = subject["topics"]
     came = {k for k, t in topics.items() if any(e[0] == str(TODAY) and (paper_of(e[3]) == paper_of(task) if paper_of(task) else not e[3]) for e in t["log"])}
-    marks = {k: t.get("marks", 0) or 1 for k, t in topics.items()}
+    marks = {k: t["marks"] or 1 for k, t in topics.items() if "marks" in t}
     if whole or (paper_of(task) or not task) and (planned and len(came) >= min(schedule.PAPER, len(topics)) or
-                                                 paper_of(task) and len(came) >= schedule.PAPER and 10 * sum(marks[k] for k in came) >= 7 * sum(marks.values())):
+                                                 paper_of(task) and len(came) >= schedule.PAPER and 10 * sum(marks.get(k, 0) for k in came) >= 7 * sum(marks.values()) > 0):
         subject.setdefault("whole", {})[str(TODAY)] = paper_of(task)
 
 
@@ -250,7 +251,7 @@ def situation(data, calm=None):
         known, (done, clean) = [t["marks"] for t in s["topics"].values() if t.get("marks")], paper_days(s)  # marks come from past papers: if nobody said how many, there is one more
         papers = max(len(done), s["papers"] - opened(s)) if "papers" in s else bool(known) * (len(done) + 1)
         size = {k: t.get("marks") or (1 if known and t.get("place") else sum(known) / len(known) if known else 1) for k, t in s["topics"].items()}  # what has to be learned but no paper asks for is small
-        found += [{"id": (n, k), "subject": n, "share": size[k] / sum(size.values()), "exam": exam_of(s), "log": practised(s, t), "place": t.get("place"), "papers": papers, "paper_days": done, "clean": clean, "two": (n, k) in two, "exams": exams, "over": bool(s.get("exam")) and exam_of(s) is None} for k, t in s["topics"].items() if exam_of(s) != TODAY]
+        found += [{"id": (n, k), "subject": n, "share": size[k] / sum(size.values()), "exam": exam_of(s), "log": practised(s, t), "place": t.get("place"), "papers": papers, "paper_days": done, "clean": clean, "two": (n, k) in two and (begun(t) or not practised(s, t)), "exams": exams, "over": bool(s.get("exam")) and exam_of(s) is None} for k, t in s["topics"].items() if exam_of(s) != TODAY]
     return found
 
 
@@ -444,6 +445,8 @@ def register(data, a):
         said += ". Start with " + worth(first[1], topics[first[1]])
     if any("place" in t for t in topics.values()):
         said += ". Learned in this order while there is time: " + named(sorted((k for k in topics if "place" in topics[k]), key=lambda k: topics[k]["place"]))
+    if len(topics) > 2 and not any(t["log"] or "place" in t for t in topics.values()):
+        said += "\nIf they start from zero: the same once more with --order 'TOPIC' ..., first what the others need. Otherwise the most marks come first."
     if whole and without:
         said += "\nWithout marks: %s. If one is the same kind of task as a topic with marks: merge %s %s 'TOPIC WITH MARKS'" % (named(without), shlex.quote(name), shlex.quote(without[0]))
     return said

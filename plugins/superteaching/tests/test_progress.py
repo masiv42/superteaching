@@ -1079,6 +1079,15 @@ class Basics(Base):
                         self.assertIn(b["id"], order[:order.index(t["id"])])
         self.assertGreater(looked, 50)
 
+    def test_it_asks_for_the_order_when_nothing_was_practised(self):
+        """One of seven study plans for somebody who had done nothing yet began with the most marks, and the basics came after what needs them."""
+        topics = ("Balance=7", "Entries=13", "Taxes=19", "Assets=34")
+        self.assertIn("If they start from zero: the same once more with --order", self.run_("topics", "Books", *topics))
+        self.assertNotIn("from zero", self.run_("topics", "Books", *topics, "--order", "Entries", "Taxes", "Assets", "Balance"))
+        self.assertNotIn("from zero", self.run_("topics", "Books", "Balance=8"), "it is known by now")
+        self.run_("result", "Stats", "Spread", "wrong", "--new-subject")
+        self.assertNotIn("from zero", self.run_("topics", "Stats", "Spread=15", "Lines=15", "Bayes=20"), "something was practised")
+
     def test_basics_no_paper_asks_for(self):
         said = self.course("Terms", "--order", "Terms")
         self.assertIn('Start with "Terms"', said)
@@ -2001,6 +2010,62 @@ class WholePapers(Base):
         kinds = [(k, kind) for tasks in self.daily("2026-12-29").values() for _, k, kind in tasks if kind in ("new", "half")]
         self.assertEqual([k for k, _ in kinds], ["Entries", "Taxes", "Assets", "Accruals"], "what was right there is known")
         self.assertEqual(len(self.papers_in("2026-12-29")), 2)
+
+    def test_two_tasks_before_anybody_said_what_the_exam_asks(self):
+        """Somebody hands in two tasks of a paper first of all. What came up in them was all there was, so they counted as the whole
+        paper. The next day the mistakes were new topics and stood behind everything with more marks."""
+        self.run_("checked", "Books", "Purchase=alone", "Discount=wrong=booked gross", "Sale=alone", "Costs=alone", "First year=wrong=one month too many", "Loss=alone", "--task", "klausur-2025.pdf, Aufgaben 3 und 4", today="2026-12-28")
+        self.assertFalse(self.saved()["Books"].get("whole"))
+        enough = self.run_("today", today="2026-12-29").split("(that is enough")[0]
+        for slip in ("booked gross", "one month too many"):
+            self.assertIn(slip, enough)
+        self.assertNotIn("| new", enough)
+        self.run_("topics", "Books", "Balance=7", "Entries=13", "Purchase=4", "Discount=6", "Sale=5", "Costs=8", "First year=9", "Loss=9", "Accruals=17", "--papers", "3", today="2026-12-29")
+        self.assertEqual(self.order(today="2026-12-29")[:3], ["First year", "Discount", "Accruals"])
+
+    def test_a_whole_paper_without_an_exam_date(self):
+        """No day belongs to its mistakes then, and they waited behind what had never come up."""
+        self.run_("topics", "Books", "Balance=7", "Entries=13", "Taxes=19", "Assets=34", "Accruals=17", "--papers", "3", today="2026-12-28")
+        self.run_("checked", "Books", "Balance=alone", "Entries=wrong=sides swapped", "Taxes=alone", "Assets=alone", "--task", "klausur-2023.pdf", "--whole", today="2026-12-28")
+        self.assertEqual(self.saved()["Books"]["whole"], {"2026-12-28": "2023"})
+        self.assertEqual(self.order(today="2026-12-29")[:2], ["Entries", "Accruals"])
+
+    def test_mistakes_in_two_big_topics_come_before_a_new_one(self):
+        """The second half of a big topic takes two places. With two of them waiting the new topic got the first one."""
+        for exam in (None, "2027-01-20"):
+            if os.path.exists(self.file):
+                os.remove(self.file)
+            self.run_("topics", "Stats", "A=34", "B=34", "C=17", "D=5", today="2026-12-28")
+            if exam:
+                self.run_("exam", "Stats", exam, today="2026-12-28")
+            self.run_("checked", "Stats", "A=wrong=x", "B=wrong=y", "--task", "sheet-1.pdf", today="2026-12-28")
+            enough = self.run_("today", today="2026-12-29").split("(that is enough")[0]
+            self.assertRegex(enough, r'(?s)1\. "Stats": "[AB]" .*last mistake', exam)
+
+    def test_a_big_topic_from_a_checked_solution_has_no_second_half(self):
+        """Nobody had begun its pages, but it kept two places for the second half of them. So the other mistake, promised for this day,
+        waited behind an hour of something new. In a blind comparison this cost four of four readings."""
+        for exam in (None, "2027-01-20"):
+            if os.path.exists(self.file):
+                os.remove(self.file)
+            said = self.run_("checked", "Stats", "Bayes=wrong=the healthy forgotten", "Interval=wrong=a quarter", "--task", "klausur-2025.pdf", today="2026-12-28")
+            self.assertEqual(said.count("back on 2026-12-29"), 2)
+            self.run_("topics", "Stats", "Spread=15", "Lines=15", "Bayes=20", "Interval=40", "--papers", "3", today="2026-12-29")
+            if exam:
+                self.run_("exam", "Stats", exam, today="2026-12-29")
+            enough = self.run_("today", today="2026-12-29").split("(that is enough")[0]
+            self.assertRegex(enough, r'(?s)1\. "Stats": "Interval" .*\n  2\. "Stats": "Bayes" ', exam)
+            self.assertNotIn("second half", enough)
+            self.assertEqual("| new" in enough, not exam, "with weeks to go something new can wait a day")
+
+    def test_the_day_after_a_whole_solution_begins_with_its_mistakes(self):
+        """Somebody hands in all of a past paper first of all, three of five tasks wrong. The next day it wanted the next whole paper."""
+        self.run_("checked", "Books", "Balance=alone", "Entries=wrong=sides", "Taxes=wrong=gross", "Assets=wrong=months", "Accruals=alone", "--task", "klausur-2025.pdf", today="2026-12-28")
+        self.run_("topics", "Books", "Balance=7", "Entries=13", "Taxes=19", "Assets=34", "Accruals=17", "--papers", "3", today="2026-12-29"), self.run_("exam", "Books", "2027-01-22", today="2026-12-29")
+        said = self.run_("today", today="2026-12-29")
+        self.assertNotIn("against the clock", said)
+        self.assertEqual(self.order(today="2026-12-29")[:3], ["Assets", "Taxes", "Entries"])
+        self.assertEqual(len(self.papers_in("2026-12-29")), 2, "it comes later")
 
     def test_the_last_look_names_every_mistake(self):
         """It said: your own mistakes, and named none, because everything was right by then."""
