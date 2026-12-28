@@ -219,12 +219,18 @@ def begun(topic):
     return bool(topic.get("half")) and all(e[0] <= topic["half"] for e in topic["log"])
 
 
+def unexplained(subject, topic):
+    """It only came up in a whole paper and went wrong there, like most of that paper: still to be learned. Whoever had half of the
+    paper right has learned the topics somewhere, then it is a mistake like any other."""
+    if not topic["log"] or any(e[0] not in subject.get("whole", {}) or e[1] != "wrong" for e in topic["log"]):
+        return False
+    came = [{e[1] for e in t["log"] if e[0] == topic["log"][0][0]} for t in subject["topics"].values()]
+    return 2 * sum("wrong" in how for how in came) > sum(map(bool, came))
+
+
 def practised(subject, topic):
-    """The results as the schedule needs them. What only came up in a whole paper and went wrong there is still to be learned, if there
-    is an exam date, for then the next day begins with it. And after a first half the topic comes back at once, even if the first task was right."""
-    if exam_of(subject) and not any(e[0] not in subject.get("whole", {}) or e[1] == "alone" for e in topic["log"]):
-        return []
-    return [(on, "help" if how == "alone" and begun(topic) else how) for on, how in history(topic)]
+    """The results as the schedule needs them."""
+    return [] if unexplained(subject, topic) else history(topic)
 
 
 def whole_paper_today(data, name):
@@ -232,15 +238,15 @@ def whole_paper_today(data, name):
     return (name, None) in todo(data)[:enough(data)]
 
 
-def note_paper(subject, task="", planned=False, whole=False):
+def note_paper(subject, task="", planned=False, whole=False, at_once=1):
     """Was it a whole past paper? If somebody says so, or if enough of today comes from one: on the day it was planned for three
-    topics, or all if there are fewer, on any other nearly three quarters of the marks. A task may be left out. Before anybody
-    said what the exam asks, nothing counts as three quarters of it."""
+    topics, or all if there are fewer, on any other nearly three quarters of the marks, handed in at once. A task may be left out.
+    Before anybody said what the exam asks, nothing counts as three quarters of it."""
     topics = subject["topics"]
     came = {k for k, t in topics.items() if any(e[0] == str(TODAY) and (paper_of(e[3]) == paper_of(task) if paper_of(task) else not e[3]) for e in t["log"])}
     marks = {k: t["marks"] or 1 for k, t in topics.items() if "marks" in t}
     if whole or (paper_of(task) or not task) and (planned and len(came) >= min(schedule.PAPER, len(topics)) or
-                                                 paper_of(task) and len(came) >= schedule.PAPER and 10 * sum(marks.get(k, 0) for k in came) >= 7 * sum(marks.values()) > 0):
+                                                 paper_of(task) and min(at_once, len(came)) >= schedule.PAPER and 10 * sum(marks.get(k, 0) for k in came) >= 7 * sum(marks.values()) > 0):
         subject.setdefault("whole", {})[str(TODAY)] = paper_of(task)
 
 
@@ -251,7 +257,7 @@ def situation(data, calm=None):
         known, (done, clean) = [t["marks"] for t in s["topics"].values() if t.get("marks")], paper_days(s)  # marks come from past papers: if nobody said how many, there is one more
         papers = max(len(done), s["papers"] - opened(s)) if "papers" in s else bool(known) * (len(done) + 1)
         size = {k: t.get("marks") or (1 if known and t.get("place") else sum(known) / len(known) if known else 1) for k, t in s["topics"].items()}  # what has to be learned but no paper asks for is small
-        found += [{"id": (n, k), "subject": n, "share": size[k] / sum(size.values()), "exam": exam_of(s), "log": practised(s, t), "place": t.get("place"), "papers": papers, "paper_days": done, "clean": clean, "two": (n, k) in two and (begun(t) or not practised(s, t)), "exams": exams, "over": bool(s.get("exam")) and exam_of(s) is None} for k, t in s["topics"].items() if exam_of(s) != TODAY]
+        found += [{"id": (n, k), "subject": n, "share": size[k] / sum(size.values()), "exam": exam_of(s), "log": practised(s, t), "place": t.get("place"), "papers": papers, "paper_days": done, "clean": clean, "two": (n, k) in two and (begun(t) or not practised(s, t)), "slip": history(t)[-1][0] if unexplained(s, t) else None, "exams": exams, "over": bool(s.get("exam")) and exam_of(s) is None} for k, t in s["topics"].items() if exam_of(s) != TODAY]
     return found
 
 
@@ -273,7 +279,7 @@ def enough(data):
 def next_days(data, rest=True):
     """(subject, topic) -> the next day it comes up in the plan. Today, if it went wrong today and no other day is left."""
     done = {(n, k) for n, s in data["subjects"].items() for k, t in s["topics"].items() if any(e[0] == str(TODAY) for e in t["log"])}
-    found = {x: TODAY for x in todo(data) if x in done}
+    found = {x: TODAY for x in todo(data)[:enough(data)] if x in done}
     for on, some in forecast(data, rest=rest)[0]:
         for topic in every(data, some):
             if on > TODAY or topic not in done:
@@ -291,7 +297,30 @@ def promised(data):
     today first. What the learner is told has to come true for both. For some topics only one of the two leaves a place."""
     stopping, going_on = next_days(data, rest=False), next_days({**data, "off": [d for d in data["off"] if d != str(TODAY)]})  # somebody may finish the list on a day off, too
     sure = {x: (max(on, stopping[x]), " at the latest" * (on != stopping[x])) for x, on in going_on.items() if x in stopping}
-    return {**{x: (on, " if there is time") for x, on in {**stopping, **going_on}.items()}, **sure}
+    found = {**{x: (on, " if there is time") for x, on in {**stopping, **going_on}.items()}, **sure}
+    for (n, k), (on, _) in found.items():  # what never works steps back for the others and only fills an empty place sooner
+        last, stuck = schedule.standing(history(data["subjects"][n]["topics"][k]))[1::2]
+        if last and on < last + DAY * max(1, stuck - 2):
+            found[n, k] = on, " if there is time"
+    return found
+
+
+def went_wrong_today(data):
+    """{(subject, topic): (day, what belongs behind it)}: what somebody has been told so far"""
+    wrong = [(n, k) for n, s in data["subjects"].items() for k, t in s["topics"].items() if schedule.still_wrong(history(t), TODAY)]
+    return {x: due for x, due in promised(data).items() if x in wrong} if wrong else {}
+
+
+def moved(data, before, but=()):
+    """A result can push back what was promised for another mistake of today. Then it is said."""
+    now = went_wrong_today(data) if set(before) - set(but) else {}
+    return ['Moved by this: "%s" now comes back on %s%s' % (k, *now[n, k]) for n, k in before if (n, k) not in but and (n, k) in now and now[n, k][0] > before[n, k][0]]
+
+
+def this_morning(data):
+    """Without the results of today. What was announced for today does not change while it is being done."""
+    earlier = lambda s: {**s, "topics": {k: {**t, "log": [e for e in t["log"] if e[0] < str(TODAY)]} for k, t in s["topics"].items()}, "whole": {d: x for d, x in s.get("whole", {}).items() if d < str(TODAY)}}
+    return {**data, "subjects": {n: earlier(s) for n, s in data["subjects"].items()}}
 
 
 def coming(due):
@@ -359,7 +388,7 @@ def record(data, a):
     topic = find(topics, a.topic) or new_name(a.topic)
     if topic not in topics and topics and not a.new:
         sys.exit("Not recorded: \"%s\" is unknown. Known topics: %s. Use the one that fits, or add --new." % (topic, named(topics)))
-    t, planned, half = topics.setdefault(topic, {"log": []}), whole_paper_today(data, name), (name, topic) in halves(data)
+    t, planned, half, before = topics.setdefault(topic, {"log": []}), whole_paper_today(data, name), (name, topic) in halves(this_morning(data)), went_wrong_today(data)
     if half and not practised(subject, t):  # today says "first half", so the second one is still to come
         t["half"] = str(TODAY)
     t["log"] = sorted(t["log"] + [[str(TODAY), a.how, note(a.note), note(a.task)]], key=lambda e: e[0])
@@ -372,7 +401,7 @@ def record(data, a):
         said.append("\"%s\" has no marks. The same kind of task as a known one: merge %s %s KNOWN. Otherwise: topics %s '%s=MARKS'" % (topic, shlex.quote(name), shlex.quote(topic), shlex.quote(name), topic))
     if subject.get("exam", "9") < str(TODAY):
         said.append(about_exam(name, subject, data["off"]))
-    return "\n".join(said)
+    return "\n".join(said + moved(data, before, [(name, topic)]))
 
 
 def checked(data, a):
@@ -382,16 +411,16 @@ def checked(data, a):
     unknown = [k for k, *_ in a.parts if find(topics, k) is None]
     if topics and unknown and not a.new:
         sys.exit("Nothing was recorded. Not known yet: %s. Known topics: %s. Use the known name where it is the same kind of task. If it is really new, add --new." % (named(dict.fromkeys(unknown)), named(topics)))
-    planned = whole_paper_today(data, name)
+    planned, before = whole_paper_today(data, name), went_wrong_today(data)
     for k, how, mistake in sorted(a.parts, key=lambda part: part[1] == "wrong"):  # the mistakes last, a right part does not repair them
         t = topics.setdefault(find(topics, k) or k, {"log": []})
         t["log"] = sorted(t["log"] + [[str(TODAY), how, note(mistake), note(a.task)]], key=lambda e: e[0])
-    note_paper(subject, a.task, planned, a.whole)
+    note_paper(subject, a.task, planned, a.whole, len(a.parts))
     back, said = promised(data), ["Remembered%s:" % (" in " + FILE if HERE else "")]
     for k in dict.fromkeys(find(topics, k) for k, *_ in a.parts):
         how = {e[1] for e in topics[k]["log"] if e[0] == str(TODAY)}
         said.append('  "%s": %s, %s' % (k, "wrong" if "wrong" in how else "with help" if "help" in how else "right", coming(back.get((name, k)))))
-    return "\n".join(said)
+    return "\n".join(said + moved(data, before, [(name, find(topics, k)) for k, *_ in a.parts]))
 
 
 def undo(data, a):
@@ -513,11 +542,13 @@ def about_exam(name, subject, off):
     return '"%s": exam %s%s' % (name, ("today", "tomorrow")[left] if left < 2 else "in %d days" % left, ", %d of them to study" % free if free < left else "")
 
 
-def about_papers(name, subject, days):
+def about_papers(name, subject, days, a_day):
     """Which past papers the plan needs for whole days, and which are free for single tasks."""
     whole, remain = [on for on, some in days if (name, None) in some], subject.get("papers", 0) - len(subject.get("whole", {}))
     if subject.get("papers") and remain <= opened(subject):
         return ". No past paper left for a whole day"
+    if remain >= 1 and not whole and exam_of(subject) and exam_of(subject) > TODAY:
+        return ". No day for a whole past paper%s, so use them for single tasks" % (", that takes %d tasks a day" % schedule.PAPER if a_day < schedule.PAPER else "")
     if remain < 1 or not whole and subject.get("exam"):
         return ""
     single = remain - max(len(whole), 1)
@@ -578,12 +609,12 @@ def today(data, wanted):
     if not subjects:
         return nothing(wanted)
     turns, (days, sticks) = [x for x in todo(data) if x[0] in subjects], forecast(data)
-    said = ["Today is %s%s. Memory: %s" % (TODAY, ", a day off" if str(TODAY) in data["off"] else "", FILE)] + [about_exam(n, s, data["off"]) + about_papers(n, s, days) + worked_on(s) for n, s in subjects.items()]
+    said = ["Today is %s%s. Memory: %s" % (TODAY, ", a day off" if str(TODAY) in data["off"] else "", FILE)] + [about_exam(n, s, data["off"]) + about_papers(n, s, days, data["a_day"]) + worked_on(s) for n, s in subjects.items()]
     done = {(n, k) for n, s in data["subjects"].items() for k, t in s["topics"].items() if any(e[0] == str(TODAY) for e in t["log"])}
     places = enough(data) if wanted is None else len(turns)
     first = []
     for n, kind in schedule.belongs([t for t in situation(data) if t["subject"] in subjects], TODAY, schedule.study_days(situation(data), TODAY - schedule.LAST * DAY, {read(d) for d in data["off"]})).items():
-        wrong = to_repair(data, n, max(subjects[n]["whole"])) if kind == "repair" else ()
+        wrong = [k for k in to_repair(data, n, max(subjects[n]["whole"])) if (n, k) in turns[:places]] if kind == "repair" else ()
         if kind == "look" or wrong:
             first.append(n)
             said.append("First " + WHOLE[kind] % n + (": " + named(wrong)) * bool(wrong))
@@ -618,9 +649,8 @@ def today(data, wanted):
 
 def whole_papers(data):
     """What a whole paper is called on a day: the last one before an exam is the dress rehearsal."""
-    topics, off = situation(data), {read(d) for d in data["off"]}
-    first = schedule.rehearsals(topics, data["a_day"], schedule.study_days(topics, TODAY - schedule.LAST * DAY, off))
-    return lambda name, on: "rehearsal" if study_days(exam_of(data["subjects"][name]), on, data["off"]) <= 3 or on >= first.get(name, on + DAY) else "paper"
+    last = {n: on for on, some in forecast(data)[0] for n, k in some if k is None}
+    return lambda name, on: "rehearsal" if on >= last.get(name, on) else "paper"
 
 
 def much_time(data):
@@ -706,7 +736,7 @@ def plan(data):
     more = ["%g on %s" % (round(m / 60, 1), on.strftime("%a %Y-%m-%d")) for m, on in minutes if m > most]
     said = ["%s %g hours a day%s, if everything goes right: a new topic takes an hour%s, what comes back 20 minutes, a whole paper with its mistakes two hours. Together about %d hours%s. Worked out again after every result and every day without studying."
             % ("About" if more else "At most", round(most / 60, 1), ", but " + ", ".join(more[:3]) + " and more on %d other days" % (len(more) - 3) * (len(more) > 3) if more else "", " on each of its first two days" if calm else ", a second half 40 minutes", round(sum(m for m, _ in minutes) / 60), ", %d would be possible" % round(len(study) * most / 60) if len(study) * most >= sum(m for m, _ in minutes) else "")]
-    said += [about_exam(n, s, data["off"]) + about_papers(n, s, days) for n, s in ahead(data).items()]
+    said += [about_exam(n, s, data["off"]) + about_papers(n, s, days, data["a_day"]) for n, s in ahead(data).items()]
     for first, last, exams, tasks, free in stages(rows):
         items = ['exam "%s"' % n for n in exams] + [WHOLE[kind] % n if k is None else '"%s": "%s" (%s)' % (n, k, NEW[kind]) for n, k, kind in tasks if kind not in BACK]
         back = ['"%s": "%s"%s' % (n, k, BACK[kind]) for n, k, kind in tasks if kind in BACK]

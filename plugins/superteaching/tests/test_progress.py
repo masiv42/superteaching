@@ -714,7 +714,7 @@ class Plan(Base):
         last = [x for day, tasks in self.daily(today="2027-01-14").items() if day >= "2027-01-21" for x in tasks]
         times = [sum(n == name and (k == "%s %d" % (name, i) or kind == "rehearsal") for n, k, kind in last) for name in ("Maths", "Law", "Info") for i in range(4)]
         self.assertTrue(min(times) >= 1 and max(times) <= 3, "in the last week every topic comes once more: %s" % said)
-        self.assertEqual([[day[-2:] for day, tasks in self.daily(today="2027-01-14").items() if (name, None, "rehearsal") in tasks] for name in ("Maths", "Law", "Info")], [["25"], ["26"], ["27"]], "one paper a day, each two or three study days before its exam")
+        self.assertEqual([[day[-2:] for day, tasks in self.daily(today="2027-01-14").items() if (name, None, "rehearsal") in tasks] for name in ("Maths", "Law", "Info")], [["25"], ["26"], ["24"]], "one paper a day, and none on the evening before another exam")
         self.assertNotIn("Time is short", said)
 
     def test_the_plan_is_what_happens(self):
@@ -2091,7 +2091,8 @@ class WholePapers(Base):
             self.run_("exam", "Books", "2027-01-04", today="2026-12-27")
             said = self.run_("today", today="2026-12-30")
             self.assertRegex(said, r'"Entries" .*\| second half of it, 40 minutes')
-            self.assertIn('"Entries" (second half)', self.run_("plan", today="2026-12-30"))
+            if how == "help":  # with little time and the first half right, the marks of the other topics come first
+                self.assertIn('"Entries" (second half)', self.run_("plan", today="2026-12-30"))
             self.run_("result", "Books", "Entries", "alone", today="2026-12-30")
             self.assertNotRegex(self.run_("today", today="2026-12-31"), r'"Entries" .*second half')
 
@@ -2224,6 +2225,150 @@ class WholePapers(Base):
         self.run_("topics", "Books", "Balance=7", "Entries=13", today="2026-12-27"), self.run_("exam", "Books", "2027-01-22", today="2026-12-27")
         said = self.run_("today", today="2026-12-27")
         self.assertIn("Time is enough", said), self.assertNotIn("Days to spare", said)
+
+
+class Played(Base):
+    """Three readers played learners over several days and compared what was promised with what came."""
+
+    def play(self, *steps):
+        """(day in January, command, arguments ...)"""
+        for day, *args in steps:
+            said = self.run_(*args, today="2027-01-%02d" % day)
+        return said
+
+    def enough(self, day):
+        return self.run_("today", today="2027-01-%02d" % day).split("(that is enough")[0]
+
+    def test_mistakes_in_a_whole_paper_do_not_vanish(self):
+        """An exam date was added, and it said: Today is free. Three kinds of tasks had just gone wrong."""
+        self.play((4, "checked", "DB", "Joins=wrong=outer", "Forms=wrong=3NF", "ER=wrong=n:m", "Locks=alone", "--task", "Klausur 2024.pdf", "--whole"), (6, "exam", "DB", "2027-02-15"))
+        self.assertRegex(self.enough(6), r'1\. "DB": "(Joins|Forms|ER)" \| new.*last mistake')
+        self.assertNotIn("Today is free", self.enough(6))
+
+    def test_whoever_knows_most_of_a_paper_has_learned_it_somewhere(self):
+        """One mistake in the first mock exam. It was: once more today, and then nothing for fifteen days."""
+        self.play((4, "topics", "Stats", "Bayes=20", "Tests=15", "Lines=10", "Spread=15", "--papers", "3"), (4, "exam", "Stats", "2027-01-29"))
+        said = self.play((4, "checked", "Stats", "Bayes=alone", "Tests=wrong=one side", "Lines=alone", "Spread=alone", "--task", "Klausur 2023", "--whole"))
+        self.assertIn('"Tests": wrong, back on 2027-01-05', said)
+        self.assertRegex(self.enough(5), r'1\. "Stats": "Tests" ')
+        self.assertRegex(self.enough(6), r'1\. "Stats": "Tests" ', "the day was lost")
+
+    def test_the_days_after_a_paper_say_one_thing(self):
+        said = self.play((4, "exam", "DB", "2027-02-15", "--new-subject"), (4, "checked", "DB", "Joins=wrong=outer", "Forms=wrong=3NF", "ER=alone", "--task", "Klausur 2024.pdf", "--whole"))
+        self.assertNotIn("once more today", said)
+        first = re.search(r'"(\w+)": wrong, back on 2027-01-05', said)[1]
+        self.assertRegex(self.enough(5), r'1\. "DB": "%s"' % first)
+        for name, on in re.findall(r'"(\w+)": wrong, back on ([\d-]+)', said):
+            self.assertEqual(self.due(name, "2027-01-04"), on)
+
+    def test_worked_out_with_help_on_the_same_evening(self):
+        """It was new, first half, and second half at once, and the next review was today without end."""
+        self.play((4, "topics", "DB", "Joins=30", "Forms=20", "ER=10"), (4, "exam", "DB", "2027-02-15"), (4, "checked", "DB", "Joins=wrong=outer", "Forms=wrong=3NF", "ER=wrong=n:m", "--task", "Klausur 2024.pdf", "--whole"))
+        self.assertIn("Next review: 2027-01-05", self.play((4, "result", "DB", "Joins", "help")))
+        line = next(l for l in self.enough(5).splitlines() if '"Joins"' in l and "1." in l)
+        self.assertNotIn("new", line)
+
+    def test_the_first_half_done_right_counts(self):
+        """Two days before the exam the topic with the most marks fell out of the list, because its right day did not count."""
+        self.play((4, "checked", "DB", "Index=alone", "--task", "sheet-1.pdf"), (5, "topics", "DB", "Joins=30", "Forms=20", "ER=15", "Locks=15", "Index=10", "--new"), (5, "exam", "DB", "2027-01-08"),
+                  *[(5, "result", "DB", k, "alone", "--task", "sheet-3.pdf") for k in ("Joins", "Forms", "ER")])
+        self.assertIn('"Joins"', self.enough(6))
+        self.assertIn('"DB": 65 of 90 marks', self.run_("today", today="2027-01-06"))
+
+    def test_single_tasks_of_one_paper_stay_single(self):
+        """The third one made it a whole paper, and what had been promised for the first two was no longer true."""
+        self.play((4, "topics", "DB", "Joins=30", "Forms=20", "ER=15", "Locks=15", "--papers", "3"), (4, "exam", "DB", "2027-02-15"))
+        said = [self.play((4, "result", "DB", k, "wrong", "--note", "x", "--task", "Klausur 2024 Aufgabe %d" % n)) for n, k in enumerate(("Joins", "Forms", "ER"), 1)]
+        self.assertFalse(self.saved()["DB"].get("whole"))
+        self.assertEqual([re.search(r"Next review: ([\d-]+)", x)[1] for x in said[:2]], ["2027-01-05"] * 2)
+        self.assertNotIn("Moved", "".join(said))
+        self.assertEqual(sorted(re.findall(r'\d\. "DB": "(\w+)"', self.enough(5))), ["Forms", "Joins"])
+
+    def three(self):
+        for name, exam, topics in (("Stat", 27, ("Bayes=20", "Tests=10", "Regression=10", "Deskriptiv=10")), ("DB", 31, ("Normalform=25", "Joins=10", "ER=10")), ("KLR", 27, ("BAB=15", "Deckung=10", "Plan=25"))):
+            self.play((4, "topics", name, *topics, "--papers", "2", *["--new-subject"] * (name != "Stat")), (4, "exam", name, "2027-01-%d" % exam))
+
+    def test_two_mistakes_and_both_come_back(self):
+        """Both were promised for the next day. One of them waited there behind a new topic."""
+        self.three()
+        self.play((4, "result", "KLR", "Plan", "wrong", "--note", "x"), (5, "result", "KLR", "Plan", "wrong", "--note", "x"))
+        self.assertIn("Next review: 2027-01-06", self.play((5, "result", "DB", "Normalform", "wrong", "--note", "y")))
+        for name in ("Plan", "Normalform"):
+            self.assertIn('"%s"' % name, self.enough(6))
+
+    def test_a_promise_that_moves_is_named(self):
+        """Four mistakes in one evening, three places the next day."""
+        self.play((4, "topics", "Stats", "A=10", "B=20", "C=30", "D=30", "--papers", "0"), (4, "exam", "Stats", "2027-02-20"), (4, "result", "Stats", "A", "help"), (4, "result", "Stats", "B", "help"), (5, "result", "Stats", "C", "help"), (5, "result", "Stats", "D", "help"))
+        said = [self.play((7, "result", "Stats", k, "wrong", "--note", "x")) for k in "ABCD"]
+        self.assertIn("Next review: 2027-01-08", said[0])
+        moved = re.search(r'Moved by this: "A" now comes back on (2027-01-\d\d)', said[-1])
+        self.assertTrue(moved, said[-1])
+        self.play(*[(8, "result", "Stats", k, "alone") for k in "DCB"])
+        self.assertIn('"A"', self.enough(int(moved[1][-2:])))
+
+    def test_a_small_topic_does_not_cost_the_other_exam(self):
+        """It could no longer stick, took the last evening before its own exam twice, and the other subject stayed below 60 %."""
+        self.play((4, "topics", "A", "A0=10", "A1=25", "--papers", "2"), (4, "exam", "A", "2027-01-13"), (4, "topics", "B", "B0=25", "B1=5", "B2=10", "B3=25", "--papers", "2", "--new-subject"), (4, "exam", "B", "2027-01-17"))
+        said = self.play((4, "plan", "--per-day", "1"))
+        self.assertGreaterEqual(float(re.search(r'"B": ([\d.]+) of 65 marks', said)[1]), .6 * 65, said)
+
+    def test_a_filler_is_no_date(self):
+        """Wrong four times, so it steps back for the others. It was given a date all the same."""
+        self.play((4, "topics", "Stat", "Bayes=20", "Tests=15", "Regression=10", "Kombi=8", "Deskr=7", "--papers", "0"), (4, "exam", "Stat", "2027-01-24"), (4, "result", "Stat", "Bayes", "help"), (5, "result", "Stat", "Bayes", "alone"), (7, "result", "Stat", "Tests", "help"),
+                  *[(day, "result", "Stat", "Bayes", "wrong", "--note", "F") for day in (7, 8, 9)])
+        said = self.play((10, "result", "Stat", "Bayes", "wrong", "--note", "F"))
+        self.assertRegex(said, r"Next review: (2027-01-11 if there is time|2027-01-12)")
+
+    def test_the_second_half_does_not_depend_on_the_evening(self):
+        """Something else had gone wrong before, so time was a little shorter, and the rest of the sheet was never mentioned again."""
+        self.play((4, "topics", "DB", "Joins=10", "ER=10", "Trans=6", "NF=5", "--papers", "0", "--order", "Joins", "NF", "Trans", "ER"), (4, "exam", "DB", "2027-01-22"), (4, "plan", "--per-day", "2"), (4, "result", "DB", "Joins", "help"), (5, "result", "DB", "Joins", "alone"))
+        self.assertRegex(self.run_("today", today="2027-01-07"), r'"NF" \(5 marks\) \| new, first half')
+        self.play((7, "result", "DB", "Joins", "wrong", "--note", "ON"), (7, "result", "DB", "NF", "help", "--task", "sheet 2"))
+        self.assertRegex(self.run_("today", today="2027-01-08"), r'"NF" .*second half of it')
+
+    def test_the_topic_for_tomorrow_comes_before_a_paper_for_later(self):
+        self.play((4, "topics", "DB", "SQL=25", "ER=15", "NF=12", "Trans=8", "--papers", "1"), (4, "topics", "Mathe", "Diff=20", "Int=20", "Reihen=10", "LGS=10", "--papers", "1", "--new-subject"), (4, "exam", "DB", "2027-01-18"), (4, "exam", "Mathe", "2027-01-20"), (4, "plan", "--per-day", "5"))
+        for day in (5, 8, 11):
+            self.play((day, "checked", "DB", "ER=alone", "NF=alone", "Trans=alone"), (day, "checked", "Mathe", "Diff=alone", "Int=alone", "Reihen=alone", "LGS=alone"))
+        self.play((12, "result", "DB", "SQL", "wrong", "--note", "a"), (15, "checked", "DB", "SQL=wrong=b", "ER=alone", "NF=alone", "Trans=alone", "--task", "Klausur 2025", "--whole"), (16, "result", "DB", "SQL", "wrong", "--note", "c"))
+        self.assertRegex(self.run_("today", today="2027-01-17"), r'(?m)^  1\. "DB": "SQL"')
+
+    def test_it_says_when_no_day_is_left_for_a_paper(self):
+        """With two tasks a day there was no whole paper at all, and nobody said so."""
+        self.play((4, "topics", "Stats", "A=30", "B=20", "C=10", "--papers", "3"), (4, "exam", "Stats", "2027-01-30"))
+        self.assertNotIn("No day for a whole past paper", self.run_("today", today="2027-01-04"))
+        self.assertIn("No day for a whole past paper, that takes 3 tasks a day", self.play((4, "plan", "--per-day", "2")))
+
+    def test_the_last_whole_paper_is_the_rehearsal(self):
+        """The head of the plan kept the newest for the dress rehearsal, and the only whole paper below was one that is not the newest."""
+        for name, exam, papers, topics in (("Stat", 25, 3, ("Bayes=20", "Tests=15", "Regression=15", "Deskriptiv=10")), ("DB", 25, 3, ("Joins=15", "Normalform=20", "ER=15", "Trans=10")), ("KLR", 26, 2, ("BAB=20", "Deckung=20", "Plan=20"))):
+            self.play((4, "topics", name, *topics, "--papers", str(papers), *["--new-subject"] * (name != "Stat")), (4, "exam", name, "2027-01-%d" % exam))
+        said = self.run_("plan", today="2027-01-04")
+        for name in ("Stat", "DB", "KLR"):
+            kinds = re.findall(r'"%s": (dress rehearsal|whole past paper)' % name, said)
+            self.assertEqual(kinds[-1:], ["dress rehearsal"], (name, kinds))
+
+    def test_the_evening_before_two_exams_has_no_third(self):
+        """Two last looks and two hours of a third subject."""
+        for name, exam in (("Mathe", 10), ("BWL", 10), ("KLR", 11)):
+            self.play((4, "topics", name, *["%s%d=20" % (name, n) for n in range(3)], "--papers", "3", *["--new-subject"] * (name != "Mathe")), (4, "exam", name, "2027-01-%d" % exam))
+        for day, how in ((4, "help"), (5, "alone"), (6, "alone")):
+            for name in ("Mathe", "BWL", "KLR"):
+                self.play((day, "checked", name, *["%s%d=%s" % (name, n, how) for n in range(3)], "--task", "Blatt %d" % day))
+        self.play(*[(day, "checked", name, *["%s%d=alone" % (name, n) for n in range(3)], "--task", "Klausur 2025", "--whole") for day, name in ((7, "Mathe"), (8, "BWL"))])
+        self.assertNotIn("against the clock", self.run_("today", today="2027-01-09"))
+
+    def test_first_and_the_list_agree(self):
+        """First: what went wrong in Maths. Then a list with a whole paper of the other subject and nothing from Maths."""
+        for name, exam, topics in (("Mathe", 12, ("Analysis=30", "LinA=20", "Folgen=10")), ("BWL", 13, ("Bilanz=25", "Kosten=20", "Recht=15"))):
+            self.play((4, "topics", name, *topics, "--papers", "3", *["--new-subject"] * (name != "Mathe")), (4, "exam", name, "2027-01-%d" % exam))
+        for day, how in ((4, "help"), (5, "alone"), (6, "alone")):
+            self.play((day, "checked", "Mathe", *["%s=%s" % (k, how) for k in ("Analysis", "LinA", "Folgen")], "--task", "Blatt"), (day, "checked", "BWL", *["%s=%s" % (k, how) for k in ("Bilanz", "Kosten", "Recht")], "--task", "Blatt"))
+        self.play((7, "checked", "Mathe", "Analysis=wrong=a", "LinA=alone", "Folgen=wrong=b", "--task", "Klausur 2023", "--whole"))
+        said = self.run_("today", today="2027-01-08")
+        named = re.findall(r'"(\w+)"', "".join(re.findall(r"First .*went wrong in the whole paper: (.*)", said)))
+        for name in named:
+            self.assertIn('"%s" (' % name, said.split("(that is enough")[0])
 
 
 class Slips(Base):
