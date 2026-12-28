@@ -2301,10 +2301,79 @@ class Played(Base):
         self.play((4, "topics", "Stats", "A=10", "B=20", "C=30", "D=30", "--papers", "0"), (4, "exam", "Stats", "2027-02-20"), (4, "result", "Stats", "A", "help"), (4, "result", "Stats", "B", "help"), (5, "result", "Stats", "C", "help"), (5, "result", "Stats", "D", "help"))
         said = [self.play((7, "result", "Stats", k, "wrong", "--note", "x")) for k in "ABCD"]
         self.assertIn("Next review: 2027-01-08", said[0])
-        moved = re.search(r'Moved by this: "A" now comes back on (2027-01-\d\d)', said[-1])
+        moved = re.search(r'Moved by this: "Stats": "A" now comes back on (2027-01-\d\d)', said[-1])
         self.assertTrue(moved, said[-1])
         self.play(*[(8, "result", "Stats", k, "alone") for k in "DCB"])
         self.assertIn('"A"', self.enough(int(moved[1][-2:])))
+
+    def test_a_promise_from_yesterday_that_moves_is_named(self):
+        """For the day after tomorrow. A bad paper in between took the place, and nobody said a word."""
+        for name, exam, topics in (("Stat", 19, ("Bayes=25", "Tests=20", "Regression=15")), ("BWL", 13, ("Bilanz=25", "Kosten=20", "Recht=15"))):
+            self.play((4, "topics", name, *topics, "--papers", "3", *["--new-subject"] * (name != "Stat")), (4, "exam", name, "2027-01-%d" % exam))
+        said = self.play(*[(day, "result", n, k, how) for day, n, k, how in ((4, "BWL", "Bilanz", "help"), (4, "Stat", "Bayes", "help"), (5, "BWL", "Bilanz", "wrong"), (5, "BWL", "Kosten", "help"), (6, "BWL", "Bilanz", "alone"), (6, "Stat", "Bayes", "alone"), (6, "BWL", "Recht", "help"),
+            (7, "BWL", "Bilanz", "alone"), (7, "Stat", "Bayes", "alone"), (7, "Stat", "Tests", "help"), (8, "BWL", "Kosten", "alone"), (8, "Stat", "Regression", "help"), (9, "BWL", "Bilanz", "alone"), (9, "BWL", "Kosten", "alone"), (9, "Stat", "Tests", "wrong"))])
+        told = re.search(r"Next review: ([\d-]+)", said)[1]
+        said = self.play((10, "checked", "BWL", "Bilanz=wrong=a", "Kosten=wrong=b", "Recht=alone", "--task", "Klausur 2025", "--whole"))
+        moved = re.search(r'Moved by this: "Stat": "Tests" now comes back on ([\d-]+)', said)
+        self.assertTrue(moved or '"Tests"' in self.enough(int(told[-2:])), (told, said))
+
+    def test_topics_entered_later_can_move_a_promise(self):
+        """Three mistakes, all for tomorrow. The next day somebody says what else the exam asks, and a new topic with more marks takes a place."""
+        self.play((4, "checked", "Stats", "Lines=wrong=a", "Tests=wrong=b", "Spread=wrong=c", "--task", "Klausur 2025 Aufgabe 1"))
+        said = self.play((5, "topics", "Stats", "Lines=10", "Tests=15", "Spread=12", "Bayes=25", "Interval=28", "--papers", "3"))
+        moved = re.search(r'Moved by this: "Stats": "Lines" now comes back on (2027-01-\d\d)', said)
+        self.assertTrue(moved, said)
+        self.assertNotIn('"Lines"', self.enough(5))
+        said = self.play((5, "exam", "Stats", "2027-02-10"))
+        self.assertNotIn("Traceback", said)
+
+    def test_a_topic_without_a_day_left_is_named(self):
+        self.play((4, "topics", "DB", "Joins=30", "NF=20", "ER=12", "Trans=25", "--papers", "0"), (4, "exam", "DB", "2027-01-11"), (4, "plan", "--per-day", "2"),
+                  *[(day, "result", "DB", k, how) for day, k, how in ((4, "Joins", "help"), (4, "Trans", "help"), (5, "Joins", "alone"), (5, "NF", "help"), (6, "Joins", "alone"), (6, "ER", "help"), (7, "Trans", "alone"), (7, "NF", "wrong"), (8, "NF", "wrong"))])
+        said = self.play((8, "result", "DB", "Joins", "wrong"))
+        self.assertTrue('Moved by this: "DB": "NF" has no place any more before the exam' in said or '"NF"' in self.enough(9), said)
+
+    def test_what_is_enough_for_today_stays_enough(self):
+        """After a bad paper one new hour a day. Whoever had done it was given the next one."""
+        self.play((4, "topics", "DB", "Joins=30", "NF=20", "ER=15", "Trans=10", "--papers", "2"), (4, "exam", "DB", "2027-01-25"), (4, "checked", "DB", "Joins=wrong=a", "NF=wrong=b", "ER=wrong=c", "Trans=alone", "--task", "Klausur 2024.pdf", "--whole"))
+        self.assertEqual(re.findall(r'\d\. "DB": "(\w+)"', self.enough(5)), ["Joins"])
+        self.play((5, "result", "DB", "Joins", "help", "--task", "Blatt 1.pdf"))
+        self.assertIn("The tasks for today are done", self.run_("today", today="2027-01-05"))
+
+    def test_tried_again_and_wrong_again_on_the_evening_of_the_paper(self):
+        self.play((4, "topics", "DB", "Joins=20", "NF=15", "ER=10", "Trans=10", "--papers", "2"), (4, "exam", "DB", "2027-02-15"), (4, "checked", "DB", "Joins=wrong=a", "NF=wrong=b", "ER=wrong=c", "Trans=alone", "--task", "Klausur 2024.pdf", "--whole"), (4, "result", "DB", "Joins", "wrong", "--note", "again", "--task", "Blatt 3.pdf 2"))
+        line = next(l for l in self.run_("today", today="2027-01-05").splitlines() if '"DB": "Joins"' in l)
+        self.assertFalse("| new" in line and "second half" in line, line)
+
+    def test_it_says_when_today_is_more_than_usual(self):
+        """Three new topics of an hour each were enough for today, and only the plan said that these are three hours."""
+        for name, exam in (("Maths", 9), ("Law", 10), ("Info", 11), ("Stats", 12)):
+            self.play((4, "topics", name, "A=30", "B=20", "C=10", "--papers", "0", *["--new-subject"] * (name != "Maths")), (4, "exam", name, "2027-01-%02d" % exam))
+        said = self.run_("today", today="2027-01-04")
+        self.assertIn("Together about 3 hours today", said)
+        self.play((4, "off", "2027-01-05", "2027-01-05"))
+
+    def test_after_the_rehearsal_nobody_says_there_is_no_day_for_one(self):
+        self.play((4, "topics", "DB", "A=30", "B=20", "C=10", "--papers", "3"), (4, "exam", "DB", "2027-01-13"))
+        for day, how in ((4, "help"), (5, "alone"), (7, "alone")):
+            self.play((day, "checked", "DB", *["%s=%s" % (k, how) for k in "ABC"], "--task", "Blatt"))
+        self.play((10, "checked", "DB", "A=alone", "B=alone", "C=alone", "--task", "Klausur 2025", "--whole"))
+        for day in (10, 11, 12):
+            self.assertNotIn("No day for a whole past paper", self.run_("today", today="2027-01-%d" % day))
+
+    def test_the_newest_stays_closed_while_a_day_may_become_free(self):
+        """No day for a whole paper today, so all of them were given away for single tasks. Ten days later there was a day, and no paper."""
+        self.play((4, "topics", "Stats", "A=30", "B=20", "C=10", "--papers", "1"), (4, "exam", "Stats", "2027-01-20"), (4, "topics", "Maths", *["T%d=10" % n for n in range(9)], "--papers", "0", "--new-subject"), (4, "exam", "Maths", "2027-01-20"))
+        for day in range(4, 17):
+            said = self.run_("today", today="2027-01-%02d" % day)
+            if "No day for a whole past paper" in said:
+                self.assertIn("keep the newest closed", said)
+
+    def test_the_evening_before_an_exam_counts_what_the_other_one_loses(self):
+        """Ten marks that could no longer stick took the evening, and the exam of the next day ended below 60 %."""
+        self.play((4, "topics", "Maths", "Analysis=20", "Series=10", "--papers", "2"), (4, "exam", "Maths", "2027-01-10"), (4, "topics", "Stats", "Bayes=30", "Tests=25", "Regression=20", "Spread=10", "Estimates=30", "--papers", "2", "--new-subject"), (4, "exam", "Stats", "2027-01-11"))
+        said = self.run_("plan", today="2027-01-04")
+        self.assertGreaterEqual(float(re.search(r'"Stats": ([\d.]+) of 115 marks', said)[1]), .6 * 115, said)
 
     def test_a_small_topic_does_not_cost_the_other_exam(self):
         """It could no longer stick, took the last evening before its own exam twice, and the other subject stayed below 60 %."""

@@ -11,7 +11,7 @@ The gaps (about 10 %, then 30 % of the time left, a last round before the exam) 
 order of preference is a rule of thumb. Neither has been tested on learners. topics: [{"id", "subject", "share" of its
 exam, "exam": date or None, "log": [(date, "alone" | "help" | "wrong")], "place": 1, 2, ... in the order in which
 somebody who starts from zero can learn them, "papers": how many past papers there are, "paper_days": when a whole one was done, "clean": those of
-them without a mistake, "two": are its pages and sheet spread over two days?, "slip": the day on which it went wrong in a whole paper, if nobody has explained it yet, "exams": the days of all exams, "over": is this practice after the last exam?}] in the order of the course. In a list for a day, (subject, None) is
+them without a mistake, "two": are its pages and sheet spread over two days?, "slip": the day on which it went wrong in a whole paper, if nobody has explained it yet, "morning": log, two and slip as of this morning, "exams": the days of all exams, "over": is this practice after the last exam?}] in the order of the course. In a list for a day, (subject, None) is
 a whole past paper against the clock. Three tasks fit into two hours: a new topic takes an hour, what comes back 20 minutes.
 """
 import datetime as dt
@@ -273,13 +273,14 @@ def agenda(topics, on, per_day, plan):
     wishes = sorted((i for i in ranks if ranks[i]), key=lambda i: (i in over, ranks[i]))
     fresh = next((i for i in wishes if not logs[i] and i not in over and i not in early), None)
     second, worth = {t["id"] for t in topics if half_done(t)}, {t["id"]: t["share"] for t in topics}
+    sure, subject = covered(topics, goal), {t["id"]: t["subject"] for t in topics}
     slot = max(0, per_day - 1 - sum(i in second for i in wishes[:per_day - 1]), sum(ranks[i][0] <= 0 and worth[i] >= worth.get(fresh, 0) for i in wishes))
     if fresh and (per_day > 1 or on.toordinal() % 2) and wishes.index(fresh) > slot:
         wishes.remove(fresh)  # however much is waiting to be repeated, one place a day goes to something new. Only what went wrong and brings as many marks comes before it
         wishes.insert(slot, fresh)
     if per_day >= PAPER and wishes and not short and not relaxed and not any(logs[i] for i in wishes):
-        starting, best, subjects = max(starting, 2), wishes[0], {t["id"]: t["subject"] for t in topics}  # nothing comes back: two hours for new topics, best from two subjects
-        wishes = sorted(wishes, key=lambda i: (i != best, i in over, subjects[i] == subjects[best]))
+        starting, best = max(starting, 2), wishes[0]  # nothing comes back: two hours for new topics, best from two subjects
+        wishes = sorted(wishes, key=lambda i: (i != best, i in over, subject[i] == subject[best]))
     order, today = wishes + sorted((i for i in latest if not ranks[i]), key=latest.get), []
     room = per_day
     while len(today) < per_day:
@@ -290,8 +291,8 @@ def agenda(topics, on, per_day, plan):
         places = per_day - len(today)
         tomorrow = [i for i in wishes if ranks[i][0] < 0 and logs[i] and standing(logs[i])[0] < STICKS and i not in today]
         calm = [i for i in wishes if room > 0 and i not in today and (logs[i] or i not in early and sum(not logs[x] for x in today) < starting)]
-        waits = pressing(places)  # what can no longer stick comes the evening before its exam, unless something worth more would be lost for another one
-        pick = ([i for i in tomorrow if i in goal or not waits or worth[i] >= worth[waits[0]]] or waits or calm or pressing(1))[:1]
+        waits = pressing(places)  # what can no longer stick comes the evening before its exam, but does not take a place another exam needs, unless its own would be failed
+        pick = ([i for i in tomorrow if i in goal or not waits or sure[subject[i]] < PASS - 1e-9] or waits or calm or pressing(1))[:1]
         if not pick:
             break
         today, room = today + pick, room - 1 - (pick[0] in second)
@@ -452,7 +453,7 @@ def rest_of_today(topics, today, per_day, off):
     if today in off:
         return [], []
     topics = alive(topics, today)
-    morning = [{**t, "log": [entry for entry in t["log"] if entry[0] < today], "paper_days": [d for d in t.get("paper_days", ()) if d < today], "slip": t.get("slip") if t.get("slip") != today else None} for t in topics]
+    morning = [{**t, "log": [entry for entry in t["log"] if entry[0] < today], **t.get("morning", {}), "paper_days": [d for d in t.get("paper_days", ()) if d < today]} for t in topics]
     plan = prepare(morning, today, per_day, off)
     papers, now, more, latest, places = with_papers(morning, today, per_day, plan)
     done = {t["id"] for t in topics if t["log"] and t["log"][-1][0] == today or t.get("slip") == today}
