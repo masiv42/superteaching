@@ -348,8 +348,10 @@ class Runner(Base):
         code, out = self.paid("--cases", "a", "--runs", "1")
         self.assertEqual((code, self.calls()), (2, []))
         self.assertIn("claude plugin disable superteaching@", out)
-        self.put("plugins.json", '[{"id": "superteaching@superteaching", "enabled": false}, {"id": "other@x", "enabled": true}]')
+        self.put("plugins.json", '[{"id": "superteaching@superteaching", "enabled": false}, {"id": "superteaching@skills-dir", "enabled": true}, {"id": "other@x", "enabled": true}]')
         self.assertEqual(self.paid("--cases", "a", "--runs", "1")[0], 0)
+        args = self.calls()[-1]["args"]  # the German system from claude/, kept as a plugin in ~/.claude/skills, is switched off for each run instead
+        self.assertIs(json.loads(args[args.index("--settings") + 1])["enabledPlugins"]["superteaching@skills-dir"], False)
 
     def test_somebody_else_must_not_pay(self):
         for name in ("ANTHROPIC_API_KEY", "CLAUDE_CODE_USE_BEDROCK"):

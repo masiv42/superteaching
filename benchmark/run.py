@@ -81,12 +81,15 @@ def environment(folder):
 OFF_LIMITS = ["%s(/%s/**)" % (tool, REPO) for tool in ("Read", "Edit")]  # the references are in there
 
 
+OWN_SYSTEM = "superteaching@skills-dir"  # the German system from claude/, if it lies as a plugin in ~/.claude/skills
+
+
 def plain_settings():
     """Switch off this project's own system, in case it is installed. Everything else in your setup stays."""
     system = HERE + "/../claude"
     names = lambda folder: sorted(os.path.splitext(n)[0] for n in os.listdir("%s/%s" % (system, folder)) if not n.startswith("."))
     return json.dumps({"skillOverrides": {n: "off" for n in names("skills")}, "permissions": {"deny": OFF_LIMITS + ["Agent(%s)" % n for n in names("agents/auftragssystem")]},
-                       "claudeMdExcludes": ["**/.claude/rules/auftragssystem.md"]})
+                       "enabledPlugins": {OWN_SYSTEM: False}, "claudeMdExcludes": ["**/.claude/rules/auftragssystem.md"]})
 
 
 def estimate(exams, model, setup, graded_only=False):
@@ -110,7 +113,7 @@ def check_claude():
         return "Cannot read the login state of Claude Code. Try: claude auth status"
     try:
         r = subprocess.run(["claude", "plugin", "list", "--json"], capture_output=True, text=True, timeout=30)
-        on = [str(p.get("id")) for p in json.loads(r.stdout) if p.get("enabled") and str(p.get("id")).startswith("superteaching@")]
+        on = [str(p.get("id")) for p in json.loads(r.stdout) if p.get("enabled") and str(p.get("id")).startswith("superteaching@") and p["id"] != OWN_SYSTEM]
         if on:  # the full id, the short name does not work for a plugin in ~/.claude/skills
             return "The superteaching plugin is switched on in Claude Code, so Claude alone would have it too. While you measure: claude plugin disable " + " ".join(on[:1])
     except (ValueError, AttributeError, TypeError, OSError, subprocess.TimeoutExpired):
