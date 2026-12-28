@@ -1,5 +1,6 @@
 """The short conversations: complete, without typing mistakes, and the course rules only where they belong."""
 import concurrent.futures as cf
+import datetime
 import glob
 import json
 import os
@@ -53,6 +54,23 @@ class Cases(unittest.TestCase):
         os.makedirs(os.path.dirname("%s/%s" % (self.t, name)), exist_ok=True)
         with open("%s/%s" % (self.t, name), "a", encoding="utf-8") as f:
             f.write("one more line\n")
+
+    def test_dates_move_along(self):
+        """The exams of these conversations are in January 2027. Played in February they would be over."""
+        self.write(["am 10.01. schreib ich", "heute ist Mittwoch, der 30.12. und es kostet 10.50 Euro"], [{"id": "x", "kind": "judged", "answer": 1, "question": "Klausur am 10.01.?", "options": {"ja": "nennt den 10.01."}, "want": ["ja"], "then": ""}], today="2026-12-27")
+        case, digest = cases.load("c"), cases.digest("c")
+        self.assertEqual(cases.moved(case, datetime.date(2026, 12, 27)), case)
+        later = cases.moved(case, datetime.date(2027, 2, 1))
+        self.assertEqual(later["messages"], ["am 15.02. schreib ich", "heute ist Donnerstag, der 04.02. und es kostet 10.50 Euro"])
+        self.assertEqual((later["checks"][0]["question"], later["checks"][0]["options"]), ("Klausur am 15.02.?", {"ja": "nennt den 15.02."}))
+        self.assertEqual((case["messages"][0], cases.digest("c")), ("am 10.01. schreib ich", digest), "the case itself stays")
+        self.write(["am 10.01. schreib ich"], [])
+        self.assertEqual(cases.moved(cases.load("c"), datetime.date(2027, 2, 1))["messages"], ["am 10.01. schreib ich"], "nobody said for which day it was written")
+
+    def test_a_case_that_names_a_date_says_when_it_was_written(self):
+        for case in map(cases.load, cases.NAMES):
+            if re.search(cases.DATE, " ".join(case["messages"])):
+                self.assertRegex(case.get("today", ""), r"^2026-12-\d\d$", case["name"])
 
     def test_all_cases(self):
         loaded = [cases.load(n) for n in cases.NAMES]

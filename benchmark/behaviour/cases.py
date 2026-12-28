@@ -1,4 +1,5 @@
 """The conversations of the behaviour tests: what is sent, which files lie in the folder and what has to come back."""
+import datetime
 import hashlib
 import json
 import os
@@ -11,6 +12,8 @@ NAMES = ("course-small", "course-large", "check-root", "check-again", "explain-n
          "two-exams", "two-exams-later")  # both courses side by side, checks written before any answer was seen
 if os.environ.get("BEHAVIOUR_CASES"):
     NAMES = tuple(sorted(n for n in os.listdir(FOLDER) if os.path.isfile("%s/%s/case.json" % (FOLDER, n))))
+WEEKDAYS = ("montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag")
+DATE = r"(?i)(?:\b(%s)(,? (?:der |den )?))?\b([0-3]\d)\.(0[1-9]|1[0-2])\.(?!\d)" % "|".join(WEEKDAYS)  # "mittwoch der 30.12."
 FIELDS = {  # what a check of this kind needs besides id, kind and then
     "final_number": ("answer", "question", "want"),
     "source": ("answer", "file", "page"),
@@ -47,6 +50,21 @@ def load(name):
         if number not in range(2, len(case["messages"]) + 1):
             raise ValueError("%s: no new day before message %r" % (name, number))
     return {**case, "name": name, "folder": folder}
+
+
+def moved(case, to):
+    """The case as the same person would write it on another day. "today" is the day its messages were written for. Without this the exams
+    in them would be over one day, and the calendar of the plugin would differ from the clock Claude sees."""
+    first = datetime.date.fromisoformat(case.get("today") or str(to))
+    if to == first:
+        return case
+
+    def date(m):
+        day = min((datetime.date(first.year + n, int(m[4]), int(m[3])) for n in (-1, 0, 1)), key=lambda d: abs(d - first)) + (to - first)
+        name = WEEKDAYS[day.weekday()]
+        return (name.capitalize() if m[1][0].isupper() else name) + m[2] + day.strftime("%d.%m.") if m[1] else day.strftime("%d.%m.")
+    text = json.dumps({k: case[k] for k in ("messages", "checks")}, ensure_ascii=False)
+    return {**case, **json.loads(re.sub(DATE, date, text))}
 
 
 def _library(case):

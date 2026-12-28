@@ -146,8 +146,17 @@ class Talk(Base):
         self.assertEqual([(d - datetime.date.today()).days for d in days], [0, 0, 1])
         self.assertEqual({c["cwd"] for c in (first, second, third)}, {first["cwd"]})
         self.assertAlmostEqual(r["cost_usd"], 0.6)  # 0.4 for the first conversation, 0.2 for the second
-        self.talk("two-exams-later", "plugin")  # three days later, and its messages name the days, so it begins on its own day, whatever today is
-        self.assertEqual([c["today"] for c in self.calls()[3:]], ["2026-12-27", "2026-12-27", "2026-12-30"])
+        r, in_days = self.talk("two-exams-later", "plugin"), lambda n: datetime.date.today() + datetime.timedelta(n)  # three days later
+        self.assertEqual([c["today"] for c in self.calls()[3:]], [str(in_days(n)) for n in (0, 0, 3)])
+        first, _, third = [c["message"] for c in self.calls()[3:]]  # its messages name days, they move along
+        self.assertTrue(first.startswith("am %s schreib ich buchführung und am %s statistik 1." % tuple(in_days(n).strftime("%d.%m.") for n in (14, 18))), first)
+        self.assertTrue(third.startswith("heute ist %s der %s gestern" % (cases.WEEKDAYS[in_days(3).weekday()], in_days(3).strftime("%d.%m."))), third)
+        self.assertEqual(r["day"], str(in_days(0)))
+        with mock.patch.object(play.checks, "fill_form", side_effect=lambda case, *_: {}) as form:  # and so do the questions about them
+            play._finish(cases.load("two-exams-later"), {**r, "day": "2027-02-01", "form_cost_usd": 0})
+        asked = form.call_args[0][0]
+        self.assertIn("am 15.02. schreib ich buchführung", asked["messages"][0])
+        self.assertIn("dass er am 15.02. Buchführung und am 19.02. Statistik 1 schreibt", asked["checks"][0]["question"])
         self.talk("course-small", "plugin")
         self.assertIsNone(self.calls()[-1]["today"])
         self.mode("second_model_early")

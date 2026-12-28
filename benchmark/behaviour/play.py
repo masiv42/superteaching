@@ -115,7 +115,8 @@ def talk(case, setup, model):
     work = base + "/unterlagen"
     result = {"status": "ok", "error": "", "answers": [], "status_lines": [], "files": {}, "skills": [], "scripts": [], "tools": [], "denied": [], "opened": [], "looked_at_reference": False, "models": [], "cost_usd": 0, "seconds": 0}
     given, names, session, inputs, results, elsewhere, start = {}, [], None, [], [], {}, time.time()
-    day = datetime.date.fromisoformat(case["today"]) if case.get("today") else datetime.date.today()  # a case whose messages name later days has its own first day
+    day = datetime.date.today()
+    case, result["day"] = cases.moved(case, day), str(day)
     before = 0  # what earlier conversations of this case have cost
     try:
         os.mkdir(work)
@@ -252,15 +253,20 @@ def price(name, setup, model):
 
 # ---------- run, evaluate, compare
 
+def _as_played(case, run):
+    """The case with the dates of the day on which this run was made. Older runs do not name it, they were made with those in the file."""
+    return cases.moved(case, datetime.date.fromisoformat(run["day"])) if run.get("day") else case
+
+
 def _finish(case, run):
     """Fills the form, if the case has one, and evaluates the answers."""
-    costs = []
+    costs, played = [], _as_played(case, run)
     try:
-        run["form"] = checks.fill_form(case, run["answers"], run["files"], costs) if checks.form_questions(case) else {}
+        run["form"] = checks.fill_form(played, run["answers"], run["files"], costs) if checks.form_questions(case) else {}
     finally:
         run["form_cost_usd"] = round(run["form_cost_usd"] + sum(costs), 4)
     run["form_digest"] = checks.form_digest(case)
-    run["checks"] = checks.evaluate(case, run["answers"], run["files"], run["form"])
+    run["checks"] = checks.evaluate(played, run["answers"], run["files"], run["form"])
 
 
 def play_case(name, side, args, stop):
@@ -366,7 +372,7 @@ def regrade(names, paid):
                     continue
                 before = {k: v["ok"] for k, v in run["checks"].items()}
                 if run["form_digest"] == checks.form_digest(case):
-                    run["checks"] = checks.evaluate(case, run["answers"], run["files"], run["form"])
+                    run["checks"] = checks.evaluate(_as_played(case, run), run["answers"], run["files"], run["form"])
                 elif paid:
                     _finish(case, run)
                 else:
@@ -383,7 +389,7 @@ def show(names, side):
     for name in names:
         for number, run in _load(side, name).items():
             print("\n%s\n%s %s %d   %s   skills: %s   opened: %s" % ("=" * 100, name, side, number, run["status"], ", ".join(run["skills"]) or "none", ", ".join(run["opened"]) or "none"))
-            for message, answer in zip(cases.load(name)["messages"], run["answers"]):
+            for message, answer in zip(_as_played(cases.load(name), run)["messages"], run["answers"]):
                 print("\n>> %s\n\n%s" % (message, answer))
             for line in run.get("status_lines", []):
                 print("[status] " + line)
