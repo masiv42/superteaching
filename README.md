@@ -16,7 +16,7 @@ You practise, get the variance wrong and close the window. The next day you ask:
 
 | Claude alone | Claude with superteaching |
 |---|---|
-| **Study chapter 7 (estimation) today.** In the past papers of 2023, 2024 and 2025 this task brings **40 of 90 marks** every time, more than any other topic.<br><br>**Plan for today (about 2 hours)**<br><br>1. **Read chapter 7** (20 min): […] | **Today, about 75 minutes**<br><br>1. **Location and spread, 15 minutes.** Past paper 2024, task 1. Last time you divided by n − 1 instead of n for the variance. The rule is in kapitel-3.pdf, page 3.<br><br>2. **Confidence interval and sample size, an hour, new.** 40 of 90 marks, more than any other topic. Read all of kapitel-7.pdf (5 pages), then do blatt-7.pdf. […]<br><br>**Begin with 1** […] |
+| **Study chapter 7 (estimation) today.** In the past papers of 2023, 2024 and 2025 this task brings **40 of 90 marks** every time, more than any other topic.<br><br>**Plan for today (about 2 hours)**<br><br>1. **Read chapter 7** (20 min): […] | **Today, about 75 minutes**<br><br>1. **Location and spread, 15 minutes.** Past paper 2024, task 1. Last time the variance went wrong because you divided by n − 1 instead of n. The rule is in kapitel-3.pdf, page 3.<br><br>2. **Confidence interval and sample size, an hour, new.** It brings 40 marks, more than any other topic. Today the first half: read kapitel-7.pdf, pages 2 to 4, then do blatt-7.pdf, task 1. […] |
 
 <sub>Real answers from Claude Sonnet, shortened at […], from two invented courses. The second pair is translated from German. Claude alone makes a sensible plan there, too, and lists the rule for the variance. It just doesn't know that you got it wrong.</sub>
 
@@ -75,9 +75,9 @@ The same conversations in the same folders, three times: Claude alone, Claude wi
 | Says so when your files have nothing about it | 0 of 4 | 4 of 4 | 4 of 4 |
 | You practised: knows the next day what you got wrong | 0 of 6 | 8 of 8 | 8 of 8 |
 | You had a solution checked: knows the next day what was wrong | 0 of 3 | 3 of 3 | 4 of 4 |
-| You planned for two exams: still knows the dates three days later | 0 of 3 | 0 of 4 | 3 of 4 |
+| You planned for two exams: still knows the dates three days later | 0 of 3 | 0 of 4 | 4 of 4 |
 | Marks in three exams, solved as a whole | 180 of 180 | not measured | 180 of 180 |
-| Cost of one of these conversations, list price | $0.20 | $0.22 | $0.30 |
+| Cost of one of these conversations, list price | $0.20 | $0.22 | $0.32 |
 
 Each conversation was repeated two to five times, until the result was clear. That is why the numbers after "of" differ. The plugin is free and the conversations are part of your Claude plan. The dollars only show how fast they use it up.
 
@@ -85,7 +85,10 @@ Each conversation was repeated two to five times, until the result was clear. Th
 
 The exams were solved with an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin. [All runs and how they are checked](benchmark/README.md)
 
-**Which answer would you rather get?** Two AI readers compared 34 pairs of conversations without knowing which side had the plugin. When somebody practised, had an exam checked or came back days later, they preferred the plugin 12 of 12 times to Claude alone, 24 of 24 to the four sentences and 5 of 6 to the six sentences. Study plans on their own were the exception. There they preferred the others, first 21 of 26 times, and still 20 of 26 after I had changed the plugin: Claude's own plans have more whole past papers and keep the last days for the exam at hand. The plugin's plan has its strength later, when days are lost and results come in.
+**Which answer would you rather get?** Two AI readers compared pairs of conversations without knowing which side had the plugin.
+
+- **Study plans:** at first they preferred the others, 21 of 26 times, and still 20 of 26 after a first change. Claude's own plans had more whole past papers and kept the last days for one exam. So I rebuilt the planner, and then it was **21 of 26 for the plugin**.
+- **Practising, having an exam checked, coming back later:** 41 of 42 for the plugin in the first round. In the next one only 11 of 18, because the new planner put off a mistake it had promised for that day. After the repair it was **16 of 18**.
 
 **On a second course, written by another AI agent** that wasn't allowed to look at the plugin. At the first attempt the plugin passed 52 of 56 checks there, Claude with four sentences 53 of 56, Claude alone 32 of 42. What it missed was the study plan for somebody who starts from zero: the basics came too late. I've changed that, now it's 56 of 56. So for the study plan this course is no independent test any more.
 
@@ -108,7 +111,7 @@ That is the middle column of the table. With several exams ahead, add this, othe
 When I mention exam dates or you make me a study plan: write both into plan.md and tick off there what I have done. When I ask what to study, read plan.md first, too.
 ```
 
-With all six sentences Claude passed 11 of 12 checks in the conversation with two exams, the plugin 15 of 16. I measured the [German version](README.de.md#vielleicht-brauchst-du-es-gar-nicht).
+With all six sentences Claude passed 11 of 12 checks in the conversation with two exams, the plugin 16 of 16. I measured the [German version](README.de.md#vielleicht-brauchst-du-es-gar-nicht).
 
 - **Take the sentences** if you don't mind looking after these files and want to change the instructions yourself.
 - **Take the plugin** if you'd rather not write or look after anything, and want a program instead of Claude's guess for the plan: when each topic comes back, what won't fit, how many days you can still lose. A page shows how many marks stick.

@@ -20,6 +20,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - `make me a study plan` gives a plan for every day, also for several exams: what is new, what comes back with which task, whole past papers spread over the weeks, each followed by its mistakes, the newest as dress rehearsal, and what may be used in the exam. It is worked out again after every result and every day you miss.
 - In the last days before an exam that would be failed, that exam comes first, if the others can still be passed.
 - What counts most in its exam comes first, or, if you start from zero, what the other topics build on. A big topic gets two days, with enough time every topic does, and there are free days. Never been to a lecture? Then the plan also lists the rules of your course that other books do differently.
+- What it tells you about a mistake holds: "back tomorrow" is on tomorrow's list, before something new that brings fewer marks. If a later result moves it, it says so.
 - It says whether everything still fits and how many days you can still lose. When time is short it finishes topics instead of starting all of them, aims for 60 % of the marks in every exam first, and says what will still stick, what there is no time left for, and how many tasks a day would be enough.
 - `give me a mock exam` takes a whole past paper you have not done, against the clock, and grades it like the exam.
 - `show me my progress` makes a page to look at or print. One box is one exam mark.
@@ -35,6 +36,9 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 
 **Known gaps**
 - When time is short, mistakes in small topics can drop out of the plan. It names them then.
+- In the last two days before an exam it prefers a topic that can still stick to a bigger one that no longer can.
+- With several exams it may take a single task from a past paper it had told you not to look at before its day. In the plan for two exams a day can come out ten minutes over the two hours.
+- When it prints only some parts of a task, a number from another part can be missing. It is in the file it names.
 - In the home folder the hint at the start stays silent. With very many skills installed, start Claude in the course folder.
 - I haven't tried it on Windows. There it needs Git for Windows and a `python3` that answers in Git Bash, older Python installers only bring `python`. An automatic test on Windows is new and may still fail. Solutions with signs like √ or ≥ no longer stop the scripts there.
 - Tested in Claude Code only. It may also work in the Claude app and in Cowork, but I haven't tried that.
