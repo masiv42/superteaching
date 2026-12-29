@@ -2,15 +2,37 @@
 
 **Claude kennt die Antwort aus dem Lehrbuch. Deine Klausur will die aus Vorlesung 3.**
 
-Ein Lern-Plugin für Claude. Es antwortet nach deinen Kursunterlagen und nennt die Seite, merkt sich, was du falsch gemacht hast, und sagt dir jeden Tag, was du bis zur Klausur lernen sollst.
+Ein Lern-Plugin für Claude. Es rechnet dir einen Lernplan über alle deine Klausuren aus und passt ihn jeden Tag an, merkt sich, was du falsch gemacht hast, und antwortet nach deinen Kursunterlagen mit Datei und Seite.
 
 [English](README.md) · Deutsch
 
-Du übst Blatt 3 und schreibst: **varianz ist 5**. In deinem Kurs ist das falsch, dort wird immer durch n geteilt, nie durch n − 1. Dann machst du das Fenster zu. Am nächsten Tag fragst du: **was soll ich heute lernen?**
+Du schreibst zwei Klausuren und lässt dir einen Plan machen. Am ersten Tag schaffst du Blatt 1 und vertauschst bei Blatt 2 Soll und Haben. Dann machst du zwei Tage gar nichts. Am Freitag fragst du in einem neuen Gespräch: **was steht heute an?**
 
 | Claude allein | Claude mit superteaching |
 |---|---|
-| **Lern heute Kapitel 7 (Schätzen).** In den Klausuren 2023, 2024 und 2025 bringt die Aufgabe dazu jedes Mal **40 von 90 Punkten**, mehr als jedes andere Thema.<br><br>**Plan für heute (etwa 2 Stunden)**<br><br>1. **Kapitel 7 lesen** (20 min): […] | **Heute, etwa 75 Minuten**<br><br>1. **Lage und Streuung, 15 Minuten.** Klausur 2024, Aufgabe 1. Letztes Mal ging die Varianz schief, weil du durch n − 1 statt durch n geteilt hast. Die Regel steht in kapitel-3.pdf, Seite 3.<br><br>2. **Konfidenzintervall und Stichprobenumfang, eine Stunde, neu.** Das bringt 40 Punkte, mehr als jedes andere Thema. Heute kommt die erste Hälfte: Lies kapitel-7.pdf, Seiten 2 bis 4, und rechne dann blatt-7.pdf, Aufgabe 1. […] |
+| Einen Lernplan oder Klausurtermine habe ich in deinen Unterlagen nicht gefunden, und auch keine gespeicherten Notizen dazu. Deshalb ist das mein Vorschlag, ausgerichtet an den Punkten in den Altklausuren 2023–2025. […] | **Heute rund 85 Minuten, alles Buchführung**<br><br>Die zwei Tage Pause sind kein Problem: Bis Buchführung sind es noch 11 Tage, bis Statistik 1 noch 15. Alles passt noch, wenn alles richtig läuft, und ab morgen kannst du höchstens 3 Tage verlieren.<br><br>1. **Buchungssätze und Gewinn, 15 Minuten.** Klausur 2023, Aufgabe 2. Letztes Mal hast du Soll und Haben vertauscht. Die Regel steht in `kapitel-2.pdf`, Seite 2. […]<br><br>3. **Umsatzsteuer und Waren, eine Stunde, neu.** 19 von 90 Punkten. Lies `kapitel-3.pdf` ganz (9 Seiten) und rechne dann `blatt-3.pdf`. […] |
+
+<sub>Echte Antworten von Claude Sonnet, gekürzt bei […]. Die Kurse sind erfunden. In einem von drei Gesprächen hatte Claude allein seinen Plan von selbst in eine Datei geschrieben und wiedergefunden.</sub>
+
+<details>
+<summary><b>Der Plan aus demselben Gespräch, gekürzt</b></summary>
+
+Fett ist neu, alles andere ist Wiederholung.
+
+| Tag | Buchführung | Statistik |
+|---|---|---|
+| Di 29.12. | **Vermögen und Bilanz** (7 P.): Kap. 1, Blatt 1 Aufg. 1+2 | **Lage und Streuung** (15 P.): Kap. 2+3, Blatt 2+3 |
+| Mi 30.12. | **Buchungssätze und Gewinn** (13 P.): Kap. 2, Blatt 2<br>Wdh.: Klausur 2023 Aufg. 1 | Klausur 2023 Aufg. 1 |
+| Fr 01.01. | **Anlagevermögen, 1. Hälfte** (34 P.): Kap. 5, Blatt 5 Aufg. 1<br>Wdh.: Klausur 2023 Aufg. 3 | Blatt 3 Aufg. 3, neue Zahlen |
+| Mo 04.01. | frei | frei |
+| Di 05.01. | Klausur 2023 Aufg. 4 | **Bayes** (20 P.): Kap. 5, Blatt 5<br>Wdh.: Klausur 2023 Aufg. 4 |
+| Do 07.01. | Klausur 2024 komplett, mit Zeit | |
+| Sa 09.01. | Generalprobe: Klausur 2025 | |
+| So 10.01. | Fehler aus 2025, Klausur 2023 Aufg. 5 | Blatt 5 Aufg. 2, neue Zahlen |
+| Mo 11.01. | letzter Blick: deine Fehler und Regeln | |
+| **Di 12.01.** | **Klausur** | |
+
+</details>
 
 Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varianz von 5, 7, 8, 9 und 11?**
 
@@ -18,9 +40,12 @@ Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varia
 |---|---|
 | Die Varianz ist **4**, wenn diese fünf Zahlen die Grundgesamtheit sind, oder **5**, wenn sie eine Stichprobe sind. […] | Die Varianz ist **4**. […] Dein Kurs teilt immer durch n, auch bei Stichproben. Durch n − 1 zu teilen, wie es viele Lehrbücher bei Stichproben tun, ergäbe 5, und das sollst du laut Kurs nicht.<br><br>**Quelle:** lecture-3.pdf, Seite 3 |
 
-<sub>Echte Antworten von Claude Sonnet, gekürzt bei […], aus zwei erfundenen Kursen. Das zweite Paar ist aus dem Englischen übersetzt. Auch Claude allein macht im ersten Paar einen vernünftigen Plan und nennt später die Regel zur Varianz. Es weiß nur nicht, dass du sie falsch hattest.</sub>
+<sub>Auch echt, aus dem Englischen übersetzt.</sub>
 
-Beides schaffen auch [ein paar Sätze in einer Datei](#vielleicht-brauchst-du-es-gar-nicht) statt eines Plugins. Nur das Plugin hat ein Programm, das den Lernplan über alle deine Klausuren ausrechnet und dir sagt, wie viele Tage du noch verlieren darfst.
+Zwei Dinge vorweg:
+
+- **Mehr Punkte auf einem Aufgabenblatt bringt es nicht.** Claude allein löst Klausuren schon genauso gut.
+- **Für eine einzelne Klausur reichen vielleicht [sechs Sätze in einer Datei](#vielleicht-brauchst-du-es-gar-nicht).** Nur hier bekommst du den Plan: Ein Programm rechnet ihn über alle deine Klausuren aus, nach jedem Ergebnis und jedem ausgefallenen Tag neu.
 
 ## Installieren
 
@@ -33,41 +58,43 @@ Du brauchst [Claude Code](https://claude.com/claude-code) ab 2.1.275 mit einem b
    ```
 3. Mit `/exit` beenden, in den Ordner mit deinen Skripten, Übungsblättern und Altklausuren wechseln und dort wieder `claude` starten.
 
-- **Mac:** Auf einem neuen bietet der erste Aufruf von `python3` an, Apples Befehlszeilen-Werkzeuge zu installieren, das einmal bestätigen.
+Fragt Claude Code, ob es einen Skill benutzen darf, wähle **Yes, and don't ask again**. Im Auto-Modus fragt es nicht.
+
+<details>
+<summary><b>Mac, Linux, Windows, nur ein Ordner oder ohne Terminal</b></summary>
+
+- **Mac:** Auf einem neuen bietet der erste Aufruf von `python3` an, Apples Befehlszeilen-Werkzeuge zu installieren, das einmal bestätigen. In einen Ordner wechseln geht so: `cd` und ein Leerzeichen tippen, den Ordner ins Terminal-Fenster ziehen, Enter drücken.
 - **Linux:** Zum Durchsuchen von PDF-Dateien ist `poppler` nötig, unter Ubuntu `sudo apt install poppler-utils`.
 - **Windows**, das ich noch nicht getestet habe: [Git for Windows](https://git-scm.com/downloads/win), und in dessen Git Bash muss `python3 --version` antworten. Den Befehl bringt Pythons [Installationsprogramm für Windows](https://docs.python.org/3/using/windows.html) mit.
+- **Nur für einen Kurs:** Im Terminal in dessen Ordner wechseln und statt Schritt 2 eingeben: `claude plugin install superteaching --marketplace masiv42/superteaching --scope local`
+- **Ohne Terminal, in der Claude-App.** Das habe ich noch nicht ausprobiert: [Plugins](https://claude.ai/customize/plugins) öffnen, **Add**, **Add marketplace**, `masiv42/superteaching` eintragen und superteaching aus der Liste hinzufügen. Für deinen Kursordner brauchst du die Desktop-App und einen bezahlten Tarif. Ob Plugins von GitHub damit gehen, dazu widersprechen sich Anthropics Hilfeseiten. Klappt es bei dir nicht, [schreib mir](https://github.com/masiv42/superteaching/issues).
 
-Was es auf deinem Rechner tut:
-
-- **Es startet kleine Python-Skripte.** Fragt Claude Code, ob es einen Skill benutzen darf, wähle **Yes, and don't ask again**. Im Auto-Modus fragt es nicht.
-- **Es merkt sich alles in einer Datei**, `study-progress.json` in deinem Benutzerordner. Das Plugin schickt sie nirgendwohin, aber was Claude daraus liest, geht wie jede Nachricht an Anthropic.
-- **Es sieht die Dateinamen** in deinem Ordner an, wenn du Claude startest, um Kursunterlagen zu erkennen.
-- **Wieder loswerden:** im Terminal `claude plugin uninstall superteaching`.
-
-**Ohne Terminal, in der Claude-App.** Das habe ich noch nicht ausprobiert: [Plugins](https://claude.ai/customize/plugins) öffnen, **Add**, **Add marketplace**, `masiv42/superteaching` eintragen und superteaching aus der Liste hinzufügen. Für deinen Kursordner brauchst du die Desktop-App und einen bezahlten Tarif, dort verbindest du den Ordner. Ob Plugins von GitHub damit gehen, dazu widersprechen sich Anthropics Hilfeseiten. Klappt es bei dir nicht, [schreib mir](https://github.com/masiv42/superteaching/issues).
+</details>
 
 ## Was du schreiben kannst
 
 | Du schreibst | Du bekommst |
 |---|---|
+| „mach mir einen Lernplan bis zum 22. Januar“ | einen Plan für jeden Tag, auch für mehrere Klausuren: was neu ist, was wiederkommt, ganze Altklausuren, eine Generalprobe und was nicht mehr passt |
+| „was soll ich heute lernen?“ | den Plan für den Tag in Minuten, er beginnt mit dem, was zuletzt schiefging |
+| „üb mit mir Blatt 3“ | eine Aufgabe nach der anderen, Rückmeldung nach jedem Schritt |
+| „prüf meine Lösung“ | was stimmt, und den ersten Fehler mit seiner Ursache. Er kommt wieder dran, wenn es Zeit ist |
+| „löse blatt-3.pdf“, oder nur ein Foto | alle Teile gelöst und nachgerechnet, Fehlendes und Widersprüche benannt |
 | eine Frage zu deinem Fach | die Antwort nach der Regel deines Kurses, mit Datei und Seite |
-| „löse blatt-3.pdf“, oder nur ein Foto | alle Teile gelöst, Zahlen nachgerechnet, Fehlendes und Widersprüche benannt |
-| „prüf meine Lösung“ | welche Teile stimmen, den ersten Fehler mit seiner Ursache. Bei Aufgaben aus deinen Dateien kommt er wieder dran, wenn es Zeit ist |
 | „erklär mir das“, „hä?“ | die Idee in einfachen Worten, beim zweiten Mal von einer anderen Seite |
-| „üb mit mir Blatt 3“ | eine Aufgabe nach der anderen, Rückmeldung nach jedem Schritt, jeder Fehler wird gemerkt |
-| „was soll ich heute lernen?“ | einen Plan für den Tag, in Minuten: zuerst was schiefging, mit einer Aufgabe und der Seite der Regel, dann das Thema mit den meisten Punkten, mit Seiten und Blatt |
-| „gib mir eine Probeklausur“ | eine ganze Altklausur auf Zeit, bewertet wie in der Klausur, jeder Fehler mit Regel und Seite |
-| „mach mir einen Lernplan bis zum 22. Januar“ | einen Plan für jeden Tag, auch für mehrere Klausuren: was neu ist, was mit welcher Aufgabe wiederkommt, dazu ganze Altklausuren mit Zeit für die Fehler, die neueste als Generalprobe. Er wird nach jedem Ergebnis und jedem ausgefallenen Tag neu gerechnet. Wird es knapp, plant er möglichst in jeder Klausur zuerst 60 % der Punkte und sagt, was nicht mehr passt |
-| „wie stehe ich?“ | wie viele Klausurpunkte sitzen, wackeln oder offen sind, auf Wunsch als Seite wie unten, auch auf Deutsch |
+| „gib mir eine Probeklausur“ | eine ganze Altklausur auf Zeit, bewertet wie in der Klausur |
+| „wie stehe ich?“ | wie viele Klausurpunkte sitzen, auf Wunsch als diese Seite, auch auf Deutsch: |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/progress-dark.png">
   <img src="assets/progress-light.png" alt="Die Fortschrittsseite für eine Statistikklausur: 15 von 90 Punkten sitzen. Jedes Thema ist eine Reihe Kästchen, ein Kästchen je Klausurpunkt, blau sitzt, schraffiert wackelt, leer ist noch nicht angefangen. Die Fehler stehen rot am Rand. Darunter der Plan für die nächsten Tage." width="760">
 </picture>
 
+<sub>Ein Thema sitzt, wenn es an drei verschiedenen Tagen ohne Hilfe richtig war. Das ist eine Faustregel, kein Versprechen für Punkte.</sub>
+
 ## Gemessen, nicht versprochen
 
-Dieselben Gespräche in denselben Ordnern, dreimal: Claude allein, Claude mit vier Sätzen Anleitung in einer Datei und Claude mit dem Plugin.
+Dieselben Gespräche in denselben Ordnern, dreimal: Claude allein, Claude mit vier Sätzen Anleitung in einer Datei und Claude mit dem Plugin. Programme prüfen die Antworten, ein Modell schreibt nur heraus, was sie nicht lesen können.
 
 | Claude Sonnet | allein | mit vier Sätzen | mit superteaching |
 |---|---:|---:|---:|
@@ -75,26 +102,16 @@ Dieselben Gespräche in denselben Ordnern, dreimal: Claude allein, Claude mit vi
 | Sagt es, wenn deine Unterlagen nichts dazu enthalten | 0 von 4 | 4 von 4 | 4 von 4 |
 | Du hast geübt: weiß am nächsten Tag, was falsch war | 0 von 6 | 8 von 8 | 8 von 8 |
 | Du hast eine Lösung prüfen lassen: weiß am nächsten Tag, was falsch war | 0 von 3 | 3 von 3 | 4 von 4 |
-| Du hast für zwei Klausuren geplant: weiß drei Tage später noch, wann sie sind | 0 von 3 | 0 von 4 | 4 von 4 |
-| Punkte in drei ganzen Klausuren | 180 von 180 | nicht gemessen | 180 von 180 |
+| Du hast für zwei Klausuren geplant: weiß drei Tage später noch, wann sie sind | 0 von 3 | 0 von 4, mit sechs 2 von 3 | 4 von 4 |
 | Kosten eines dieser Gespräche, Listenpreis | 0,20 $ | 0,22 $ | 0,32 $ |
 
-Jedes Gespräch lief zwei- bis viermal, bis das Ergebnis klar war. Darum sind die Zahlen hinter „von“ verschieden. Das Plugin ist kostenlos, und die Gespräche sind in deinem Claude-Tarif enthalten. Die Beträge zeigen nur, wie schnell sie ihn aufbrauchen.
+**Außer bei mehreren Klausuren ist die mittlere Spalte hier so gut wie die rechte, und sie ist billiger.** Jedes Gespräch lief zwei- bis viermal. Die Gespräche sind in deinem Claude-Tarif enthalten, die Beträge zeigen nur, wie schnell sie ihn aufbrauchen.
 
-**In dieser Tabelle ist die mittlere Spalte so gut wie die rechte, außer bei mehreren Klausuren, und sie war billiger.** Auch diese Lücke schließen zwei weitere Sätze weitgehend. Alle sechs stehen [weiter unten](#vielleicht-brauchst-du-es-gar-nicht). Weniger zuverlässig waren sie am Tag nach einer geprüften Klausur im zweiten Kurs unten: Dort kannten sie den Fehler in 2 von 4 Gesprächen, das Plugin in 4 von 4.
+- **Welche Antwort hättest du lieber?** Zwei KI-Leser haben Gesprächspaare verglichen, ohne zu wissen, auf welcher Seite das Plugin war. Zuerst zogen sie die andere Seite vor, beim Üben stand es 1 von 22, bei Lernplänen 5 von 26. Nach meinen Änderungen waren es **16 von 18** beim Üben und Prüfen und **21 von 26** bei Lernplänen, diese in der Fassung vor den letzten Reparaturen. Gegen die vier Sätze war es beim Üben und Prüfen nie ein klarer Sieg.
+- **In meinem eigenen Semester** (134 Dateien, zwölf Fragen, Claude Opus, eine frühere Fassung) habe ich aus jedem Paar die bessere Antwort gewählt, ohne gesagt zu bekommen, welche von wem ist: 9-mal das Plugin, 3-mal Claude allein. Meine Schwelle, vorher festgelegt, war 10. Ganz blind war es nicht: Nur die Antworten mit Plugin enden mit einer Quellenzeile.
+- **Mehr Punkte:** nicht messbar. Sonnet holte in drei Klausuren 180 von 180 mit und ohne Plugin, Haiku 177,6 mit und 176,8 ohne.
 
-Die Klausuren wurden mit einer früheren Fassung gelöst. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
-
-**Welche Antwort hättest du lieber?** Zwei KI-Leser haben Gesprächspaare verglichen, ohne zu wissen, auf welcher Seite das Plugin war.
-
-- **Lernpläne:** Zuerst zogen sie die anderen vor, 21 von 26 Mal, und nach einer ersten Änderung immer noch 20 von 26 Mal. Claudes eigene Pläne hatten mehr ganze Altklausuren und hielten die letzten Tage für eine Klausur frei. Also habe ich den Planer neu gebaut, und dann stand es **21 von 26 für das Plugin**. Das war die Fassung vor den letzten Reparaturen, seitdem wurden die Pläne nicht noch einmal blind verglichen.
-- **Üben, eine Klausur prüfen lassen, später wiederkommen:** Die allererste Runde ging verloren, beim Üben mit 1 von 22. Nach mehreren Änderungen stand es 41 von 42 für das Plugin, im zweiten Kurs und mit zwei Klausuren. Im Statistikkurs waren es danach nur 11 von 18, auch weil der neue Planer einen Fehler verschob, den er für diesen Tag angekündigt hatte. Nach der Reparatur waren es **16 von 18**. Gegen die vier Sätze waren das 10 von 12, aber keine davon deutlich.
-
-**In einem zweiten Kurs, den ein anderer KI-Agent geschrieben hat.** Er durfte das Plugin nicht ansehen. Beim ersten Versuch bestand das Plugin dort 52 von 56 Prüfungen, Claude mit vier Sätzen 53 von 56, Claude allein 32 von 42. Verfehlt hat es den Lernplan für jemanden, der bei null anfängt: Die Grundlagen kamen zu spät, oder es fehlte, welches Thema die meisten Punkte bringt. Das ist geändert, jetzt sind es 56 von 56. Für den Lernplan ist dieser Kurs damit kein unabhängiger Test mehr, für den Tag nach einer geprüften Klausur auch nicht, dort habe ich seinetwegen ebenfalls etwas repariert.
-
-**In einem echten Semester** (134 Dateien, zwölf Fragen, Claude Opus, eine frühere Fassung) war der Abstand kleiner. Claude allein sah in 8 von 12 Fällen von selbst in die Dateien. Ich habe aus jedem Paar die bessere Antwort gewählt, ohne gesagt zu bekommen, welche von wem ist: 9-mal das Plugin, 3-mal Claude allein. Meine Schwelle war 10. Ganz blind war es nicht: Nur die Antworten mit Plugin enden mit einer Quellenzeile.
-
-**Was es nicht bringt:** mehr Punkte auf einem Aufgabenblatt. Nicht messbar, denn Claude allein löst Klausuren schon genauso gut: Sonnet 180 von 180 mit und ohne Plugin, Haiku 177,6 mit und 176,8 ohne.
+Kurse und Gespräche sind erfunden und kurz, einen Kurs hat ein anderer KI-Agent geschrieben, der das Plugin nicht ansehen durfte. [Alle Läufe, die verlorenen Runden und was noch schwach ist](benchmark/README.md) (Englisch)
 
 ## Vielleicht brauchst du es gar nicht
 
@@ -113,12 +130,20 @@ Nenne ich Klausurtermine oder machst du mir einen Lernplan: Schreib beides in le
 
 Mit allen sechs Sätzen bestand Claude im Gespräch mit zwei Klausuren 11 von 12 Prüfungen, das Plugin 16 von 16.
 
-- **Nimm die Sätze**, wenn es dich nicht stört, diese Dateien zu pflegen, und du die Anweisungen selbst ändern willst.
-- **Nimm das Plugin**, wenn du nichts schreiben und pflegen willst und den Plan lieber ein Programm rechnen lässt, als Claude schätzen zu lassen: wann jedes Thema wiederkommt, was nicht mehr passt, wie viele Tage du noch verlieren darfst. Eine Seite zeigt dir, wie viele Punkte schon sitzen.
+- **Nimm die Sätze**, wenn du eine Klausur vor dir hast oder die Dateien und Anweisungen selbst pflegen willst.
+- **Nimm das Plugin**, wenn du mehrere Klausuren hast oder nichts schreiben und pflegen willst. Ein Programm statt Claudes Schätzung sagt dir, wann jedes Thema wiederkommt, was nicht mehr passt und wie viele Tage du noch verlieren darfst.
+
+## Gut zu wissen
+
+- **Es drängt sich nicht auf.** Der Hinweis beim Start kommt nur in Ordnern mit Kursunterlagen, nicht in Programmierprojekten. superpowers war in allen 106 gemessenen Gesprächen mit dem Plugin daneben installiert und funkte nie dazwischen. In jede Sitzung bringt es etwa 280 Tokens mit.
+- **Es merkt sich alles in einer Datei**, `study-progress.json` in deinem Benutzerordner. Das Plugin schickt sie nirgendwohin, aber was Claude daraus liest, geht wie jede Nachricht an Anthropic.
+- **Es startet kleine Python-Skripte** und sieht beim Start die Dateinamen in deinem Ordner an. [Was es speichert und welche Programme es aufruft](plugins/superteaching/README.md) (Englisch)
+- **Keine Altklausuren?** Dann plant es nach Kapiteln.
+- **Wieder loswerden:** im Terminal `claude plugin uninstall superteaching`.
 
 ## In einer Minute ausprobieren
 
-In [examples/](examples/README.md) liegt ein erfundener Statistikkurs auf Englisch. Dort teilt man bei der Varianz immer durch n, die meisten Lehrbücher teilen bei Stichproben durch n − 1.
+In [examples/](examples/README.md) liegt ein erfundener Statistikkurs auf Englisch. Dort teilt man bei der Varianz immer durch n, die meisten Lehrbücher teilen bei Stichproben durch n − 1. Wenn du Claude Code und git schon hast:
 
 ```bash
 git clone --depth 1 https://github.com/masiv42/superteaching.git
@@ -126,7 +151,7 @@ cd superteaching/examples/statistics-course
 claude --plugin-dir ../../plugins/superteaching
 ```
 
-Das lädt das Plugin nur für diese eine Sitzung und installiert nichts. Frag „wie groß ist die Varianz von 5, 7, 8, 9 und 11?“ Zum Vergleich im selben Ordner nur `claude` starten und noch einmal fragen. Hast du das Plugin schon installiert, dann davor `claude plugin disable superteaching` und danach `claude plugin enable superteaching`.
+Das lädt das Plugin nur für diese eine Sitzung und installiert nichts. Frag „wie groß ist die Varianz von 5, 7, 8, 9 und 11?“ Zum Vergleich im selben Ordner nur `claude` starten und noch einmal fragen.
 
 ## Warum hier kein Agententeam arbeitet
 

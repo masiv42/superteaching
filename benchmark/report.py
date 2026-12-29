@@ -139,7 +139,7 @@ FRONT = (  # the table on both front pages: cases, checks, English, German
 FRONT_CASES = tuple(c for some, *_ in FRONT for c in some)
 
 
-def front_table(runs, solver, german=False):
+def front_table(runs, german=False):
     """Claude Sonnet alone, with four sentences in a file, with the plugin. The same conversations on all three sides."""
     chosen = lambda setup, case: [r for r in runs if (r["setup"], r["model"], r["case"]) == (setup, "sonnet", case)]
     sides, of = ("plain", "sentences", "plugin"), "von" if german else "of"
@@ -149,9 +149,10 @@ def front_table(runs, solver, german=False):
     out = ["| Claude Sonnet | %s |" % (" | ".join(("allein", "mit vier Sätzen", "mit superteaching") if german else ("alone", "with four sentences", "with superteaching"))), "|---|---:|---:|---:|"]
     for some, checks, english, deutsch in FRONT:
         cells = [[all(r["checks"][k] for k in checks) for c in some for r in chosen(s, c)] for s in sides]
-        out.append("| %s | %s |" % (deutsch if german else english, " | ".join("%d %s %d" % (sum(c), of, len(c)) for c in cells)))
-    exams = ["%g %s %g" % (sum(r["marks"] for r in some), of, sum(r["max"] for r in some)) for some in ([r for r in solver if (r["model"], r["setup"]) == ("sonnet", s)] for s in ("plain", "solver"))]
-    out.append("| %s | %s | %s | %s |" % ("Punkte in drei ganzen Klausuren" if german else "Marks in three exams, solved as a whole", exams[0], "nicht gemessen" if german else "not measured", exams[1]))
+        texts, six = ["%d %s %d" % (sum(c), of, len(c)) for c in cells], [all(r["checks"][k] for k in checks) for c in some for r in chosen("six", c)]
+        if six:  # only the conversation with two exams was also played with the two sentences more
+            texts[1] += (", mit sechs %d von %d" if german else ", with six %d of %d") % (sum(six), len(six))
+        out.append("| %s | %s |" % (deutsch if german else english, " | ".join(texts)))
     money = [statistics.mean(statistics.mean(r["cost_usd"] for r in chosen(s, c)) for c in FRONT_CASES) for s in sides]
     out.append("| %s | %s |" % ("Kosten eines dieser Gespräche, Listenpreis" if german else "Cost of one of these conversations, list price", " | ".join(("%.2f $" % m).replace(".", ",") if german else "$%.2f" % m for m in money)))
     return "\n".join(out)

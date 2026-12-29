@@ -79,15 +79,20 @@ class FrontPage(unittest.TestCase):
         return [run(case, setup, setup != "plain", cost) for setup, cost in (("plain", .1), ("sentences", .15), ("plugin", .2)) for case in report.FRONT_CASES] + [run("course-large", "plugin", False, 9, "opus")]
 
     def test_three_columns_of_one_model(self):
-        marks = [{"model": "sonnet", "setup": s, "marks": 60, "max": 60, "round": 1} for s in ("plain", "solver")]
-        text = report.front_table(self.runs(), marks)
+        text = report.front_table(self.runs())
         self.assertIn("| Claude Sonnet | alone | with four sentences | with superteaching |", text)
         self.assertIn("| 0 of 3 | 3 of 3 | 3 of 3 |", text)  # the run of Opus does not count
-        self.assertIn("| 60 of 60 | not measured | 60 of 60 |", text)
         self.assertIn("| $0.10 | $0.15 | $0.20 |", text)
-        german = report.front_table(self.runs(), marks, german=True)
+        german = report.front_table(self.runs(), german=True)
         self.assertIn("| 0 von 3 | 3 von 3 | 3 von 3 |", german)
         self.assertIn("| 0,10 $ | 0,15 $ | 0,20 $ |", german)
+
+    def test_the_six_sentences_stand_where_they_were_played(self):
+        """Without them the row about two exams looks as if nothing but the plugin could do it."""
+        six = [{"case": "two-exams-later", "setup": "six", "model": "sonnet", "checks": {"dates": ok}, "cost_usd": 1, "seconds": 1} for ok in (True, True, False)]
+        self.assertIn("| 0 of 1 | 1 of 1, with six 2 of 3 | 1 of 1 |", report.front_table(self.runs() + six))
+        self.assertIn("| 0 von 1 | 1 von 1, mit sechs 2 von 3 | 1 von 1 |", report.front_table(self.runs() + six, german=True))
+        self.assertEqual(report.front_table(self.runs() + six).count("with six"), 1)
 
     def test_the_sentences_are_counted_right(self):
         import play
@@ -102,7 +107,7 @@ class FrontPage(unittest.TestCase):
 
     def test_a_column_without_runs_is_not_hidden(self):
         with self.assertRaises(SystemExit):
-            report.front_table([r for r in self.runs() if (r["setup"], r["case"]) != ("sentences", "check-exam")], [])
+            report.front_table([r for r in self.runs() if (r["setup"], r["case"]) != ("sentences", "check-exam")])
 
 
 class Later(unittest.TestCase):

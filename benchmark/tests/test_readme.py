@@ -31,11 +31,11 @@ class Readme(unittest.TestCase):
         self.assertIn("Besser als Claude Sonnet allein war es nicht.", read("README.de.md"))
 
     def test_front_page_table_comes_from_the_data(self):
-        with open(os.path.join(ROOT, "results/behaviour.json"), encoding="utf-8") as f, open(os.path.join(ROOT, "results/solver.json"), encoding="utf-8") as g:
-            runs, solver = json.load(f)["runs"], json.load(g)["runs"]
-        self.assertIn(report.front_table(runs, solver), read("README.md"))
-        self.assertIn(report.front_table(runs, solver, german=True), read("README.de.md"))
-        for table in (report.front_table(runs, solver), report.unseen_table(runs)):
+        with open(os.path.join(ROOT, "results/behaviour.json"), encoding="utf-8") as f:
+            runs = json.load(f)["runs"]
+        self.assertIn(report.front_table(runs), read("README.md"))
+        self.assertIn(report.front_table(runs, german=True), read("README.de.md"))
+        for table in (report.front_table(runs), report.unseen_table(runs)):
             self.assertIn(table, read("benchmark/README.md"))
 
         for page, german in (("README.md", False), ("README.de.md", True)):
@@ -59,8 +59,8 @@ class Readme(unittest.TestCase):
     def test_quoted_answers_are_real(self):
         """Each quoted answer stands word for word in one single run. The answers themselves are only on the computer that measured."""
         plain = lambda text: re.sub(r"[*`>\s]+", " ", text).strip()
-        for page, case in (("README.md", "example-question"), ("README.de.md", "practise-days")):
-            row = read(page).split("|---|---|\n", 1)[1].splitlines()[0].strip("| ").split(" | ")
+        for page, case, table in (("README.md", "example-question", 2), ("README.de.md", "two-exams-later", 1)):
+            row = re.split(r"(?m)^\|---\|---\|\n", read(page))[table].splitlines()[0].strip("| ").split(" | ")
             for side, cell in zip(("plain-sonnet", "plugin-sonnet"), row):
                 folder = "%s/runs/behaviour/%s/%s" % (ROOT, side, case)
                 if not os.path.isdir(folder):
@@ -70,7 +70,21 @@ class Readme(unittest.TestCase):
                     with open("%s/%s" % (folder, name), encoding="utf-8") as f:
                         answers.append(plain("\n".join(json.load(f)["answers"])))
                 parts = [plain(p) for p in re.split(r"\[…\]|<br><br>", cell) if plain(p)]
-                self.assertTrue(any(all(p in a for p in parts) for a in answers), (page, side, parts))
+                found = [a for a in answers if all(p in a for p in parts)]
+                self.assertTrue(found, (page, side, parts))
+                if (case, side) == ("two-exams-later", "plugin-sonnet"):  # the plan under it is from the same conversation
+                    rows = [plain(z) for z in read(page).split("<details>")[1].split("</details>")[0].split("|---|---|---|\n")[1].splitlines() if z.startswith("|")]
+                    self.assertGreater(len(rows), 5)
+                    self.assertTrue(any(all(z in a for z in rows) for a in found), [z for z in rows if z not in found[0]])
+
+    def test_both_pages_tell_the_same(self):
+        """The numbers, tables and headings of one page stand on the other, too."""
+        english, german = read("README.md"), read("README.de.md")
+        numbers = lambda text: sorted(re.findall(r"\d+(?:[.,]\d+)? (?:of|von) \d+", text.replace(",", ".")))
+        cut = lambda text, a, b: text[text.index(a):text.index(b)].replace(" von ", " of ")
+        self.assertEqual(numbers(cut(english, "## Measured", "## Good to know")), numbers(cut(german, "## Gemessen", "## Gut zu wissen")))
+        self.assertEqual(len(re.findall(r"^## ", english, re.M)), len(re.findall(r"^## ", german, re.M)))
+        self.assertEqual(english.split("## Why there is no")[0].count("<details>"), german.split("## Warum hier kein")[0].count("<details>"))
 
     def test_numbers_come_from_the_data(self):
         sonnet, haiku = [[ROWS[m, a] for a in "ABC"] for m in ("sonnet", "haiku")]
