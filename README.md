@@ -79,18 +79,18 @@ The same conversations in the same folders, three times: Claude alone, Claude wi
 | Marks in three exams, solved as a whole | 180 of 180 | not measured | 180 of 180 |
 | Cost of one of these conversations, list price | $0.20 | $0.22 | $0.32 |
 
-Each conversation was repeated two to five times, until the result was clear. That is why the numbers after "of" differ. The plugin is free and the conversations are part of your Claude plan. The dollars only show how fast they use it up.
+Each conversation was repeated two to four times, until the result was clear. That is why the numbers after "of" differ. The plugin is free and the conversations are part of your Claude plan. The dollars only show how fast they use it up.
 
-**Except for several exams the middle column is as good as the right one, and it was cheaper.** Two more sentences close that gap, too. All six are [further down](#you-may-not-need-it).
+**In this table the middle column is as good as the right one, except for several exams, and it was cheaper.** Two more sentences close most of that gap, too. All six are [further down](#you-may-not-need-it). They were less reliable on the day after a checked exam in the second course below: there they knew the mistake in 2 of 4 conversations, the plugin in 4 of 4.
 
 The exams were solved with an earlier version. The conversations are invented, short and in German, and I wrote both them and the plugin. [All runs and how they are checked](benchmark/README.md)
 
 **Which answer would you rather get?** Two AI readers compared pairs of conversations without knowing which side had the plugin.
 
 - **Study plans:** at first they preferred the others, 21 of 26 times, and still 20 of 26 after a first change. Claude's own plans had more whole past papers and kept the last days for one exam. So I rebuilt the planner, and then it was **21 of 26 for the plugin**.
-- **Practising, having an exam checked, coming back later:** 41 of 42 for the plugin in the first round. In the next one only 11 of 18, because the new planner put off a mistake it had promised for that day. After the repair it was **16 of 18**.
+- **Practising, having an exam checked, coming back later:** the very first round was lost, 1 of 22 for practising. After several changes it was 41 of 42 for the plugin, on the second course and with two exams. On the statistics course it was then only 11 of 18, partly because the new planner put off a mistake it had promised for that day. After the repair it was **16 of 18**. Against the four sentences that was 10 of 12, but never by a clear margin.
 
-**On a second course, written by another AI agent** that wasn't allowed to look at the plugin. At the first attempt the plugin passed 52 of 56 checks there, Claude with four sentences 53 of 56, Claude alone 32 of 42. What it missed was the study plan for somebody who starts from zero: the basics came too late. I've changed that, now it's 56 of 56. So for the study plan this course is no independent test any more.
+**On a second course, written by another AI agent** that wasn't allowed to look at the plugin. At the first attempt the plugin passed 52 of 56 checks there, Claude with four sentences 53 of 56, Claude alone 32 of 42. What it missed was the study plan for somebody who starts from zero: the basics came too late, or it didn't say which topic brings the most marks. I've changed that, now it's 56 of 56. So for the study plan this course is no independent test any more, nor is it one for the day after a checked exam, where I also repaired something because of it.
 
 **On a real semester** (134 files, twelve questions, Claude Opus, an earlier version) the gap was smaller. Claude alone looked into the files on its own in 8 of 12. I picked the better answer of each pair without being told which was which: 9 times the plugin, 3 times Claude alone. My own bar was 10. It was not quite blind: only the plugin's answers end with a line for the source.
 
@@ -150,7 +150,7 @@ The team is still in `claude/`, in German, with its [own page](docs/agentensyste
 ## Limits
 
 - Answers can be wrong. That's why the page is named.
-- All exams and conversations in the benchmark are self-made, photos and handwriting are simulated. Few runs: one run per exam with Sonnet, three with Haiku. Opus only took part in the conversations.
+- All exams and conversations in the benchmark are self-made, photos and handwriting are simulated. Few runs: one run per exam with Sonnet, three with Haiku. Opus solved no exam itself, only conversations.
 - When time is short, mistakes in small topics can drop out of the plan. It names them then.
 - Nobody has measured whether people learn more with it. The gaps between reviews are derived from research on spacing, the order of topics is a rule of thumb.
 - Searching PDF files needs nothing extra on a Mac, elsewhere it needs `poppler`. Straightening photos and reading text in them works best on a Mac with the Xcode command line tools. Not tested on Windows.

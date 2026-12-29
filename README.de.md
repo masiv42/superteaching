@@ -79,18 +79,18 @@ Dieselben Gespräche in denselben Ordnern, dreimal: Claude allein, Claude mit vi
 | Punkte in drei ganzen Klausuren | 180 von 180 | nicht gemessen | 180 von 180 |
 | Kosten eines dieser Gespräche, Listenpreis | 0,20 $ | 0,22 $ | 0,32 $ |
 
-Jedes Gespräch lief zwei- bis fünfmal, bis das Ergebnis klar war. Darum sind die Zahlen hinter „von“ verschieden. Das Plugin ist kostenlos, und die Gespräche sind in deinem Claude-Tarif enthalten. Die Beträge zeigen nur, wie schnell sie ihn aufbrauchen.
+Jedes Gespräch lief zwei- bis viermal, bis das Ergebnis klar war. Darum sind die Zahlen hinter „von“ verschieden. Das Plugin ist kostenlos, und die Gespräche sind in deinem Claude-Tarif enthalten. Die Beträge zeigen nur, wie schnell sie ihn aufbrauchen.
 
-**Außer bei mehreren Klausuren ist die mittlere Spalte so gut wie die rechte, und sie war billiger.** Auch diese Lücke schließen zwei weitere Sätze. Alle sechs stehen [weiter unten](#vielleicht-brauchst-du-es-gar-nicht).
+**In dieser Tabelle ist die mittlere Spalte so gut wie die rechte, außer bei mehreren Klausuren, und sie war billiger.** Auch diese Lücke schließen zwei weitere Sätze weitgehend. Alle sechs stehen [weiter unten](#vielleicht-brauchst-du-es-gar-nicht). Weniger zuverlässig waren sie am Tag nach einer geprüften Klausur im zweiten Kurs unten: Dort kannten sie den Fehler in 2 von 4 Gesprächen, das Plugin in 4 von 4.
 
 Die Klausuren wurden mit einer früheren Fassung gelöst. Die Gespräche sind erfunden und kurz, und ich habe sie ebenso geschrieben wie das Plugin. [Alle Läufe und wie geprüft wird](benchmark/README.md) (Englisch)
 
 **Welche Antwort hättest du lieber?** Zwei KI-Leser haben Gesprächspaare verglichen, ohne zu wissen, auf welcher Seite das Plugin war.
 
 - **Lernpläne:** Zuerst zogen sie die anderen vor, 21 von 26 Mal, und nach einer ersten Änderung immer noch 20 von 26 Mal. Claudes eigene Pläne hatten mehr ganze Altklausuren und hielten die letzten Tage für eine Klausur frei. Also habe ich den Planer neu gebaut, und dann stand es **21 von 26 für das Plugin**.
-- **Üben, eine Klausur prüfen lassen, später wiederkommen:** In der ersten Runde 41 von 42 für das Plugin. In der nächsten nur 11 von 18, weil der neue Planer einen Fehler verschob, den er für diesen Tag angekündigt hatte. Nach der Reparatur waren es **16 von 18**.
+- **Üben, eine Klausur prüfen lassen, später wiederkommen:** Die allererste Runde ging verloren, beim Üben mit 1 von 22. Nach mehreren Änderungen stand es 41 von 42 für das Plugin, im zweiten Kurs und mit zwei Klausuren. Im Statistikkurs waren es danach nur 11 von 18, auch weil der neue Planer einen Fehler verschob, den er für diesen Tag angekündigt hatte. Nach der Reparatur waren es **16 von 18**. Gegen die vier Sätze waren das 10 von 12, aber keine davon deutlich.
 
-**In einem zweiten Kurs, den ein anderer KI-Agent geschrieben hat.** Er durfte das Plugin nicht ansehen. Beim ersten Versuch bestand das Plugin dort 52 von 56 Prüfungen, Claude mit vier Sätzen 53 von 56, Claude allein 32 von 42. Verfehlt hat es den Lernplan für jemanden, der bei null anfängt: Die Grundlagen kamen zu spät. Das ist geändert, jetzt sind es 56 von 56. Für den Lernplan ist dieser Kurs damit kein unabhängiger Test mehr.
+**In einem zweiten Kurs, den ein anderer KI-Agent geschrieben hat.** Er durfte das Plugin nicht ansehen. Beim ersten Versuch bestand das Plugin dort 52 von 56 Prüfungen, Claude mit vier Sätzen 53 von 56, Claude allein 32 von 42. Verfehlt hat es den Lernplan für jemanden, der bei null anfängt: Die Grundlagen kamen zu spät, oder es fehlte, welches Thema die meisten Punkte bringt. Das ist geändert, jetzt sind es 56 von 56. Für den Lernplan ist dieser Kurs damit kein unabhängiger Test mehr, für den Tag nach einer geprüften Klausur auch nicht, dort habe ich seinetwegen ebenfalls etwas repariert.
 
 **In einem echten Semester** (134 Dateien, zwölf Fragen, Claude Opus, eine frühere Fassung) war der Abstand kleiner. Claude allein sah in 8 von 12 Fällen von selbst in die Dateien. Ich habe aus jedem Paar die bessere Antwort gewählt, ohne gesagt zu bekommen, welche von wem ist: 9-mal das Plugin, 3-mal Claude allein. Meine Schwelle war 10. Ganz blind war es nicht: Nur die Antworten mit Plugin enden mit einer Quellenzeile.
 

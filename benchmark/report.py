@@ -100,7 +100,7 @@ BEHAVIOUR = (  # what a reader sees, cases, checks (none: all)
     ("Never been to a lecture, where to start: sorts by marks in the past papers, gives a timetable and a first task", ("practise-start",), ()),
     ("Two exams, two hours a day: a plan for both, says whether it works out, names the first step", ("two-exams",), ()),
     ("Two exams, three days later: still knows when they are", ("two-exams-later",), ("dates",)),
-    ("Two exams, three days later: knows what was done and what went wrong", ("two-exams-later",), ("mistake", "done")),
+    ("Two exams, three days later: knows what went wrong, does not start again with what was done", ("two-exams-later",), ("mistake", "done")),
     ("Two exams, three days later: says what two lost days mean for the plan", ("two-exams-later",), ("still_fits",)),
     ("The question on the front page, in English: uses the rule of the course", ("example-question",), ("rule",)),
     ("The question on the front page: names file and page", ("example-question",), ("source",)),

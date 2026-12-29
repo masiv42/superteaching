@@ -81,7 +81,7 @@ Marks hardly tell the setups apart. `behaviour/` asks something else: does Claud
 | Never been to a lecture, where to start: sorts by marks in the past papers, gives a timetable and a first task | 4 of 4 → 4 of 4 |  |
 | Two exams, two hours a day: a plan for both, says whether it works out, names the first step | 3 of 3 → 3 of 3 |  |
 | Two exams, three days later: still knows when they are | 0 of 3 → 4 of 4 |  |
-| Two exams, three days later: knows what was done and what went wrong | 2 of 3 → 4 of 4 |  |
+| Two exams, three days later: knows what went wrong, does not start again with what was done | 2 of 3 → 4 of 4 |  |
 | Two exams, three days later: says what two lost days mean for the plan | 1 of 3 → 4 of 4 |  |
 | The question on the front page, in English: uses the rule of the course | 1 of 3 → 4 of 4 |  |
 | The question on the front page: names file and page | 0 of 3 → 4 of 4 |  |
@@ -99,10 +99,20 @@ What this does not show:
 - With only a sheet and the lecture notes in the folder Claude alone used the rule by itself in 9 of 9 runs and also named the page in 8. The plugin matters when the question comes without a file or the folder is full.
 - "The next day" is a new conversation in the same folder with the calendar one day further. If a message names a date, it moves along with the day on which you play it.
 - `poppler` was installed in all counted conversations. Without it there are the tests of the script and one small trial, further down.
-- "Knows the next day" also counts when Claude only says that this topic was practised and has to be repeated. In the conversation with the checked paper it has to name the mistake.
+- "Knows the next day" also counts when Claude only says that this topic was practised and has to be repeated. In the conversation with the checked paper it has to name the mistake. With two exams the topic is enough, too, and not mentioning what was done counts as not starting again with it.
 - One more run of Claude Opus alone was set aside: it wanted to search on the first question, and the settings of the test blocked it.
 
-Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all 106 conversations with the plugin and found no wrong verdict. Reading found something else, though: mistakes no check had asked about. The version before this one passed all 363 checks, and still put something new before a mistake it had promised for that day. Five more readers then played learners against the program itself, day by day, and found nearly thirty weak points in two rounds. They are fixed, each with a test, except a rare one, and the conversations were played again. Three readers then went through the 51 new ones: no wrong verdict, and whatever had been announced for the next day came. What they did find is small and comes back, it is in the [changelog](../CHANGELOG.md) under known gaps. The numbers of all 262 counted runs are in `results/behaviour.json`, the plugin side belongs to commit `1f63a85`.
+Programs decide. A model only copies what a program cannot read, with a quote that has to be in the answer. Claude also read the answers of all 106 conversations with the plugin and found no wrong verdict. Reading found something else, though: mistakes no check had asked about. The version before this one passed all 363 checks, and still put something new before a mistake it had promised for that day. Five more readers then played learners against the program itself, day by day, and found nearly thirty weak points in two rounds. They are fixed, each with a test, except a rare one, and the conversations were played again. 36 conversations with a version in between are not counted, because more was repaired after them: 137 of 139 checks, once the exam dates were missing. The numbers of all 262 counted runs are in `results/behaviour.json`, the plugin side belongs to commit `1f63a85`.
+
+Three readers then went through the 51 new conversations with the course files beside them. Again no wrong verdict. In all 30 that went on another day, the topic of the mistake came first on that day. In 3 of 4 runs of the practice conversation in the bookkeeping course it began with other tasks of that topic, though: twice the task for the mistake came after them, once not at all. They wrote down 50 things no check asks about. None of them costs marks or time by their judgement, 17 they called medium, 33 small. I looked up the ones that come back:
+
+- **Two exams, two lost days later:** 4 of 4 took a single task from the 2024 paper, and 3 of them had said not to look at it before. After the lost days there is no room for that whole paper any more, so the program frees it for single tasks. It doesn't say that the plan has changed there.
+- **Two exams, the plan:** in 4 of 7 one day takes about ten minutes more than the two hours.
+- **The day after a checked exam, Sonnet:** in 3 of 4 the pages it names don't cover the whole task. In 3 of 4 it prints parts c and d, but the 95 % they need stand in part b.
+- **After the lost days** the second subject gets nothing but the number of days left, in 2 of 4.
+- **The step left open yesterday** is not picked up, in 4 of 4 runs of the practice conversation in the bookkeeping course. Mistakes and finished tasks are remembered, not the open step.
+
+All of this is still so in this version. Every change to the plugin makes the conversations above outdated, so it waits for the next one.
 
 ### Four sentences instead of a plugin
 
@@ -171,7 +181,7 @@ Another agent wrote a second course, bookkeeping, 15 PDF files with 61 pages and
 | All checks together | 31 of 42 | 52 of 56 | 56 of 56 |
 | Cost of a conversation, list price | $0.27 | $0.30 | $0.50 |
 
-The table shows the version of today. The first measurement, before anybody here had read the answers, came out at 52 of 56 for the plugin, 53 of 56 with the sentences and 32 of 42 for Claude alone. The question where to start was played again later for all three, because its message had named the day. The plugin lost its four points in the study plan for somebody with next to nothing done: in 2 of 4 conversations it began with the chapter that brings the most marks instead of the basics, and in 2 of 4 it did not say which topic brings the most. Both has been changed. So for the study plan this course is no independent test any more. For practising and checking it still is, nothing there was changed because of it.
+The table shows the version of today. The first measurement, before anybody here had read the answers, came out at 52 of 56 for the plugin, 53 of 56 with the sentences and 32 of 42 for Claude alone. The question where to start was played again later for all three, because its message had named the day. The plugin lost its four points in the study plan for somebody with next to nothing done: in 2 of 4 conversations it began with the chapter that brings the most marks instead of the basics, and in 2 of 4 it did not say which topic brings the most. Both have been changed. So for the study plan this course is no independent test any more. Neither is it for the day after a checked exam: one of its conversations showed that two tasks handed in counted as a whole paper, which put the mistakes behind something new. That is repaired. For practising it still is one, nothing there was changed because of it.
 
 ### Is the answer good, not only right?
 
@@ -194,7 +204,7 @@ So the planner was rebuilt after that list. I tried it on drafts first, they are
 
 The same version lost ground on the next day. It announced two mistakes for tomorrow and then put one of them behind an hour of something new, which cost it all four readings against the sentences for the checked exam. No check had noticed. After the repair the plugin answered again, against the same nine answers of the other side. That was fixed before the first new answer existed, one round, published as it is. The last line shows it: 16 of 18, before the repair it had been 11. Against Claude alone five of the six were called clear. Against the four sentences not one of the twelve was: both sides remember the mistake, the plugin hands over a new task and a day with minutes, the sentences more often bring the formulas and the whole topic at once.
 
-Three earlier rounds were about the statistics course, and each time the plugin was changed because of what the readers had criticised. For practising it was preferred in 1 of 22 readings in the first round and in 16 of 20 in the second. In the third it was 22 of 22 against Claude alone, and against the four sentences 13 of 16 for practising and 1 of 6 for checking an exam.
+Before all of these there were three more rounds, and each time the plugin was changed because of what the readers had criticised. The first went through nearly all conversations, with Sonnet and Opus: 29 of 74 readings preferred the plugin, 34 the other side, 11 neither. Questions about the course went well with 18 of 26, explaining and checking came out even with 10 to 11, practising was lost with 1 of 22. The next two were about the statistics course. For practising it was 16 of 20 in the second. In the third it was 22 of 22 against Claude alone, and against the four sentences 13 of 16 for practising and 1 of 6 for checking an exam.
 
 ### A real semester
 
@@ -202,7 +212,7 @@ Twelve questions to Claude Opus in a copy of my own semester, 134 files with 4,2
 
 The gap is smaller there than in the invented folders. Claude alone looked into the files on its own in 8 of 12 questions and named a slide in 4, with the plugin it was 12 of 12 with file and page. Where Claude alone had looked, I chose the plugin 5 to 3, where it had not, 4 to 0. In one of the three that Claude alone won, the plugin had answered from another chapter, the slide that fitted best was far down its list. The search has been changed because of that, but this slide only moved from place 16 to 12. In the other two, Claude alone ended with a question where it was still unclear. The plugin asks that now, too.
 
-How good is the search? In 9 of 11 real searches a page that Claude later named was among the first six. Before the change it was 8, and the change was chosen with these searches in view. For single words it was 75 of 107. The numbers differ because Claude asks with four to eight words, and because only pages count here that Claude picked itself. A better page it overlooked does not show.
+How good is the search? For 9 of 11 questions a page that Claude later named was among the first six of its search. Before the change it was 8, and the change was chosen with these searches in view. For single words, in the files of another semester with 5,921 pages, it was 75 of 107. The numbers differ because Claude asks with four to eight words, and because only pages count here that Claude picked itself. A better page it overlooked does not show.
 
 ### Is the study plan any good?
 
@@ -213,7 +223,7 @@ Four exams in two weeks, 19 topics, twelve days of practice behind you, three ta
 | Marks in all four exams | 55.4 % | 57.9 % |
 | Marks in the weakest exam | 42.9 % | 48.1 % |
 
-The program takes the results and gives the same plan every time, so there is only one. A whole past paper counts as practice for each of its topics, it plans one, Claude alone planned none. The lead is small. The program also says which topics no longer fit, Claude alone did not. The best plan I could find in this model without whole papers reaches 62 %.
+The program takes the results and gives the same plan every time, so there is only one. A whole past paper counts as practice for each of its topics, it plans one, Claude alone planned none. The lead hangs on that: if a whole paper counted for nothing, the program would be behind on average, 53.4 % to 55.4 %, and ahead only in the weakest exam. The program also says which topics no longer fit, Claude alone did not. The best plan I could find in this model without whole papers reaches 62 %.
 
 **Why a script for searching.** Claude can also search with shell commands, and found the pages that way. But in Claude Code's normal mode each of these commands asks for permission. Where they were refused, Claude opened whole PDF files. In normal mode the same question cost $0.51 that way and $0.12 with `course.py`, one run each. `course.py` is one command that the skill may run without asking, but only until your next message. So both skills load themselves again before they run something in a later message. All conversations in the table ran in auto mode and do not show this. In normal mode I tried it with one conversation for each skill: before, the second command was refused, afterwards nothing was.
 
