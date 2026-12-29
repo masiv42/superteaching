@@ -6,6 +6,8 @@ Ein Lern-Plugin für Claude. Es rechnet dir einen Lernplan über alle deine Klau
 
 [English](README.md) · Deutsch
 
+<img src="assets/demo.de.gif" alt="Ein echtes Gespräch, gekürzt. Am Dienstag will jemand einen Plan für zwei Klausuren und bekommt einen für jeden Tag. Am Abend kommt die Meldung, dass Soll und Haben vertauscht waren. Am Mittwoch und Donnerstag passiert nichts. Am Freitag, in einem neuen Gespräch, beginnt die Antwort mit den zwei Ausfalltagen, sagt, dass höchstens noch drei Tage ausfallen dürfen, und startet mit einer Aufgabe zu Soll und Haben." width="760">
+
 Du schreibst zwei Klausuren und lässt dir einen Plan machen. Am ersten Tag schaffst du Blatt 1 und vertauschst bei Blatt 2 Soll und Haben. Dann machst du zwei Tage gar nichts. Am Freitag fragst du in einem neuen Gespräch: **was steht heute an?**
 
 | Claude allein | mit [sechs Sätzen in einer Datei](#vielleicht-brauchst-du-es-gar-nicht) | mit superteaching |

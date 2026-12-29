@@ -6,6 +6,8 @@ A study plugin for Claude. It works out a study plan over all your exams and adj
 
 English · [Deutsch](README.de.md)
 
+<img src="assets/demo.gif" alt="A real conversation, shortened and translated. On Tuesday somebody asks for a plan for two exams and gets one for every day. In the evening they report that they swapped debit and credit. On Wednesday and Thursday they do nothing. On Friday, in a new conversation, the answer begins with the two lost days, says that three more at most can be lost, and starts with a task on debit and credit." width="760">
+
 You have two exams and ask for a plan. On the first day you do sheet 1 and swap debit and credit on sheet 2. Then you do nothing for two days. On Friday, in a new conversation, you ask: **what's on today?**
 
 | Claude alone | with [six sentences in a file](#you-may-not-need-it) | with superteaching |

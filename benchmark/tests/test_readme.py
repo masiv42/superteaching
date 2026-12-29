@@ -78,6 +78,14 @@ class Readme(unittest.TestCase):
                     self.assertGreater(len(rows), 5)
                     self.assertTrue(any(all(z in a for z in rows) for a in found), [z for z in rows if z not in found[0]])
 
+    def test_both_pages_begin_with_the_demo(self):
+        """The front page was rewritten, and the demo was gone for three days. Nobody noticed, the file was still there."""
+        for page, name in (("README.md", "assets/demo.gif"), ("README.de.md", "assets/demo.de.gif")):
+            self.assertRegex(read(page).split("\n|")[0], r'<img src="%s" alt="[^"]{150,500}" width="760">' % re.escape(name))
+            with open(os.path.join(REPO, name), "rb") as f:
+                self.assertEqual(f.read(6), b"GIF89a")
+            self.assertLess(os.path.getsize(os.path.join(REPO, name)), 10 ** 6)
+
     def test_the_spare_days_are_what_the_answers_say(self):
         """0, 1 and 0 with the six sentences, 3 in all four conversations with the plugin."""
         self.assertIn("0, 1 and 0 spare days left. With the plugin it was 3 in all four", read("README.md"))
