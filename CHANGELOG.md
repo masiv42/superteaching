@@ -41,6 +41,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - In a plan for two exams a day can come out ten minutes over the time you have.
 - The pages it names for a task that comes back do not always cover all of it, and when it prints only some parts of a task, a number from another part can be missing. Look into the file it names.
 - It remembers mistakes and finished tasks, not the step you left open. Say that you want to go on where you stopped.
+- If you begin a big topic with a single task out of turn, it takes that task for the first half and speaks of the second half the next day. Ask for the pages and tasks you haven't had yet.
 - After lost days it may say nothing about the second subject. Ask for it.
 - In the home folder the hint at the start stays silent. With very many skills installed, start Claude in the course folder.
 - I haven't tried it on Windows. There it needs Git for Windows and a `python3` that answers in Git Bash, older Python installers only bring `python`. An automatic test on Windows is new and may still fail. Solutions with signs like √ or ≥ no longer stop the scripts there.
