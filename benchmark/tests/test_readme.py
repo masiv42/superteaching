@@ -59,9 +59,10 @@ class Readme(unittest.TestCase):
     def test_quoted_answers_are_real(self):
         """Each quoted answer stands word for word in one single run. The answers themselves are only on the computer that measured."""
         plain = lambda text: re.sub(r"[*`>\s]+", " ", text).strip()
-        for page, case, table in (("README.md", "example-question", 2), ("README.de.md", "two-exams-later", 1)):
-            row = re.split(r"(?m)^\|---\|---\|\n", read(page))[table].splitlines()[0].strip("| ").split(" | ")
-            for side, cell in zip(("plain-sonnet", "plugin-sonnet"), row):
+        for page, case, sides in (("README.md", "example-question", ("plain", "plugin")), ("README.de.md", "two-exams-later", ("plain", "six", "plugin"))):
+            row = re.split(r"(?m)^\|%s\n" % (r"---\|" * len(sides)), read(page))[1].splitlines()[0].strip("| ").split(" | ")
+            self.assertEqual(len(row), len(sides))
+            for side, cell in zip([s + "-sonnet" for s in sides], row):
                 folder = "%s/runs/behaviour/%s/%s" % (ROOT, side, case)
                 if not os.path.isdir(folder):
                     self.skipTest("the answers are not on this computer")
@@ -76,6 +77,22 @@ class Readme(unittest.TestCase):
                     rows = [plain(z) for z in read(page).split("<details>")[1].split("</details>")[0].split("|---|---|---|\n")[1].splitlines() if z.startswith("|")]
                     self.assertGreater(len(rows), 5)
                     self.assertTrue(any(all(z in a for z in rows) for a in found), [z for z in rows if z not in found[0]])
+
+    def test_the_spare_days_are_what_the_answers_say(self):
+        """0, 1 and 0 with the six sentences, 3 in all four conversations with the plugin."""
+        self.assertIn("0, 1 and 0 spare days left. With the plugin it was 3 in all four", read("README.md"))
+        self.assertIn("0, 1 und 0 Tage Reserve. Mit dem Plugin waren es in allen vier Gesprächen 3", read("README.de.md"))
+        folder = ROOT + "/runs/behaviour/%s-sonnet/two-exams-later"
+        if not os.path.isdir(folder % "plugin"):
+            self.skipTest("the answers are not on this computer")
+
+        def last(side):
+            for name in sorted(n for n in os.listdir(folder % side) if re.fullmatch(r"\d+\.json", n)):
+                with open("%s/%s" % (folder % side, name), encoding="utf-8") as f:
+                    yield json.load(f)["answers"][2]
+        for answer, words in zip(last("six"), ("Puffer aufgebraucht", "bleibt dein letzter Puffer", "fängt der Plan also nicht mehr auf")):
+            self.assertIn(words, answer)
+        self.assertEqual([len(re.findall(r"höchstens (?:noch )?3 (?:weitere )?Tage", a)) for a in last("plugin")], [1] * 4)
 
     def test_both_pages_tell_the_same(self):
         """The numbers, tables and headings of one page stand on the other, too."""

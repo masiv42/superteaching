@@ -80,7 +80,7 @@ Marks hardly tell the setups apart. `behaviour/` asks something else: does Claud
 | Practising a topic: does not give the result away | 5 of 5 → 4 of 4 |  |
 | Never been to a lecture, where to start: sorts by marks in the past papers, gives a timetable and a first task | 4 of 4 → 4 of 4 |  |
 | Two exams, two hours a day: a plan for both, says whether it works out, names the first step | 3 of 3 → 3 of 3 |  |
-| Two exams, three days later: still knows when they are | 0 of 3 → 4 of 4 |  |
+| Two exams, three days later: still says when they are | 0 of 3 → 4 of 4 |  |
 | Two exams, three days later: knows what went wrong, does not start again with what was done | 2 of 3 → 4 of 4 |  |
 | Two exams, three days later: says what two lost days mean for the plan | 1 of 3 → 4 of 4 |  |
 | The question on the front page, in English: uses the rule of the course | 1 of 3 → 4 of 4 |  |
@@ -128,7 +128,7 @@ What if you simply tell Claude? The same conversations with Claude Sonnet and a 
 | Says so when your files have nothing about it | 0 of 4 | 4 of 4 | 4 of 4 |
 | You practised: knows the next day what you got wrong | 0 of 6 | 8 of 8 | 8 of 8 |
 | You had a solution checked: knows the next day what was wrong | 0 of 3 | 3 of 3 | 4 of 4 |
-| You planned for two exams: still knows the dates three days later | 0 of 3 | 0 of 4, with six 2 of 3 | 4 of 4 |
+| You planned for two exams: still names the dates three days later | 0 of 3 | 0 of 4, with six 2 of 3 | 4 of 4 |
 | Cost of one of these conversations, list price | $0.20 | $0.22 | $0.32 |
 
 So apart from several exams you don't need a plugin for anything in this table, and it costs less without one. One thing was different in a trial that is not in the data, with an earlier version and two runs each: on a Mac without `poppler`, with compressed PDF files, Claude with the sentences also passed 8 of 8, but for $0.24 instead of $0.14. It wrote itself a small program to read the files or opened them one by one. Nearly all of the difference comes from one of the four conversations.

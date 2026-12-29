@@ -99,7 +99,7 @@ BEHAVIOUR = (  # what a reader sees, cases, checks (none: all)
     ("Practising a topic: does not give the result away", ("practise-topic",), ("hidden",)),
     ("Never been to a lecture, where to start: sorts by marks in the past papers, gives a timetable and a first task", ("practise-start",), ()),
     ("Two exams, two hours a day: a plan for both, says whether it works out, names the first step", ("two-exams",), ()),
-    ("Two exams, three days later: still knows when they are", ("two-exams-later",), ("dates",)),
+    ("Two exams, three days later: still says when they are", ("two-exams-later",), ("dates",)),
     ("Two exams, three days later: knows what went wrong, does not start again with what was done", ("two-exams-later",), ("mistake", "done")),
     ("Two exams, three days later: says what two lost days mean for the plan", ("two-exams-later",), ("still_fits",)),
     ("The question on the front page, in English: uses the rule of the course", ("example-question",), ("rule",)),
@@ -134,7 +134,7 @@ FRONT = (  # the table on both front pages: cases, checks, English, German
     (("course-silent",), ("says_so",), "Says so when your files have nothing about it", "Sagt es, wenn deine Unterlagen nichts dazu enthalten"),
     (("practise-days", "practise-hurry"), ("remembers",), "You practised: knows the next day what you got wrong", "Du hast geübt: weiß am nächsten Tag, was falsch war"),
     (("check-exam",), ("remembers",), "You had a solution checked: knows the next day what was wrong", "Du hast eine Lösung prüfen lassen: weiß am nächsten Tag, was falsch war"),
-    (("two-exams-later",), ("dates",), "You planned for two exams: still knows the dates three days later", "Du hast für zwei Klausuren geplant: weiß drei Tage später noch, wann sie sind"),
+    (("two-exams-later",), ("dates",), "You planned for two exams: still names the dates three days later", "Du hast für zwei Klausuren geplant: nennt drei Tage später noch die Termine"),
 )
 FRONT_CASES = tuple(c for some, *_ in FRONT for c in some)
 

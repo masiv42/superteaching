@@ -2,17 +2,19 @@
 
 **Claude knows the textbook answer. Your exam wants the one from lecture 3.**
 
-A study plugin for Claude. It works out a study plan over all your exams and adjusts it every day, remembers what you got wrong, and answers from your own course files with file and page.
+A study plugin for Claude. It works out a study plan over all your exams and adjusts it every day, remembers what you got wrong, and answers from your own course files with file and page. It runs in Claude Code, so you need a terminal and a paid Claude plan.
 
 English · [Deutsch](README.de.md)
 
 You have two exams and ask for a plan. On the first day you do sheet 1 and swap debit and credit on sheet 2. Then you do nothing for two days. On Friday, in a new conversation, you ask: **what's on today?**
 
-| Claude alone | Claude with superteaching |
-|---|---|
-| I found neither a study plan nor exam dates in your files, and no saved notes about them either. So this is my own suggestion, going by the marks in the past papers of 2023 to 2025. […] | **Today about 85 minutes, all bookkeeping**<br><br>The two days off are no problem: it's still 11 days until bookkeeping and 15 until statistics 1. Everything still fits if it all goes right, and from tomorrow you can lose 3 days at most.<br><br>1. **Postings and profit, 15 minutes.** Past paper 2023, task 2. Last time you swapped debit and credit. The rule is in `kapitel-2.pdf`, page 2. […]<br><br>3. **VAT and goods, an hour, new.** 19 of 90 marks. Read all of `kapitel-3.pdf` (9 pages), then do `blatt-3.pdf`. […] |
+| Claude alone | with [six sentences in a file](#you-may-not-need-it) | with superteaching |
+|---|---|---|
+| I found neither a study plan nor exam dates in your files, and no saved notes about them either. So this is my own suggestion, going by the marks in the past papers of 2023 to 2025. […] | I've adjusted your plan to the two days you missed. Today it's **2 hours of bookkeeping**: […]<br><br>That uses up your buffer: if you miss another day, something has to be cut or you need more time on other days. […] | **Today about 85 minutes, all bookkeeping**<br><br>The two days off are no problem: it's still 11 days until bookkeeping and 15 until statistics 1. Everything still fits if it all goes right, and from tomorrow you can lose 3 days at most.<br><br>1. **Postings and profit, 15 minutes.** Past paper 2023, task 2. Last time you swapped debit and credit. The rule is in `kapitel-2.pdf`, page 2. […]<br><br>3. **VAT and goods, an hour, new.** 19 of 90 marks. Read all of `kapitel-3.pdf` (9 pages), then do `blatt-3.pdf`. […] |
 
 <sub>Real answers from Claude Sonnet, translated from German and shortened at […]. The courses are invented. In one of three conversations Claude alone had written its plan into a file by itself and found it again.</sub>
+
+**A plan that is worked out has room.** After the two lost days, by its own account the plans Claude had made with the six sentences had 0, 1 and 0 spare days left. With the plugin it was 3 in all four conversations. A program works the plan out over all your exams, again after every result and every day you miss.
 
 <details>
 <summary><b>The plan from the same conversation, shortened</b></summary>
@@ -43,7 +45,7 @@ And a simple question in the folder with your lecture notes: **what's the varian
 Two things first:
 
 - **It doesn't get you more marks on an exam sheet.** Claude alone already solves them just as well.
-- **For a single exam, [six sentences in a file](#you-may-not-need-it) may be enough.** What you only get here is the plan: a program works it out over all your exams, again after every result and every day you miss.
+- **For a single exam, the [six sentences](#you-may-not-need-it) may be enough.** They cost nothing and are below, ready to copy.
 
 ## Install
 
@@ -76,6 +78,7 @@ If Claude Code asks whether it may use a skill, choose **Yes, and don't ask agai
 | `make me a study plan until 22 January` | a plan for every day, also for several exams: what is new, what comes back, whole past papers, a dress rehearsal, and what won't fit |
 | `what should I study today?` | the plan for the day in minutes, beginning with what went wrong last time |
 | `let's practise sheet 3` | one task at a time, feedback after each step |
+| `did sheet 1 on paper, all right. On sheet 2 I swapped debit and credit` | it is recorded, and the plan moves along |
 | `check my solution` | what is right, and the first mistake with its cause. It comes back when it is due |
 | `solve sheet-3.pdf`, or just a photo | every part solved and recalculated, what is missing or contradictory named |
 | a question about your subject | the answer by the rule of your course, with file and page |
@@ -100,12 +103,12 @@ The same conversations in the same folders, three times: Claude alone, Claude wi
 | Says so when your files have nothing about it | 0 of 4 | 4 of 4 | 4 of 4 |
 | You practised: knows the next day what you got wrong | 0 of 6 | 8 of 8 | 8 of 8 |
 | You had a solution checked: knows the next day what was wrong | 0 of 3 | 3 of 3 | 4 of 4 |
-| You planned for two exams: still knows the dates three days later | 0 of 3 | 0 of 4, with six 2 of 3 | 4 of 4 |
+| You planned for two exams: still names the dates three days later | 0 of 3 | 0 of 4, with six 2 of 3 | 4 of 4 |
 | Cost of one of these conversations, list price | $0.20 | $0.22 | $0.32 |
 
-**Except for several exams the middle column is as good as the right one here, and cheaper.** Each conversation ran two to four times. They are part of your Claude plan, the dollars only show how fast they use it up.
+**Except for several exams the middle column is as good as the right one here, and cheaper.** Each conversation ran two to four times, until the result was clear, so the numbers after "of" differ. The conversations are part of your Claude plan, the dollars only show how fast they use it up.
 
-- **Which answer would you rather get?** Two AI readers compared pairs without knowing which side had the plugin. At first they preferred the other side, 1 of 22 for practising and 5 of 26 for study plans. After I had changed the plugin it was **16 of 18** for practising and checking and **21 of 26** for study plans, those in the version before the last repairs. Against the four sentences practising and checking was never a clear win.
+- **Which answer would you rather get?** Two AI readers compared pairs without knowing which side had the plugin. At first they chose the plugin only 1 of 22 times for practising and 5 of 26 times for study plans. After I had changed it, they chose it **16 of 18** times for practising and checking and **21 of 26** times for study plans. The plans were not compared again after the last repairs. Against the four sentences practising and checking was never a clear win.
 - **On my own semester** (134 files, twelve questions, Claude Opus, an earlier version) I picked the better answer without being told which was which: 9 times the plugin, 3 times Claude alone. My bar, set beforehand, was 10. It was not quite blind: only the plugin's answers end with a line for the source.
 - **More marks:** not measurably. Sonnet got 180 of 180 with and without it in three exams, Haiku 177.6 with it and 176.8 without.
 
@@ -126,14 +129,14 @@ That is the middle column of the table. With several exams ahead, add this, othe
 When I mention exam dates or you make me a study plan: write both into plan.md and tick off there what I have done. When I ask what to study, read plan.md first, too.
 ```
 
-With all six sentences Claude passed 11 of 12 checks in the conversation with two exams, the plugin 16 of 16. I measured the [German version](README.de.md#vielleicht-brauchst-du-es-gar-nicht).
+With all six sentences Claude passed 11 of 12 checks in the conversation with two exams, the plugin 16 of 16. That is four checks in each run. I measured the [German version](README.de.md#vielleicht-brauchst-du-es-gar-nicht).
 
 - **Take the sentences** if you have one exam, or if you want to look after these files and the instructions yourself.
 - **Take the plugin** if you have several exams, or don't want to write and look after anything. A program instead of Claude's guess says when each topic comes back, what won't fit and how many days you can still lose.
 
 ## Good to know
 
-- **It stays out of the way.** The hint at the start only comes in folders with course files, not in code projects. superpowers was installed next to it in all 106 measured conversations with the plugin and never got in between. It adds about 280 tokens to a session.
+- **It stays out of the way.** The hint at the start only comes in folders with course files, not in code projects. superpowers, a big plugin for programming, was installed next to it in all 106 measured conversations with superteaching and never got in between. It adds about 280 tokens to a session.
 - **It remembers in one file**, `study-progress.json` in your home folder. The plugin sends it nowhere, but what Claude reads from it goes to Anthropic like every message.
 - **It runs small Python scripts** and looks at the file names in your folder when you start Claude. [What it stores and which programs it calls](plugins/superteaching/README.md)
 - **No past papers?** Then it plans by the chapters.
@@ -169,7 +172,7 @@ I first built a team of 17 agents. Then I benchmarked it, and it didn't beat pla
 
 </details>
 
-What is left of it is this plugin: two skills, a few small scripts, no agent team. On three more exams it didn't score higher either, not measurably: 180 of 180 with and without it on Sonnet, 177.6 and 176.8 on Haiku. So I stopped trying to make Claude better at solving and looked for what it doesn't do on its own. That is what you see at the top.
+What is left of it is this plugin: two skills, a few small scripts, no agent team. On three more exams it didn't score higher either. So I stopped trying to make Claude better at solving and looked for what it doesn't do on its own. That is what you see at the top.
 
 If you run your own agent team: measure it against the plain model first, and check which models really took part.
 

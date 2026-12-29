@@ -2,17 +2,19 @@
 
 **Claude kennt die Antwort aus dem Lehrbuch. Deine Klausur will die aus Vorlesung 3.**
 
-Ein Lern-Plugin für Claude. Es rechnet dir einen Lernplan über alle deine Klausuren aus und passt ihn jeden Tag an, merkt sich, was du falsch gemacht hast, und antwortet nach deinen Kursunterlagen mit Datei und Seite.
+Ein Lern-Plugin für Claude. Es rechnet dir einen Lernplan über alle deine Klausuren aus und passt ihn jeden Tag an, merkt sich, was du falsch gemacht hast, und antwortet nach deinen Kursunterlagen mit Datei und Seite. Es läuft in Claude Code, du brauchst also ein Terminal und einen bezahlten Claude-Tarif.
 
 [English](README.md) · Deutsch
 
 Du schreibst zwei Klausuren und lässt dir einen Plan machen. Am ersten Tag schaffst du Blatt 1 und vertauschst bei Blatt 2 Soll und Haben. Dann machst du zwei Tage gar nichts. Am Freitag fragst du in einem neuen Gespräch: **was steht heute an?**
 
-| Claude allein | Claude mit superteaching |
-|---|---|
-| Einen Lernplan oder Klausurtermine habe ich in deinen Unterlagen nicht gefunden, und auch keine gespeicherten Notizen dazu. Deshalb ist das mein Vorschlag, ausgerichtet an den Punkten in den Altklausuren 2023–2025. […] | **Heute rund 85 Minuten, alles Buchführung**<br><br>Die zwei Tage Pause sind kein Problem: Bis Buchführung sind es noch 11 Tage, bis Statistik 1 noch 15. Alles passt noch, wenn alles richtig läuft, und ab morgen kannst du höchstens 3 Tage verlieren.<br><br>1. **Buchungssätze und Gewinn, 15 Minuten.** Klausur 2023, Aufgabe 2. Letztes Mal hast du Soll und Haben vertauscht. Die Regel steht in `kapitel-2.pdf`, Seite 2. […]<br><br>3. **Umsatzsteuer und Waren, eine Stunde, neu.** 19 von 90 Punkten. Lies `kapitel-3.pdf` ganz (9 Seiten) und rechne dann `blatt-3.pdf`. […] |
+| Claude allein | mit [sechs Sätzen in einer Datei](#vielleicht-brauchst-du-es-gar-nicht) | mit superteaching |
+|---|---|---|
+| Einen Lernplan oder Klausurtermine habe ich in deinen Unterlagen nicht gefunden, und auch keine gespeicherten Notizen dazu. Deshalb ist das mein Vorschlag, ausgerichtet an den Punkten in den Altklausuren 2023–2025. […] | Ich habe deinen Plan an die zwei ausgefallenen Tage angepasst. Heute stehen **2 Stunden Buchführung** an: […]<br><br>Damit ist dein Puffer aufgebraucht: Fällt noch ein Tag aus, muss etwas gestrichen werden oder du brauchst an anderen Tagen mehr Zeit. […] | **Heute rund 85 Minuten, alles Buchführung**<br><br>Die zwei Tage Pause sind kein Problem: Bis Buchführung sind es noch 11 Tage, bis Statistik 1 noch 15. Alles passt noch, wenn alles richtig läuft, und ab morgen kannst du höchstens 3 Tage verlieren.<br><br>1. **Buchungssätze und Gewinn, 15 Minuten.** Klausur 2023, Aufgabe 2. Letztes Mal hast du Soll und Haben vertauscht. Die Regel steht in `kapitel-2.pdf`, Seite 2. […]<br><br>3. **Umsatzsteuer und Waren, eine Stunde, neu.** 19 von 90 Punkten. Lies `kapitel-3.pdf` ganz (9 Seiten) und rechne dann `blatt-3.pdf`. […] |
 
 <sub>Echte Antworten von Claude Sonnet, gekürzt bei […]. Die Kurse sind erfunden. In einem von drei Gesprächen hatte Claude allein seinen Plan von selbst in eine Datei geschrieben und wiedergefunden.</sub>
+
+**Ein gerechneter Plan hat Luft.** Nach den zwei Ausfalltagen hatten die Pläne, die Claude mit den sechs Sätzen gemacht hatte, nach seiner eigenen Auskunft noch 0, 1 und 0 Tage Reserve. Mit dem Plugin waren es in allen vier Gesprächen 3. Ein Programm rechnet den Plan über alle deine Klausuren aus, nach jedem Ergebnis und jedem ausgefallenen Tag neu.
 
 <details>
 <summary><b>Der Plan aus demselben Gespräch, gekürzt</b></summary>
@@ -45,7 +47,7 @@ Und eine einfache Frage im Ordner mit deinen Skripten: **wie groß ist die Varia
 Zwei Dinge vorweg:
 
 - **Mehr Punkte auf einem Aufgabenblatt bringt es nicht.** Claude allein löst Klausuren schon genauso gut.
-- **Für eine einzelne Klausur reichen vielleicht [sechs Sätze in einer Datei](#vielleicht-brauchst-du-es-gar-nicht).** Nur hier bekommst du den Plan: Ein Programm rechnet ihn über alle deine Klausuren aus, nach jedem Ergebnis und jedem ausgefallenen Tag neu.
+- **Für eine einzelne Klausur reichen vielleicht die [sechs Sätze](#vielleicht-brauchst-du-es-gar-nicht).** Sie kosten nichts und stehen unten zum Kopieren.
 
 ## Installieren
 
@@ -78,6 +80,7 @@ Fragt Claude Code, ob es einen Skill benutzen darf, wähle **Yes, and don't ask 
 | „mach mir einen Lernplan bis zum 22. Januar“ | einen Plan für jeden Tag, auch für mehrere Klausuren: was neu ist, was wiederkommt, ganze Altklausuren, eine Generalprobe und was nicht mehr passt |
 | „was soll ich heute lernen?“ | den Plan für den Tag in Minuten, er beginnt mit dem, was zuletzt schiefging |
 | „üb mit mir Blatt 3“ | eine Aufgabe nach der anderen, Rückmeldung nach jedem Schritt |
+| „hab Blatt 1 auf Papier gemacht, alles richtig. Bei Blatt 2 hab ich Soll und Haben vertauscht“ | es ist gemerkt, und der Plan rückt nach |
 | „prüf meine Lösung“ | was stimmt, und den ersten Fehler mit seiner Ursache. Er kommt wieder dran, wenn es Zeit ist |
 | „löse blatt-3.pdf“, oder nur ein Foto | alle Teile gelöst und nachgerechnet, Fehlendes und Widersprüche benannt |
 | eine Frage zu deinem Fach | die Antwort nach der Regel deines Kurses, mit Datei und Seite |
@@ -102,12 +105,12 @@ Dieselben Gespräche in denselben Ordnern, dreimal: Claude allein, Claude mit vi
 | Sagt es, wenn deine Unterlagen nichts dazu enthalten | 0 von 4 | 4 von 4 | 4 von 4 |
 | Du hast geübt: weiß am nächsten Tag, was falsch war | 0 von 6 | 8 von 8 | 8 von 8 |
 | Du hast eine Lösung prüfen lassen: weiß am nächsten Tag, was falsch war | 0 von 3 | 3 von 3 | 4 von 4 |
-| Du hast für zwei Klausuren geplant: weiß drei Tage später noch, wann sie sind | 0 von 3 | 0 von 4, mit sechs 2 von 3 | 4 von 4 |
+| Du hast für zwei Klausuren geplant: nennt drei Tage später noch die Termine | 0 von 3 | 0 von 4, mit sechs 2 von 3 | 4 von 4 |
 | Kosten eines dieser Gespräche, Listenpreis | 0,20 $ | 0,22 $ | 0,32 $ |
 
-**Außer bei mehreren Klausuren ist die mittlere Spalte hier so gut wie die rechte, und sie ist billiger.** Jedes Gespräch lief zwei- bis viermal. Die Gespräche sind in deinem Claude-Tarif enthalten, die Beträge zeigen nur, wie schnell sie ihn aufbrauchen.
+**Außer bei mehreren Klausuren ist die mittlere Spalte hier so gut wie die rechte, und sie ist billiger.** Jedes Gespräch lief zwei- bis viermal, bis das Ergebnis klar war, darum sind die Zahlen hinter „von“ verschieden. Die Gespräche sind in deinem Claude-Tarif enthalten, die Beträge zeigen nur, wie schnell sie ihn aufbrauchen.
 
-- **Welche Antwort hättest du lieber?** Zwei KI-Leser haben Gesprächspaare verglichen, ohne zu wissen, auf welcher Seite das Plugin war. Zuerst zogen sie die andere Seite vor, beim Üben stand es 1 von 22, bei Lernplänen 5 von 26. Nach meinen Änderungen waren es **16 von 18** beim Üben und Prüfen und **21 von 26** bei Lernplänen, diese in der Fassung vor den letzten Reparaturen. Gegen die vier Sätze war es beim Üben und Prüfen nie ein klarer Sieg.
+- **Welche Antwort hättest du lieber?** Zwei KI-Leser haben Gesprächspaare verglichen, ohne zu wissen, auf welcher Seite das Plugin war. Zuerst wählten sie das Plugin beim Üben nur 1 von 22 Mal und bei Lernplänen 5 von 26 Mal. Nach meinen Änderungen wählten sie es beim Üben und Prüfen **16 von 18** Mal und bei Lernplänen **21 von 26** Mal. Nach den letzten Reparaturen wurden die Pläne nicht noch einmal verglichen. Gegen die vier Sätze war es beim Üben und Prüfen nie ein klarer Sieg.
 - **In meinem eigenen Semester** (134 Dateien, zwölf Fragen, Claude Opus, eine frühere Fassung) habe ich aus jedem Paar die bessere Antwort gewählt, ohne gesagt zu bekommen, welche von wem ist: 9-mal das Plugin, 3-mal Claude allein. Meine Schwelle, vorher festgelegt, war 10. Ganz blind war es nicht: Nur die Antworten mit Plugin enden mit einer Quellenzeile.
 - **Mehr Punkte:** nicht messbar. Sonnet holte in drei Klausuren 180 von 180 mit und ohne Plugin, Haiku 177,6 mit und 176,8 ohne.
 
@@ -128,14 +131,14 @@ Das ist die mittlere Spalte der Tabelle. Hast du mehrere Klausuren vor dir, schr
 Nenne ich Klausurtermine oder machst du mir einen Lernplan: Schreib beides in lernplan.md und hake dort ab, was ich geschafft habe. Frage ich, was ich lernen soll, lies auch lernplan.md zuerst.
 ```
 
-Mit allen sechs Sätzen bestand Claude im Gespräch mit zwei Klausuren 11 von 12 Prüfungen, das Plugin 16 von 16.
+Mit allen sechs Sätzen bestand Claude im Gespräch mit zwei Klausuren 11 von 12 Prüfungen, das Plugin 16 von 16. Das sind vier Prüfungen je Lauf.
 
 - **Nimm die Sätze**, wenn du eine Klausur vor dir hast oder die Dateien und Anweisungen selbst pflegen willst.
 - **Nimm das Plugin**, wenn du mehrere Klausuren hast oder nichts schreiben und pflegen willst. Ein Programm statt Claudes Schätzung sagt dir, wann jedes Thema wiederkommt, was nicht mehr passt und wie viele Tage du noch verlieren darfst.
 
 ## Gut zu wissen
 
-- **Es drängt sich nicht auf.** Der Hinweis beim Start kommt nur in Ordnern mit Kursunterlagen, nicht in Programmierprojekten. superpowers war in allen 106 gemessenen Gesprächen mit dem Plugin daneben installiert und funkte nie dazwischen. In jede Sitzung bringt es etwa 280 Tokens mit.
+- **Es drängt sich nicht auf.** Der Hinweis beim Start kommt nur in Ordnern mit Kursunterlagen, nicht in Programmierprojekten. superpowers, ein großes Plugin fürs Programmieren, war in allen 106 gemessenen Gesprächen mit superteaching daneben installiert und funkte nie dazwischen. In jede Sitzung bringt es etwa 280 Tokens mit.
 - **Es merkt sich alles in einer Datei**, `study-progress.json` in deinem Benutzerordner. Das Plugin schickt sie nirgendwohin, aber was Claude daraus liest, geht wie jede Nachricht an Anthropic.
 - **Es startet kleine Python-Skripte** und sieht beim Start die Dateinamen in deinem Ordner an. [Was es speichert und welche Programme es aufruft](plugins/superteaching/README.md) (Englisch)
 - **Keine Altklausuren?** Dann plant es nach Kapiteln.
