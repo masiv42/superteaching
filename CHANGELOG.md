@@ -44,7 +44,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - If you begin a big topic with a single task out of turn, it takes that task for the first half and speaks of the second half the next day. Ask for the pages and tasks you haven't had yet.
 - After lost days it may say nothing about the second subject. Ask for it.
 - In the home folder the hint at the start stays silent. With very many skills installed, start Claude in the course folder.
-- Photos are read with what macOS brings along, and not every version reads the same: on macOS 26 the letters a) to c) of one task were missing in a test photo that macOS 27 reads completely. Claude is told to look at every photo itself and to compare.
+- Photos are read with what macOS brings along, and not every version reads the same: on macOS 26 up to three letters of a task were missing in two of seven photographed or scanned test exams that macOS 27 reads completely. Claude is told to look at every photo itself and to compare.
 - On Windows only an automatic test has run so far, nobody has worked with it there. The search, the memory and the hint at the start pass. Excel and PowerPoint files are read incompletely, sheets and slides can be missing without a word, as in 0.3.0. Save them as PDF first. If two windows record a result at the same moment, one of them can get lost. It needs Git for Windows and a `python3` that answers in Git Bash, older Python installers only bring `python`.
 - Tested in Claude Code only. It may also work in the Claude app and in Cowork, but I haven't tried that.
 
