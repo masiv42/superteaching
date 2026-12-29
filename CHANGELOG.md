@@ -2,7 +2,7 @@
 
 Changes people notice. Numbers come from the runs described in [benchmark/README.md](benchmark/README.md).
 
-## 0.4.0 (not released yet)
+## 0.4.0 (2026-12-29)
 
 **It answers like your course**
 - Claude searches your course files before it answers a question about your subject and names the file and page. If the files say nothing about it, it says so.
