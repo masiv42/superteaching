@@ -40,7 +40,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 - When days are lost, a whole past paper can drop out of the plan. Its tasks are then used one by one, also if it had told you not to look at that paper before, and it doesn't say that the plan has changed there.
 - In a plan for two exams a day can come out ten minutes over the time you have.
 - The pages it names for a task that comes back do not always cover all of it, and when it prints only some parts of a task, a number from another part can be missing. Look into the file it names.
-- It remembers mistakes, not the step you left open. Say that you want to go on where you stopped.
+- It remembers mistakes and finished tasks, not the step you left open. Say that you want to go on where you stopped.
 - After lost days it may say nothing about the second subject. Ask for it.
 - In the home folder the hint at the start stays silent. With very many skills installed, start Claude in the course folder.
 - I haven't tried it on Windows. There it needs Git for Windows and a `python3` that answers in Git Bash, older Python installers only bring `python`. An automatic test on Windows is new and may still fail. Solutions with signs like √ or ≥ no longer stop the scripts there.
