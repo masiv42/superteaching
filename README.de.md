@@ -2,7 +2,7 @@
 
 **Claude kennt die Antwort aus dem Lehrbuch. Deine Klausur will die aus Vorlesung 3.**
 
-Ein Lern-Plugin für Claude. Es rechnet dir einen Lernplan über alle deine Klausuren aus und passt ihn jeden Tag an, merkt sich, was du falsch gemacht hast, und antwortet nach deinen Kursunterlagen mit Datei und Seite. Es läuft in Claude Code, du brauchst also ein Terminal und einen bezahlten Claude-Tarif.
+Ein Lern-Plugin für Claude. Es rechnet dir einen Lernplan über alle deine Klausuren aus und passt ihn jeden Tag an, merkt sich, was du falsch gemacht hast, und antwortet nach deinen Kursunterlagen mit Datei und Seite. Es läuft in Claude Code, wird im Terminal installiert und braucht einen bezahlten Claude-Tarif.
 
 [English](README.md) · Deutsch
 

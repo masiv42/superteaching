@@ -2,7 +2,7 @@
 
 **Claude knows the textbook answer. Your exam wants the one from lecture 3.**
 
-A study plugin for Claude. It works out a study plan over all your exams and adjusts it every day, remembers what you got wrong, and answers from your own course files with file and page. It runs in Claude Code, so you need a terminal and a paid Claude plan.
+A study plugin for Claude. It works out a study plan over all your exams and adjusts it every day, remembers what you got wrong, and answers from your own course files with file and page. It runs in Claude Code and is installed in a terminal, and you need a paid Claude plan.
 
 English · [Deutsch](README.de.md)
 
