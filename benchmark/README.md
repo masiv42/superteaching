@@ -111,7 +111,7 @@ Three readers then went through the 51 new conversations with the course files b
 - **The day after a checked exam, Sonnet:** in 3 of 4 the pages it names don't cover the whole task. In 3 of 4 it prints parts c and d, but the 95 % they need stand in part b.
 - **After the lost days** the second subject gets nothing but the number of days left, in 2 of 4.
 - **The step left open yesterday** is not picked up, in 4 of 4 runs of the practice conversation in the bookkeeping course. Mistakes and finished tasks are remembered, not the open step.
-- **A big topic begun with a single task out of turn:** the program takes that task for the first half and says "second half" the next day, though nobody has seen the first. In 3 of 4 runs of the same conversation Claude handed out the skipped task of the sheet all the same, in the fourth it didn't mention the rest of the topic.
+- **A big topic begun with a single task out of turn:** the program takes that task for the first half and says "second half" the next day, though nobody has seen the first. In 3 of 4 runs of the same conversation Claude handed out the skipped task of the sheet all the same, twice without all the pages it needs. In the fourth it didn't mention the rest of the topic. A newer version had most of the points above repaired. But in 51 new runs of the same conversations it left out the first four pages and the first task of that topic in 3 of 4, without a word. They bring 15 to 18 of 90 marks in the past papers, and there the readers called it severe. So that version is not released.
 
 All of this is still so in this version. Every change to the plugin makes the conversations above outdated, so it waits for the next one.
 
