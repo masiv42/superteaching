@@ -67,7 +67,7 @@ If Claude Code asks whether it may use a skill, choose **Yes, and don't ask agai
 
 - **Mac:** on a new one the first `python3` offers to install Apple's command line tools, accept that once. To go to a folder in the terminal, type `cd` and a space, drag the folder into the window and press Enter.
 - **Linux:** `poppler` is needed to search PDF files, on Ubuntu `sudo apt install poppler-utils`.
-- **Windows**, which I haven't tested yet: [Git for Windows](https://git-scm.com/downloads/win) with its Git Bash, where `python3 --version` has to answer. That command comes with Python's [installer for Windows](https://docs.python.org/3/using/windows.html).
+- **Windows** has only had an automatic test so far. Search and memory work there, but Excel and PowerPoint files are read incompletely, so save them as PDF first. You need [Git for Windows](https://git-scm.com/downloads/win) with its Git Bash, where `python3 --version` has to answer. That command comes with Python's [installer for Windows](https://docs.python.org/3/using/windows.html).
 - **Only for one course:** go to its folder in the terminal and use this instead of step 2: `claude plugin install superteaching --marketplace masiv42/superteaching --scope local`
 - **Without a terminal, in the Claude app.** I haven't tried this yet: open [Plugins](https://claude.ai/customize/plugins), then **Add**, **Add marketplace**, enter `masiv42/superteaching` and add superteaching from the list. For your course folder you need the desktop app and a paid plan. Anthropic's help pages disagree on whether plugins from GitHub work with that. If it doesn't for you, [tell me](https://github.com/masiv42/superteaching/issues).
 
@@ -186,7 +186,7 @@ The team is still in `claude/`, in German, with its [own page](docs/agentensyste
 - All exams and conversations in the benchmark are self-made, photos and handwriting are simulated. Few runs: one run per exam with Sonnet, three with Haiku. Opus solved no exam itself, only conversations.
 - When time is short, mistakes in small topics can drop out of the plan. It names them then.
 - Nobody has measured whether people learn more with it. The gaps between reviews are derived from research on spacing, the order of topics is a rule of thumb.
-- Searching PDF files needs nothing extra on a Mac, elsewhere it needs `poppler`. Straightening photos and reading text in them works best on a Mac with the Xcode command line tools. Not tested on Windows.
+- Searching PDF files needs nothing extra on a Mac, elsewhere it needs `poppler`. Straightening photos and reading text in them works best on a Mac with the Xcode command line tools. On Windows only an automatic test has run, [see above](#install).
 - If Claude is started in your home folder and very many skills are installed, it may overlook the plugin. Start it in the course folder, or write `/superteaching:solve` yourself.
 - It does not help during a running exam where AI is not allowed, and it does not hide the use of AI.
 

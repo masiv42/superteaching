@@ -69,7 +69,7 @@ Fragt Claude Code, ob es einen Skill benutzen darf, wähle **Yes, and don't ask 
 
 - **Mac:** Auf einem neuen bietet der erste Aufruf von `python3` an, Apples Befehlszeilen-Werkzeuge zu installieren, das einmal bestätigen. In einen Ordner wechseln geht so: `cd` und ein Leerzeichen tippen, den Ordner ins Terminal-Fenster ziehen, Enter drücken.
 - **Linux:** Zum Durchsuchen von PDF-Dateien ist `poppler` nötig, unter Ubuntu `sudo apt install poppler-utils`.
-- **Windows**, das ich noch nicht getestet habe: [Git for Windows](https://git-scm.com/downloads/win), und in dessen Git Bash muss `python3 --version` antworten. Den Befehl bringt Pythons [Installationsprogramm für Windows](https://docs.python.org/3/using/windows.html) mit.
+- **Windows** ist bisher nur automatisch getestet. Suche und Gedächtnis funktionieren dort, aber Excel- und PowerPoint-Dateien werden unvollständig gelesen, speichere sie vorher als PDF. Du brauchst [Git for Windows](https://git-scm.com/downloads/win), und in dessen Git Bash muss `python3 --version` antworten. Den Befehl bringt Pythons [Installationsprogramm für Windows](https://docs.python.org/3/using/windows.html) mit.
 - **Nur für einen Kurs:** Im Terminal in dessen Ordner wechseln und statt Schritt 2 eingeben: `claude plugin install superteaching --marketplace masiv42/superteaching --scope local`
 - **Ohne Terminal, in der Claude-App.** Das habe ich noch nicht ausprobiert: [Plugins](https://claude.ai/customize/plugins) öffnen, **Add**, **Add marketplace**, `masiv42/superteaching` eintragen und superteaching aus der Liste hinzufügen. Für deinen Kursordner brauchst du die Desktop-App und einen bezahlten Tarif. Ob Plugins von GitHub damit gehen, dazu widersprechen sich Anthropics Hilfeseiten. Klappt es bei dir nicht, [schreib mir](https://github.com/masiv42/superteaching/issues).
 
@@ -170,7 +170,7 @@ Zuerst habe ich ein Team aus 17 Agenten gebaut. Dann habe ich gemessen: Besser a
 - Alle Klausuren und Gespräche der Messung sind selbst erstellt, Fotos und Handschrift sind nachgemacht. Es sind wenige Läufe.
 - Wird die Zeit knapp, können Fehler in kleinen Themen aus dem Plan fallen. Dann nennt es diese Themen.
 - Ob man damit mehr lernt, hat niemand gemessen. Die Abstände der Wiederholungen sind aus Forschung zum verteilten Lernen abgeleitet, die Reihenfolge der Themen ist eine Faustregel.
-- PDF durchsuchen geht auf dem Mac ohne Zusatzprogramm, sonst mit `poppler`. Fotos entzerren und Text darin lesen klappt am besten auf dem Mac mit den Xcode-Werkzeugen. Windows ist nicht getestet.
+- PDF durchsuchen geht auf dem Mac ohne Zusatzprogramm, sonst mit `poppler`. Fotos entzerren und Text darin lesen klappt am besten auf dem Mac mit den Xcode-Werkzeugen. Windows ist nur automatisch getestet, [siehe oben](#installieren).
 - Wer Claude im Benutzerordner startet und sehr viele Skills installiert hat, bei dem kann das Plugin übersehen werden. Dann im Kursordner starten oder `/superteaching:solve` selbst schreiben.
 - Es hilft nicht bei laufenden Prüfungen, in denen KI verboten ist, und verbirgt KI-Nutzung nicht.
 
