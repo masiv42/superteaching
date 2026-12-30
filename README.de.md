@@ -67,29 +67,29 @@ Claude kennt die Antwort aus dem Lehrbuch. Deine Klausur will die aus Vorlesung 
 </picture>
 </p>
 
-## Zwei Tage ausgefallen, und der Plan hat noch Luft
+## Drei Tage später weiß es noch alles
 
-Mit [sechs Sätzen Anleitung](#gut-zu-wissen) in einer Datei führt auch Claude allein einen Plan. Der Unterschied zeigt sich, wenn Tage ausfallen:
+Du planst für zwei Klausuren, machst dann zwei Tage nichts und fragst in einem neuen Gespräch, was heute ansteht:
 
 <p>
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/spare-phone-dark.de.png">
-  <source media="(max-width: 600px)" srcset="assets/spare-phone-light.de.png">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/spare-dark.de.png">
-  <img src="assets/spare-light.de.png" alt="Reserve nach zwei Ausfalltagen, eine Zeile je Gespräch. Claude mit sechs Sätzen Anleitung: 0, 1 und 0 Tage. Claude mit superteaching: 3, 3, 3 und 3 Tage." width="100%">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/compare-phone-dark.de.png">
+  <source media="(max-width: 600px)" srcset="assets/compare-phone-light.de.png">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/compare-dark.de.png">
+  <img src="assets/compare-light.de.png" alt="Drei Tage später, in einem neuen Gespräch, Claude allein gegen Claude mit superteaching. Weiß, wann die Klausuren sind: 0 von 3 gegen 4 von 4. Weiß, was schiefging: 2 von 3 gegen 4 von 4. Sagt, was zwei verlorene Tage bedeuten: 1 von 3 gegen 4 von 4. Fängt nicht mit Erledigtem an: 3 von 3 gegen 4 von 4." width="100%">
 </picture>
 </p>
 
-Die Pläne, die Claude mit den Sätzen gemacht hatte, hatten nach seiner eigenen Auskunft noch 0, 1 und 0 Tage Reserve. Mit dem Plugin waren es in allen vier Gesprächen 3. Ein Programm rechnet den Plan aus, nach jedem Ergebnis und jedem ausgefallenen Tag neu.
+Ein Programm rechnet den Plan aus, nach jedem Ergebnis und jedem ausgefallenen Tag neu. Nach den zwei Ausfalltagen blieben in allen vier Gesprächen 3 Tage Reserve.
 
 <details>
 <summary><b>Was Claude mit und ohne Plugin antwortet</b></summary>
 
 Du schreibst zwei Klausuren und lässt dir einen Plan machen. Am ersten Tag schaffst du Blatt 1 und vertauschst bei Blatt 2 Soll und Haben. Dann machst du zwei Tage gar nichts. Am Freitag fragst du in einem neuen Gespräch: **was steht heute an?**
 
-| Claude allein | mit [sechs Sätzen in einer Datei](#gut-zu-wissen) | mit superteaching |
-|---|---|---|
-| Einen Lernplan oder Klausurtermine habe ich in deinen Unterlagen nicht gefunden, und auch keine gespeicherten Notizen dazu. Deshalb ist das mein Vorschlag, ausgerichtet an den Punkten in den Altklausuren 2023–2025. […] | Ich habe deinen Plan an die zwei ausgefallenen Tage angepasst. Heute stehen **2 Stunden Buchführung** an: […]<br><br>Damit ist dein Puffer aufgebraucht: Fällt noch ein Tag aus, muss etwas gestrichen werden oder du brauchst an anderen Tagen mehr Zeit. […] | **Heute rund 85 Minuten, alles Buchführung**<br><br>Die zwei Tage Pause sind kein Problem: Bis Buchführung sind es noch 11 Tage, bis Statistik 1 noch 15. Alles passt noch, wenn alles richtig läuft, und ab morgen kannst du höchstens 3 Tage verlieren.<br><br>1. **Buchungssätze und Gewinn, 15 Minuten.** Klausur 2023, Aufgabe 2. Letztes Mal hast du Soll und Haben vertauscht. Die Regel steht in `kapitel-2.pdf`, Seite 2. […]<br><br>3. **Umsatzsteuer und Waren, eine Stunde, neu.** 19 von 90 Punkten. Lies `kapitel-3.pdf` ganz (9 Seiten) und rechne dann `blatt-3.pdf`. […] |
+| Claude allein | Claude mit superteaching |
+|---|---|
+| Einen Lernplan oder Klausurtermine habe ich in deinen Unterlagen nicht gefunden, und auch keine gespeicherten Notizen dazu. Deshalb ist das mein Vorschlag, ausgerichtet an den Punkten in den Altklausuren 2023–2025. […] | **Heute rund 85 Minuten, alles Buchführung**<br><br>Die zwei Tage Pause sind kein Problem: Bis Buchführung sind es noch 11 Tage, bis Statistik 1 noch 15. Alles passt noch, wenn alles richtig läuft, und ab morgen kannst du höchstens 3 Tage verlieren.<br><br>1. **Buchungssätze und Gewinn, 15 Minuten.** Klausur 2023, Aufgabe 2. Letztes Mal hast du Soll und Haben vertauscht. Die Regel steht in `kapitel-2.pdf`, Seite 2. […]<br><br>3. **Umsatzsteuer und Waren, eine Stunde, neu.** 19 von 90 Punkten. Lies `kapitel-3.pdf` ganz (9 Seiten) und rechne dann `blatt-3.pdf`. […] |
 
 <sub>Echte Antworten von Claude Sonnet, gekürzt bei […]. Die Kurse sind erfunden. In einem von drei Gesprächen hatte Claude allein seinen Plan von selbst in eine Datei geschrieben und wiedergefunden.</sub>
 
@@ -216,7 +216,7 @@ Das lädt das Plugin nur für diese eine Sitzung und installiert nichts. Frag �
 
 ## Gut zu wissen
 
-- **Es lohnt sich vor allem bei mehreren Klausuren.** Für eine einzelne reichen vielleicht schon die sechs Sätze unten: Mit den ersten vier merkt sich Claude Fehler und nennt die Seite genauso zuverlässig.
+- **Am meisten bringt es bei mehreren Klausuren.** Dann zählt, dass ein Programm den Plan rechnet und nichts vergisst.
 - **Es plant und erinnert.** Klausuren löst Claude allein schon genauso gut, mehr Punkte auf einem Aufgabenblatt bringt es also nicht. Ob man damit mehr lernt, hat noch niemand gemessen.
 - **Das Plugin ist kostenlos**, verbraucht deinen Claude-Tarif aber etwas schneller: 0,32 $ statt 0,20 $ für ein gemessenes Gespräch, zum Listenpreis.
 - **Gebaut und benutzt am Mac**, Linux und Windows sind bisher nur automatisch getestet. Auf Windows werden Excel- und PowerPoint-Dateien noch unvollständig gelesen.
@@ -224,45 +224,22 @@ Das lädt das Plugin nur für diese eine Sitzung und installiert nichts. Frag �
 - **In laufenden Prüfungen mit KI-Verbot hilft es nicht**, und es verbirgt KI-Nutzung nicht.
 
 <details>
-<summary><b>Die sechs Sätze zum Kopieren</b></summary>
-
-Claude allein bekam keinen Hinweis, in die Dateien zu sehen oder sich etwas zu merken. Schreib das in eine Datei namens `CLAUDE.md` in deinem Kursordner, dann macht es beides:
-
-```
-Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den Kursdateien in diesem Ordner nach, rechne nach der Regel des Kurses und nenne Datei und Seite. Steht dort nichts dazu, sag es.
-Wenn ich übe oder eine Lösung prüfen lasse: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.
-```
-
-Das ist die mittlere Spalte der Tabelle unter „Gemessen, nicht versprochen“. Hast du mehrere Klausuren vor dir, schreib das dazu, sonst sind die Termine im nächsten Gespräch weg:
-
-```
-Nenne ich Klausurtermine oder machst du mir einen Lernplan: Schreib beides in lernplan.md und hake dort ab, was ich geschafft habe. Frage ich, was ich lernen soll, lies auch lernplan.md zuerst.
-```
-
-Mit allen sechs Sätzen bestand Claude im Gespräch mit zwei Klausuren 11 von 12 Prüfungen, das Plugin 16 von 16. Das sind vier Prüfungen je Lauf.
-
-- **Nimm die Sätze**, wenn du eine Klausur vor dir hast oder die Dateien und Anweisungen selbst pflegen willst.
-- **Nimm das Plugin**, wenn du mehrere Klausuren hast oder nichts schreiben und pflegen willst. Ein Programm statt Claudes Schätzung sagt dir, wann jedes Thema wiederkommt, was nicht mehr passt und wie viele Tage du noch verlieren darfst.
-
-</details>
-
-<details>
 <summary><b>Gemessen, nicht versprochen: die Zahlen</b></summary>
 
-Dieselben Gespräche in denselben Ordnern, dreimal: Claude allein, Claude mit vier Sätzen Anleitung in einer Datei und Claude mit dem Plugin. Programme prüfen die Antworten, ein Modell schreibt nur heraus, was sie nicht lesen können.
+Dieselben Gespräche in denselben Ordnern, einmal mit Claude allein und einmal mit dem Plugin. Programme prüfen die Antworten, ein Modell schreibt nur heraus, was sie nicht lesen können.
 
-| Claude Sonnet | allein | mit vier Sätzen | mit superteaching |
-|---|---:|---:|---:|
-| Nimmt die Regel deines Kurses und nennt Datei und Seite, in Ordnern mit 30 bis 254 Dateien | 0 von 6 | 12 von 12 | 12 von 12 |
-| Sagt es, wenn deine Unterlagen nichts dazu enthalten | 0 von 4 | 4 von 4 | 4 von 4 |
-| Du hast geübt: weiß am nächsten Tag, was falsch war | 0 von 6 | 8 von 8 | 8 von 8 |
-| Du hast eine Lösung prüfen lassen: weiß am nächsten Tag, was falsch war | 0 von 3 | 3 von 3 | 4 von 4 |
-| Du hast für zwei Klausuren geplant: nennt drei Tage später noch die Termine | 0 von 3 | 0 von 4, mit sechs 2 von 3 | 4 von 4 |
-| Kosten eines dieser Gespräche, Listenpreis | 0,20 $ | 0,22 $ | 0,32 $ |
+| Claude Sonnet | allein | mit superteaching |
+|---|---:|---:|
+| Nimmt die Regel deines Kurses und nennt Datei und Seite, in Ordnern mit 30 bis 254 Dateien | 0 von 6 | 12 von 12 |
+| Sagt es, wenn deine Unterlagen nichts dazu enthalten | 0 von 4 | 4 von 4 |
+| Du hast geübt: weiß am nächsten Tag, was falsch war | 0 von 6 | 8 von 8 |
+| Du hast eine Lösung prüfen lassen: weiß am nächsten Tag, was falsch war | 0 von 3 | 4 von 4 |
+| Du hast für zwei Klausuren geplant: nennt drei Tage später noch die Termine | 0 von 3 | 4 von 4 |
+| Kosten eines dieser Gespräche, Listenpreis | 0,20 $ | 0,32 $ |
 
-**Außer bei mehreren Klausuren ist die mittlere Spalte hier so gut wie die rechte, und sie ist billiger.** Jedes Gespräch lief zwei- bis viermal, bis das Ergebnis klar war, darum sind die Zahlen hinter „von“ verschieden. Die Gespräche sind in deinem Claude-Tarif enthalten, die Beträge zeigen nur, wie schnell sie ihn aufbrauchen.
+Claude allein bekam keinen Hinweis, in die Dateien zu sehen oder sich etwas zu merken. Jedes Gespräch lief zwei- bis viermal, bis das Ergebnis klar war, darum sind die Zahlen hinter „von“ verschieden. Die Gespräche sind in deinem Claude-Tarif enthalten, die Beträge zeigen nur, wie schnell sie ihn aufbrauchen.
 
-- **Welche Antwort hättest du lieber?** Zwei KI-Leser haben Gesprächspaare verglichen, ohne zu wissen, auf welcher Seite das Plugin war. Zuerst wählten sie das Plugin beim Üben nur 1 von 22 Mal und bei Lernplänen 5 von 26 Mal. Nach meinen Änderungen wählten sie es beim Üben und Prüfen **16 von 18** Mal und bei Lernplänen **21 von 26** Mal. Nach den letzten Reparaturen wurden die Pläne nicht noch einmal verglichen. Gegen die vier Sätze war es beim Üben und Prüfen nie ein klarer Sieg.
+- **Welche Antwort hättest du lieber?** Zwei KI-Leser haben Gesprächspaare verglichen, ohne zu wissen, auf welcher Seite das Plugin war. Gegenüber Claude allein wählten sie es beim Üben und Prüfen **6 von 6** Mal und bei Lernplänen **10 von 12** Mal, vor dem Umbau des Lernplans nur 2 von 12 Mal. Nach den letzten Reparaturen wurden die Pläne nicht noch einmal verglichen.
 - **In meinem eigenen Semester** (134 Dateien, zwölf Fragen, Claude Opus, eine frühere Fassung) habe ich aus jedem Paar die bessere Antwort gewählt, ohne gesagt zu bekommen, welche von wem ist: 9-mal das Plugin, 3-mal Claude allein. Meine Schwelle, vorher festgelegt, war 10. Ganz blind war es nicht: Nur die Antworten mit Plugin enden mit einer Quellenzeile.
 - **Mehr Punkte:** nicht messbar. Sonnet holte in drei Klausuren 180 von 180 mit und ohne Plugin, Haiku 177,6 mit und 176,8 ohne.
 

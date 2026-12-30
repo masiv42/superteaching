@@ -45,8 +45,8 @@ class Readme(unittest.TestCase):
             self.assertLess(read(page).index("/plugin install superteaching"), read(page).index('<img src="assets/demo'), page)
 
     def test_what_it_does_not_do_is_said_without_a_click(self):
-        for page, facts in (("README.md", ("doesn't get you more marks", "Nobody has measured", "six sentences below may already be enough", "$0.32 instead of $0.20", "Linux and Windows have only been tested automatically", "Excel and PowerPoint files are still read incompletely", "invented courses and few runs", "Answers can be wrong", "where AI is not allowed", "doesn't hide the use of AI", "written with Claude Code")),
-                            ("README.de.md", ("mehr Punkte auf einem Aufgabenblatt bringt es also nicht", "hat noch niemand gemessen", "reichen vielleicht schon die sechs Sätze", "0,32 $ statt 0,20 $", "Linux und Windows sind bisher nur automatisch getestet", "Excel- und PowerPoint-Dateien noch unvollständig gelesen", "erfundenen Kursen und wenigen Läufen", "Antworten können falsch sein", "Prüfungen mit KI-Verbot", "verbirgt KI-Nutzung nicht", "mit Claude Code geschrieben"))):
+        for page, facts in (("README.md", ("doesn't get you more marks", "Nobody has measured", "$0.32 instead of $0.20", "Linux and Windows have only been tested automatically", "Excel and PowerPoint files are still read incompletely", "invented courses and few runs", "Answers can be wrong", "where AI is not allowed", "doesn't hide the use of AI", "written with Claude Code")),
+                            ("README.de.md", ("mehr Punkte auf einem Aufgabenblatt bringt es also nicht", "hat noch niemand gemessen", "0,32 $ statt 0,20 $", "Linux und Windows sind bisher nur automatisch getestet", "Excel- und PowerPoint-Dateien noch unvollständig gelesen", "erfundenen Kursen und wenigen Läufen", "Antworten können falsch sein", "Prüfungen mit KI-Verbot", "verbirgt KI-Nutzung nicht", "mit Claude Code geschrieben"))):
             text = re.sub(r"\s+", " ", visible(page).replace("[", ""))
             text = re.sub(r" ([.,])", r"\1", text)
             for fact in facts:
@@ -63,8 +63,12 @@ class Readme(unittest.TestCase):
         self.assertIn("Aus dem Englischen übersetzt", alt["course"])
         self.assertIn("ranslated", foreign["today"])
         self.assertIn("ranslated", foreign["mistake"])
-        for text in (alt["spare"], foreign["spare"]):
-            self.assertRegex(text, r": 0, 1 (and|und) 0.*: 3, 3, 3 (and|und) 3")
+        with open(os.path.join(ROOT, "results/behaviour.json"), encoding="utf-8") as f:
+            runs = [r for r in json.load(f)["runs"] if (r["case"], r["model"]) == ("two-exams-later", "sonnet")]
+        count = lambda setup, check: (sum(r["checks"][check] for r in runs if r["setup"] == setup), sum(r["setup"] == setup for r in runs))
+        wanted = [count(setup, check) for check in ("dates", "mistake", "still_fits", "done") for setup in ("plain", "plugin")]
+        for text in (alt["compare"], foreign["compare"]):
+            self.assertEqual([(int(a), int(b)) for a, b in re.findall(r"(\d+) (?:of|von) (\d+)", text)], wanted)
         folder = ROOT + "/runs/behaviour/plugin-sonnet/"
         if not os.path.isdir(folder):
             self.skipTest("the answers are not on this computer")
@@ -98,22 +102,27 @@ class Readme(unittest.TestCase):
     def test_front_page_table_comes_from_the_data(self):
         with open(os.path.join(ROOT, "results/behaviour.json"), encoding="utf-8") as f:
             runs = json.load(f)["runs"]
-        self.assertIn(report.front_table(runs), read("README.md"))
-        self.assertIn(report.front_table(runs, german=True), read("README.de.md"))
+        self.assertIn(report.front_table(runs, alone=True), read("README.md"))
+        self.assertIn(report.front_table(runs, german=True, alone=True), read("README.de.md"))
         for table in (report.front_table(runs), report.unseen_table(runs)):
             self.assertIn(table, read("benchmark/README.md"))
 
-        for page, german in (("README.md", False), ("README.de.md", True)):
-            self.assertIn(report.later_total(runs, "six", german), read(page))
-            self.assertIn(("das Plugin %s." if german else "the plugin %s.") % report.later_total(runs, "plugin", german).rsplit(" ", 1)[0], read(page))
+        back = read("benchmark/README.md")
+        self.assertIn("With all six sentences Claude passed %s here, the plugin %s." % (report.later_total(runs, "six", False), report.later_total(runs, "plugin", False).rsplit(" ", 1)[0]), back)
         self.assertIn(report.later_table(runs), read("benchmark/README.md"))
+
+    def test_front_pages_compare_with_claude_alone_only(self):
+        """The owner's decision. The comparison with a few sentences of instructions stays complete on the benchmark page."""
+        for page in ("README.md", "README.de.md"):
+            self.assertNotRegex(read(page), r"(?i)(four|six) sentences|(vier|sechs) Sätze")
+        self.assertIn("### Four sentences instead of a plugin", read("benchmark/README.md"))
 
     def test_the_sentences_are_the_ones_that_were_measured(self):
         """Who copies them should get what the middle column shows."""
         import play
         for part in (play.SENTENCES, play.TWO_MORE):
-            self.assertIn("```\n" + part + "```", read("README.de.md"))
-        for page in ("README.md", "benchmark/README.md"):
+            self.assertIn("```\n" + part + "```", read("benchmark/README.md"))
+        for page in ("benchmark/README.md",):
             for part in ("look in the course files in this folder first", "name the file and page", "write every mistake with the date into mistakes.md at once", "read mistakes.md and the past papers first", "write both into plan.md", "read plan.md first, too"):
                 self.assertIn(part, read(page))
 
@@ -124,8 +133,8 @@ class Readme(unittest.TestCase):
     def test_quoted_answers_are_real(self):
         """Each quoted answer stands word for word in one single run. The answers themselves are only on the computer that measured."""
         plain = lambda text: re.sub(r"[*`>\s]+", " ", text).strip()
-        for page, case, sides in (("README.md", "example-question", ("plain", "plugin")), ("README.de.md", "two-exams-later", ("plain", "six", "plugin"))):
-            row = re.split(r"(?m)^\|%s\n" % (r"---\|" * len(sides)), fold(page, "What Claude answers with and without the plugin" if page == "README.md" else "Was Claude mit und ohne Plugin antwortet"))[1].splitlines()[0].strip("| ").split(" | ")
+        for page, case, sides, nr in (("README.md", "example-question", ("plain", "plugin"), 2), ("README.de.md", "two-exams-later", ("plain", "plugin"), 1)):  # nr: which of the tables
+            row = re.split(r"(?m)^\|%s\n" % (r"---\|" * len(sides)), fold(page, "What Claude answers with and without the plugin" if page == "README.md" else "Was Claude mit und ohne Plugin antwortet"))[nr].splitlines()[0].strip("| ").split(" | ")
             self.assertEqual(len(row), len(sides))
             for side, cell in zip([s + "-sonnet" for s in sides], row):
                 folder = "%s/runs/behaviour/%s/%s" % (ROOT, side, case)
@@ -152,9 +161,10 @@ class Readme(unittest.TestCase):
             self.assertLess(os.path.getsize(os.path.join(REPO, name)), 10 ** 6)
 
     def test_the_spare_days_are_what_the_answers_say(self):
-        """0, 1 and 0 with the six sentences, 3 in all four conversations with the plugin."""
-        self.assertIn("0, 1 and 0 spare days left. With the plugin it was 3 in all four", read("README.md"))
-        self.assertIn("0, 1 und 0 Tage Reserve. Mit dem Plugin waren es in allen vier Gesprächen 3", read("README.de.md"))
+        """3 in all four conversations with the plugin. On the benchmark page also what was left with the six sentences."""
+        self.assertIn("3 spare days were left in all four conversations", read("README.md"))
+        self.assertIn("had 0, 1 and 0 spare days left after the two lost days, the plugin's had 3 in all four", read("benchmark/README.md"))
+        self.assertIn("blieben in allen vier Gesprächen 3 Tage Reserve", read("README.de.md"))
         folder = ROOT + "/runs/behaviour/%s-sonnet/two-exams-later"
         if not os.path.isdir(folder % "plugin"):
             self.skipTest("the answers are not on this computer")
@@ -171,9 +181,9 @@ class Readme(unittest.TestCase):
         """The numbers, tables and headings of one page stand on the other, too."""
         english, german = read("README.md"), read("README.de.md")
         numbers = lambda text: sorted(re.findall(r"\d+(?:[.,]\d+)? of \d+", text.replace(",", ".").replace(" von ", " of ")))
-        measured, sentences = [(fold("README.md", a), fold("README.de.md", b)) for a, b in (("Measured, not promised: the numbers", "Gemessen, nicht versprochen: die Zahlen"), ("The six sentences to copy", "Die sechs Sätze zum Kopieren"))]
-        self.assertGreater(len(numbers(measured[0])), 20)
-        self.assertEqual(numbers(measured[0] + sentences[0]), numbers(measured[1] + sentences[1]))
+        measured = fold("README.md", "Measured, not promised: the numbers"), fold("README.de.md", "Gemessen, nicht versprochen: die Zahlen")
+        self.assertGreater(len(numbers(measured[0])), 10)
+        self.assertEqual(numbers(measured[0]), numbers(measured[1]))
         self.assertEqual(len(re.findall(r"^## ", english, re.M)), len(re.findall(r"^## ", german, re.M)))
         self.assertEqual(english.count("<details>"), german.count("<details>"))
         self.assertEqual(len(re.findall(r"^### ", english, re.M)), len(re.findall(r"^### ", german, re.M)))

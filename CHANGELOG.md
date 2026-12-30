@@ -31,7 +31,7 @@ Changes people notice. Numbers come from the runs described in [benchmark/README
 **Around it**
 - An invented statistics course in `examples/` to try it on.
 - Conversation tests in `benchmark/behaviour`: Claude alone, with four sentences in a file, and with the plugin. Three of the conversations and their course were written by another AI agent that was not allowed to open the plugin.
-- The front page has six sentences to copy, for those who don't want a plugin.
+- The benchmark page has six sentences to copy, for those who don't want a plugin.
 - Tests run on GitHub, on macOS also without `poppler`.
 
 **Known gaps**

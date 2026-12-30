@@ -67,29 +67,29 @@ Claude knows the textbook answer. Your exam wants the one from lecture 3.
 </picture>
 </p>
 
-## Two lost days, and the plan still has room
+## Three days later it still knows everything
 
-With [six sentences of instructions](#good-to-know) in a file Claude keeps a plan, too. The difference shows when days are lost:
+You plan for two exams, then do nothing for two days and ask in a new conversation what's on today:
 
 <p>
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/spare-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="assets/spare-phone-light.png">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/spare-dark.png">
-  <img src="assets/spare-light.png" alt="Spare days left after two lost days, one row per conversation. Claude with six sentences of instructions: 0, 1 and 0. Claude with superteaching: 3, 3, 3 and 3." width="100%">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/compare-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="assets/compare-phone-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/compare-dark.png">
+  <img src="assets/compare-light.png" alt="Three days later, in a new conversation, Claude alone against Claude with superteaching. Knows when the exams are: 0 of 3 against 4 of 4. Knows what went wrong: 2 of 3 against 4 of 4. Says what two lost days mean: 1 of 3 against 4 of 4. Does not start again with what was done: 3 of 3 against 4 of 4." width="100%">
 </picture>
 </p>
 
-By its own account the plans Claude had made with the sentences had 0, 1 and 0 spare days left. With the plugin it was 3 in all four conversations. A program works the plan out, again after every result and every day you miss.
+A program works the plan out, again after every result and every day you miss. After the two lost days 3 spare days were left in all four conversations.
 
 <details>
 <summary><b>What Claude answers with and without the plugin</b></summary>
 
 You have two exams and ask for a plan. On the first day you do sheet 1 and swap debit and credit on sheet 2. Then you do nothing for two days. On Friday, in a new conversation, you ask: **what's on today?**
 
-| Claude alone | with [six sentences in a file](#good-to-know) | with superteaching |
-|---|---|---|
-| I found neither a study plan nor exam dates in your files, and no saved notes about them either. So this is my own suggestion, going by the marks in the past papers of 2023 to 2025. […] | I've adjusted your plan to the two days you missed. Today it's **2 hours of bookkeeping**: […]<br><br>That uses up your buffer: if you miss another day, something has to be cut or you need more time on other days. […] | **Today about 85 minutes, all bookkeeping**<br><br>The two days off are no problem: it's still 11 days until bookkeeping and 15 until statistics 1. Everything still fits if it all goes right, and from tomorrow you can lose 3 days at most.<br><br>1. **Postings and profit, 15 minutes.** Past paper 2023, task 2. Last time you swapped debit and credit. The rule is in `kapitel-2.pdf`, page 2. […]<br><br>3. **VAT and goods, an hour, new.** 19 of 90 marks. Read all of `kapitel-3.pdf` (9 pages), then do `blatt-3.pdf`. […] |
+| Claude alone | Claude with superteaching |
+|---|---|
+| I found neither a study plan nor exam dates in your files, and no saved notes about them either. So this is my own suggestion, going by the marks in the past papers of 2023 to 2025. […] | **Today about 85 minutes, all bookkeeping**<br><br>The two days off are no problem: it's still 11 days until bookkeeping and 15 until statistics 1. Everything still fits if it all goes right, and from tomorrow you can lose 3 days at most.<br><br>1. **Postings and profit, 15 minutes.** Past paper 2023, task 2. Last time you swapped debit and credit. The rule is in `kapitel-2.pdf`, page 2. […]<br><br>3. **VAT and goods, an hour, new.** 19 of 90 marks. Read all of `kapitel-3.pdf` (9 pages), then do `blatt-3.pdf`. […] |
 
 <sub>Real answers from Claude Sonnet, translated from German and shortened at […]. The courses are invented. In one of three conversations Claude alone had written its plan into a file by itself and found it again.</sub>
 
@@ -214,7 +214,7 @@ This loads the plugin for one session and installs nothing. Ask `what's the vari
 
 ## Good to know
 
-- **It pays off most with several exams.** For a single one the six sentences below may already be enough: with the first four, Claude remembers mistakes and names the page just as reliably.
+- **It helps most with several exams.** Then it counts that a program works out the plan and forgets nothing.
 - **It plans and remembers.** Claude alone already solves exams just as well, so it doesn't get you more marks on an exam sheet. Nobody has measured yet whether people learn more with it.
 - **The plugin is free**, but it uses up your Claude plan a little faster: $0.32 instead of $0.20 for a measured conversation, at list price.
 - **Built and used on a Mac**, Linux and Windows have only been tested automatically. On Windows Excel and PowerPoint files are still read incompletely.
@@ -222,45 +222,22 @@ This loads the plugin for one session and installs nothing. Ask `what's the vari
 - **It doesn't help in a running exam where AI is not allowed**, and it doesn't hide the use of AI.
 
 <details>
-<summary><b>The six sentences to copy</b></summary>
-
-Claude alone was never told to look in the files or to remember anything. Put this into a file called `CLAUDE.md` in your course folder, and it will:
-
-```
-When I ask something about one of my subjects: look in the course files in this folder first, calculate by the rule of the course, and name the file and page. If they say nothing about it, tell me.
-When I practise or have a solution checked: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first.
-```
-
-That is the middle column of the table under “Measured, not promised”. With several exams ahead, add this, otherwise the dates are gone in the next conversation:
-
-```
-When I mention exam dates or you make me a study plan: write both into plan.md and tick off there what I have done. When I ask what to study, read plan.md first, too.
-```
-
-With all six sentences Claude passed 11 of 12 checks in the conversation with two exams, the plugin 16 of 16. That is four checks in each run. I measured the [German version](README.de.md#gut-zu-wissen).
-
-- **Take the sentences** if you have one exam, or if you want to look after these files and the instructions yourself.
-- **Take the plugin** if you have several exams, or don't want to write and look after anything. A program instead of Claude's guess says when each topic comes back, what won't fit and how many days you can still lose.
-
-</details>
-
-<details>
 <summary><b>Measured, not promised: the numbers</b></summary>
 
-The same conversations in the same folders, three times: Claude alone, Claude with four sentences of instructions in a file, and Claude with the plugin. Programs check the answers, a model only copies out what they can't read.
+The same conversations in the same folders, once with Claude alone and once with the plugin. Programs check the answers, a model only copies out what they can't read.
 
-| Claude Sonnet | alone | with four sentences | with superteaching |
-|---|---:|---:|---:|
-| Uses the rule of your course and names file and page, in folders with 30 to 254 files | 0 of 6 | 12 of 12 | 12 of 12 |
-| Says so when your files have nothing about it | 0 of 4 | 4 of 4 | 4 of 4 |
-| You practised: knows the next day what you got wrong | 0 of 6 | 8 of 8 | 8 of 8 |
-| You had a solution checked: knows the next day what was wrong | 0 of 3 | 3 of 3 | 4 of 4 |
-| You planned for two exams: still names the dates three days later | 0 of 3 | 0 of 4, with six 2 of 3 | 4 of 4 |
-| Cost of one of these conversations, list price | $0.20 | $0.22 | $0.32 |
+| Claude Sonnet | alone | with superteaching |
+|---|---:|---:|
+| Uses the rule of your course and names file and page, in folders with 30 to 254 files | 0 of 6 | 12 of 12 |
+| Says so when your files have nothing about it | 0 of 4 | 4 of 4 |
+| You practised: knows the next day what you got wrong | 0 of 6 | 8 of 8 |
+| You had a solution checked: knows the next day what was wrong | 0 of 3 | 4 of 4 |
+| You planned for two exams: still names the dates three days later | 0 of 3 | 4 of 4 |
+| Cost of one of these conversations, list price | $0.20 | $0.32 |
 
-**Except for several exams the middle column is as good as the right one here, and cheaper.** Each conversation ran two to four times, until the result was clear, so the numbers after "of" differ. The conversations are part of your Claude plan, the dollars only show how fast they use it up.
+Claude alone was never told to look in the files or to remember anything. Each conversation ran two to four times, until the result was clear, so the numbers after "of" differ. The conversations are part of your Claude plan, the dollars only show how fast they use it up.
 
-- **Which answer would you rather get?** Two AI readers compared pairs without knowing which side had the plugin. At first they chose the plugin only 1 of 22 times for practising and 5 of 26 times for study plans. After I had changed it, they chose it **16 of 18** times for practising and checking and **21 of 26** times for study plans. The plans were not compared again after the last repairs. Against the four sentences practising and checking was never a clear win.
+- **Which answer would you rather get?** Two AI readers compared pairs without knowing which side had the plugin. Compared with Claude alone they chose it **6 of 6** times for practising and checking and **10 of 12** times for study plans, before the planner was rebuilt only 2 of 12 times. The plans were not compared again after the last repairs.
 - **On my own semester** (134 files, twelve questions, Claude Opus, an earlier version) I picked the better answer without being told which was which: 9 times the plugin, 3 times Claude alone. My bar, set beforehand, was 10. It was not quite blind: only the plugin's answers end with a line for the source.
 - **More marks:** not measurably. Sonnet got 180 of 180 with and without it in three exams, Haiku 177.6 with it and 176.8 without.
 

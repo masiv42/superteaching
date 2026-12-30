@@ -152,6 +152,22 @@ With the four sentences Claude had kept the mistake but not the dates, and asked
 
 > When I mention exam dates or you make me a study plan: write both into plan.md and tick off there what I have done. When I ask what to study, read plan.md first, too.
 
+With all six sentences Claude passed 11 of 12 checks here, the plugin 16 of 16. By Claude's own account its plans had 0, 1 and 0 spare days left after the two lost days, the plugin's had 3 in all four conversations.
+
+<details>
+<summary>The six sentences as they were measured, in German, to copy</summary>
+
+```
+Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den Kursdateien in diesem Ordner nach, rechne nach der Regel des Kurses und nenne Datei und Seite. Steht dort nichts dazu, sag es.
+Wenn ich übe oder eine Lösung prüfen lasse: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.
+```
+
+```
+Nenne ich Klausurtermine oder machst du mir einen Lernplan: Schreib beides in lernplan.md und hake dort ab, was ich geschafft habe. Frage ich, was ich lernen soll, lies auch lernplan.md zuerst.
+```
+
+</details>
+
 Then Claude kept a plan in a file, moved what had been lost and said what that costs. In one of the three conversations it did not mention the dates, that is the check it missed.
 
 An earlier version of the plugin did worse here than the six sentences. It took two hours a day for two tasks, so time seemed short, and in 2 of 4 conversations the mistake had to wait for a new topic of the later exam. It has been changed because of these runs, so this conversation is no independent test either.

@@ -139,18 +139,20 @@ FRONT = (  # the table on both front pages: cases, checks, English, German
 FRONT_CASES = tuple(c for some, *_ in FRONT for c in some)
 
 
-def front_table(runs, german=False):
-    """Claude Sonnet alone, with four sentences in a file, with the plugin. The same conversations on all three sides."""
+def front_table(runs, german=False, alone=False):
+    """Claude Sonnet alone, with four sentences in a file, with the plugin. The same conversations on all three sides.
+    alone: only Claude alone and the plugin, as on the front page."""
     chosen = lambda setup, case: [r for r in runs if (r["setup"], r["model"], r["case"]) == (setup, "sonnet", case)]
-    sides, of = ("plain", "sentences", "plugin"), "von" if german else "of"
+    sides, of = ("plain", "plugin") if alone else ("plain", "sentences", "plugin"), "von" if german else "of"
     missing = ["%s %s" % (s, c) for s in sides for c in FRONT_CASES if not chosen(s, c)]
     if missing:
         sys.exit("No runs yet: " + ", ".join(missing))
-    out = ["| Claude Sonnet | %s |" % (" | ".join(("allein", "mit vier Sätzen", "mit superteaching") if german else ("alone", "with four sentences", "with superteaching"))), "|---|---:|---:|---:|"]
+    names = {"plain": "allein", "sentences": "mit vier Sätzen", "plugin": "mit superteaching"} if german else {"plain": "alone", "sentences": "with four sentences", "plugin": "with superteaching"}
+    out = ["| Claude Sonnet | %s |" % " | ".join(names[s] for s in sides), "|---|" + "---:|" * len(sides)]
     for some, checks, english, deutsch in FRONT:
         cells = [[all(r["checks"][k] for k in checks) for c in some for r in chosen(s, c)] for s in sides]
         texts, six = ["%d %s %d" % (sum(c), of, len(c)) for c in cells], [all(r["checks"][k] for k in checks) for c in some for r in chosen("six", c)]
-        if six:  # only the conversation with two exams was also played with the two sentences more
+        if six and not alone:  # only the conversation with two exams was also played with the two sentences more
             texts[1] += (", mit sechs %d von %d" if german else ", with six %d of %d") % (sum(six), len(six))
         out.append("| %s | %s |" % (deutsch if german else english, " | ".join(texts)))
     money = [statistics.mean(statistics.mean(r["cost_usd"] for r in chosen(s, c)) for c in FRONT_CASES) for s in sides]
