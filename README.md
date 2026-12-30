@@ -30,7 +30,7 @@ The plugin is free. You need a paid Claude plan and Python 3.9 or newer. [Step b
 
 ### A plan that knows all your exams
 
-You ask "what's on today?" and get the day in minutes. Here after two lost days, with the calendar above worked out again.
+You ask "what's on today?" and get the day in minutes. After two lost days it differs from the calendar above.
 
 <p>
 <picture>
@@ -165,7 +165,7 @@ New topics in bold, everything else comes back.
 
 1. Get [Claude Code](https://claude.com/claude-code), 2.1.275 or later. Open a terminal, check that `python3 --version` shows 3.9 or newer, and start `claude`.
 2. Type `/plugin install superteaching --marketplace masiv42/superteaching`
-3. Leave with `/exit` and go to the folder with your lecture notes, exercise sheets and past papers: on a Mac type `cd` and a space, drag the folder into the window and press Enter. Start `claude` there and ask `what should I study today?`
+3. Leave with `/exit` and go to the folder with your lecture notes, exercise sheets and past papers: on a Mac type `cd` and a space, drag the folder into the window and press Enter. Start `claude` there and write `make me a study plan`
 
 <details>
 <summary><b>Without a terminal, in the Claude app (not tried yet)</b></summary>
@@ -217,7 +217,7 @@ This loads the plugin for one session and installs nothing. Ask `what's the vari
 It is worth it with several exams. Before you install it:
 
 - **No more marks on an exam sheet.** Claude alone already solves them just as well. Nobody has measured whether people learn more with it.
-- **For a single exam, [six sentences](#you-may-not-need-it) may be enough.** With them Claude remembers mistakes and names the page just as reliably.
+- **For a single exam, [six sentences](#you-may-not-need-it) may be enough.** With the first four Claude remembers mistakes and names the page just as reliably.
 - **It costs nothing extra, but uses up your Claude plan faster:** $0.32 instead of $0.20 for one measured conversation, at list price.
 - **Windows has only had an automatic test.** Excel and PowerPoint files are read incompletely there.
 - **Few runs, invented courses.** Answers can be wrong, that's why the page is named. [How it was measured](benchmark/README.md)

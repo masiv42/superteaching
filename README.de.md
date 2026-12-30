@@ -167,7 +167,7 @@ Fett ist neu, alles andere ist Wiederholung.
 
 1. [Claude Code](https://claude.com/claude-code) holen, ab 2.1.275. Terminal öffnen, mit `python3 --version` nachsehen, ob dort 3.9 oder mehr steht, und `claude` starten.
 2. `/plugin install superteaching --marketplace masiv42/superteaching` eingeben.
-3. Mit `/exit` beenden und in den Ordner mit deinen Skripten, Übungsblättern und Altklausuren wechseln: auf dem Mac `cd` und ein Leerzeichen tippen, den Ordner ins Fenster ziehen, Enter drücken. Dort wieder `claude` starten und fragen: „was soll ich heute lernen?“
+3. Mit `/exit` beenden und in den Ordner mit deinen Skripten, Übungsblättern und Altklausuren wechseln: auf dem Mac `cd` und ein Leerzeichen tippen, den Ordner ins Fenster ziehen, Enter drücken. Dort wieder `claude` starten und schreiben: „mach mir einen Lernplan“
 
 <details>
 <summary><b>Ohne Terminal, in der Claude-App (noch nicht ausprobiert)</b></summary>
@@ -219,7 +219,7 @@ Das lädt das Plugin nur für diese eine Sitzung und installiert nichts. Frag �
 Es lohnt sich bei mehreren Klausuren. Bevor du es installierst:
 
 - **Mehr Punkte auf einem Aufgabenblatt bringt es nicht.** Claude allein löst Klausuren schon genauso gut. Ob man mit dem Plugin mehr lernt, hat niemand gemessen.
-- **Für eine einzelne Klausur reichen vielleicht [sechs Sätze](#vielleicht-brauchst-du-es-gar-nicht).** Damit merkt sich Claude Fehler und nennt die Seite genauso zuverlässig.
+- **Für eine einzelne Klausur reichen vielleicht [sechs Sätze](#vielleicht-brauchst-du-es-gar-nicht).** Mit den ersten vier merkt sich Claude Fehler und nennt die Seite genauso zuverlässig.
 - **Es kostet nichts extra, verbraucht deinen Claude-Tarif aber schneller:** 0,32 $ statt 0,20 $ für ein gemessenes Gespräch, zum Listenpreis.
 - **Windows ist bisher nur automatisch getestet.** Excel- und PowerPoint-Dateien werden dort unvollständig gelesen.
 - **Wenige Läufe, erfundene Kurse.** Antworten können falsch sein, deshalb steht die Seite dabei. [So wurde gemessen](benchmark/README.md) (Englisch)
