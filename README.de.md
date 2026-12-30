@@ -3,7 +3,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-phone-dark.de.png">
   <source media="(max-width: 600px)" srcset="assets/hero-phone-light.de.png">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.de.png">
-  <img src="assets/hero-light.de.png" alt="superteaching, ein Lern-Plugin für Claude Code. Ein Lernplan über alle deine Klausuren, jeden Tag neu gerechnet. Daneben ein Kalender mit einem echten Plan vom 29. Dezember bis 16. Januar: Buchführung blau, Statistik ocker, ein Tag frei, beide Klausuren rot eingekreist." width="100%">
+  <img src="assets/hero-light.de.png" alt="superteaching, ein Lern-Plugin für Claude Code. Ein Lernplan über alle deine Klausuren, jeden Tag neu gerechnet. Daneben ein Kalender mit einem echten Plan, gemacht am 29. Dezember, bis zum 16. Januar: Buchführung blau, Statistik ocker, ein Tag frei, beide Klausuren rot eingekreist." width="100%">
 </picture>
 </p>
 
@@ -16,13 +16,13 @@ Sag Claude, wann deine Klausuren sind. Du bekommst einen Plan für jeden Tag, de
 <img src="https://img.shields.io/github/v/release/masiv42/superteaching?label=version&color=1f4f8f" alt="Version"> <a href="https://github.com/masiv42/superteaching/actions/workflows/tests.yml"><img src="https://github.com/masiv42/superteaching/actions/workflows/tests.yml/badge.svg?branch=main" alt="Teststatus"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/masiv42/superteaching?color=1f4f8f" alt="MIT-Lizenz"></a>
 </p>
 
-Gib das in [Claude Code](https://claude.com/claude-code) ein:
+Gib das in [Claude Code](https://claude.com/claude-code) ein, dem Claude, das mit den Dateien auf deinem Rechner arbeitet:
 
 ```
 /plugin install superteaching --marketplace masiv42/superteaching
 ```
 
-Das Plugin ist kostenlos. Du brauchst einen bezahlten Claude-Tarif und Python 3.9 oder neuer. [Schritt für Schritt](#installieren)
+Das Plugin ist kostenlos. Du brauchst einen bezahlten Claude-Tarif und Python 3.9 oder neuer. [Schritt für Schritt, oder ohne Installation ausprobieren](#installieren)
 
 <img src="assets/demo.de.gif" alt="Ein echtes Gespräch, gekürzt. Am Dienstag will jemand einen Plan für zwei Klausuren und bekommt einen für jeden Tag. Am Abend kommt die Meldung, dass Soll und Haben vertauscht waren. Am Mittwoch und Donnerstag passiert nichts. Am Freitag, in einem neuen Gespräch, beginnt die Antwort mit den zwei Ausfalltagen, sagt, dass höchstens noch drei Tage ausfallen dürfen, und startet mit einer Aufgabe zu Soll und Haben." width="100%">
 
@@ -30,7 +30,7 @@ Das Plugin ist kostenlos. Du brauchst einen bezahlten Claude-Tarif und Python 3.
 
 ### Ein Plan, der alle deine Klausuren kennt
 
-Du fragst „was steht heute an?“ und bekommst den Tag in Minuten: was neu ist, was wiederkommt, welche Altklausur dran ist.
+Du fragst „was steht heute an?“ und bekommst den Tag in Minuten. Hier sind zwei Tage ausgefallen, der Plan aus dem Kalender oben ist also schon neu gerechnet.
 
 <p>
 <picture>
@@ -43,7 +43,7 @@ Du fragst „was steht heute an?“ und bekommst den Tag in Minuten: was neu ist
 
 ### Es merkt sich, was du falsch gemacht hast
 
-Dein Fehler wird notiert und kommt wieder dran, wenn es Zeit ist, auch Tage später in einem neuen Gespräch.
+Dein Fehler kommt wieder dran, wenn es Zeit ist, auch Tage später in einem neuen Gespräch.
 
 <p>
 <picture>
@@ -69,6 +69,8 @@ Claude kennt die Antwort aus dem Lehrbuch. Deine Klausur will die aus Vorlesung 
 
 ## Zwei Tage ausgefallen, und der Plan hat noch Luft
 
+Mit [sechs Sätzen Anleitung](#vielleicht-brauchst-du-es-gar-nicht) in einer Datei führt auch Claude allein einen Plan. Der Unterschied zeigt sich, wenn Tage ausfallen:
+
 <p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/spare-phone-dark.de.png">
@@ -78,7 +80,7 @@ Claude kennt die Antwort aus dem Lehrbuch. Deine Klausur will die aus Vorlesung 
 </picture>
 </p>
 
-Die Pläne, die Claude mit [sechs Sätzen Anleitung](#vielleicht-brauchst-du-es-gar-nicht) gemacht hatte, hatten nach seiner eigenen Auskunft noch 0, 1 und 0 Tage Reserve. Mit dem Plugin waren es in allen vier Gesprächen 3. Ein Programm rechnet den Plan aus, nach jedem Ergebnis und jedem ausgefallenen Tag neu.
+Die Pläne, die Claude mit den Sätzen gemacht hatte, hatten nach seiner eigenen Auskunft noch 0, 1 und 0 Tage Reserve. Mit dem Plugin waren es in allen vier Gesprächen 3. Ein Programm rechnet den Plan aus, nach jedem Ergebnis und jedem ausgefallenen Tag neu.
 
 <details>
 <summary><b>Was Claude mit und ohne Plugin antwortet</b></summary>
@@ -163,12 +165,19 @@ Fett ist neu, alles andere ist Wiederholung.
 
 ## Installieren
 
-1. Terminal öffnen und `claude` starten. Du brauchst [Claude Code](https://claude.com/claude-code) ab 2.1.275.
+1. [Claude Code](https://claude.com/claude-code) holen, ab 2.1.275. Terminal öffnen, mit `python3 --version` nachsehen, ob dort 3.9 oder mehr steht, und `claude` starten.
 2. `/plugin install superteaching --marketplace masiv42/superteaching` eingeben.
-3. Mit `/exit` beenden, in den Ordner mit deinen Skripten, Übungsblättern und Altklausuren wechseln und dort wieder `claude` starten. Frag: „was soll ich heute lernen?“
+3. Mit `/exit` beenden und in den Ordner mit deinen Skripten, Übungsblättern und Altklausuren wechseln: auf dem Mac `cd` und ein Leerzeichen tippen, den Ordner ins Fenster ziehen, Enter drücken. Dort wieder `claude` starten und fragen: „was soll ich heute lernen?“
 
 <details>
-<summary><b>Mac, Linux, Windows, nur ein Ordner oder ohne Terminal</b></summary>
+<summary><b>Ohne Terminal, in der Claude-App (noch nicht ausprobiert)</b></summary>
+
+**Ohne Terminal, in der Claude-App.** Das habe ich noch nicht ausprobiert: [Plugins](https://claude.ai/customize/plugins) öffnen, **Add**, **Add marketplace**, `masiv42/superteaching` eintragen und superteaching aus der Liste hinzufügen. Für deinen Kursordner brauchst du die Desktop-App und einen bezahlten Tarif. Ob Plugins von GitHub damit gehen, dazu widersprechen sich Anthropics Hilfeseiten. Klappt es bei dir nicht, [schreib mir](https://github.com/masiv42/superteaching/issues).
+
+</details>
+
+<details>
+<summary><b>Mac, Linux, Windows oder nur für einen Ordner</b></summary>
 
 Das Plugin ist auf Englisch geschrieben und antwortet in deiner Sprache. Fragt Claude Code, ob es einen Skill benutzen darf, wähle **Yes, and don't ask again**. Im Auto-Modus fragt es nicht.
 
@@ -176,7 +185,6 @@ Das Plugin ist auf Englisch geschrieben und antwortet in deiner Sprache. Fragt C
 - **Linux:** Zum Durchsuchen von PDF-Dateien ist `poppler` nötig, unter Ubuntu `sudo apt install poppler-utils`.
 - **Windows** ist bisher nur automatisch getestet. Suche und Gedächtnis funktionieren dort, aber Excel- und PowerPoint-Dateien werden unvollständig gelesen, speichere sie vorher als PDF. Du brauchst [Git for Windows](https://git-scm.com/downloads/win), und in dessen Git Bash muss `python3 --version` antworten. Den Befehl bringt Pythons [Installationsprogramm für Windows](https://docs.python.org/3/using/windows.html) mit.
 - **Nur für einen Kurs:** Im Terminal in dessen Ordner wechseln und statt Schritt 2 eingeben: `claude plugin install superteaching --marketplace masiv42/superteaching --scope local`
-- **Ohne Terminal, in der Claude-App.** Das habe ich noch nicht ausprobiert: [Plugins](https://claude.ai/customize/plugins) öffnen, **Add**, **Add marketplace**, `masiv42/superteaching` eintragen und superteaching aus der Liste hinzufügen. Für deinen Kursordner brauchst du die Desktop-App und einen bezahlten Tarif. Ob Plugins von GitHub damit gehen, dazu widersprechen sich Anthropics Hilfeseiten. Klappt es bei dir nicht, [schreib mir](https://github.com/masiv42/superteaching/issues).
 
 </details>
 
@@ -208,9 +216,11 @@ Das lädt das Plugin nur für diese eine Sitzung und installiert nichts. Frag �
 
 ## Was es nicht kann
 
+Es lohnt sich bei mehreren Klausuren. Bevor du es installierst:
+
 - **Mehr Punkte auf einem Aufgabenblatt bringt es nicht.** Claude allein löst Klausuren schon genauso gut. Ob man mit dem Plugin mehr lernt, hat niemand gemessen.
 - **Für eine einzelne Klausur reichen vielleicht [sechs Sätze](#vielleicht-brauchst-du-es-gar-nicht).** Damit merkt sich Claude Fehler und nennt die Seite genauso zuverlässig.
-- **Es verbraucht deinen Claude-Tarif schneller:** 0,32 $ statt 0,20 $ für eines der gemessenen Gespräche, zum Listenpreis.
+- **Es kostet nichts extra, verbraucht deinen Claude-Tarif aber schneller:** 0,32 $ statt 0,20 $ für ein gemessenes Gespräch, zum Listenpreis.
 - **Windows ist bisher nur automatisch getestet.** Excel- und PowerPoint-Dateien werden dort unvollständig gelesen.
 - **Wenige Läufe, erfundene Kurse.** Antworten können falsch sein, deshalb steht die Seite dabei. [So wurde gemessen](benchmark/README.md) (Englisch)
 

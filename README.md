@@ -3,12 +3,12 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-phone-dark.png">
   <source media="(max-width: 600px)" srcset="assets/hero-phone-light.png">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
-  <img src="assets/hero-light.png" alt="superteaching, a study plugin for Claude Code. A study plan over all your exams, worked out again every day. Beside it a calendar with a real plan from 29 December to 16 January: bookkeeping in blue, statistics in ochre, one day free, and both exams circled in red." width="100%">
+  <img src="assets/hero-light.png" alt="superteaching, a study plugin for Claude Code. A study plan over all your exams, worked out again every day. Beside it a calendar with a real plan, made on 29 December, up to 16 January: bookkeeping in blue, statistics in ochre, one day free, and both exams circled in red." width="100%">
 </picture>
 </p>
 
 <p align="center">
-Tell Claude when your exams are. You get a plan for every day, your mistakes come back when it's time to repeat them, and answers follow your own lecture notes, with file and page.
+Tell Claude when your exams are. You get a plan for every day, your mistakes come back when they are due, and answers follow your own lecture notes, with file and page.
 </p>
 
 <p align="center">
@@ -16,13 +16,13 @@ Tell Claude when your exams are. You get a plan for every day, your mistakes com
 <img src="https://img.shields.io/github/v/release/masiv42/superteaching?label=version&color=1f4f8f" alt="Version"> <a href="https://github.com/masiv42/superteaching/actions/workflows/tests.yml"><img src="https://github.com/masiv42/superteaching/actions/workflows/tests.yml/badge.svg?branch=main" alt="Test status"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/masiv42/superteaching?color=1f4f8f" alt="MIT License"></a>
 </p>
 
-Type this into [Claude Code](https://claude.com/claude-code):
+Type this into [Claude Code](https://claude.com/claude-code), the Claude that works with the files on your computer:
 
 ```
 /plugin install superteaching --marketplace masiv42/superteaching
 ```
 
-The plugin is free. You need a paid Claude plan and Python 3.9 or newer. [Step by step](#install)
+The plugin is free. You need a paid Claude plan and Python 3.9 or newer. [Step by step, or try it without installing](#install)
 
 <img src="assets/demo.gif" alt="A real conversation, shortened and translated. On Tuesday somebody asks for a plan for two exams and gets one for every day. In the evening they report that they swapped debit and credit. On Wednesday and Thursday they do nothing. On Friday, in a new conversation, the answer begins with the two lost days, says that three more at most can be lost, and starts with a task on debit and credit." width="100%">
 
@@ -30,7 +30,7 @@ The plugin is free. You need a paid Claude plan and Python 3.9 or newer. [Step b
 
 ### A plan that knows all your exams
 
-You ask "what's on today?" and get the day in minutes: what is new, what comes back, which past paper.
+You ask "what's on today?" and get the day in minutes. Here after two lost days, with the calendar above worked out again.
 
 <p>
 <picture>
@@ -43,7 +43,7 @@ You ask "what's on today?" and get the day in minutes: what is new, what comes b
 
 ### It remembers what you got wrong
 
-Your mistake is recorded and returns when it is due, even in a new conversation days later.
+Your mistake returns when it is due, even in a new conversation days later.
 
 <p>
 <picture>
@@ -69,6 +69,8 @@ Claude knows the textbook answer. Your exam wants the one from lecture 3.
 
 ## Two lost days, and the plan still has room
 
+With [six sentences of instructions](#you-may-not-need-it) in a file Claude keeps a plan, too. The difference shows when days are lost:
+
 <p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/spare-phone-dark.png">
@@ -78,7 +80,7 @@ Claude knows the textbook answer. Your exam wants the one from lecture 3.
 </picture>
 </p>
 
-By its own account the plans Claude had made with [six sentences of instructions](#you-may-not-need-it) had 0, 1 and 0 spare days left. With the plugin it was 3 in all four conversations. A program works the plan out, again after every result and every day you miss.
+By its own account the plans Claude had made with the sentences had 0, 1 and 0 spare days left. With the plugin it was 3 in all four conversations. A program works the plan out, again after every result and every day you miss.
 
 <details>
 <summary><b>What Claude answers with and without the plugin</b></summary>
@@ -161,12 +163,19 @@ New topics in bold, everything else comes back.
 
 ## Install
 
-1. Open a terminal and start `claude`. You need [Claude Code](https://claude.com/claude-code) 2.1.275 or later.
+1. Get [Claude Code](https://claude.com/claude-code), 2.1.275 or later. Open a terminal, check that `python3 --version` shows 3.9 or newer, and start `claude`.
 2. Type `/plugin install superteaching --marketplace masiv42/superteaching`
-3. Leave with `/exit`, go to the folder with your lecture notes, exercise sheets and past papers, and start `claude` there. Ask `what should I study today?`
+3. Leave with `/exit` and go to the folder with your lecture notes, exercise sheets and past papers: on a Mac type `cd` and a space, drag the folder into the window and press Enter. Start `claude` there and ask `what should I study today?`
 
 <details>
-<summary><b>Mac, Linux, Windows, only one folder, or without a terminal</b></summary>
+<summary><b>Without a terminal, in the Claude app (not tried yet)</b></summary>
+
+**Without a terminal, in the Claude app.** I haven't tried this yet: open [Plugins](https://claude.ai/customize/plugins), then **Add**, **Add marketplace**, enter `masiv42/superteaching` and add superteaching from the list. For your course folder you need the desktop app and a paid plan. Anthropic's help pages disagree on whether plugins from GitHub work with that. If it doesn't for you, [tell me](https://github.com/masiv42/superteaching/issues).
+
+</details>
+
+<details>
+<summary><b>Mac, Linux, Windows, or only for one folder</b></summary>
 
 If Claude Code asks whether it may use a skill, choose **Yes, and don't ask again**. In auto mode it doesn't ask.
 
@@ -174,7 +183,6 @@ If Claude Code asks whether it may use a skill, choose **Yes, and don't ask agai
 - **Linux:** `poppler` is needed to search PDF files, on Ubuntu `sudo apt install poppler-utils`.
 - **Windows** has only had an automatic test so far. Search and memory work there, but Excel and PowerPoint files are read incompletely, so save them as PDF first. You need [Git for Windows](https://git-scm.com/downloads/win) with its Git Bash, where `python3 --version` has to answer. That command comes with Python's [installer for Windows](https://docs.python.org/3/using/windows.html).
 - **Only for one course:** go to its folder in the terminal and use this instead of step 2: `claude plugin install superteaching --marketplace masiv42/superteaching --scope local`
-- **Without a terminal, in the Claude app.** I haven't tried this yet: open [Plugins](https://claude.ai/customize/plugins), then **Add**, **Add marketplace**, enter `masiv42/superteaching` and add superteaching from the list. For your course folder you need the desktop app and a paid plan. Anthropic's help pages disagree on whether plugins from GitHub work with that. If it doesn't for you, [tell me](https://github.com/masiv42/superteaching/issues).
 
 </details>
 
@@ -206,9 +214,11 @@ This loads the plugin for one session and installs nothing. Ask `what's the vari
 
 ## What it doesn't do
 
+It is worth it with several exams. Before you install it:
+
 - **No more marks on an exam sheet.** Claude alone already solves them just as well. Nobody has measured whether people learn more with it.
 - **For a single exam, [six sentences](#you-may-not-need-it) may be enough.** With them Claude remembers mistakes and names the page just as reliably.
-- **It uses up your Claude plan faster:** $0.32 instead of $0.20 for one of the measured conversations, at list price.
+- **It costs nothing extra, but uses up your Claude plan faster:** $0.32 instead of $0.20 for one measured conversation, at list price.
 - **Windows has only had an automatic test.** Excel and PowerPoint files are read incompletely there.
 - **Few runs, invented courses.** Answers can be wrong, that's why the page is named. [How it was measured](benchmark/README.md)
 
@@ -304,6 +314,6 @@ The team is still in `claude/`, in German, with its [own page](docs/agentensyste
 
 ---
 
-Did it help, or did it get something wrong? [Tell me](https://github.com/masiv42/superteaching/issues), in English or German. Pull requests are welcome, too.
+Did it help, or get something wrong? [Tell me](https://github.com/masiv42/superteaching/issues), in English or German. Pull requests are welcome, too.
 
 Most of the code and text here was written with Claude Code. Private project, not affiliated with Anthropic. [What the plugin stores and which programs it calls](plugins/superteaching/README.md). [MIT License](LICENSE).
