@@ -19,12 +19,77 @@ def read(name):
         return f.read()
 
 
+def fold(page, title):
+    """What is under one line to click on."""
+    return read(page).split("<summary><b>%s</b></summary>" % title)[1].split("</details>")[0]
+
+
+def visible(page):
+    """What a reader sees without a click, pictures and code left out."""
+    text = re.sub(r"(?s)<details>.*?<summary>(.*?)</summary>.*?</details>", r"\1", read(page))
+    return re.sub(r"(?s)```.*?```|<[^>]+>|\]\([^)]*\)", " ", text)
+
+
 class Readme(unittest.TestCase):
     def test_claim_leads(self):
-        self.assertIn("Your exam wants the one from lecture 3.", "\n".join(read("README.md").splitlines()[:4]))
-        self.assertIn("Deine Klausur will die aus Vorlesung 3.", "\n".join(read("README.de.md").splitlines()[:4]))
+        for page, plan, lecture in (("README.md", "A study plan over all your exams, worked out again every day.", "Your exam wants the one from lecture 3."), ("README.de.md", "Ein Lernplan über alle deine Klausuren, jeden Tag neu gerechnet.", "Deine Klausur will die aus Vorlesung 3.")):
+            self.assertIn(plan, read(page).split("</picture>")[0])
+            self.assertIn(lecture, visible(page))
         self.assertNotRegex(read("README.md").lower(), r"(every|any) exam for you")
         self.assertNotRegex(read("README.de.md").lower(), r"jede klausur")
+
+    def test_the_pages_stay_short(self):
+        """They once had 2,700 words. Nobody reads that."""
+        for page in ("README.md", "README.de.md"):
+            self.assertLess(len(re.findall(r"[\w$][\w.,'’-]*", visible(page))), 720, page)
+            self.assertLess(read(page).index("/plugin install superteaching"), read(page).index('<img src="assets/demo'), page)
+
+    def test_what_it_does_not_do_is_said_without_a_click(self):
+        for page, facts in (("README.md", ("No more marks", "Nobody has measured", "six sentences may be enough", "$0.32 instead of $0.20", "Windows has only had an automatic test", "Few runs, invented courses", "Answers can be wrong", "where AI is not allowed", "does not hide the use of AI", "written with Claude Code")),
+                            ("README.de.md", ("Mehr Punkte", "hat niemand gemessen", "reichen vielleicht sechs Sätze", "0,32 $ statt 0,20 $", "Windows ist bisher nur automatisch getestet", "Wenige Läufe, erfundene Kurse", "Antworten können falsch sein", "in denen KI verboten ist", "verbirgt KI-Nutzung nicht", "mit Claude Code geschrieben"))):
+            text = re.sub(r"\s+", " ", visible(page).replace("[", ""))
+            text = re.sub(r" ([.,])", r"\1", text)
+            for fact in facts:
+                self.assertIn(fact, text, page)
+            for number in re.findall(r"(?:0,|\$0\.)\d\d", " ".join(facts)):  # the two prices stand in the measured table
+                self.assertIn(number, fold(page, "Measured, not promised: the numbers" if page == "README.md" else "Gemessen, nicht versprochen: die Zahlen"))
+
+    def test_quotes_in_the_pictures_are_real(self):
+        """A picture can't be read by a test, its description can. It says what the picture says."""
+        plain = lambda text: re.sub(r"[>\s]+", " ", re.sub(r"[*`]", "", text)).lower()
+        german, english = [re.findall(r'<img src="assets/(\w+)-light[^"]*" alt="([^"]+)"', read(p)) for p in ("README.de.md", "README.md")]
+        self.assertEqual([n for n, _ in german], [n for n, _ in english][:len(german)])
+        alt, foreign = dict(german), dict(english)
+        self.assertIn("Aus dem Englischen übersetzt", alt["course"])
+        self.assertIn("ranslated", foreign["today"])
+        self.assertIn("ranslated", foreign["mistake"])
+        for text in (alt["spare"], foreign["spare"]):
+            self.assertRegex(text, r": 0, 1 (and|und) 0.*: 3, 3, 3 (and|und) 3")
+        folder = ROOT + "/runs/behaviour/plugin-sonnet/"
+        if not os.path.isdir(folder):
+            self.skipTest("the answers are not on this computer")
+        with open(folder + "two-exams-later/2.json", encoding="utf-8") as f:
+            friday = plain(json.load(f)["answers"][2])
+        with open(folder + "example-question/4.json", encoding="utf-8") as f:
+            variance = plain(json.load(f)["answers"][0])
+        for name, quotes, answer in (("today", ("Heute rund 85 Minuten", "Bis Buchführung sind es noch 11 Tage, bis Statistik 1 noch 15."), friday), ("mistake", ("Buchungssätze und Gewinn, 15 Minuten.", "Letztes Mal hast du Soll und Haben vertauscht. Die Regel steht in kapitel-2.pdf, Seite 2."), friday)):
+            for quote in quotes:
+                self.assertIn(quote, alt[name])
+                self.assertIn(plain(quote), answer)
+        for quote in ("Your course always divides by n, even for samples.", "lecture-3.pdf, page 3"):
+            self.assertIn(quote, foreign["course"])
+            self.assertIn(plain(quote), variance)
+
+    def test_pictures_come_in_light_and_dark(self):
+        for page in ("README.md", "README.de.md"):
+            pictures = re.findall(r"(?s)<picture>.*?</picture>", read(page))
+            self.assertGreater(len(pictures), 5)
+            for picture in pictures:
+                self.assertRegex(picture, r'alt="[^"]{80,}"')
+                light, dark = [sorted(re.findall(r'(?:src|srcset)="(assets/[^"]*%s[^"]*)"' % mode, picture)) for mode in ("light", "dark")]
+                self.assertEqual([name.replace("light", "dark") for name in light], dark)
+                for name in light + dark:
+                    self.assertLess(os.path.getsize(os.path.join(REPO, name)), 400000, name)
 
     def test_the_story_is_still_told(self):
         self.assertIn("it didn't beat plain Claude Sonnet", read("README.md"))
@@ -60,7 +125,7 @@ class Readme(unittest.TestCase):
         """Each quoted answer stands word for word in one single run. The answers themselves are only on the computer that measured."""
         plain = lambda text: re.sub(r"[*`>\s]+", " ", text).strip()
         for page, case, sides in (("README.md", "example-question", ("plain", "plugin")), ("README.de.md", "two-exams-later", ("plain", "six", "plugin"))):
-            row = re.split(r"(?m)^\|%s\n" % (r"---\|" * len(sides)), read(page))[1].splitlines()[0].strip("| ").split(" | ")
+            row = re.split(r"(?m)^\|%s\n" % (r"---\|" * len(sides)), fold(page, "What Claude answers with and without the plugin" if page == "README.md" else "Was Claude mit und ohne Plugin antwortet"))[1].splitlines()[0].strip("| ").split(" | ")
             self.assertEqual(len(row), len(sides))
             for side, cell in zip([s + "-sonnet" for s in sides], row):
                 folder = "%s/runs/behaviour/%s/%s" % (ROOT, side, case)
@@ -74,14 +139,14 @@ class Readme(unittest.TestCase):
                 found = [a for a in answers if all(p in a for p in parts)]
                 self.assertTrue(found, (page, side, parts))
                 if (case, side) == ("two-exams-later", "plugin-sonnet"):  # the plan under it is from the same conversation
-                    rows = [plain(z) for z in read(page).split("<details>")[1].split("</details>")[0].split("|---|---|---|\n")[1].splitlines() if z.startswith("|")]
+                    rows = [plain(z) for z in fold(page, "Der Plan aus demselben Gespräch, gekürzt").split("|---|---|---|\n")[1].splitlines() if z.startswith("|")]
                     self.assertGreater(len(rows), 5)
                     self.assertTrue(any(all(z in a for z in rows) for a in found), [z for z in rows if z not in found[0]])
 
     def test_both_pages_begin_with_the_demo(self):
         """The front page was rewritten, and the demo was gone for three days. Nobody noticed, the file was still there."""
         for page, name in (("README.md", "assets/demo.gif"), ("README.de.md", "assets/demo.de.gif")):
-            self.assertRegex(read(page).split("\n|")[0], r'<img src="%s" alt="[^"]{150,500}" width="760">' % re.escape(name))
+            self.assertRegex(read(page).split("\n## ")[0], r'<img src="%s" alt="[^"]{150,500}" width="100%%">' % re.escape(name))
             with open(os.path.join(REPO, name), "rb") as f:
                 self.assertEqual(f.read(6), b"GIF89a")
             self.assertLess(os.path.getsize(os.path.join(REPO, name)), 10 ** 6)
@@ -105,11 +170,13 @@ class Readme(unittest.TestCase):
     def test_both_pages_tell_the_same(self):
         """The numbers, tables and headings of one page stand on the other, too."""
         english, german = read("README.md"), read("README.de.md")
-        numbers = lambda text: sorted(re.findall(r"\d+(?:[.,]\d+)? (?:of|von) \d+", text.replace(",", ".")))
-        cut = lambda text, a, b: text[text.index(a):text.index(b)].replace(" von ", " of ")
-        self.assertEqual(numbers(cut(english, "## Measured", "## Good to know")), numbers(cut(german, "## Gemessen", "## Gut zu wissen")))
+        numbers = lambda text: sorted(re.findall(r"\d+(?:[.,]\d+)? of \d+", text.replace(",", ".").replace(" von ", " of ")))
+        measured, sentences = [(fold("README.md", a), fold("README.de.md", b)) for a, b in (("Measured, not promised: the numbers", "Gemessen, nicht versprochen: die Zahlen"), ("The six sentences to copy", "Die sechs Sätze zum Kopieren"))]
+        self.assertGreater(len(numbers(measured[0])), 20)
+        self.assertEqual(numbers(measured[0] + sentences[0]), numbers(measured[1] + sentences[1]))
         self.assertEqual(len(re.findall(r"^## ", english, re.M)), len(re.findall(r"^## ", german, re.M)))
-        self.assertEqual(english.split("## Why there is no")[0].count("<details>"), german.split("## Warum hier kein")[0].count("<details>"))
+        self.assertEqual(english.count("<details>"), german.count("<details>"))
+        self.assertEqual(len(re.findall(r"^### ", english, re.M)), len(re.findall(r"^### ", german, re.M)))
 
     def test_numbers_come_from_the_data(self):
         sonnet, haiku = [[ROWS[m, a] for a in "ABC"] for m in ("sonnet", "haiku")]
@@ -181,6 +248,14 @@ class Readme(unittest.TestCase):
         text = read("benchmark/README.md")
         self.assertIn("$%.2f" % run.estimate(["k4"], "haiku", "plain")[0], text)
         self.assertIn("$%.2f" % run.estimate(run.EXAMS, "sonnet", "plain")[0], text)
+
+    def test_links_on_the_page_work(self):
+        """A link to a heading of the same page, or of the other language, leads to a heading that is there and not folded away."""
+        anchor = lambda title: re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+        for page in ("README.md", "README.de.md"):
+            for target, name in re.findall(r"\]\((README(?:\.de)?\.md)?#([^)]+)\)", read(page)):
+                open_text = re.sub(r"(?s)<details>.*?</details>", "", read(target or page))
+                self.assertIn(name, [anchor(t) for t in re.findall(r"^#+ (.+)$", open_text, re.M)], page)
 
     def test_links_work(self):
         for page in ("README.md", "README.de.md", "benchmark/README.md"):
