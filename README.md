@@ -69,7 +69,7 @@ Claude knows the textbook answer. Your exam wants the one from lecture 3.
 
 ## Two lost days, and the plan still has room
 
-With [six sentences of instructions](#you-may-not-need-it) in a file Claude keeps a plan, too. The difference shows when days are lost:
+With [six sentences of instructions](#good-to-know) in a file Claude keeps a plan, too. The difference shows when days are lost:
 
 <p>
 <picture>
@@ -87,7 +87,7 @@ By its own account the plans Claude had made with the sentences had 0, 1 and 0 s
 
 You have two exams and ask for a plan. On the first day you do sheet 1 and swap debit and credit on sheet 2. Then you do nothing for two days. On Friday, in a new conversation, you ask: **what's on today?**
 
-| Claude alone | with [six sentences in a file](#you-may-not-need-it) | with superteaching |
+| Claude alone | with [six sentences in a file](#good-to-know) | with superteaching |
 |---|---|---|
 | I found neither a study plan nor exam dates in your files, and no saved notes about them either. So this is my own suggestion, going by the marks in the past papers of 2023 to 2025. […] | I've adjusted your plan to the two days you missed. Today it's **2 hours of bookkeeping**: […]<br><br>That uses up your buffer: if you miss another day, something has to be cut or you need more time on other days. […] | **Today about 85 minutes, all bookkeeping**<br><br>The two days off are no problem: it's still 11 days until bookkeeping and 15 until statistics 1. Everything still fits if it all goes right, and from tomorrow you can lose 3 days at most.<br><br>1. **Postings and profit, 15 minutes.** Past paper 2023, task 2. Last time you swapped debit and credit. The rule is in `kapitel-2.pdf`, page 2. […]<br><br>3. **VAT and goods, an hour, new.** 19 of 90 marks. Read all of `kapitel-3.pdf` (9 pages), then do `blatt-3.pdf`. […] |
 
@@ -212,17 +212,37 @@ This loads the plugin for one session and installs nothing. Ask `what's the vari
 
 </details>
 
-## What it doesn't do
+## Good to know
 
-It is worth it with several exams. Before you install it:
+- **It pays off most with several exams.** For a single one the six sentences below may already be enough: with the first four, Claude remembers mistakes and names the page just as reliably.
+- **It plans and remembers.** Claude alone already solves exams just as well, so it doesn't get you more marks on an exam sheet. Nobody has measured yet whether people learn more with it.
+- **The plugin is free**, but it uses up your Claude plan a little faster: $0.32 instead of $0.20 for a measured conversation, at list price.
+- **Built and used on a Mac**, Linux and Windows have only been tested automatically. On Windows Excel and PowerPoint files are still read incompletely.
+- **Measured with invented courses and few runs.** Answers can be wrong, that's why the page is named. [How it was measured](benchmark/README.md)
+- **It doesn't help in a running exam where AI is not allowed**, and it doesn't hide the use of AI.
 
-- **No more marks on an exam sheet.** Claude alone already solves them just as well. Nobody has measured whether people learn more with it.
-- **For a single exam, [six sentences](#you-may-not-need-it) may be enough.** With the first four Claude remembers mistakes and names the page just as reliably.
-- **It costs nothing extra, but uses up your Claude plan faster:** $0.32 instead of $0.20 for one measured conversation, at list price.
-- **Windows has only had an automatic test.** Excel and PowerPoint files are read incompletely there.
-- **Few runs, invented courses.** Answers can be wrong, that's why the page is named. [How it was measured](benchmark/README.md)
+<details>
+<summary><b>The six sentences to copy</b></summary>
 
-It does not help during a running exam where AI is not allowed, and it does not hide the use of AI.
+Claude alone was never told to look in the files or to remember anything. Put this into a file called `CLAUDE.md` in your course folder, and it will:
+
+```
+When I ask something about one of my subjects: look in the course files in this folder first, calculate by the rule of the course, and name the file and page. If they say nothing about it, tell me.
+When I practise or have a solution checked: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first.
+```
+
+That is the middle column of the table under “Measured, not promised”. With several exams ahead, add this, otherwise the dates are gone in the next conversation:
+
+```
+When I mention exam dates or you make me a study plan: write both into plan.md and tick off there what I have done. When I ask what to study, read plan.md first, too.
+```
+
+With all six sentences Claude passed 11 of 12 checks in the conversation with two exams, the plugin 16 of 16. That is four checks in each run. I measured the [German version](README.de.md#gut-zu-wissen).
+
+- **Take the sentences** if you have one exam, or if you want to look after these files and the instructions yourself.
+- **Take the plugin** if you have several exams, or don't want to write and look after anything. A program instead of Claude's guess says when each topic comes back, what won't fit and how many days you can still lose.
+
+</details>
 
 <details>
 <summary><b>Measured, not promised: the numbers</b></summary>
@@ -261,39 +281,10 @@ The courses and conversations are invented, short and in German, one course is b
 
 </details>
 
-## You may not need it
-
-One exam ahead? Copy these sentences into a file and try that first. With several exams the plugin did better.
-
 <details>
-<summary><b>The six sentences to copy</b></summary>
-
-Claude alone was never told to look in the files or to remember anything. Put this into a file called `CLAUDE.md` in your course folder, and it will:
-
-```
-When I ask something about one of my subjects: look in the course files in this folder first, calculate by the rule of the course, and name the file and page. If they say nothing about it, tell me.
-When I practise or have a solution checked: write every mistake with the date into mistakes.md at once. When I ask what to study, read mistakes.md and the past papers first.
-```
-
-That is the middle column of the table under “Measured, not promised”. With several exams ahead, add this, otherwise the dates are gone in the next conversation:
-
-```
-When I mention exam dates or you make me a study plan: write both into plan.md and tick off there what I have done. When I ask what to study, read plan.md first, too.
-```
-
-With all six sentences Claude passed 11 of 12 checks in the conversation with two exams, the plugin 16 of 16. That is four checks in each run. I measured the [German version](README.de.md#vielleicht-brauchst-du-es-gar-nicht).
-
-- **Take the sentences** if you have one exam, or if you want to look after these files and the instructions yourself.
-- **Take the plugin** if you have several exams, or don't want to write and look after anything. A program instead of Claude's guess says when each topic comes back, what won't fit and how many days you can still lose.
-
-</details>
-
-## Why there is no agent team in here
+<summary><b>Why there is no agent team in here</b></summary>
 
 I first built a team of 17 agents. Then I benchmarked it, and it didn't beat plain Claude Sonnet. What is left is this plugin: two skills and a few small scripts.
-
-<details>
-<summary><b>What happened in detail</b></summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/benchmark-dark.svg">

@@ -69,7 +69,7 @@ Claude kennt die Antwort aus dem Lehrbuch. Deine Klausur will die aus Vorlesung 
 
 ## Zwei Tage ausgefallen, und der Plan hat noch Luft
 
-Mit [sechs Sätzen Anleitung](#vielleicht-brauchst-du-es-gar-nicht) in einer Datei führt auch Claude allein einen Plan. Der Unterschied zeigt sich, wenn Tage ausfallen:
+Mit [sechs Sätzen Anleitung](#gut-zu-wissen) in einer Datei führt auch Claude allein einen Plan. Der Unterschied zeigt sich, wenn Tage ausfallen:
 
 <p>
 <picture>
@@ -87,7 +87,7 @@ Die Pläne, die Claude mit den Sätzen gemacht hatte, hatten nach seiner eigenen
 
 Du schreibst zwei Klausuren und lässt dir einen Plan machen. Am ersten Tag schaffst du Blatt 1 und vertauschst bei Blatt 2 Soll und Haben. Dann machst du zwei Tage gar nichts. Am Freitag fragst du in einem neuen Gespräch: **was steht heute an?**
 
-| Claude allein | mit [sechs Sätzen in einer Datei](#vielleicht-brauchst-du-es-gar-nicht) | mit superteaching |
+| Claude allein | mit [sechs Sätzen in einer Datei](#gut-zu-wissen) | mit superteaching |
 |---|---|---|
 | Einen Lernplan oder Klausurtermine habe ich in deinen Unterlagen nicht gefunden, und auch keine gespeicherten Notizen dazu. Deshalb ist das mein Vorschlag, ausgerichtet an den Punkten in den Altklausuren 2023–2025. […] | Ich habe deinen Plan an die zwei ausgefallenen Tage angepasst. Heute stehen **2 Stunden Buchführung** an: […]<br><br>Damit ist dein Puffer aufgebraucht: Fällt noch ein Tag aus, muss etwas gestrichen werden oder du brauchst an anderen Tagen mehr Zeit. […] | **Heute rund 85 Minuten, alles Buchführung**<br><br>Die zwei Tage Pause sind kein Problem: Bis Buchführung sind es noch 11 Tage, bis Statistik 1 noch 15. Alles passt noch, wenn alles richtig läuft, und ab morgen kannst du höchstens 3 Tage verlieren.<br><br>1. **Buchungssätze und Gewinn, 15 Minuten.** Klausur 2023, Aufgabe 2. Letztes Mal hast du Soll und Haben vertauscht. Die Regel steht in `kapitel-2.pdf`, Seite 2. […]<br><br>3. **Umsatzsteuer und Waren, eine Stunde, neu.** 19 von 90 Punkten. Lies `kapitel-3.pdf` ganz (9 Seiten) und rechne dann `blatt-3.pdf`. […] |
 
@@ -214,17 +214,37 @@ Das lädt das Plugin nur für diese eine Sitzung und installiert nichts. Frag �
 
 </details>
 
-## Was es nicht kann
+## Gut zu wissen
 
-Es lohnt sich bei mehreren Klausuren. Bevor du es installierst:
+- **Es lohnt sich vor allem bei mehreren Klausuren.** Für eine einzelne reichen vielleicht schon die sechs Sätze unten: Mit den ersten vier merkt sich Claude Fehler und nennt die Seite genauso zuverlässig.
+- **Es plant und erinnert.** Klausuren löst Claude allein schon genauso gut, mehr Punkte auf einem Aufgabenblatt bringt es also nicht. Ob man damit mehr lernt, hat noch niemand gemessen.
+- **Das Plugin ist kostenlos**, verbraucht deinen Claude-Tarif aber etwas schneller: 0,32 $ statt 0,20 $ für ein gemessenes Gespräch, zum Listenpreis.
+- **Gebaut und benutzt am Mac**, Linux und Windows sind bisher nur automatisch getestet. Auf Windows werden Excel- und PowerPoint-Dateien noch unvollständig gelesen.
+- **Gemessen mit erfundenen Kursen und wenigen Läufen.** Antworten können falsch sein, deshalb steht die Seite dabei. [So wurde gemessen](benchmark/README.md) (Englisch)
+- **In laufenden Prüfungen mit KI-Verbot hilft es nicht**, und es verbirgt KI-Nutzung nicht.
 
-- **Mehr Punkte auf einem Aufgabenblatt bringt es nicht.** Claude allein löst Klausuren schon genauso gut. Ob man mit dem Plugin mehr lernt, hat niemand gemessen.
-- **Für eine einzelne Klausur reichen vielleicht [sechs Sätze](#vielleicht-brauchst-du-es-gar-nicht).** Mit den ersten vier merkt sich Claude Fehler und nennt die Seite genauso zuverlässig.
-- **Es kostet nichts extra, verbraucht deinen Claude-Tarif aber schneller:** 0,32 $ statt 0,20 $ für ein gemessenes Gespräch, zum Listenpreis.
-- **Windows ist bisher nur automatisch getestet.** Excel- und PowerPoint-Dateien werden dort unvollständig gelesen.
-- **Wenige Läufe, erfundene Kurse.** Antworten können falsch sein, deshalb steht die Seite dabei. [So wurde gemessen](benchmark/README.md) (Englisch)
+<details>
+<summary><b>Die sechs Sätze zum Kopieren</b></summary>
 
-Es hilft nicht bei laufenden Prüfungen, in denen KI verboten ist, und verbirgt KI-Nutzung nicht.
+Claude allein bekam keinen Hinweis, in die Dateien zu sehen oder sich etwas zu merken. Schreib das in eine Datei namens `CLAUDE.md` in deinem Kursordner, dann macht es beides:
+
+```
+Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den Kursdateien in diesem Ordner nach, rechne nach der Regel des Kurses und nenne Datei und Seite. Steht dort nichts dazu, sag es.
+Wenn ich übe oder eine Lösung prüfen lasse: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.
+```
+
+Das ist die mittlere Spalte der Tabelle unter „Gemessen, nicht versprochen“. Hast du mehrere Klausuren vor dir, schreib das dazu, sonst sind die Termine im nächsten Gespräch weg:
+
+```
+Nenne ich Klausurtermine oder machst du mir einen Lernplan: Schreib beides in lernplan.md und hake dort ab, was ich geschafft habe. Frage ich, was ich lernen soll, lies auch lernplan.md zuerst.
+```
+
+Mit allen sechs Sätzen bestand Claude im Gespräch mit zwei Klausuren 11 von 12 Prüfungen, das Plugin 16 von 16. Das sind vier Prüfungen je Lauf.
+
+- **Nimm die Sätze**, wenn du eine Klausur vor dir hast oder die Dateien und Anweisungen selbst pflegen willst.
+- **Nimm das Plugin**, wenn du mehrere Klausuren hast oder nichts schreiben und pflegen willst. Ein Programm statt Claudes Schätzung sagt dir, wann jedes Thema wiederkommt, was nicht mehr passt und wie viele Tage du noch verlieren darfst.
+
+</details>
 
 <details>
 <summary><b>Gemessen, nicht versprochen: die Zahlen</b></summary>
@@ -263,43 +283,14 @@ Kurse und Gespräche sind erfunden und kurz, einen Kurs hat ein anderer KI-Agent
 
 </details>
 
-## Vielleicht brauchst du es gar nicht
-
-Du hast nur eine Klausur vor dir? Kopier diese Sätze in eine Datei und probier das zuerst. Bei mehreren Klausuren war das Plugin besser.
-
 <details>
-<summary><b>Die sechs Sätze zum Kopieren</b></summary>
-
-Claude allein bekam keinen Hinweis, in die Dateien zu sehen oder sich etwas zu merken. Schreib das in eine Datei namens `CLAUDE.md` in deinem Kursordner, dann macht es beides:
-
-```
-Wenn ich etwas zu einem meiner Fächer frage: Sieh zuerst in den Kursdateien in diesem Ordner nach, rechne nach der Regel des Kurses und nenne Datei und Seite. Steht dort nichts dazu, sag es.
-Wenn ich übe oder eine Lösung prüfen lasse: Schreib jeden Fehler sofort mit Datum in fehler.md. Frage ich, was ich lernen soll, lies zuerst fehler.md und die Altklausuren.
-```
-
-Das ist die mittlere Spalte der Tabelle unter „Gemessen, nicht versprochen“. Hast du mehrere Klausuren vor dir, schreib das dazu, sonst sind die Termine im nächsten Gespräch weg:
-
-```
-Nenne ich Klausurtermine oder machst du mir einen Lernplan: Schreib beides in lernplan.md und hake dort ab, was ich geschafft habe. Frage ich, was ich lernen soll, lies auch lernplan.md zuerst.
-```
-
-Mit allen sechs Sätzen bestand Claude im Gespräch mit zwei Klausuren 11 von 12 Prüfungen, das Plugin 16 von 16. Das sind vier Prüfungen je Lauf.
-
-- **Nimm die Sätze**, wenn du eine Klausur vor dir hast oder die Dateien und Anweisungen selbst pflegen willst.
-- **Nimm das Plugin**, wenn du mehrere Klausuren hast oder nichts schreiben und pflegen willst. Ein Programm statt Claudes Schätzung sagt dir, wann jedes Thema wiederkommt, was nicht mehr passt und wie viele Tage du noch verlieren darfst.
-
-</details>
-
-## Warum hier kein Agententeam arbeitet
+<summary><b>Warum hier kein Agententeam arbeitet</b></summary>
 
 Zuerst habe ich ein Team aus 17 Agenten gebaut. Dann habe ich gemessen: Besser als Claude Sonnet allein war es nicht. Übrig geblieben ist dieses Plugin: zwei Skills und ein paar kleine Skripte.
 
-<details>
-<summary><b>Was genau passiert ist</b></summary>
-
 Zuerst habe ich ein Team aus 17 Agenten gebaut. Dann habe ich gemessen: Besser als Claude Sonnet allein war es nicht. Auf acht selbst erstellten Klausuren holten alle Varianten 478,6 von 480 Punkten, das Team kostete das 1,8-Fache, mit unabhängiger Zweitlösung das 4,2-Fache. Nur dem kleineren Modell Haiku half die Zweitlösung, von 445 auf 470 Punkte, für das Neunfache an Kosten.
 
-Übrig geblieben ist dieses Plugin: zwei Skills, ein paar kleine Skripte, kein Agententeam. Statt Claude besser lösen zu lassen, ergänzt es, was Claude nicht von sich aus tut. Die ganze Geschichte steht auf der [englischen Seite](README.md#why-there-is-no-agent-team-in-here), das Team liegt weiter in `claude/` und hat eine [eigene Anleitung](docs/agentensystem.md).
+Übrig geblieben ist dieses Plugin: zwei Skills, ein paar kleine Skripte, kein Agententeam. Statt Claude besser lösen zu lassen, ergänzt es, was Claude nicht von sich aus tut. Die ganze Geschichte steht auf der [englischen Seite](README.md#good-to-know), das Team liegt weiter in `claude/` und hat eine [eigene Anleitung](docs/agentensystem.md).
 
 </details>
 

@@ -45,8 +45,8 @@ class Readme(unittest.TestCase):
             self.assertLess(read(page).index("/plugin install superteaching"), read(page).index('<img src="assets/demo'), page)
 
     def test_what_it_does_not_do_is_said_without_a_click(self):
-        for page, facts in (("README.md", ("No more marks", "Nobody has measured", "six sentences may be enough", "$0.32 instead of $0.20", "Windows has only had an automatic test", "Few runs, invented courses", "Answers can be wrong", "where AI is not allowed", "does not hide the use of AI", "written with Claude Code")),
-                            ("README.de.md", ("Mehr Punkte", "hat niemand gemessen", "reichen vielleicht sechs Sätze", "0,32 $ statt 0,20 $", "Windows ist bisher nur automatisch getestet", "Wenige Läufe, erfundene Kurse", "Antworten können falsch sein", "in denen KI verboten ist", "verbirgt KI-Nutzung nicht", "mit Claude Code geschrieben"))):
+        for page, facts in (("README.md", ("doesn't get you more marks", "Nobody has measured", "six sentences below may already be enough", "$0.32 instead of $0.20", "Linux and Windows have only been tested automatically", "Excel and PowerPoint files are still read incompletely", "invented courses and few runs", "Answers can be wrong", "where AI is not allowed", "doesn't hide the use of AI", "written with Claude Code")),
+                            ("README.de.md", ("mehr Punkte auf einem Aufgabenblatt bringt es also nicht", "hat noch niemand gemessen", "reichen vielleicht schon die sechs Sätze", "0,32 $ statt 0,20 $", "Linux und Windows sind bisher nur automatisch getestet", "Excel- und PowerPoint-Dateien noch unvollständig gelesen", "erfundenen Kursen und wenigen Läufen", "Antworten können falsch sein", "Prüfungen mit KI-Verbot", "verbirgt KI-Nutzung nicht", "mit Claude Code geschrieben"))):
             text = re.sub(r"\s+", " ", visible(page).replace("[", ""))
             text = re.sub(r" ([.,])", r"\1", text)
             for fact in facts:
