@@ -108,6 +108,17 @@ def one_after_the_other():
             os.close(folder)
 
 
+def patiently(action):
+    """Windows neither replaces a file that somebody reads at this moment nor opens one that is being replaced. Two seconds are enough for that."""
+    for attempt in range(40):
+        try:
+            return action()
+        except PermissionError:
+            if os.name != "nt" or attempt == 39:
+                raise
+            time.sleep(.05)
+
+
 def line(text, most=100):
     """One line without control characters. What is noted today is printed tomorrow and must not look like the program's own words."""
     return " ".join("".join(c if c.isprintable() else " " for c in unicodedata.normalize("NFC", str(text))).split())[:most]
@@ -132,7 +143,7 @@ def load():
     if not os.path.isfile(path):
         return data
     try:
-        with open(path, encoding="utf-8") as f:
+        with patiently(lambda: open(path, encoding="utf-8")) as f:
             raw = json.load(f)
         data["off"] = sorted(str(read(d)) for d in raw.get("off", []))
         data["a_day"] = min(20, max(1, int(raw.get("a_day", PER_DAY))))
@@ -183,7 +194,7 @@ def write(path, text):
     try:
         with os.fdopen(number, "w", encoding="utf-8") as f:
             f.write(text)
-        os.replace(new, path)
+        patiently(lambda: os.replace(new, path))
     except BaseException:
         os.unlink(new)
         raise
@@ -594,7 +605,7 @@ def about_papers(name, subject, days, a_day):
 
 def nothing(wanted=None):
     here = os.getcwd()
-    below = [os.path.relpath(os.path.dirname(p), here) for depth in ("*", "*/*") for p in glob.glob(os.path.join(glob.escape(here), depth, NAME))
+    below = [os.path.relpath(os.path.dirname(p), here).replace(os.sep, "/") for depth in ("*", "*/*") for p in glob.glob(os.path.join(glob.escape(here), depth, NAME))
              if is_ours(p) and os.path.realpath(p) == os.path.join(os.path.realpath(here), os.path.relpath(p, here))] if HERE and here != os.path.dirname(HOME) else []
     if below:
         return "Nothing recorded in this folder, but there is a memory in %s. Go on in that folder." % (named(n for n in below[:3] if n == title(n)) if below[0] == title(below[0]) else "a folder below")

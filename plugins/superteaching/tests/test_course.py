@@ -35,12 +35,11 @@ class Course(unittest.TestCase):
                 z.writestr(part, text)
 
     def search(self, *args, cwd=None, code=0, **env):
-        """What the search prints, with slashes in the paths on Windows, too."""
         env.update({"USERPROFILE": env["HOME"]} if "HOME" in env else {})  # what Windows calls the home folder
         r = subprocess.run([sys.executable, SCRIPT, *args], cwd=cwd or self.t, capture_output=True, encoding="utf-8", env={**os.environ, **env}, timeout=60)
         self.assertNotIn("Traceback", r.stderr, r.stderr)
         self.assertEqual(bool(r.returncode), bool(code), r.stdout + r.stderr)
-        return (r.stdout + r.stderr).replace(os.sep, "/")
+        return r.stdout + r.stderr
 
     def places(self, out):
         return re.findall(r"(?m)^=== (.*?)(?: of \d+)?(?: \(the same in .*\))?$", out)
@@ -301,6 +300,28 @@ class Course(unittest.TestCase):
     def test_words_and_folder_in_any_order(self):
         self.file("KLR/a.md", "Kosten und Zinsen"), self.file("Recht/b.md", "Kosten")
         self.assertEqual(self.places(self.search("Kosten", "--folder", "KLR", "Zinsen")), ["KLR/a.md"])
+
+    # Windows played on this system: its name, its separator and how it writes a path below the working folder. The modules look at the name themselves, so they come first
+    WINDOWS = """import argparse, collections, concurrent.futures, csv, hashlib, io, json, math, os, posixpath, runpy, shutil, subprocess, sys, tempfile, unicodedata, xml.etree.ElementTree, xml.parsers.expat, zipfile
+real = os.path.relpath
+os.name, os.sep, os.path.relpath = "nt", "\\\\", lambda *a: real(*a).replace("/", "\\\\")
+sys.argv = sys.argv[1:]
+sys.path.insert(0, os.path.dirname(sys.argv[0]))
+runpy.run_path(sys.argv[0], run_name="__main__")"""
+
+    def windows(self, *args):
+        return subprocess.run([sys.executable, "-c", self.WINDOWS, SCRIPT, *args], cwd=self.t, capture_output=True, encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "cp1252"}, timeout=60)
+
+    def test_windows_names_a_place_with_slashes_too(self):
+        """Claude copies the name into its next command, and Git Bash drops every backslash."""
+        self.file("KLR/Übung/a.md", "Kosten"), self.file("KLR/Übung/leer.md", " ")
+        r = self.windows("Kosten")
+        self.assertEqual(self.places(r.stdout), ["KLR/Übung/a.md"], r.stderr)
+        self.assertRegex(r.stdout, "not searched completely: KLR/Übung/leer.md")
+
+    def test_windows_complains_in_utf8(self):
+        r = self.windows("Kosten", "--größe")
+        self.assertIn("--größe", r.stderr)
 
     def test_without_poppler(self):
         shutil.copy(os.path.join(CASES, "_library/KLR/folien-05.pdf"), self.t), self.file("a.md", "Kosten")

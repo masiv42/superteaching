@@ -1,5 +1,6 @@
 """Intake of all file types and the completeness check. Standard library only, no model."""
 import importlib.util
+import io
 import json
 import ntpath
 import os
@@ -183,6 +184,24 @@ class Intake(Base):
         intake.os = types.SimpleNamespace(**{**vars(os), "path": types.SimpleNamespace(**{**vars(os.path), "normpath": ntpath.normpath})})  # only what this program sees, posixpath stays whole
         for name, part, wanted in (("a.xlsx", "xl/workbook.xml", ("worksheet", "xl/worksheets/sheet1.xml")), ("a.pptx", "ppt/slides/slide2.xml", ("notesSlide", "ppt/notesSlides/notesSlide1.xml"))):
             self.assertEqual(intake.Package(self.t + "/" + name).links(part)["rId1"], wanted)
+
+    def test_windows_names_the_folder_with_slashes_too(self):
+        """Claude copies the command with this folder, and Git Bash drops every backslash."""
+        spec = importlib.util.spec_from_file_location("intake_on_windows", SCRIPTS + "/intake.py")
+        intake = importlib.util.module_from_spec(spec)
+        with unittest.mock.patch.object(sys, "path", [SCRIPTS] + sys.path):
+            spec.loader.exec_module(intake)
+        os.makedirs(self.t + "/new")
+        if os.name != "nt":  # its separator is played here
+            intake.os = types.SimpleNamespace(**{**vars(os), "sep": "\\"})
+        said = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+        with unittest.mock.patch.object(sys, "argv", ["intake.py", self.file("sheet.txt", SHEET)]), unittest.mock.patch.object(sys, "stdout", said), \
+                unittest.mock.patch.object(tempfile, "mkdtemp", lambda **_: self.t + "\\new"):
+            self.assertEqual(intake.main(), 0)
+            said.flush()
+        out = said.buffer.getvalue().decode("utf-8")
+        self.assertIn("check.py %s/new/inventory.json --parts" % self.t.replace(os.sep, "/"), out)
+        self.assertTrue(os.path.isfile(self.t + "/new/inventory.json"))
 
     def test_csv(self):
         with open(self.t + "/a.csv", "wb") as f:

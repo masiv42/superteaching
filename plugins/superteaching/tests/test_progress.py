@@ -146,19 +146,23 @@ try:
     import fcntl
     def locking(number, mode, size):
         assert size == 1 and os.lseek(number, 0, os.SEEK_CUR) == 0
-        if %r: raise OSError(36, "no locks here")
+        if %(broken)r: raise OSError(36, "no locks here")
         fcntl.lockf(number, {0: fcntl.LOCK_UN, 2: fcntl.LOCK_EX | fcntl.LOCK_NB}[mode], 1)
     sys.modules["msvcrt"], sys.modules["fcntl"] = types.SimpleNamespace(locking=locking, LK_NBLCK=2, LK_UNLCK=0), None
 except ImportError:  # the real one
     pass
 import argparse, contextlib, glob, json, shlex, tempfile  # they look at the name of the system themselves, so before it changes
-os.name = "nt"
+os.name, replace, busy = "nt", os.replace, [1] * %(busy)d
+def refused(*names):  # somebody else has the file open
+    if busy: raise PermissionError(busy.pop(), "Access is denied")
+    replace(*names)
+os.replace = refused
 sys.argv = sys.argv[1:]
 sys.path.insert(0, os.path.dirname(sys.argv[0]))
 runpy.run_path(sys.argv[0], run_name="__main__")"""
 
-    def windows(self, *args, broken=False, **more):
-        return subprocess.Popen([sys.executable, "-c", self.WINDOWS % broken, SCRIPT, *args], stdout=subprocess.DEVNULL, **more, env={**os.environ, "STUDY_PROGRESS": self.file, "STUDY_TODAY": "2026-12-24"})
+    def windows(self, *args, broken=False, busy=0, **more):
+        return subprocess.Popen([sys.executable, "-c", self.WINDOWS % {"broken": broken, "busy": busy}, SCRIPT, *args], stdout=subprocess.DEVNULL, **more, env={**os.environ, "STUDY_PROGRESS": self.file, "STUDY_TODAY": "2026-12-24"})
 
     def test_two_calls_at_the_same_time_on_windows(self):
         self.run_("topics", "Stats", *["T%d=10" % i for i in range(8)])
@@ -174,6 +178,18 @@ runpy.run_path(sys.argv[0], run_name="__main__")"""
         self.assertEqual(self.windows("result", "Stats", "Variance", "help").wait(), 0)
         self.assertLess(time.time() - start, 15)
         self.assertEqual(len(self.topic("Variance")["log"]), 2)
+
+    def test_somebody_reads_while_something_is_written(self):
+        """Windows does not replace a file that is open somewhere, by a second window or a virus scanner. The result was lost."""
+        self.run_("result", "Stats", "Variance", "wrong")
+        self.assertEqual(self.windows("result", "Stats", "Variance", "help", busy=3).wait(), 0)
+        self.assertEqual(self.windows("result", "Stats", "Variance", "help", busy=999, stderr=subprocess.DEVNULL).wait(), 1, "but it does not wait for ever")
+        self.assertEqual([n for n in os.listdir(self.folder) if n != LOCK], ["p.json"])
+        with open(self.file, encoding="utf-8"):  # and for real, where the system refuses that
+            writes = subprocess.Popen([sys.executable, SCRIPT, "result", "Stats", "Variance", "help"], stdout=subprocess.DEVNULL, env={**os.environ, "STUDY_PROGRESS": self.file, "STUDY_TODAY": "2026-12-24"})
+            time.sleep(1)
+        self.assertEqual(writes.wait(), 0)
+        self.assertEqual(len(self.topic("Variance")["log"]), 3)
 
     @unittest.skipIf(os.name == "nt", "there it needs one")
     def test_here_the_lock_needs_no_file(self):
@@ -261,6 +277,9 @@ class Place(unittest.TestCase):
         self.run_("result", "Stats", "Variance", "wrong", "--here", at="home/uni/stats")
         said = self.run_("today", "--here")
         self.assertIn('"stats"', said)
+        os.makedirs(self.folder + "/home/uni/ws26/law")
+        self.run_("result", "Law", "Contract", "wrong", "--here", at="home/uni/ws26/law")
+        self.assertIn('"ws26/law"', self.run_("today", "--here", at="home/uni"))
         self.assertIn("home/uni/stats/study-progress.json", self.run_("result", "Stats", "Variance", "help", "--here", at="home/uni/stats").replace(os.sep, "/"), "it says where it went")
 
     def test_a_file_of_another_user_is_read_or_left_alone(self):

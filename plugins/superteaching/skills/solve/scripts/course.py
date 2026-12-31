@@ -198,6 +198,8 @@ def listed(items, most=15):
 
 
 def main():
+    if os.name == "nt":  # Windows has another encoding for what goes wrong, and Claude Code reads UTF-8
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Find the pages of the course files that fit a question.")
     parser.add_argument("words", nargs="+", help="words of the question, synonyms, the name in another language")
     parser.add_argument("--folder", help="search only this folder below the working folder")
@@ -222,7 +224,7 @@ def main():
     if len(paths) > MAX_FILES:
         folders = collections.Counter(os.path.relpath(p, top).split(os.sep)[0] for p in paths)
         sys.exit("%d files are too many at once. Choose a folder with --folder: %s" % (len(paths), listed(["%s (%d)" % f for f in folders.most_common()], 40)))
-    shown = lambda path: re.sub(r"[\x00-\x1f\x7f]", " ", os.path.relpath(path, here))
+    shown = lambda path: re.sub(r"[\x00-\x1f\x7f]", " ", os.path.relpath(path, here).replace(os.sep, "/"))  # for Windows: Git Bash drops every backslash
     name = lambda path: unicodedata.normalize("NFC", shown(path)) if sys.platform == "darwin" else shown(path)
     fits = lambda text: any(w.there.search(plain(text)) for w in words)
     missing = [p for p in paths if p.lower().endswith(".pdf")] if not (shutil.which("pdftotext") or sys.platform == "darwin" and shutil.which("osascript")) else []

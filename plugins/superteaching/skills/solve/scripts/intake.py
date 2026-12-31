@@ -609,6 +609,7 @@ def main():
         os.makedirs(out, exist_ok=True)
     else:
         out = tempfile.mkdtemp(prefix="solve-")
+    out = out.replace(os.sep, "/")  # for Windows: Claude copies the commands named below, and Git Bash drops every backslash
     for name in links:
         print("NOT READ: %s: a link, copy the file itself" % name)
     jobs = [Job(path, i, out) for i, path in enumerate(paths, 1)]
