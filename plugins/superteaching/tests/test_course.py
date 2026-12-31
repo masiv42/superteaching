@@ -35,10 +35,12 @@ class Course(unittest.TestCase):
                 z.writestr(part, text)
 
     def search(self, *args, cwd=None, code=0, **env):
+        """What the search prints, with slashes in the paths on Windows, too."""
+        env.update({"USERPROFILE": env["HOME"]} if "HOME" in env else {})  # what Windows calls the home folder
         r = subprocess.run([sys.executable, SCRIPT, *args], cwd=cwd or self.t, capture_output=True, encoding="utf-8", env={**os.environ, **env}, timeout=60)
         self.assertNotIn("Traceback", r.stderr, r.stderr)
         self.assertEqual(bool(r.returncode), bool(code), r.stdout + r.stderr)
-        return r.stdout + r.stderr
+        return (r.stdout + r.stderr).replace(os.sep, "/")
 
     def places(self, out):
         return re.findall(r"(?m)^=== (.*?)(?: of \d+)?(?: \(the same in .*\))?$", out)
@@ -224,9 +226,10 @@ class Course(unittest.TestCase):
         os.symlink(self.t + "/woanders", self.t + "/kurs/KLR"), os.chmod(self.t + "/kurs/gesperrt", 0)
         self.addCleanup(os.chmod, self.t + "/kurs/gesperrt", 0o700)
         out = self.search("Zinsen", cwd=self.t + "/kurs")
-        for name in ("Vorlesung.ppt", "Tafelbild.heic", "Formeln.xlsx", "KLR", "gesperrt"):
+        locked = os.name != "nt"  # there chmod does not lock a folder, so what lies in it is found
+        for name in ("Vorlesung.ppt", "Tafelbild.heic", "Formeln.xlsx", "KLR") + ("gesperrt",) * locked:
             self.assertRegex(out, "Not searched.*" + name)
-        self.assertEqual(self.places(out), [])
+        self.assertEqual(self.places(out), [] if locked else ["gesperrt/a.md"])
 
     def test_a_headline_does_not_make_a_note_a_scan(self):
         self.file("a.md", "# Woche 4\n\nDer Kapitalwert ist die Summe aller Barwerte.\n")

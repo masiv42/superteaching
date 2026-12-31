@@ -1,5 +1,7 @@
 """Intake of all file types and the completeness check. Standard library only, no model."""
+import importlib.util
 import json
+import ntpath
 import os
 import platform
 import re
@@ -8,7 +10,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
+import unittest.mock
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,7 +53,7 @@ class Base(unittest.TestCase):
 
     def run_script(self, name, *args, path=None):
         env = {**os.environ, **({"PATH": path} if path is not None else {})}
-        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, name), *args], capture_output=True, text=True, env=env, timeout=170)
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, name), *args], capture_output=True, encoding="utf-8", env=env, timeout=170)
         self.assertNotIn("Traceback", r.stderr, r.stderr)
         return r.returncode, r.stdout + r.stderr
 
@@ -155,7 +159,7 @@ class Intake(Base):
             for _ in range(60):
                 body = "<m:%s><m:%s>%s</m:%s></m:%s>" % (name, inside, body, inside, name)
             pack(self.t + "/a.docx", {"word/document.xml": "<w:document %s><w:body><w:p><m:oMath>%s</m:oMath></w:p></w:body></w:document>" % (W, body)})
-            r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "intake.py"), self.t + "/a.docx", "--out", self.t + "/" + name], capture_output=True, text=True, timeout=15)
+            r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "intake.py"), self.t + "/a.docx", "--out", self.t + "/" + name], capture_output=True, encoding="utf-8", timeout=15)
             self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_excel(self):
@@ -168,6 +172,17 @@ class Intake(Base):
             self.assertIn(wanted, text)
         for warning in ("Geheim", "hidden", "A2", "#DIV/0!"):  # hidden sheet and row, number stored as text, error value
             self.assertIn(warning, out)
+
+    def test_windows_finds_sheets_and_slides_too(self):
+        """Paths inside an Office file always have slashes. Windows turned them round, and the sheet was missing without a word."""
+        self.test_excel(), self.test_powerpoint()  # leave a.xlsx and a.pptx
+        spec = importlib.util.spec_from_file_location("intake_on_windows", SCRIPTS + "/intake.py")
+        intake = importlib.util.module_from_spec(spec)
+        with unittest.mock.patch.object(sys, "path", [SCRIPTS] + sys.path):
+            spec.loader.exec_module(intake)
+        intake.os = types.SimpleNamespace(**{**vars(os), "path": types.SimpleNamespace(**{**vars(os.path), "normpath": ntpath.normpath})})  # only what this program sees, posixpath stays whole
+        for name, part, wanted in (("a.xlsx", "xl/workbook.xml", ("worksheet", "xl/worksheets/sheet1.xml")), ("a.pptx", "ppt/slides/slide2.xml", ("notesSlide", "ppt/notesSlides/notesSlide1.xml"))):
+            self.assertEqual(intake.Package(self.t + "/" + name).links(part)["rId1"], wanted)
 
     def test_csv(self):
         with open(self.t + "/a.csv", "wb") as f:
@@ -224,8 +239,8 @@ class Intake(Base):
         cells = "".join('<c r="A1" t="s"><v>0</v></c>' for _ in range(200_000))  # 200,000 times the same 5 MB text
         pack(self.t + "/a.xlsx", {"xl/workbook.xml": '<workbook %s><sheets><sheet name="D" sheetId="1" r:id="rId1"/></sheets></workbook>' % S, "xl/_rels/workbook.xml.rels": '<Relationships><Relationship Id="rId1" Type="%s/worksheet" Target="worksheets/sheet1.xml"/></Relationships>' % REL,
                                   "xl/sharedStrings.xml": "<sst %s><si><t>%s</t></si></sst>" % (S, "x" * 5_000_000), "xl/worksheets/sheet1.xml": "<worksheet %s><sheetData><row r='1'>%s</row></sheetData></worksheet>" % (S, cells)})
-        code = "import resource, runpy, sys; sys.argv = sys.argv[1:]\ntry: runpy.run_path(sys.argv[0], run_name='__main__')\nexcept SystemExit: pass\nprint('PEAK', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // (1 if sys.platform != 'darwin' else 1024))"
-        r = subprocess.run([sys.executable, "-c", code, SCRIPTS + "/intake.py", self.t + "/a.xlsx", "--out", self.t + "/o"], capture_output=True, text=True, timeout=60)
+        code = "import runpy, sys; sys.argv = sys.argv[1:]\ntry: runpy.run_path(sys.argv[0], run_name='__main__')\nexcept SystemExit: pass\nif sys.platform == 'win32': print('PEAK 0')  # nobody measures it there, but it has to get through\nelse:\n import resource\n print('PEAK', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // (1 if sys.platform != 'darwin' else 1024))"
+        r = subprocess.run([sys.executable, "-c", code, SCRIPTS + "/intake.py", self.t + "/a.xlsx", "--out", self.t + "/o"], capture_output=True, encoding="utf-8", timeout=60)
         self.assertLess(int(r.stdout.split("PEAK")[1]), 600_000, "KB")
 
     def test_old_formats_are_checked_and_load_nothing(self):
@@ -358,7 +373,7 @@ class Commands(unittest.TestCase):
             head, text, found = self.skill(name)
             self.assertEqual(len(found), head.count("Bash("), name)
             for script, command in found:
-                r = subprocess.run([sys.executable, "%s/../skills/%s/%s" % (HERE, name, script), *([command] if command else []), "--help"], capture_output=True, text=True)
+                r = subprocess.run([sys.executable, "%s/../skills/%s/%s" % (HERE, name, script), *([command] if command else []), "--help"], capture_output=True, encoding="utf-8")
                 self.assertEqual(r.returncode, 0, (name, script, command, r.stderr))
                 self.assertIn("`python3 ${CLAUDE_SKILL_DIR}/%s`" % script, text)  # written in another way it would not be allowed
 

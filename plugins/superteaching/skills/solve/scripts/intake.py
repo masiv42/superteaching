@@ -15,6 +15,7 @@ import hashlib
 import io
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -80,7 +81,7 @@ class Package:
         root, found = self.xml("%s/_rels/%s.rels" % (folder, base)), {}
         for r in root if root is not None else ():
             target = r.get("Target", "")
-            found[r.get("Id")] = r.get("Type", "").rsplit("/", 1)[-1], target.lstrip("/") if target.startswith("/") else os.path.normpath(folder + "/" + target)
+            found[r.get("Id")] = r.get("Type", "").rsplit("/", 1)[-1], target.lstrip("/") if target.startswith("/") else posixpath.normpath(folder + "/" + target)
         return found
 
 

@@ -1,6 +1,8 @@
 """Tests for the sentence at the start of a session. Run: python3 test_hint.py"""
 import json, os, shutil, subprocess, tempfile, time, unittest
 
+# Claude Code runs the command with Git Bash on Windows, where /bin/sh exists only for the shell itself. Without SYSTEMROOT no program starts there
+SH, SYSTEM = (shutil.which("sh") or "sh", {"SYSTEMROOT": os.environ.get("SYSTEMROOT", "")}) if os.name == "nt" else ("/bin/sh", {})
 PLUGIN = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 
@@ -22,7 +24,7 @@ class Hint(unittest.TestCase):
     def hint(self, at=None, path="/usr/bin:/bin", plugin=PLUGIN):
         with open(PLUGIN + "/hooks/hooks.json") as f:
             command = json.load(f)["hooks"]["SessionStart"][0]["hooks"][0]["command"]
-        r = subprocess.run(["/bin/sh", "-c", command], cwd=at or self.folder, env={"HOME": self.home, "PATH": path, "CLAUDE_PLUGIN_ROOT": plugin}, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20)
+        r = subprocess.run([SH, "-c", command], cwd=at or self.folder, env={**SYSTEM, "HOME": self.home, "PATH": path, "CLAUDE_PLUGIN_ROOT": plugin}, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", timeout=20)
         self.assertEqual((r.returncode, r.stderr), (0, ""))
         return r.stdout
 
@@ -43,7 +45,7 @@ class Hint(unittest.TestCase):
         with open(other + "/find", "w") as f:
             f.write("#!/bin/sh\nexit 2\n")
         os.chmod(other + "/find", 0o755)
-        self.assertIn("superteaching:solve", self.hint(path=other + ":/usr/bin:/bin"))
+        self.assertIn("superteaching:solve", self.hint(path=os.pathsep.join((other, "/usr/bin", "/bin"))))
 
     def test_everywhere_else_it_is_silent(self):
         self.assertEqual(self.hint(), "")
@@ -62,7 +64,7 @@ class Hint(unittest.TestCase):
         self.put(*["f%d/x%d.txt" % (i % 60, i) for i in range(3000)])
         start = time.time()
         self.assertEqual(self.hint(), "")
-        self.assertLess(time.time() - start, 2)
+        self.assertLess(time.time() - start, 5 if os.name == "nt" else 2)  # starting programs takes longer there, after 5 seconds Claude Code gives up
         self.put("sheet.pdf")
         self.assertIn("superteaching", self.hint(path=""))
 

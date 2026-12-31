@@ -23,7 +23,7 @@ alone = a whole task right without help. A day counts if nothing went wrong on i
 sticks after three such days, until it needs help again or was not touched for two months. Only results are stored, every date is
 worked out from them. How it plans stands in schedule.py.
 """
-import argparse, contextlib, datetime as dt, glob, json, os, re, shlex, sys, tempfile, unicodedata
+import argparse, contextlib, datetime as dt, glob, json, os, re, shlex, sys, tempfile, time, unicodedata
 
 sys.dont_write_bytecode = True
 import schedule  # what to do on which day, next to this file
@@ -66,19 +66,44 @@ sys.argv = [a for a in sys.argv if a != "--here"]
 FILE = memory()
 
 
+def lock_on_windows():
+    """Windows cannot lock a folder, so an empty file next to the memory is locked there. None if that does not work within five seconds."""
+    file = None
+    try:
+        import msvcrt
+        file = os.open(os.path.join(os.path.dirname(FILE), ".%s.lock" % os.path.basename(FILE)), os.O_RDWR | os.O_CREAT)
+        for attempt in range(100):
+            try:
+                msvcrt.locking(file, msvcrt.LK_NBLCK, 1)
+                return file
+            except OSError:  # somebody else is writing
+                time.sleep(.05)
+    except (ImportError, OSError):
+        pass
+    if file is not None:
+        os.close(file)
+
+
 @contextlib.contextmanager
 def one_after_the_other():
     """Two windows or two calls at once would overwrite each other's entry."""
-    folder = None
+    folder = locked = None
     try:
         import fcntl
         folder = os.open(os.path.dirname(FILE), os.O_RDONLY)
         fcntl.flock(folder, fcntl.LOCK_EX)
-    except (ImportError, OSError):  # Windows, or a mounted folder without locks
+    except ImportError:
+        locked = lock_on_windows()
+    except OSError:  # a mounted folder without locks
         pass
     try:
         yield
     finally:
+        if locked is not None:
+            with contextlib.suppress(OSError):
+                import msvcrt
+                msvcrt.locking(locked, msvcrt.LK_UNLCK, 1)
+            os.close(locked)
         if folder is not None:
             os.close(folder)
 
@@ -871,6 +896,9 @@ def arguments():
 
 
 def main():
+    if os.name == "nt":  # its code page has no place for many signs, and Claude Code reads UTF-8
+        for stream in (sys.stdout, sys.stderr):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     a = arguments()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     change = {"result": record, "checked": checked, "undo": undo, "topics": register, "merge": merge, "exam": set_exam, "off": days_off}.get(a.cmd) or (pace if a.cmd == "plan" and a.per_day else None)
