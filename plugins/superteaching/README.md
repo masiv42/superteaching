@@ -39,19 +39,19 @@ Python scripts (3.9 or newer) that use only the standard library, readable in `s
 | `course.py` | searches the course files in the folder you work in and below, writes nothing |
 | `intake.py` | reads the files you name and writes text and images of the pages into a new folder |
 | `check.py` | compares a written solution with the list of parts and recalculates numbers |
-| `progress.py`, `schedule.py`, `page.py` | the study memory and the plan: `study-progress.json` in your home folder, in Cowork in your course folder, and beside it `study-progress.html` when you ask for the page |
+| `progress.py`, `schedule.py`, `page.py` | the study memory and the plan: `study-progress.json` in your home folder, in Cowork in your course folder, and beside it `study-progress.html` when you ask for the page, on Windows also an empty file `.study-progress.json.lock`, so that two windows do not overwrite each other's result |
 
 At the start of a session a small shell script, `hooks/hint`, looks at the names of the files in the folder you work in and two levels below. If there are PDF, Word or PowerPoint files and it is not a code project, it tells Claude in a few sentences that these two skills exist. It reads no contents and writes nothing. Without it Claude overlooks a new plugin when many others are installed.
 
 The Python scripts call programs that are already there: `pdftotext` and other poppler tools, `tesseract`, on macOS also `osascript`, `textutil`, `sips` and `swiftc`. With `swiftc` a small program for reading text in photos is built once from `vision.swift` and kept in `~/Library/Caches/superteaching`.
 
-The study memory holds subjects, topics, results, dates, which task it was and short notes about your mistakes. Read it, change it or delete it whenever you like. This plugin sends it nowhere. What you write to Claude is handled as in any other conversation with Claude.
+The study memory holds subjects, topics, results, dates, which task it was and short notes about your mistakes. Read it, change it or delete it whenever you like, on Windows together with the empty `.study-progress.json.lock` beside it. This plugin sends it nowhere. What you write to Claude is handled as in any other conversation with Claude.
 
 ## Limits
 
 - Answers can be wrong. The page is named so that you can look it up.
 - Scans without text cannot be searched. Claude names them and opens those that may fit.
-- PDF search needs nothing extra on macOS, elsewhere it needs `poppler`. Reading text in photos works best on macOS. Not tested on Windows.
+- PDF search needs nothing extra on macOS, elsewhere it needs `poppler`. Reading text in photos works best on macOS. On Windows only an automatic test has run so far.
 - It does not help during a running exam where AI is not allowed, and it does not hide the use of AI in graded work.
 
 Questions and problems: [github.com/masiv42/superteaching/issues](https://github.com/masiv42/superteaching/issues). MIT License. Not affiliated with Anthropic.

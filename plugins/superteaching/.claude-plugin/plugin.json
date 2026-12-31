@@ -1,6 +1,6 @@
 {
   "name": "superteaching",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Study plugin that answers by the rules of your own course files and names the page, solves and checks exercise sheets from photos, PDF and Office files, and remembers what you got wrong until the exam.",
   "author": {
     "name": "masiv42"

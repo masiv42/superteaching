@@ -183,7 +183,7 @@ Das Plugin ist auf Englisch geschrieben und antwortet in deiner Sprache. Fragt C
 
 - **Mac:** Auf einem neuen bietet der erste Aufruf von `python3` an, Apples Befehlszeilen-Werkzeuge zu installieren, das einmal bestätigen. In einen Ordner wechseln geht so: `cd` und ein Leerzeichen tippen, den Ordner ins Terminal-Fenster ziehen, Enter drücken.
 - **Linux:** Zum Durchsuchen von PDF-Dateien ist `poppler` nötig, unter Ubuntu `sudo apt install poppler-utils`.
-- **Windows** ist bisher nur automatisch getestet. Suche und Gedächtnis funktionieren dort, aber Excel- und PowerPoint-Dateien werden unvollständig gelesen, speichere sie vorher als PDF. Du brauchst [Git for Windows](https://git-scm.com/downloads/win), und in dessen Git Bash muss `python3 --version` antworten. Den Befehl bringt Pythons [Installationsprogramm für Windows](https://docs.python.org/3/using/windows.html) mit.
+- **Windows** ist bisher nur automatisch getestet. Suche und Gedächtnis funktionieren dort, und Excel- und PowerPoint-Dateien werden vollständig gelesen. Du brauchst [Git for Windows](https://git-scm.com/downloads/win), und in dessen Git Bash muss `python3 --version` antworten. Den Befehl bringt Pythons [Installationsprogramm für Windows](https://docs.python.org/3/using/windows.html) mit.
 - **Nur für einen Kurs:** Im Terminal in dessen Ordner wechseln und statt Schritt 2 eingeben: `claude plugin install superteaching --marketplace masiv42/superteaching --scope local`
 
 </details>
@@ -207,7 +207,7 @@ Das lädt das Plugin nur für diese eine Sitzung und installiert nichts. Frag �
 <summary><b>Was es speichert und wie du es wieder loswirst</b></summary>
 
 - **Es drängt sich nicht auf.** Der Hinweis beim Start kommt nur in Ordnern mit Kursunterlagen, nicht in Programmierprojekten. superpowers, ein großes Plugin fürs Programmieren, war in allen 106 gemessenen Gesprächen mit superteaching daneben installiert und funkte nie dazwischen. In jede Sitzung bringt es etwa 280 Tokens mit.
-- **Es merkt sich alles in einer Datei**, `study-progress.json` in deinem Benutzerordner. Das Plugin schickt sie nirgendwohin, aber was Claude daraus liest, geht wie jede Nachricht an Anthropic.
+- **Es merkt sich alles in einer Datei**, `study-progress.json` in deinem Benutzerordner. Das Plugin schickt sie nirgendwohin, aber was Claude daraus liest, geht wie jede Nachricht an Anthropic. Auf Windows liegt daneben eine leere Datei, `.study-progress.json.lock`. Du kannst beide jederzeit löschen.
 - **Es startet kleine Python-Skripte** und sieht beim Start die Dateinamen in deinem Ordner an. [Was es speichert und welche Programme es aufruft](plugins/superteaching/README.md) (Englisch)
 - **Keine Altklausuren?** Dann plant es nach Kapiteln.
 - **Wieder loswerden:** im Terminal `claude plugin uninstall superteaching`.
@@ -219,7 +219,7 @@ Das lädt das Plugin nur für diese eine Sitzung und installiert nichts. Frag �
 - **Am meisten bringt es bei mehreren Klausuren.** Dann zählt, dass ein Programm den Plan rechnet und nichts vergisst.
 - **Es plant und erinnert.** Klausuren löst Claude allein schon genauso gut, mehr Punkte auf einem Aufgabenblatt bringt es also nicht. Ob man damit mehr lernt, hat noch niemand gemessen.
 - **Das Plugin ist kostenlos**, verbraucht deinen Claude-Tarif aber etwas schneller: 0,32 $ statt 0,20 $ für ein gemessenes Gespräch, zum Listenpreis.
-- **Gebaut und benutzt am Mac**, Linux und Windows sind bisher nur automatisch getestet. Auf Windows werden Excel- und PowerPoint-Dateien noch unvollständig gelesen.
+- **Gebaut und benutzt am Mac**, Linux und Windows sind bisher nur automatisch getestet.
 - **Gemessen mit erfundenen Kursen und wenigen Läufen.** Antworten können falsch sein, deshalb steht die Seite dabei. [So wurde gemessen](benchmark/README.md) (Englisch)
 - **In laufenden Prüfungen mit KI-Verbot hilft es nicht**, und es verbirgt KI-Nutzung nicht.
 

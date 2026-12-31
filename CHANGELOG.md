@@ -2,6 +2,15 @@
 
 Changes people notice. Numbers come from the runs described in [benchmark/README.md](benchmark/README.md).
 
+## 0.4.1 (2026-12-31)
+
+Only for Windows. On a Mac and on Linux nothing changes.
+
+- Excel and PowerPoint files are read completely. Until now sheets and slides could be missing without a word. You no longer have to save them as PDF first.
+- If two windows record a result at the same moment, both are kept. For this an empty file, `.study-progress.json.lock`, lies next to `study-progress.json`. A result is no longer lost either when another program is reading the file at that moment.
+- Files in folders are named with `/`, so that Claude can use the name in its next command, and error messages keep their umlauts.
+- Still only tested automatically there, nobody has worked with it on Windows yet. The other known gaps of 0.4.0 remain.
+
 ## 0.4.0 (2026-12-29)
 
 **It answers like your course**

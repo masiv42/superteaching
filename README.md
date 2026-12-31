@@ -181,7 +181,7 @@ If Claude Code asks whether it may use a skill, choose **Yes, and don't ask agai
 
 - **Mac:** on a new one the first `python3` offers to install Apple's command line tools, accept that once. To go to a folder in the terminal, type `cd` and a space, drag the folder into the window and press Enter.
 - **Linux:** `poppler` is needed to search PDF files, on Ubuntu `sudo apt install poppler-utils`.
-- **Windows** has only had an automatic test so far. Search and memory work there, but Excel and PowerPoint files are read incompletely, so save them as PDF first. You need [Git for Windows](https://git-scm.com/downloads/win) with its Git Bash, where `python3 --version` has to answer. That command comes with Python's [installer for Windows](https://docs.python.org/3/using/windows.html).
+- **Windows** has only had an automatic test so far. Search and memory work there, and Excel and PowerPoint files are read completely. You need [Git for Windows](https://git-scm.com/downloads/win) with its Git Bash, where `python3 --version` has to answer. That command comes with Python's [installer for Windows](https://docs.python.org/3/using/windows.html).
 - **Only for one course:** go to its folder in the terminal and use this instead of step 2: `claude plugin install superteaching --marketplace masiv42/superteaching --scope local`
 
 </details>
@@ -205,7 +205,7 @@ This loads the plugin for one session and installs nothing. Ask `what's the vari
 <summary><b>What it stores, and how to remove it</b></summary>
 
 - **It stays out of the way.** The hint at the start only comes in folders with course files, not in code projects. superpowers, a big plugin for programming, was installed next to it in all 106 measured conversations with superteaching and never got in between. It adds about 280 tokens to a session.
-- **It remembers in one file**, `study-progress.json` in your home folder. The plugin sends it nowhere, but what Claude reads from it goes to Anthropic like every message.
+- **It remembers in one file**, `study-progress.json` in your home folder. The plugin sends it nowhere, but what Claude reads from it goes to Anthropic like every message. On Windows an empty file lies next to it, `.study-progress.json.lock`. You can delete both whenever you like.
 - **It runs small Python scripts** and looks at the file names in your folder when you start Claude. [What it stores and which programs it calls](plugins/superteaching/README.md)
 - **No past papers?** Then it plans by the chapters.
 - **To remove it**, type `claude plugin uninstall superteaching` in a terminal.
@@ -217,7 +217,7 @@ This loads the plugin for one session and installs nothing. Ask `what's the vari
 - **It helps most with several exams.** Then it counts that a program works out the plan and forgets nothing.
 - **It plans and remembers.** Claude alone already solves exams just as well, so it doesn't get you more marks on an exam sheet. Nobody has measured yet whether people learn more with it.
 - **The plugin is free**, but it uses up your Claude plan a little faster: $0.32 instead of $0.20 for a measured conversation, at list price.
-- **Built and used on a Mac**, Linux and Windows have only been tested automatically. On Windows Excel and PowerPoint files are still read incompletely.
+- **Built and used on a Mac**, Linux and Windows have only been tested automatically.
 - **Measured with invented courses and few runs.** Answers can be wrong, that's why the page is named. [How it was measured](benchmark/README.md)
 - **It doesn't help in a running exam where AI is not allowed**, and it doesn't hide the use of AI.
 

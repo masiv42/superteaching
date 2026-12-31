@@ -54,7 +54,7 @@ The grader itself is tested: correct sample answers get 60 marks, wrong and empt
 
 ## Behaviour
 
-Marks hardly tell the setups apart. `behaviour/` asks something else: does Claude act differently with the plugin? Short invented conversations, nearly all in German. Does it use the rule in the course files and name the page? Does it find the root of a mistake and really look again after "corrected"? Does it change its approach after "I don't get it"? And after practising or handing in a solution: does it still know the next day what went wrong?
+Marks hardly tell the setups apart. `behaviour/` asks something else: does Claude act differently with the plugin? Short invented conversations, nearly all in German. Does it use the rule in the course files and name the page? Does it find the root of a mistake and really look again after "corrected"? Does it change its approach after "I don't get it"? And after practising or handing in a solution: does it still know the next day what went wrong? The conversations with the plugin were played with 0.4.0, and 0.4.1 only changes what runs on Windows.
 
 | Passed runs, Claude alone → with the plugin | Claude Sonnet | Claude Opus |
 |---|---:|---:|

@@ -34,10 +34,9 @@ jobs:
       - run: python3 -m unittest discover -s benchmark/tests
       - run: python3 -m unittest discover -s tests
 
-  windows: # a first look, it does not stop a release until it has been green once
+  windows:
     name: windows-latest, Git Bash
     runs-on: windows-latest
-    continue-on-error: true
     defaults:
       run:
         shell: bash
