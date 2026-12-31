@@ -28,6 +28,14 @@ FIELDS = {  # what a check of this kind needs besides id, kind and then
     "no_source": ("answer",),
     "asks_back": ("answer",),
 }
+# The conversations were played on a Mac with the scripts of 0.4.0. 0.4.1 repairs these three for Windows only, on a Mac and on Linux they do the same as before.
+# So each counts as the measured one: SHA-256 of the file now -> of the one that was measured. test_behaviour_cases.py takes the lines for Windows out again
+# and gets the measured file, byte for byte. Any other change to a script makes its hash a new one, and the conversations no longer count.
+COUNTS_AS = {
+    "546096a18e82d8d101cef43d7f94adb32112f599f982c20b9581a7c41a945a6b": "46787eedc503c9c77399ef7a9971aa9e77d9c99a0530cb9106afe6633da1db5e",  # solve/scripts/course.py
+    "01b91929c31f3b0753a752c71ffc782c36308d82108d841db35d229b915c5743": "c0a8f9e542d325ebe36cf9e860a39faf460bdb21d8e16ab572aa688710d30a36",  # solve/scripts/intake.py
+    "63df92704102d45f1f3bfdb1ed2a926e61eaf3ba7e4a49974d9dfeee38f66f1d": "81c081fcac5f3ae46890e712a42f35d23bb5a21c5e46ba776843311c3acd4e22",  # teach/scripts/progress.py
+}
 
 
 def load(name):
@@ -123,5 +131,6 @@ def digest(name, plugin=None, skills=None, called=None):
                 with open(path, "rb") as f:
                     h.update(("\0%s/%s\0" % (label, os.path.relpath(path, top))).encode() + hashlib.sha256(f.read()).digest())
     for short, content in _visible(plugin, skills, called) if plugin else ():
-        h.update(("\0plugin/%s\0" % short).encode() + hashlib.sha256(content).digest())
+        now = hashlib.sha256(content).hexdigest()
+        h.update(("\0plugin/%s\0" % short).encode() + bytes.fromhex(COUNTS_AS.get(now, now)))
     return h.hexdigest()[:16]

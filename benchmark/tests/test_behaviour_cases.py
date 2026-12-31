@@ -2,6 +2,7 @@
 import concurrent.futures as cf
 import datetime
 import glob
+import hashlib
 import json
 import os
 import re
@@ -223,6 +224,105 @@ class Cases(unittest.TestCase):
         self.assertEqual(first.count("int max = 0;"), second.count("int max = 0;"))
         for state in (first, second):  # an int would overflow, a third mistake nobody asks for
             self.assertIn("long summe = 0;", state)
+
+
+# What 0.4.1 changed in the three scripts: (now, when the conversations were played). Everything here is for Windows
+WINDOWS = {
+    "solve/scripts/course.py": [
+        ('''    if os.name == "nt":  # Windows has another encoding for what goes wrong, and Claude Code reads UTF-8
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+''', ""),
+        ('''.replace(os.sep, "/"))  # for Windows: Git Bash drops every backslash
+''', ")\n"),  # os.sep is "/" everywhere else
+    ],
+    "solve/scripts/intake.py": [
+        ("import posixpath\n", ""),
+        ("posixpath.normpath(", "os.path.normpath("),  # os.path is posixpath everywhere else
+        ('''    out = out.replace(os.sep, "/")  # for Windows: Claude copies the commands named below, and Git Bash drops every backslash
+''', ""),
+    ],
+    "teach/scripts/progress.py": [
+        ("tempfile, time, unicodedata", "tempfile, unicodedata"),
+        ('''def lock_on_windows():
+    """Windows cannot lock a folder, so an empty file next to the memory is locked there. None if that does not work within five seconds."""
+    file = None
+    try:
+        import msvcrt
+        file = os.open(os.path.join(os.path.dirname(FILE), ".%s.lock" % os.path.basename(FILE)), os.O_RDWR | os.O_CREAT)
+        for attempt in range(100):
+            try:
+                msvcrt.locking(file, msvcrt.LK_NBLCK, 1)
+                return file
+            except OSError:  # somebody else is writing
+                time.sleep(.05)
+    except (ImportError, OSError):
+        pass
+    if file is not None:
+        os.close(file)
+
+
+''', ""),
+        ("    folder = locked = None\n", "    folder = None\n"),
+        ('''    except ImportError:
+        locked = lock_on_windows()
+    except OSError:  # a mounted folder without locks
+''', "    except (ImportError, OSError):  # Windows, or a mounted folder without locks\n"),
+        ('''        if locked is not None:
+            with contextlib.suppress(OSError):
+                import msvcrt
+                msvcrt.locking(locked, msvcrt.LK_UNLCK, 1)
+            os.close(locked)
+''', ""),
+        ('''def patiently(action):
+    """Windows neither replaces a file that somebody reads at this moment nor opens one that is being replaced. Two seconds are enough for that."""
+    for attempt in range(40):
+        try:
+            return action()
+        except PermissionError:
+            if os.name != "nt" or attempt == 39:
+                raise
+            time.sleep(.05)
+
+
+''', ""),
+        ('with patiently(lambda: open(path, encoding="utf-8")) as f:', 'with open(path, encoding="utf-8") as f:'),  # everywhere else it is called once, as before
+        ("patiently(lambda: os.replace(new, path))", "os.replace(new, path)"),
+        ('os.path.relpath(os.path.dirname(p), here).replace(os.sep, "/")', "os.path.relpath(os.path.dirname(p), here)"),
+        ('''    if os.name == "nt":  # its code page has no place for many signs, and Claude Code reads UTF-8
+        for stream in (sys.stdout, sys.stderr):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+''', ""),
+    ],
+}
+
+
+class Measured(unittest.TestCase):
+    """The conversations of 0.4.0 count for 0.4.1, because only what runs on Windows has changed since."""
+
+    def test_without_the_lines_for_windows_it_is_the_measured_file(self):
+        sha = lambda data: hashlib.sha256(data).hexdigest()
+        proved = {}
+        for name, changes in WINDOWS.items():
+            with open("%s/../plugins/superteaching/skills/%s" % (ROOT, name), "rb") as f:
+                now = data = f.read()
+            for new, old in changes:
+                self.assertEqual(data.count(new.encode()), 1, (name, new))
+                data = data.replace(new.encode(), old.encode())
+            proved[sha(now)] = sha(data)
+        self.assertEqual(proved, cases.COUNTS_AS, "a script has changed: only for Windows? Then list it here and in cases.py. Otherwise take it out in both, and the conversations have to be played again")
+
+    def test_only_the_listed_file_counts_as_the_measured_one(self):
+        plugin = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, plugin, True)
+        os.makedirs(plugin + "/hooks")
+        def look(text):
+            with open(plugin + "/hooks/x", "w") as f:
+                f.write(text)
+            return cases.digest("course-small", plugin)
+        sha = lambda text: hashlib.sha256(text.encode()).hexdigest()
+        with mock.patch.dict(cases.COUNTS_AS, {sha("now"): sha("measured")}, clear=True):
+            self.assertEqual(look("now"), look("measured"))
+            self.assertNotEqual(look("now, and more"), look("measured"))
 
 
 if __name__ == "__main__":
